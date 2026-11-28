@@ -1,0 +1,37 @@
+# AGENTS.md — bitmagnet-ng
+
+## Project Identity
+
+- **Repository:** `Harry2687/bitmagnet-ng` (standalone continuation of `bitmagnet-io/bitmagnet`, MIT licensed)
+- **Git remotes:** `origin` -> `Harry2687/bitmagnet-ng`, `upstream` -> `bitmagnet-io/bitmagnet`
+- **Goal:** Consolidate stalled community PRs, downstream fork stability/performance fixes, and unimplemented upstream roadmap features while remaining a **drop-in replacement** for `bitmagnet`.
+
+## Drop-In Compatibility Rules
+
+- Keep the binary name `bitmagnet`, CLI flags, XDG config/data paths (`~/.config/bitmagnet`, `~/.local/share/bitmagnet`), environment variable names, and HTTP endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`).
+- Keep PostgreSQL migrations forward-compatible from upstream `v0.10.x`.
+- Keep `module github.com/bitmagnet-io/bitmagnet` in `go.mod` during initial consolidation so upstream PRs and fork patches cherry-pick cleanly without import-path conflicts.
+- Keep `REGISTRY_IMAGE` in `.github/workflows/ghcr.yml` explicitly lowercase (`ghcr.io/harry2687/bitmagnet-ng`).
+
+## Architecture & Scope Decisions
+
+- **Database:** PostgreSQL only (do not add SQLite).
+- **Web UI:** Keep Angular for now (CI tests and builds it); a rewrite is deferred to Phase 4.
+- **Plugins:** Stay on native Go modules (`main` architecture). Do not rebase onto `upstream/next`'s WASM (`wazero`) rewrite; selectively adapt standalone improvements (e.g., auth/RBAC) as native Go packages instead.
+- **Out of scope:** SQLite, Real-Debrid `/instantAvailability` (disabled upstream by RD), I2P overlay transport.
+- **AI / LLM classifiers:** Opt-in Phase 3 fallback action (OpenAI-compatible / Ollama) scoped to `unknown`/low-confidence torrents, never on the hot path of every crawled torrent.
+
+## Roadmap Tracking
+
+- The full phased feature checklist lives in `ROADMAP.md`.
+- Always check `ROADMAP.md` before planning new features, and update its checkboxes (`[x]`) and notes when completing roadmap items.
+
+## Development & Verification
+
+- Use `Taskfile.yml` / Nix dev shell conventions matching `.github/workflows/checks.yml`:
+  - Go tests: `go test ./...`
+  - Go lint: `golangci-lint run --timeout=10m` (must use Go version from `go.mod` when using `golangci-lint v2.1.6`)
+  - Formatting: Prettier checks Markdown/YAML/TS files (`prettier --check .`); ensure blank lines after Markdown headings before lists.
+  - Codegen & Web UI: if GraphQL schema, GORM models, protobufs, classifier schema, or `webui/src/` change, regenerate outputs and rebuild `webui/dist/` so the `generated` CI job stays clean.
+- Preserve upstream MIT copyright notices and credit original PR/fork authors when porting changes.
+- Do not use emojis in code, docs, PRs, or commit messages.

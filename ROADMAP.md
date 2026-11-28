@@ -1,0 +1,98 @@
+# bitmagnet-ng Roadmap
+
+This roadmap tracks the consolidation of stalled upstream pull requests, downstream fork improvements, and unimplemented upstream roadmap features for `bitmagnet-ng`.
+
+## Architectural Decisions & Scope
+
+- **Drop-in compatibility:** Keep the `bitmagnet` binary name, CLI commands, environment variables, XDG config/data paths, PostgreSQL schema (forward-compatible from upstream `v0.10.x`), and HTTP/API endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`).
+- **Database:** PostgreSQL only. SQLite is explicitly out of scope due to deep reliance on `tsvector`/GIN search, `EXPLAIN` budgeted counts, `pg_largeobject` bloom filters, and concurrent queue locking.
+- **Go module path:** Keep `github.com/bitmagnet-io/bitmagnet` in `go.mod` during initial PR/fork consolidation to avoid import-path merge conflicts; revisit renaming after Phase 1.
+- **Web UI:** Keep Angular for now to preserve drop-in compatibility and existing CI tests; plan a frontend rewrite in a later phase once backend features stabilize.
+- **Extensibility / Plugins:** Stay on native Go modules (`main` architecture) rather than rebasing onto upstream's unfinished `upstream/next` WASM (`wazero`) rewrite. Selectively port/adapt high-value components from `upstream/next` (such as auth/RBAC, pre-persistence classification, and Angular upgrades) cleanly into native Go modules.
+- **Explicitly out of scope / deferred:**
+  - SQLite backend (upstream #238)
+  - Real-Debrid `/instantAvailability` cache checks (upstream #35 — endpoint permanently disabled by Real-Debrid)
+  - I2P overlay transport (upstream #303 — deferred)
+  - Generic multi-debrid UI badges (deferred; downstream tools like Comet/AIOStreams handle multi-debrid)
+
+---
+
+## Phase 1: Stability, Networking, Database & Quick-Win PRs
+
+### Quick-Win Upstream PRs & Hygiene
+
+- [ ] Bump dependencies for known CVEs (`pgx/v5`, `x/text`, `mapstructure/v2` — upstream PR #524)
+- [ ] Redact `api_key` in TMDB request failure logs (upstream PR #530)
+- [ ] Exclude common padding files from `torrent_files` (upstream #166 / PR #458)
+- [ ] Add AV1 video codec support (upstream PR #515)
+- [ ] Add Polish (`pl`) Web UI translation (upstream PR #529)
+- [ ] Increase Postgres Docker stop grace period to `1m30s` (upstream PR #523)
+- [ ] Update default DHT bootstrap nodes (upstream PR #454)
+- [ ] Upgrade deprecated GitHub Actions (`actions/checkout`, `actions/setup-go`, `golangci-lint-action`, `codeql-action`) to Node 24-compatible versions and update `ubuntu-22.04` runners when ready
+
+### Networking & DHT Hardening
+
+- [ ] Unmap IPv4-in-IPv6 addresses to prevent `EAFNOSUPPORT` errors (upstream #437 / PR #510)
+- [ ] Add dual-stack IPv6 DHT support (upstream #53 / PR #405)
+- [ ] Fix router DNS flooding caused by IP reverse/host lookups (upstream #305)
+- [ ] Add configurable DHT server rate limits and cap concurrent outgoing metadata connections (upstream #348 / PR #514)
+- [ ] Harden DHT crawler: dead-node pruning, seen-node filtering, incoming `announce_peer` infohash harvesting, concurrent multi-peer metadata fetch, and BEP 9 decoding safety (drawing from `Charg/bitmagnet` and `ghobs91/lodestone`)
+
+### Database & Queue Stability / Compaction
+
+- [ ] Fix recurring crashes and queue deadlocks (`context deadline exceeded` #359, `failed to hydrateHasOne` #462, stale-job reclamation, running jobs outside long DB transactions)
+- [ ] Guard against oversized strings / `tsvector` processing failures (upstream #410)
+- [ ] Refactor `torrent_files` primary key to `(info_hash, index)` for ~30% storage reduction (upstream PR #535)
+- [ ] Fix `queue_jobs` fetch performance and drop unused indexes (upstream #496 / PR #533)
+- [ ] Add database size / disk usage limit to pause DHT crawling or prune old/unclassified torrents above a configured threshold (upstream #187, #495)
+
+---
+
+## Phase 2: Search, Web UI & Access Control
+
+### Authentication & Access Control
+
+- [ ] Built-in authentication with users, API keys, and read-only vs. admin roles (adapting `upstream/next` `internal/auth`)
+- [ ] Reverse-proxy header authentication (e.g., `Remote-User`)
+
+### Search & Web UI Improvements (Angular)
+
+- [ ] Numeric range filters for size, seeders, and published/first-seen date (upstream #229 / PRs #406, #407)
+- [ ] Saved searches (and custom feeds) (upstream #228)
+- [ ] Bulk delete / bulk actions across all matching search results, not just the current 100-item page (upstream #441 / PR #516)
+- [ ] On-demand peer/seeder refresh action and `peersUpdatedAt` display
+- [ ] Persist "Order by" sort preference in Web UI (upstream #501)
+- [ ] Reverse-proxy URL prefix support (upstream #453)
+- [ ] Show matched file names in search results and support field-scoped / partial-match search (upstream #222, #223, #442, #478)
+- [ ] Update Web UI branding/links for `bitmagnet-ng` and upgrade Angular toolchain
+
+---
+
+## Phase 3: Classifiers, Ingestion & Ecosystem
+
+### Ingestion & Data Exchange
+
+- [ ] Bi-directional Prowlarr crawler (ingest torrents from indexers configured in Prowlarr)
+- [ ] Built-in RSS feed poller with UI configuration
+- [ ] Improved `/import` endpoint (formal schema, file-list import, async batch progress, optional metadata fetch for bare infohashes — upstream #497)
+- [ ] Incremental database export/import support
+
+### Classifier & Metadata Expansion
+
+- [ ] Webhook classifier action (upstream PR #531)
+- [ ] Improved deterministic release-name parsing (CJK/anime absolute numbering, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports)
+- [ ] Optional AI / LLM fallback classifier action (OpenAI-compatible / Ollama endpoint) targeting unclassified (`unknown`) or low-confidence torrents with batching and rate limits (upstream #474, #493)
+- [ ] Optional additional metadata providers (e.g., OMDb, ThePornDB, MatchLab)
+
+### Servarr & BitTorrent Client Ecosystem
+
+- [ ] Torznab fixes: include missing `<link>` tag (upstream #349), permalinks (PR #411), and ID-search query optimization
+- [ ] Direct BitTorrent client integrations (qBittorrent and Transmission — upstream PR #301)
+
+---
+
+## Future / Phase 4
+
+- [ ] Web UI frontend rewrite (evaluate modern lightweight replacement for Angular while keeping `/graphql` API stable)
+- [ ] Re-evaluate Go module path rename (`github.com/Harry2687/bitmagnet-ng`) once upstream PR cherry-picking winds down
+- [ ] Re-evaluate WASM plugin host (`wazero`) if community demand for third-party runtime plugins warrants the complexity
