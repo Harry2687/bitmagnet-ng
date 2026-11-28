@@ -4,7 +4,7 @@
 services:
   bitmagnet:
     container_name: bitmagnet
-    image: ghcr.io/bitmagnet-io/bitmagnet:latest
+    image: ghcr.io/harry2687/bitmagnet-ng:latest
     volumes:
       - ./config:/root/.config/bitmagnet
       # Mount data folder (currently only used for logs when file rotation is enabled):

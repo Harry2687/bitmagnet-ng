@@ -50,16 +50,16 @@ archives:
 release:
   prerelease: auto
   footer: |
-    **Full Changelog**: https://github.com/bitmagnet-io/bitmagnet/compare/{{ .PreviousTag }}...{{ .Tag }}
+    **Full Changelog**: https://github.com/Harry2687/bitmagnet-ng/compare/{{ .PreviousTag }}...{{ .Tag }}
 
     ## Docker images
 
-    - `docker pull ghcr.io/bitmagnet-io/bitmagnet:{{ .Tag }}`
+    - `docker pull ghcr.io/harry2687/bitmagnet-ng:{{ .Tag }}`
 
     ## What to do next?
 
-    - Read the [documentation](https://bitmagnet.io)
-    - Join our [Discord server](https://discord.gg/6mFNszX8qM)
+    - Read the [README](https://github.com/Harry2687/bitmagnet-ng#readme) and upstream [documentation](https://bitmagnet.io)
+    - Report issues or contribute on [GitHub](https://github.com/Harry2687/bitmagnet-ng/issues)
 
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
@@ -84,10 +84,10 @@ changelog:
 
 nfpms:
   - package_name: bitmagnet
-    homepage: https://bitmagnet.io
-    maintainer: bitmagnet <packages@bitmagnet.io>
+    homepage: https://github.com/Harry2687/bitmagnet-ng
+    maintainer: bitmagnet-ng contributors <https://github.com/Harry2687/bitmagnet-ng>
     description: |-
-      bitmagnet is a self-hosted BitTorrent indexer.
+      bitmagnet-ng is a community-maintained drop-in fork of bitmagnet, a self-hosted BitTorrent indexer.
     formats:
       - apk
       - deb

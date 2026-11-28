@@ -29,7 +29,7 @@ go build -ldflags "-s -w -X github.com/bitmagnet-io/bitmagnet/internal/version.G
 # build runner
 FROM alpine:latest AS runner
 
-LABEL org.opencontainers.image.source = "https://github.com/bitmagnet-io/bitmagnet"
+LABEL org.opencontainers.image.source = "https://github.com/Harry2687/bitmagnet-ng"
 LABEL org.opencontainers.image.licenses = "MIT"
 LABEL org.opencontainers.image.base.name = "alpine:latest"
 
