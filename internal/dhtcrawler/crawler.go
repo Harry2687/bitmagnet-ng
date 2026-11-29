@@ -32,6 +32,8 @@ type crawler struct {
 	getOldestNodesInterval       time.Duration
 	oldPeerThreshold             time.Duration
 	discoveredNodes              concurrency.BatchingChannel[ktable.Node]
+	discoveredHashes             concurrency.BatchingChannel[ktable.DiscoveredHash]
+	seenNodes                    *seenNodesFilter
 	nodesForPing                 concurrency.BufferedConcurrentChannel[ktable.Node]
 	nodesForFindNode             concurrency.BufferedConcurrentChannel[ktable.Node]
 	nodesForSampleInfoHashes     concurrency.BufferedConcurrentChannel[ktable.Node]
@@ -65,6 +67,7 @@ func (c *crawler) start() {
 	// start the various pipeline workers
 	go c.rotateSoughtNodeID(ctx)
 	go c.runDiscoveredNodes(ctx)
+	go c.runDiscoveredHashes(ctx)
 	go c.runPing(ctx)
 	go c.runFindNode(ctx)
 	go c.getNodesForFindNode(ctx)
@@ -82,8 +85,9 @@ func (c *crawler) start() {
 }
 
 type nodeHasPeersForHash struct {
-	infoHash protocol.ID
-	node     netip.AddrPort
+	infoHash   protocol.ID
+	node       netip.AddrPort
+	directPeer netip.AddrPort
 }
 
 type infoHashWithMetaInfo struct {

@@ -54,7 +54,12 @@ func (ni NodeInfo) MarshalBinary() ([]byte, error) {
 }
 
 func (ni *NodeInfo) UnmarshalBinary(b []byte) error {
+	if len(b) != 26 && len(b) != 38 {
+		return fmt.Errorf("invalid node info length: %d", len(b))
+	}
+
 	copy(ni.ID[:], b)
+
 	return ni.Addr.UnmarshalBinary(b[20:])
 }
 

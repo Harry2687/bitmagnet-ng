@@ -236,7 +236,11 @@ type extDict struct {
 	Piece   int `bencode:"piece"`
 }
 
-const maxMetadataSize = 10 * 1024 * 1024
+const (
+	maxMetadataSize    = 10 * 1024 * 1024
+	metadataPieceSize  = 16 * 1024
+	maxIgnoredMessages = 1000
+)
 
 func exHandshake(rw io.ReadWriter) (metadataSize uint, utMetadata uint8, err error) {
 	if _, writeErr := rw.Write([]byte("\x00\x00\x00\x1a\x14\x00d1:md11:ut_metadatai1eee")); err != nil {
@@ -305,10 +309,17 @@ func uintToBigEndian4(i uint) []byte {
 }
 
 func readAllPieces(r io.Reader, metadataSize uint) ([]byte, error) {
-	metadataBytes := make([]byte, metadataSize)
+	if metadataSize == 0 || metadataSize > maxMetadataSize {
+		return nil, errors.New("invalid metadata size")
+	}
 
-	receivedSize := uint(0)
-	for receivedSize < metadataSize {
+	numPieces := int((metadataSize + metadataPieceSize - 1) / metadataPieceSize)
+	metadataBytes := make([]byte, metadataSize)
+	receivedPieces := make([]bool, numPieces)
+	receivedCount := 0
+	nonDataMessages := 0
+
+	for receivedCount < numPieces {
 		rUmMessage, err := readUmMessage(r)
 		if err != nil {
 			return nil, err
@@ -325,43 +336,50 @@ func readAllPieces(r io.Reader, metadataSize uint) ([]byte, error) {
 			return nil, errors.New("remote peer rejected sending metadataBytes")
 		}
 
-		if rExtDict.MsgType == 1 { // data
-			// Get the unread bytes!
-			metadataPiece := rMessageBuf.Bytes()
-			// BEP 9 explicitly states:
-			//   > If the piece is the last piece of the metadata, it may be less than 16kiB. If
-			//   > it is not the last piece of the metadata, it MUST be 16kiB.
-			//
-			// Hence...
-			//   ... if the length of metadataPiece is more than 16kiB, we err.
-			if len(metadataPiece) > 16*1024 {
-				return nil, errors.New("metadataPiece > 16kiB")
+		if rExtDict.MsgType != 1 {
+			nonDataMessages++
+			if nonDataMessages > maxIgnoredMessages {
+				return nil, errors.New("too many non-data metadata messages")
 			}
 
-			receivedSize += uint(len(metadataPiece))
-			// ... if the length of @metadataPiece is less than 16kiB AND metadataBytes is NOT
-			// complete then we err.
-			if len(metadataPiece) < 16*1024 && receivedSize != metadataSize {
-				return nil, errors.New("metadataPiece < 16 kiB but incomplete")
-			}
+			continue
+		}
 
-			if receivedSize > metadataSize {
-				return nil, errors.New("receivedSize > metadataSize")
-			}
+		piece := rExtDict.Piece
+		if piece < 0 || piece >= numPieces {
+			return nil, fmt.Errorf("metadata piece index %d out of range [0, %d)", piece, numPieces)
+		}
 
-			piece := rExtDict.Piece
-			copy(
-				metadataBytes[piece*int(math.Pow(2, 14)):piece*int(math.Pow(2, 14))+len(metadataPiece)],
-				metadataPiece,
+		if receivedPieces[piece] {
+			return nil, fmt.Errorf("duplicate metadata piece %d", piece)
+		}
+
+		// Get the unread bytes!
+		metadataPiece := rMessageBuf.Bytes()
+		start := piece * metadataPieceSize
+		expectedLen := min(metadataPieceSize, int(metadataSize)-start)
+
+		// BEP 9: non-last pieces must be exactly 16kiB; the last piece must match the remaining bytes.
+		if len(metadataPiece) != expectedLen {
+			return nil, fmt.Errorf(
+				"metadata piece %d has invalid length %d (expected %d)",
+				piece,
+				len(metadataPiece),
+				expectedLen,
 			)
 		}
+
+		copy(metadataBytes[start:start+expectedLen], metadataPiece)
+
+		receivedPieces[piece] = true
+		receivedCount++
 	}
 
 	return metadataBytes, nil
 }
 
 func readExMessage(r io.Reader) ([]byte, error) {
-	for {
+	for range maxIgnoredMessages + 1 {
 		rMessage, err := readMessage(r)
 		if err != nil {
 			return nil, err
@@ -375,6 +393,8 @@ func readExMessage(r io.Reader) ([]byte, error) {
 			return rMessage, nil
 		}
 	}
+
+	return nil, errors.New("too many non-extension messages")
 }
 
 // readUmMessage returns an ut_metadata extension message, sans the first 4 bytes indicating its
@@ -382,7 +402,7 @@ func readExMessage(r io.Reader) ([]byte, error) {
 //
 // It will IGNORE all non-"ut_metadata extension" messages!
 func readUmMessage(r io.Reader) ([]byte, error) {
-	for {
+	for range maxIgnoredMessages + 1 {
 		rExMessage, err := readExMessage(r)
 		if err != nil {
 			return nil, err
@@ -392,6 +412,8 @@ func readUmMessage(r io.Reader) ([]byte, error) {
 			return rExMessage, nil
 		}
 	}
+
+	return nil, errors.New("too many non-ut_metadata extension messages")
 }
 
 // readMessage returns a BitTorrent message, sans the first 4 bytes indicating its length.

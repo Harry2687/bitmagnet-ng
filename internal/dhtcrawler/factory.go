@@ -33,7 +33,8 @@ type Params struct {
 	Search            lazy.Lazy[search.Search]
 	Dao               lazy.Lazy[*dao.Query]
 	BlockingManager   lazy.Lazy[blocking.Manager]
-	DiscoveredNodes   concurrency.BatchingChannel[ktable.Node] `name:"dht_discovered_nodes"`
+	DiscoveredNodes   concurrency.BatchingChannel[ktable.Node]           `name:"dht_discovered_nodes"`
+	DiscoveredHashes  concurrency.BatchingChannel[ktable.DiscoveredHash] `name:"dht_discovered_hashes"`
 	Logger            *zap.SugaredLogger
 }
 
@@ -101,6 +102,8 @@ func New(params Params) Result {
 						getOldestNodesInterval:       time.Second * 10,
 						oldPeerThreshold:             time.Minute * 15,
 						discoveredNodes:              params.DiscoveredNodes,
+						discoveredHashes:             params.DiscoveredHashes,
+						seenNodes:                    newSeenNodesFilter(seenNodesCacheSize, seenNodesCacheTTL),
 						nodesForPing: concurrency.NewBufferedConcurrentChannel[ktable.Node](
 							scalingFactor, scalingFactor),
 						nodesForFindNode: concurrency.NewBufferedConcurrentChannel[ktable.Node](

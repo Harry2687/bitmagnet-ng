@@ -2,9 +2,11 @@ package dhtcrawler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
 )
 
@@ -32,6 +34,22 @@ func (c *crawler) runSampleInfoHashes(ctx context.Context) {
 
 		res, err := c.client.SampleInfoHashes(ctx, n.Addr(), c.soughtNodeID.Get())
 		if err != nil {
+			var dhtErr *dht.Error
+			if errors.As(err, &dhtErr) {
+				// Node responded with a KRPC error (e.g. method unknown), so it is alive
+				// but does not support BEP 51. Keep it in kTable without re-sampling it.
+				c.kTable.BatchCommand(ktable.PutNode{
+					ID:   n.ID(),
+					Addr: n.Addr(),
+					Options: []ktable.NodeOption{
+						ktable.NodeResponded(),
+						ktable.NodeBep51Support(false),
+					},
+				})
+
+				return
+			}
+
 			c.kTable.BatchCommand(
 				ktable.DropNode{ID: n.ID(), Reason: fmt.Errorf("sample_infohashes failed: %w", err)},
 			)
