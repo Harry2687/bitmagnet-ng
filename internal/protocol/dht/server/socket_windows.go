@@ -72,18 +72,22 @@ func ignoreReadFromError(err error) bool {
 }
 
 func addrPortToSockaddr(addr netip.AddrPort) (windows.Sockaddr, error) {
-	if addr.Addr().Is4() {
+	ip := addr.Addr().Unmap()
+
+	if ip.Is4() {
 		return &windows.SockaddrInet4{
-			Addr: addr.Addr().As4(),
+			Addr: ip.As4(),
 			Port: int(addr.Port()),
 		}, nil
 	}
-	if addr.Addr().Is6() {
+
+	if ip.Is6() {
 		return &windows.SockaddrInet6{
-			Addr: addr.Addr().As16(),
+			Addr: ip.As16(),
 			Port: int(addr.Port()),
 		}, nil
 	}
+
 	return nil, errors.New("invalid address")
 }
 

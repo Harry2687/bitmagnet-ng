@@ -11,7 +11,7 @@ import (
 )
 
 func newSocket() Socket {
-	fd, sockErr := unix.Socket(unix.SOCK_DGRAM, unix.AF_INET, 0)
+	fd, sockErr := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM, 0)
 	if sockErr != nil {
 		panic(fmt.Errorf("error creating socket: %w", sockErr))
 	}
@@ -62,16 +62,21 @@ func (s *socket) Receive(data []byte) (int, netip.AddrPort, error) {
 }
 
 func addrPortToSockaddr(addr netip.AddrPort) (unix.Sockaddr, error) {
-	if addr.Addr().Is4() {
+	// Unmap IPv4-in-IPv6 addresses (e.g. ::ffff:1.2.3.4 -> 1.2.3.4).
+	// Go's net.ResolveUDPAddr can return mapped-v6 on dual-stack systems,
+	// which fails with EAFNOSUPPORT on an AF_INET socket.
+	ip := addr.Addr().Unmap()
+
+	if ip.Is4() {
 		return &unix.SockaddrInet4{
-			Addr: addr.Addr().As4(),
+			Addr: ip.As4(),
 			Port: int(addr.Port()),
 		}, nil
 	}
 
-	if addr.Addr().Is6() {
+	if ip.Is6() {
 		return &unix.SockaddrInet6{
-			Addr: addr.Addr().As16(),
+			Addr: ip.As16(),
 			Port: int(addr.Port()),
 		}, nil
 	}

@@ -32,7 +32,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ### Networking & DHT Hardening
 
-- [ ] Unmap IPv4-in-IPv6 addresses to prevent `EAFNOSUPPORT` errors (upstream #437 / PR #510)
+- [x] Unmap IPv4-in-IPv6 addresses to prevent `EAFNOSUPPORT` errors (upstream #437 / PR #510)
 - [ ] Add dual-stack IPv6 DHT support (upstream #53 / PR #405)
 - [ ] Fix router DNS flooding caused by IP reverse/host lookups (upstream #305)
 - [ ] Add configurable DHT server rate limits and cap concurrent outgoing metadata connections (upstream #348 / PR #514)
