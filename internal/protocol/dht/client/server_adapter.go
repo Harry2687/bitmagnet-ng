@@ -143,6 +143,7 @@ func extractNodes(msg dht.Msg) []NodeInfo {
 	}
 
 	nodes := make([]NodeInfo, 0, total)
+
 	for _, n := range msg.R.Nodes {
 		ap := n.Addr.ToAddrPort()
 		if !ap.IsValid() || ap.Port() == 0 {
@@ -174,6 +175,7 @@ func extractValues(msg dht.Msg) []netip.AddrPort {
 	}
 
 	values := make([]netip.AddrPort, 0, len(msg.R.Values))
+
 	for _, v := range msg.R.Values {
 		ap := v.ToAddrPort()
 		if !ap.IsValid() || ap.Port() == 0 {

@@ -105,6 +105,7 @@ func (r *bootstrapResolver) resolve(ctx context.Context, strAddr string) ([]neti
 		}
 
 		seen[ip] = struct{}{}
+
 		addrs = append(addrs, netip.AddrPortFrom(ip, uint16(port)))
 	}
 
