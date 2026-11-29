@@ -15,6 +15,7 @@ import (
 
 type Params struct {
 	fx.In
+	Config          Config
 	KTable          ktable.Table
 	DiscoveredNodes concurrency.BatchingChannel[ktable.Node] `name:"dht_discovered_nodes"`
 	Logger          *zap.SugaredLogger
@@ -35,6 +36,7 @@ const (
 )
 
 func New(p Params) Result {
+	cfg := p.Config.normalized()
 	collector := newPrometheusCollector(responderLimiter{
 		responder: responder{
 			nodeID:                   p.KTable.Origin(),
@@ -42,7 +44,14 @@ func New(p Params) Result {
 			tokenSecret:              protocol.RandomNodeID().Bytes(),
 			sampleInfoHashesInterval: 10,
 		},
-		limiter: NewLimiter(rate.Every(time.Second/50), 20, rate.Every(time.Second), 10, 1000, time.Second*20),
+		limiter: NewLimiter(
+			rate.Limit(cfg.OverallRateLimit),
+			cfg.OverallBurst,
+			rate.Every(cfg.PerIPWindowSize),
+			cfg.PerIPBurst,
+			cfg.PerIPSize,
+			cfg.PerIPTTL,
+		),
 	})
 
 	return Result{

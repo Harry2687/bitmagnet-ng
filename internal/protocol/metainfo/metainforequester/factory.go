@@ -54,6 +54,16 @@ func New(p Params) Result {
 		},
 	})
 
+	keySize := p.Config.KeyMutexSize
+	if keySize <= 0 {
+		keySize = 1000
+	}
+
+	var sem chan struct{}
+	if p.Config.MaxConcurrentRequests > 0 {
+		sem = make(chan struct{}, p.Config.MaxConcurrentRequests)
+	}
+
 	return Result{
 		Requester: requestLimiter{
 			requester: requestLogger{
@@ -64,7 +74,8 @@ func New(p Params) Result {
 					return zapcore.NewSamplerWithOptions(core, time.Minute, 10, 0)
 				})).Named("meta_info_requester"),
 			},
-			limiter: concurrency.NewKeyedLimiter(rate.Every(time.Second/2), 4, 1000, time.Second*20),
+			limiter: concurrency.NewKeyedLimiter(rate.Every(time.Second/2), 4, keySize, time.Second*20),
+			sem:     sem,
 		},
 		RequestDuration:     collector.requestDuration,
 		RequestSuccessTotal: collector.requestSuccessTotal,
