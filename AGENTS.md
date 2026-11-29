@@ -30,7 +30,7 @@
 
 - Use `Taskfile.yml` / Nix dev shell conventions matching `.github/workflows/checks.yml`:
   - Go tests: `go test ./...`
-  - Go lint: `golangci-lint run --timeout=10m` (must use Go version from `go.mod` when using `golangci-lint v2.1.6`)
+  - Go lint: `golangci-lint run --timeout=10m` (must use Go version from `go.mod` when using `golangci-lint v2.4.0`)
   - Formatting: Prettier checks Markdown/YAML/TS files (`prettier --check .`); ensure blank lines after Markdown headings before lists.
   - Codegen & Web UI: if GraphQL schema, GORM models, protobufs, classifier schema, or `webui/src/` change, regenerate outputs and rebuild `webui/dist/` so the `generated` CI job stays clean.
 - Preserve upstream MIT copyright notices and credit original PR/fork authors when porting changes.
