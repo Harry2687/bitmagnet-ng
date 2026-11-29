@@ -35,7 +35,7 @@ func NewDefaultConfig() Config {
 	}
 }
 
-// https://github.com/anacrolix/dht/blob/92b36a3fa7a37a15e08684337b47d8d0fb322ab6/dht.go#L106
+// https://github.com/anacrolix/dht/blob/master/dht.go
 var defaultBootstrapNodes = []string{
 	"router.utorrent.com:6881",
 	"router.bittorrent.com:6881",
@@ -43,4 +43,7 @@ var defaultBootstrapNodes = []string{
 	"dht.aelitis.com:6881",     // Vuze
 	"router.silotis.us:6881",   // IPv6
 	"dht.libtorrent.org:25401", // @arvidn's
+	"dht.anacrolix.link:42069",
+	"router.bittorrent.cloud:42069",
+	"router.bitcomet.com:6881",
 }
