@@ -54,6 +54,7 @@ func New(p Params) Result {
 		}
 
 		rl := p.Config.normalizedRateLimit()
+
 		s := queryLimiter{
 			server: prometheusServerWrapper{
 				prometheusCollector: collector,
