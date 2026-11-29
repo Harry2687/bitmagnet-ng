@@ -1,6 +1,8 @@
 package metainforequester
 
 import (
+	"context"
+	"errors"
 	"net"
 	"time"
 
@@ -12,6 +14,19 @@ import (
 	"go.uber.org/zap/zapcore"
 	"golang.org/x/time/rate"
 )
+
+var errDNSDisabled = errors.New("DNS lookups are disabled for peer metadata connections")
+
+// newNoDNSResolver returns a net.Resolver that rejects any DNS query.
+// Metadata peer connections always dial IP literals, so DNS must never be invoked.
+func newNoDNSResolver() *net.Resolver {
+	return &net.Resolver{
+		PreferGo: true,
+		Dial: func(context.Context, string, string) (net.Conn, error) {
+			return nil, errDNSDisabled
+		},
+	}
+}
 
 type Params struct {
 	fx.In
@@ -35,6 +50,7 @@ func New(p Params) Result {
 		dialer: &net.Dialer{
 			Timeout:   3 * time.Second,
 			KeepAlive: -1,
+			Resolver:  newNoDNSResolver(),
 		},
 	})
 

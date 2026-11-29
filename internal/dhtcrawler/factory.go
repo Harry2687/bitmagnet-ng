@@ -12,6 +12,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/client"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
+	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/server"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/banning"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainforequester"
 	"github.com/bitmagnet-io/bitmagnet/internal/worker"
@@ -24,6 +25,7 @@ import (
 type Params struct {
 	fx.In
 	Config            Config
+	ServerConfig      server.Config
 	KTable            ktable.Table
 	Client            lazy.Lazy[client.Client]
 	MetainfoRequester metainforequester.Requester
@@ -75,13 +77,27 @@ func New(params Params) Result {
 					if err != nil {
 						return err
 					}
+
+					allowIPv6 := false
+
+					listenAddr, listenErr := params.ServerConfig.ListenAddr()
+					if listenErr == nil && listenAddr.Is6() {
+						allowIPv6 = true
+					}
+
+					reseedInterval := params.Config.ReseedBootstrapNodesInterval
+					if reseedInterval <= 0 {
+						reseedInterval = time.Minute * 10
+					}
+
 					c = crawler{
 						kTable:                       params.KTable,
 						client:                       cl,
 						metainfoRequester:            params.MetainfoRequester,
 						banningChecker:               params.BanningChecker,
 						bootstrapNodes:               params.Config.BootstrapNodes,
-						reseedBootstrapNodesInterval: time.Minute * 10,
+						bootstrapResolver:            newBootstrapResolver(allowIPv6),
+						reseedBootstrapNodesInterval: reseedInterval,
 						getOldestNodesInterval:       time.Second * 10,
 						oldPeerThreshold:             time.Minute * 15,
 						discoveredNodes:              params.DiscoveredNodes,

@@ -143,12 +143,27 @@ func extractNodes(msg dht.Msg) []NodeInfo {
 	}
 
 	nodes := make([]NodeInfo, 0, total)
+
 	for _, n := range msg.R.Nodes {
-		nodes = append(nodes, NodeInfo{ID: n.ID, Addr: n.Addr.ToAddrPort()})
+		ap := n.Addr.ToAddrPort()
+		if !ap.IsValid() || ap.Port() == 0 {
+			continue
+		}
+
+		nodes = append(nodes, NodeInfo{ID: n.ID, Addr: ap})
 	}
 
 	for _, n6 := range msg.R.Nodes6 {
-		nodes = append(nodes, NodeInfo{ID: n6.ID, Addr: n6.Addr.ToAddrPort()})
+		ap := n6.Addr.ToAddrPort()
+		if !ap.IsValid() || ap.Port() == 0 {
+			continue
+		}
+
+		nodes = append(nodes, NodeInfo{ID: n6.ID, Addr: ap})
+	}
+
+	if len(nodes) == 0 {
+		return nil
 	}
 
 	return nodes
@@ -160,8 +175,18 @@ func extractValues(msg dht.Msg) []netip.AddrPort {
 	}
 
 	values := make([]netip.AddrPort, 0, len(msg.R.Values))
+
 	for _, v := range msg.R.Values {
-		values = append(values, v.ToAddrPort())
+		ap := v.ToAddrPort()
+		if !ap.IsValid() || ap.Port() == 0 {
+			continue
+		}
+
+		values = append(values, ap)
+	}
+
+	if len(values) == 0 {
+		return nil
 	}
 
 	return values
