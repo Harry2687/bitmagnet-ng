@@ -22,7 +22,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 ### Quick-Win Upstream PRs & Hygiene
 
 - [x] Bump dependencies for known CVEs (`pgx/v5`, `x/text`, `mapstructure/v2` — upstream PR #524)
-- [ ] Redact `api_key` in TMDB request failure logs (upstream PR #530)
+- [x] Redact `api_key` in TMDB request failure logs (upstream PR #530)
 - [ ] Exclude common padding files from `torrent_files` (upstream #166 / PR #458)
 - [ ] Add AV1 video codec support (upstream PR #515)
 - [ ] Add Polish (`pl`) Web UI translation (upstream PR #529)
