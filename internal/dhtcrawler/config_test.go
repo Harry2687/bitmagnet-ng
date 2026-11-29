@@ -29,6 +29,7 @@ func TestDefaultBootstrapNodesValid(t *testing.T) {
 
 		_, duplicate := seen[node]
 		assert.False(t, duplicate, "duplicate bootstrap node: %s", node)
+
 		seen[node] = struct{}{}
 	}
 }
