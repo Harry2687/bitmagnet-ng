@@ -19,12 +19,12 @@ const (
 
 type seenNodesFilter struct {
 	mu    sync.Mutex
-	cache *lru.LRU[netip.Addr, struct{}]
+	cache *lru.LRU[netip.Addr, bool]
 }
 
 func newSeenNodesFilter(size int, ttl time.Duration) *seenNodesFilter {
 	return &seenNodesFilter{
-		cache: lru.NewLRU[netip.Addr, struct{}](size, nil, ttl),
+		cache: lru.NewLRU[netip.Addr, bool](size, nil, ttl),
 	}
 }
 
@@ -36,7 +36,7 @@ func (f *seenNodesFilter) testAndAdd(addr netip.Addr) bool {
 		return true
 	}
 
-	f.cache.Add(addr, struct{}{})
+	f.cache.Add(addr, true)
 
 	return false
 }

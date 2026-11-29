@@ -103,7 +103,10 @@ func New(params Params) Result {
 						oldPeerThreshold:             time.Minute * 15,
 						discoveredNodes:              params.DiscoveredNodes,
 						discoveredHashes:             params.DiscoveredHashes,
-						seenNodes:                    newSeenNodesFilter(seenNodesCacheSize, seenNodesCacheTTL),
+						seenNodes: newSeenNodesFilter(
+							seenNodesCacheSize,
+							seenNodesCacheTTL,
+						),
 						nodesForPing: concurrency.NewBufferedConcurrentChannel[ktable.Node](
 							scalingFactor, scalingFactor),
 						nodesForFindNode: concurrency.NewBufferedConcurrentChannel[ktable.Node](
