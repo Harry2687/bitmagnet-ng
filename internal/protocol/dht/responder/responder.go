@@ -5,6 +5,7 @@ import (
 	"crypto/md5"
 	"encoding/hex"
 	"net/netip"
+	"slices"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
@@ -60,7 +61,7 @@ func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, 
 		}
 
 		closestNodes := r.kTable.GetClosestNodes(args.Target)
-		ret.Nodes = nodeInfosFromNodes(closestNodes...)
+		ret.Nodes, ret.Nodes6 = nodeInfosFromNodes(args.Want, closestNodes...)
 	case dht.QGetPeers:
 		if args.InfoHash == [20]byte{} {
 			err = ErrMissingArguments
@@ -79,7 +80,7 @@ func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, 
 			ret.Values = values
 		}
 
-		ret.Nodes = nodeInfosFromNodes(result.ClosestNodes...)
+		ret.Nodes, ret.Nodes6 = nodeInfosFromNodes(args.Want, result.ClosestNodes...)
 		token := r.announceToken(args.InfoHash, args.ID, msg.From.Addr())
 		ret.Token = &token
 	case dht.QAnnouncePeer:
@@ -105,7 +106,7 @@ func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, 
 		}
 
 		ret.Samples = &samples
-		ret.Nodes = nodeInfosFromNodes(result.Nodes...)
+		ret.Nodes, ret.Nodes6 = nodeInfosFromNodes(args.Want, result.Nodes...)
 		numInt64 := int64(result.TotalHashes)
 		ret.Num = &numInt64
 		ret.Interval = &r.sampleInfoHashesInterval
@@ -136,22 +137,36 @@ func (r responder) announceToken(infoHash protocol.ID, nodeID protocol.ID, nodeA
 	return hex.EncodeToString(tokenHash[:])
 }
 
-func nodeInfosFromNodes(ns ...ktable.Node) []dht.NodeInfo {
+func nodeInfosFromNodes(want []dht.Want, ns ...ktable.Node) (dht.CompactIPv4NodeInfo, dht.CompactIPv6NodeInfo) {
 	if len(ns) == 0 {
-		return nil
+		return nil, nil
 	}
 
-	nodes := make([]dht.NodeInfo, 0, len(ns))
+	wantV4 := len(want) == 0 || slices.Contains(want, dht.WantNodes)
+	wantV6 := len(want) == 0 || slices.Contains(want, dht.WantNodes6)
+
+	var (
+		nodes  dht.CompactIPv4NodeInfo
+		nodes6 dht.CompactIPv6NodeInfo
+	)
+
 	for _, n := range ns {
-		nodes = append(nodes, nodeInfoFromNode(n))
+		addr := n.Addr()
+		ip := addr.Addr().Unmap()
+		unmapped := netip.AddrPortFrom(ip, addr.Port())
+
+		if ip.Is4() && wantV4 {
+			nodes = append(nodes, dht.NodeInfo{
+				ID:   n.ID(),
+				Addr: dht.NewNodeAddrFromAddrPort(unmapped),
+			})
+		} else if ip.Is6() && wantV6 {
+			nodes6 = append(nodes6, dht.NodeInfo{
+				ID:   n.ID(),
+				Addr: dht.NewNodeAddrFromAddrPort(unmapped),
+			})
+		}
 	}
 
-	return nodes
-}
-
-func nodeInfoFromNode(n ktable.Node) dht.NodeInfo {
-	return dht.NodeInfo{
-		ID:   n.ID(),
-		Addr: dht.NewNodeAddrFromAddrPort(n.Addr()),
-	}
+	return nodes, nodes6
 }

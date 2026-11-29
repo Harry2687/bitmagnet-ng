@@ -10,23 +10,37 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func newSocket() Socket {
-	fd, sockErr := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM, 0)
+func newSocket(isIPv6 bool) (Socket, error) {
+	domain := unix.AF_INET
+	if isIPv6 {
+		domain = unix.AF_INET6
+	}
+
+	fd, sockErr := unix.Socket(domain, unix.SOCK_DGRAM, 0)
 	if sockErr != nil {
-		panic(fmt.Errorf("error creating socket: %w", sockErr))
+		return nil, fmt.Errorf("error creating socket: %w", sockErr)
+	}
+
+	if isIPv6 {
+		if optErr := unix.SetsockoptInt(fd, unix.IPPROTO_IPV6, unix.IPV6_V6ONLY, 0); optErr != nil {
+			_ = unix.Close(fd)
+			return nil, fmt.Errorf("error enabling dual-stack socket: %w", optErr)
+		}
 	}
 
 	return &socket{
-		fd: fd,
-	}
+		fd:     fd,
+		isIPv6: isIPv6,
+	}, nil
 }
 
 type socket struct {
-	fd int
+	fd     int
+	isIPv6 bool
 }
 
 func (s *socket) Open(localAddr netip.AddrPort) error {
-	sAddr, addrErr := addrPortToSockaddr(localAddr)
+	sAddr, addrErr := addrPortToSockaddr(localAddr, s.isIPv6)
 	if addrErr != nil {
 		return addrErr
 	}
@@ -39,7 +53,7 @@ func (s *socket) Close() error {
 }
 
 func (s *socket) Send(remoteAddr netip.AddrPort, data []byte) error {
-	sAddr, addrErr := addrPortToSockaddr(remoteAddr)
+	sAddr, addrErr := addrPortToSockaddr(remoteAddr, s.isIPv6)
 	if addrErr != nil {
 		return addrErr
 	}
@@ -61,11 +75,20 @@ func (s *socket) Receive(data []byte) (int, netip.AddrPort, error) {
 	return n, addr, nil
 }
 
-func addrPortToSockaddr(addr netip.AddrPort) (unix.Sockaddr, error) {
+func addrPortToSockaddr(addr netip.AddrPort, isIPv6 bool) (unix.Sockaddr, error) {
 	// Unmap IPv4-in-IPv6 addresses (e.g. ::ffff:1.2.3.4 -> 1.2.3.4).
-	// Go's net.ResolveUDPAddr can return mapped-v6 on dual-stack systems,
-	// which fails with EAFNOSUPPORT on an AF_INET socket.
 	ip := addr.Addr().Unmap()
+	if !ip.IsValid() {
+		return nil, errors.New("invalid address")
+	}
+
+	if isIPv6 {
+		// Dual-stack AF_INET6 sockets require IPv4 destinations as IPv4-mapped IPv6 addresses.
+		return &unix.SockaddrInet6{
+			Addr: ip.As16(),
+			Port: int(addr.Port()),
+		}, nil
+	}
 
 	if ip.Is4() {
 		return &unix.SockaddrInet4{
@@ -74,14 +97,7 @@ func addrPortToSockaddr(addr netip.AddrPort) (unix.Sockaddr, error) {
 		}, nil
 	}
 
-	if ip.Is6() {
-		return &unix.SockaddrInet6{
-			Addr: ip.As16(),
-			Port: int(addr.Port()),
-		}, nil
-	}
-
-	return nil, errors.New("invalid address")
+	return nil, errors.New("cannot use IPv6 address on IPv4 socket")
 }
 
 func sockaddrToAddrPort(addr unix.Sockaddr) (netip.AddrPort, error) {
@@ -89,7 +105,7 @@ func sockaddrToAddrPort(addr unix.Sockaddr) (netip.AddrPort, error) {
 	case *unix.SockaddrInet4:
 		return netip.AddrPortFrom(netip.AddrFrom4(addr.Addr), uint16(addr.Port)), nil
 	case *unix.SockaddrInet6:
-		return netip.AddrPortFrom(netip.AddrFrom16(addr.Addr), uint16(addr.Port)), nil
+		return netip.AddrPortFrom(netip.AddrFrom16(addr.Addr).Unmap(), uint16(addr.Port)), nil
 	default:
 		return netip.AddrPort{}, fmt.Errorf("unsupported sockaddr type: %T", addr)
 	}

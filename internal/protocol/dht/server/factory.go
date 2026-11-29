@@ -43,6 +43,16 @@ func New(p Params) Result {
 	lastResponses := &concurrency.AtomicValue[LastResponses]{}
 	collector := newPrometheusCollector()
 	ls := lazy.New(func() (Server, error) {
+		addr, addrErr := p.Config.ListenAddr()
+		if addrErr != nil {
+			return nil, fmt.Errorf("invalid dht_server.addr %q: %w", p.Config.Addr, addrErr)
+		}
+
+		sock, sockErr := NewSocket(addr.Is6())
+		if sockErr != nil {
+			return nil, fmt.Errorf("could not create socket: %w", sockErr)
+		}
+
 		s := queryLimiter{
 			server: prometheusServerWrapper{
 				prometheusCollector: collector,
@@ -50,10 +60,10 @@ func New(p Params) Result {
 					baseServer: &server{
 						stopped: make(chan struct{}),
 						localAddr: netip.AddrPortFrom(
-							netip.IPv4Unspecified(),
+							addr,
 							p.Config.Port,
 						),
-						socket:           NewSocket(),
+						socket:           sock,
 						queries:          make(map[string]chan dht.RecvMsg),
 						queryTimeout:     p.Config.QueryTimeout,
 						responder:        p.Responder,
@@ -67,6 +77,7 @@ func New(p Params) Result {
 			queryLimiter: concurrency.NewKeyedLimiter(rate.Every(time.Second), 4, 1000, time.Second*20),
 		}
 		if err := s.start(); err != nil {
+			_ = sock.Close()
 			return nil, fmt.Errorf("could not start server: %w", err)
 		}
 

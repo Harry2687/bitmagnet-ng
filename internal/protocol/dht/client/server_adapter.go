@@ -13,6 +13,7 @@ import (
 type serverAdapter struct {
 	nodeID protocol.ID
 	server server.Server
+	want   []dht.Want
 }
 
 func (a serverAdapter) Ping(ctx context.Context, addr netip.AddrPort) (PingResult, error) {
@@ -29,7 +30,11 @@ func (a serverAdapter) FindNode(
 	addr netip.AddrPort,
 	target protocol.ID,
 ) (FindNodeResult, error) {
-	res, err := a.server.Query(ctx, addr, dht.QFindNode, dht.MsgArgs{ID: a.nodeID, Target: target})
+	res, err := a.server.Query(ctx, addr, dht.QFindNode, dht.MsgArgs{
+		ID:     a.nodeID,
+		Target: target,
+		Want:   a.want,
+	})
 	if err != nil {
 		return FindNodeResult{}, err
 	}
@@ -45,7 +50,11 @@ func (a serverAdapter) GetPeers(
 	addr netip.AddrPort,
 	infoHash protocol.ID,
 ) (GetPeersResult, error) {
-	res, err := a.server.Query(ctx, addr, dht.QGetPeers, dht.MsgArgs{ID: a.nodeID, InfoHash: infoHash})
+	res, err := a.server.Query(ctx, addr, dht.QGetPeers, dht.MsgArgs{
+		ID:       a.nodeID,
+		InfoHash: infoHash,
+		Want:     a.want,
+	})
 	if err != nil {
 		return GetPeersResult{}, err
 	}
@@ -62,7 +71,12 @@ func (a serverAdapter) GetPeersScrape(
 	addr netip.AddrPort,
 	infoHash protocol.ID,
 ) (GetPeersScrapeResult, error) {
-	res, err := a.server.Query(ctx, addr, dht.QGetPeers, dht.MsgArgs{ID: a.nodeID, InfoHash: infoHash, Scrape: 1})
+	res, err := a.server.Query(ctx, addr, dht.QGetPeers, dht.MsgArgs{
+		ID:       a.nodeID,
+		InfoHash: infoHash,
+		Scrape:   1,
+		Want:     a.want,
+	})
 	if err != nil {
 		return GetPeersScrapeResult{}, err
 	}
@@ -85,7 +99,11 @@ func (a serverAdapter) SampleInfoHashes(
 	addr netip.AddrPort,
 	target protocol.ID,
 ) (SampleInfoHashesResult, error) {
-	res, err := a.server.Query(ctx, addr, dht.QSampleInfohashes, dht.MsgArgs{ID: a.nodeID, Target: target})
+	res, err := a.server.Query(ctx, addr, dht.QSampleInfohashes, dht.MsgArgs{
+		ID:     a.nodeID,
+		Target: target,
+		Want:   a.want,
+	})
 	if err != nil {
 		return SampleInfoHashesResult{}, err
 	}
@@ -119,13 +137,18 @@ func (a serverAdapter) SampleInfoHashes(
 }
 
 func extractNodes(msg dht.Msg) []NodeInfo {
-	if len(msg.R.Nodes) == 0 {
+	total := len(msg.R.Nodes) + len(msg.R.Nodes6)
+	if total == 0 {
 		return nil
 	}
 
-	nodes := make([]NodeInfo, 0, len(msg.R.Nodes))
+	nodes := make([]NodeInfo, 0, total)
 	for _, n := range msg.R.Nodes {
 		nodes = append(nodes, NodeInfo{ID: n.ID, Addr: n.Addr.ToAddrPort()})
+	}
+
+	for _, n6 := range msg.R.Nodes6 {
+		nodes = append(nodes, NodeInfo{ID: n6.ID, Addr: n6.Addr.ToAddrPort()})
 	}
 
 	return nodes
