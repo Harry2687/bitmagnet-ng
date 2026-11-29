@@ -15,10 +15,11 @@ import (
 
 type Params struct {
 	fx.In
-	Config          Config
-	KTable          ktable.Table
-	DiscoveredNodes concurrency.BatchingChannel[ktable.Node] `name:"dht_discovered_nodes"`
-	Logger          *zap.SugaredLogger
+	Config           Config
+	KTable           ktable.Table
+	DiscoveredNodes  concurrency.BatchingChannel[ktable.Node]           `name:"dht_discovered_nodes"`
+	DiscoveredHashes concurrency.BatchingChannel[ktable.DiscoveredHash] `name:"dht_discovered_hashes" optional:"true"`
+	Logger           *zap.SugaredLogger
 }
 
 type Result struct {
@@ -54,6 +55,11 @@ func New(p Params) Result {
 		),
 	})
 
+	var discoveredHashes chan<- ktable.DiscoveredHash
+	if p.DiscoveredHashes != nil {
+		discoveredHashes = p.DiscoveredHashes.In()
+	}
+
 	return Result{
 		Responder: responderNodeDiscovery{
 			responder: responderLogger{
@@ -62,7 +68,8 @@ func New(p Params) Result {
 					return zapcore.NewSamplerWithOptions(core, time.Minute, 10, 0)
 				})).Named(subsystem),
 			},
-			discoveredNodes: p.DiscoveredNodes.In(),
+			discoveredNodes:  p.DiscoveredNodes.In(),
+			discoveredHashes: discoveredHashes,
 		},
 		QueryDuration:     collector.queryDuration,
 		QuerySuccessTotal: collector.querySuccessTotal,

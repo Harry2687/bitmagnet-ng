@@ -14,6 +14,7 @@ func New() fx.Option {
 		fx.Provide(
 			dhtcrawler.New,
 			dhtcrawler.NewDiscoveredNodes,
+			dhtcrawler.NewDiscoveredHashes,
 			dhtcrawlerhealthcheck.New,
 		),
 	)

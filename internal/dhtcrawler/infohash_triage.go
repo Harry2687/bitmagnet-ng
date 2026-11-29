@@ -3,6 +3,7 @@ package dhtcrawler
 import (
 	"context"
 	"database/sql/driver"
+	"net/netip"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
@@ -86,6 +87,18 @@ func (c *crawler) runInfoHashTriage(ctx context.Context) {
 					t.FilesStatus == model.FilesStatusNoInfo ||
 					(t.FilesStatus != model.FilesStatusSingle && !t.FilesCount.Valid) ||
 					(t.FilesStatus == model.FilesStatusOverThreshold && t.FilesCount.Uint <= c.saveFilesThreshold) {
+					if r.directPeer.IsValid() && r.directPeer.Port() > 0 {
+						select {
+						case <-ctx.Done():
+							return
+						case c.requestMetaInfo.In() <- infoHashWithPeers{
+							nodeHasPeersForHash: r,
+							peers:               []netip.AddrPort{r.directPeer},
+						}:
+							continue
+						}
+					}
+
 					select {
 					case <-ctx.Done():
 						return

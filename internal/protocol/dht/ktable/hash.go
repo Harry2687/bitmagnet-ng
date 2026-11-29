@@ -28,6 +28,11 @@ type HashPeer struct {
 	Addr netip.AddrPort
 }
 
+type DiscoveredHash struct {
+	InfoHash ID
+	Peer     netip.AddrPort
+}
+
 type HashOption interface {
 	apply(*hash)
 }

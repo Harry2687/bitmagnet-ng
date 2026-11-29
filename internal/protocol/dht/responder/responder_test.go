@@ -477,3 +477,51 @@ func TestResponder_unknown_method(t *testing.T) {
 	_, err := mocks.responder.Respond(context.Background(), msg)
 	assert.Equal(t, err, ErrMethodUnknown)
 }
+
+func TestResponderNodeDiscovery_HarvestsAnnouncePeer(t *testing.T) {
+	t.Parallel()
+
+	mocks := newTestResponderMocks(t)
+	infoHash := protocol.RandomNodeID()
+	peerAddr := netip.MustParseAddrPort("192.0.2.42:51413")
+	expectedToken := mocks.responder.announceToken(infoHash, mocks.sender.ID, peerAddr.Addr())
+	port := 6889
+	msg := dht.RecvMsg{
+		From: peerAddr,
+		Msg: dht.Msg{
+			Q: dht.QAnnouncePeer,
+			A: &dht.MsgArgs{
+				ID:       mocks.sender.ID,
+				InfoHash: infoHash,
+				Token:    expectedToken,
+				Port:     &port,
+			},
+		},
+	}
+
+	mocks.table.On("BatchCommand", ktable.PutHash{
+		ID: infoHash,
+		Peers: []ktable.HashPeer{{
+			Addr: netip.AddrPortFrom(peerAddr.Addr(), uint16(port)),
+		}},
+	}).Return(nil)
+
+	discoveredNodes := make(chan ktable.Node, 1)
+	discoveredHashes := make(chan ktable.DiscoveredHash, 1)
+	wrapped := responderNodeDiscovery{
+		responder:        mocks.responder,
+		discoveredNodes:  discoveredNodes,
+		discoveredHashes: discoveredHashes,
+	}
+
+	_, err := wrapped.Respond(t.Context(), msg)
+	require.NoError(t, err)
+
+	select {
+	case h := <-discoveredHashes:
+		assert.Equal(t, infoHash, h.InfoHash)
+		assert.Equal(t, netip.AddrPortFrom(peerAddr.Addr(), uint16(port)), h.Peer)
+	case <-time.After(time.Second):
+		t.Fatal("expected announced infohash to be harvested")
+	}
+}

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
 )
 
@@ -20,28 +19,34 @@ func (c *crawler) runPing(ctx context.Context) {
 
 		res, err := c.client.Ping(ctx, n.Addr())
 
-		var nodeID protocol.ID
+		nodeID := n.ID()
 
 		if err == nil {
-			nodeID = res.ID
-			if !n.ID().IsZero() && n.ID() != nodeID {
-				nodeID = n.ID()
+			if !nodeID.IsZero() && nodeID != res.ID {
 				err = errors.New("node responded with a mismatching ID")
+			} else {
+				nodeID = res.ID
 			}
 		}
 
 		if err != nil {
-			c.kTable.BatchCommand(ktable.DropNode{
-				ID:     nodeID,
-				Reason: fmt.Errorf("failed to respond to ping: %w", err),
-			})
+			if !nodeID.IsZero() {
+				c.kTable.BatchCommand(ktable.DropNode{
+					ID:     nodeID,
+					Reason: fmt.Errorf("failed to respond to ping: %w", err),
+				})
+			} else if n.Addr().IsValid() {
+				c.kTable.BatchCommand(ktable.DropAddr{
+					Addr:   n.Addr().Addr(),
+					Reason: fmt.Errorf("failed to respond to ping: %w", err),
+				})
+			}
 		} else {
 			c.kTable.BatchCommand(ktable.PutNode{
 				ID:      nodeID,
 				Addr:    n.Addr(),
 				Options: []ktable.NodeOption{ktable.NodeResponded()},
-			},
-			)
+			})
 		}
 	})
 }
