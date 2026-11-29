@@ -5,6 +5,7 @@ import (
 
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/server"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
@@ -13,9 +14,10 @@ import (
 
 type Params struct {
 	fx.In
-	NodeID protocol.ID `name:"dht_node_id"`
-	Server lazy.Lazy[server.Server]
-	Logger *zap.SugaredLogger
+	NodeID       protocol.ID `name:"dht_node_id"`
+	Server       lazy.Lazy[server.Server]
+	ServerConfig server.Config
+	Logger       *zap.SugaredLogger
 }
 
 type Result struct {
@@ -30,10 +32,17 @@ func New(p Params) Result {
 			if err != nil {
 				return nil, err
 			}
+
+			var want []dht.Want
+			if listenAddr, addrErr := p.ServerConfig.ListenAddr(); addrErr == nil && listenAddr.Is6() {
+				want = []dht.Want{dht.WantNodes, dht.WantNodes6}
+			}
+
 			return clientLogger{
 				client: serverAdapter{
 					nodeID: p.NodeID,
 					server: s,
+					want:   want,
 				},
 				// we make way to many queries to usefully log everything, but having a sample is
 				// helpful:

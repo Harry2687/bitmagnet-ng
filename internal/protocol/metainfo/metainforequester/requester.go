@@ -127,7 +127,14 @@ func (r requester) Request(ctx context.Context, infoHash protocol.ID, addr netip
 }
 
 func (r requester) connect(ctx context.Context, addr netip.AddrPort) (conn *net.TCPConn, err error) {
-	c, dialErr := r.dialer.DialContext(ctx, "tcp4", addr.String())
+	unmapped := netip.AddrPortFrom(addr.Addr().Unmap(), addr.Port())
+
+	network := "tcp4"
+	if unmapped.Addr().Is6() {
+		network = "tcp6"
+	}
+
+	c, dialErr := r.dialer.DialContext(ctx, network, unmapped.String())
 	if dialErr != nil {
 		err = dialErr
 		return

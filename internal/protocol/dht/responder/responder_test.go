@@ -156,6 +156,77 @@ func TestResponder_find_node(t *testing.T) {
 	assert.NoError(t, err)
 }
 
+func TestResponder_find_node_ipv6(t *testing.T) {
+	t.Parallel()
+
+	mocks := newTestResponderMocks(t)
+	target := protocol.RandomNodeID()
+	msg := dht.RecvMsg{
+		From: mocks.sender.Addr.ToAddrPort(),
+		Msg: dht.Msg{
+			Q: "find_node",
+			A: &dht.MsgArgs{
+				ID:     mocks.sender.ID,
+				Target: target,
+			},
+		},
+	}
+	nodes := dht.CompactIPv4NodeInfo{
+		dht.RandomNodeInfo(4),
+		dht.RandomNodeInfo(4),
+	}
+	nodes6 := dht.CompactIPv6NodeInfo{
+		dht.RandomNodeInfo(16),
+		dht.RandomNodeInfo(16),
+	}
+	peers := []ktable.Node{
+		mockedPeer{nodes[0]},
+		mockedPeer{nodes[1]},
+		mockedPeer{nodes6[0]},
+		mockedPeer{nodes6[1]},
+	}
+	mocks.table.On("GetClosestNodes", target).Return(peers)
+	ret, err := mocks.responder.Respond(t.Context(), msg)
+	assert.Equal(t, dht.Return{
+		ID:     mocks.nodeID,
+		Nodes:  nodes,
+		Nodes6: nodes6,
+	}, ret)
+	assert.NoError(t, err)
+}
+
+func TestResponder_find_node_want_filter(t *testing.T) {
+	t.Parallel()
+
+	mocks := newTestResponderMocks(t)
+	target := protocol.RandomNodeID()
+	nodes := dht.CompactIPv4NodeInfo{dht.RandomNodeInfo(4)}
+	nodes6 := dht.CompactIPv6NodeInfo{dht.RandomNodeInfo(16)}
+	peers := []ktable.Node{
+		mockedPeer{nodes[0]},
+		mockedPeer{nodes6[0]},
+	}
+	mocks.table.On("GetClosestNodes", target).Return(peers)
+
+	msgV6Only := dht.RecvMsg{
+		From: mocks.sender.Addr.ToAddrPort(),
+		Msg: dht.Msg{
+			Q: "find_node",
+			A: &dht.MsgArgs{
+				ID:     mocks.sender.ID,
+				Target: target,
+				Want:   []dht.Want{dht.WantNodes6},
+			},
+		},
+	}
+	ret, err := mocks.responder.Respond(t.Context(), msgV6Only)
+	assert.NoError(t, err)
+	assert.Equal(t, dht.Return{
+		ID:     mocks.nodeID,
+		Nodes6: nodes6,
+	}, ret)
+}
+
 func TestResponder_find_node__missing_target(t *testing.T) {
 	t.Parallel()
 

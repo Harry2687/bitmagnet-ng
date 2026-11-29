@@ -11,6 +11,6 @@ type Socket interface {
 	Receive([]byte) (int, netip.AddrPort, error)
 }
 
-func NewSocket() Socket {
-	return newSocket()
+func NewSocket(isIPv6 bool) (Socket, error) {
+	return newSocket(isIPv6)
 }
