@@ -53,6 +53,8 @@ func New(p Params) Result {
 			return nil, fmt.Errorf("could not create socket: %w", sockErr)
 		}
 
+		rl := p.Config.normalizedRateLimit()
+
 		s := queryLimiter{
 			server: prometheusServerWrapper{
 				prometheusCollector: collector,
@@ -74,7 +76,12 @@ func New(p Params) Result {
 					lastResponses: lastResponses,
 				},
 			},
-			queryLimiter: concurrency.NewKeyedLimiter(rate.Every(time.Second), 4, 1000, time.Second*20),
+			queryLimiter: concurrency.NewKeyedLimiter(
+				rate.Every(rl.WindowSize),
+				rl.Burst,
+				rl.Size,
+				rl.TTL,
+			),
 		}
 		if err := s.start(); err != nil {
 			_ = sock.Close()

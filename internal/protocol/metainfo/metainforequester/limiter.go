@@ -11,11 +11,23 @@ import (
 type requestLimiter struct {
 	requester Requester
 	limiter   concurrency.KeyedLimiter
+	sem       chan struct{}
 }
 
 func (r requestLimiter) Request(ctx context.Context, infoHash protocol.ID, node netip.AddrPort) (Response, error) {
 	if limitErr := r.limiter.Wait(ctx, node.Addr().String()); limitErr != nil {
 		return Response{}, limitErr
+	}
+
+	if r.sem != nil {
+		select {
+		case r.sem <- struct{}{}:
+			defer func() {
+				<-r.sem
+			}()
+		case <-ctx.Done():
+			return Response{}, ctx.Err()
+		}
 	}
 
 	return r.requester.Request(ctx, infoHash, node)

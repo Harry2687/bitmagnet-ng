@@ -35,7 +35,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Unmap IPv4-in-IPv6 addresses to prevent `EAFNOSUPPORT` errors (upstream #437 / PR #510)
 - [x] Add dual-stack IPv6 DHT support (upstream #53 / PR #405)
 - [x] Fix router DNS flooding caused by IP reverse/host lookups (upstream #305)
-- [ ] Add configurable DHT server rate limits and cap concurrent outgoing metadata connections (upstream #348 / PR #514)
+- [x] Add configurable DHT server rate limits and cap concurrent outgoing metadata connections (upstream #348 / PR #514)
 - [ ] Harden DHT crawler: dead-node pruning, seen-node filtering, incoming `announce_peer` infohash harvesting, concurrent multi-peer metadata fetch, and BEP 9 decoding safety (drawing from `Charg/bitmagnet` and `ghobs91/lodestone`)
 
 ### Database & Queue Stability / Compaction
