@@ -28,7 +28,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Add Polish (`pl`) Web UI translation (upstream PR #529)
 - [x] Increase Postgres Docker stop grace period to `1m30s` (upstream PR #523)
 - [x] Update default DHT bootstrap nodes (upstream PR #454)
-- [ ] Upgrade deprecated GitHub Actions (`actions/checkout`, `actions/setup-go`, `golangci-lint-action`, `codeql-action`) to Node 24-compatible versions and update `ubuntu-22.04` runners when ready
+- [x] Upgrade deprecated GitHub Actions (`actions/checkout`, `actions/setup-go`, `golangci-lint-action`, `codeql-action`) to Node 24-compatible versions and update `ubuntu-22.04` runners when ready
 
 ### Networking & DHT Hardening
 
