@@ -97,10 +97,7 @@ func (tc *TorrentContent) UpdateTsv() {
 
 	tsv.AddText(tc.InfoHash.String(), fts.TsvectorWeightA)
 	tsv.AddText(tc.Torrent.Name, fts.TsvectorWeightA)
+	tsv.AddTexts(tc.Torrent.fileSearchStrings(), fts.TsvectorWeightD)
 
-	for _, str := range tc.Torrent.fileSearchStrings() {
-		tsv.AddText(str, fts.TsvectorWeightD)
-	}
-
-	tc.Tsv = tsv
+	tc.Tsv = tsv.Truncate(fts.MaxTsvectorBytes)
 }

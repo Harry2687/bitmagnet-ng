@@ -22,7 +22,7 @@ func New(p Params) Result {
 	checkers := p.Checkers
 	checkers = append(
 		checkers,
-		nameLengthChecker{min: 8},
+		nameLengthChecker{min: 8, max: maxIndexedStringBytes},
 		sizeChecker{min: 1024},
 		utf8Checker{},
 	)
