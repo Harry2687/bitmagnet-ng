@@ -70,7 +70,9 @@ func hydrateHasOne[Root any, Sub any, SubID comparable](
 		if sub, ok := subsMap[subID]; ok {
 			h.Hydrate(&roots[i], sub)
 		} else if h.MustSucceed() {
-			return errors.New("failed to hydrateHasOne")
+			// A required related record may have been deleted concurrently between
+			// the root query and hydration; omit the stale row instead of failing the search.
+			cbCtx.DropIndex(i)
 		}
 	}
 

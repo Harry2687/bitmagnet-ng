@@ -174,3 +174,15 @@ func TestConfigListenAddr(t *testing.T) {
 		})
 	}
 }
+
+func TestIgnoreReadFromError(t *testing.T) {
+	t.Parallel()
+
+	assert.True(t, ignoreReadFromError(unix.EINTR))
+	assert.True(t, ignoreReadFromError(unix.EAGAIN))
+	assert.True(t, ignoreReadFromError(unix.ECONNREFUSED))
+	assert.True(t, ignoreReadFromError(unix.EHOSTUNREACH))
+	assert.True(t, ignoreReadFromError(unix.ENETUNREACH))
+	assert.True(t, ignoreReadFromError(unix.ENOBUFS))
+	assert.False(t, ignoreReadFromError(unix.EBADF))
+}

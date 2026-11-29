@@ -86,9 +86,9 @@ func Exec(ctx context.Context, handler Handler, job model.QueueJob) (err error) 
 	defer cancel()
 
 	errCh := make(chan error, 1)
-	done := make(chan bool)
+	done := make(chan struct{}, 1)
 
-	go func(ctx context.Context) {
+	go func(runCtx context.Context) {
 		defer func() {
 			if x := recover(); x != nil {
 				log.Printf("recovering from a panic in the job handler:\n%s", string(debug.Stack()))
@@ -108,11 +108,11 @@ func Exec(ctx context.Context, handler Handler, job model.QueueJob) (err error) 
 				}
 			}
 
-			done <- true
+			done <- struct{}{}
 		}()
 
-		errCh <- handler.Handle(ctx, job)
-	}(ctx)
+		errCh <- handler.Handle(runCtx, job)
+	}(timeoutCtx)
 
 	select {
 	case <-done:

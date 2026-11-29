@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
+	"syscall"
 
 	"golang.org/x/sys/unix"
 )
@@ -64,6 +65,10 @@ func (s *socket) Send(remoteAddr netip.AddrPort, data []byte) error {
 func (s *socket) Receive(data []byte) (int, netip.AddrPort, error) {
 	n, sAddr, recvErr := unix.Recvfrom(s.fd, data, 0)
 	if recvErr != nil {
+		if ignoreReadFromError(recvErr) {
+			return 0, netip.AddrPort{}, nil
+		}
+
 		return n, netip.AddrPort{}, recvErr
 	}
 
@@ -73,6 +78,24 @@ func (s *socket) Receive(data []byte) (int, netip.AddrPort, error) {
 	}
 
 	return n, addr, nil
+}
+
+func ignoreReadFromError(err error) bool {
+	var errno syscall.Errno
+	if errors.As(err, &errno) {
+		switch errno {
+		case
+			unix.EINTR,
+			unix.EAGAIN,
+			unix.ECONNREFUSED,
+			unix.EHOSTUNREACH,
+			unix.ENETUNREACH,
+			unix.ENOBUFS:
+			return true
+		}
+	}
+
+	return false
 }
 
 func addrPortToSockaddr(addr netip.AddrPort, isIPv6 bool) (unix.Sockaddr, error) {

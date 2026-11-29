@@ -40,7 +40,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ### Database & Queue Stability / Compaction
 
-- [ ] Fix recurring crashes and queue deadlocks (`context deadline exceeded` #359, `failed to hydrateHasOne` #462, stale-job reclamation, running jobs outside long DB transactions)
+- [x] Fix recurring crashes and queue deadlocks (`context deadline exceeded` #359, `failed to hydrateHasOne` #462, stale-job reclamation, running jobs outside long DB transactions)
 - [ ] Guard against oversized strings / `tsvector` processing failures (upstream #410)
 - [ ] Refactor `torrent_files` primary key to `(info_hash, index)` for ~30% storage reduction (upstream PR #535)
 - [ ] Fix `queue_jobs` fetch performance and drop unused indexes (upstream #496 / PR #533)
