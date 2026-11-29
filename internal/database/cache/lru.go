@@ -2,6 +2,7 @@ package cache
 
 import (
 	"context"
+	"reflect"
 
 	"github.com/hashicorp/golang-lru/v2/expirable"
 	caches "github.com/mgdigital/gorm-cache/v2"
@@ -60,7 +61,12 @@ type inMemoryCacher struct {
 
 func (c *inMemoryCacher) Get(ctx context.Context, key string) *caches.Query {
 	m := cacheModeFromContext(ctx)
-	if m == ModeNoCache || m == ModeWarm {
+	if m == ModeNoCache {
+		c.lru.Remove(key)
+		return nil
+	}
+
+	if m == ModeWarm {
 		return nil
 	}
 
@@ -71,13 +77,13 @@ func (c *inMemoryCacher) Get(ctx context.Context, key string) *caches.Query {
 
 	c.logger.Debugw("cache hit", "key", key)
 
-	return val
+	return cloneQuery(val)
 }
 
 func (c *inMemoryCacher) Store(ctx context.Context, key string, val *caches.Query) error {
 	m := cacheModeFromContext(ctx)
 	if m == ModeCached || m == ModeWarm {
-		c.lru.Add(key, val)
+		c.lru.Add(key, cloneQuery(val))
 	}
 
 	return nil
@@ -92,4 +98,93 @@ func cacheModeFromContext(ctx context.Context) Mode {
 	}
 
 	return m
+}
+
+func cloneQuery(q *caches.Query) *caches.Query {
+	if q == nil {
+		return nil
+	}
+
+	cloned := &caches.Query{
+		RowsAffected: q.RowsAffected,
+	}
+
+	if q.Dest != nil {
+		cloned.Dest = cloneValue(reflect.ValueOf(q.Dest)).Interface()
+	}
+
+	return cloned
+}
+
+func cloneValue(v reflect.Value) reflect.Value {
+	if !v.IsValid() {
+		return v
+	}
+
+	switch v.Kind() {
+	case reflect.Ptr:
+		if v.IsNil() {
+			return reflect.Zero(v.Type())
+		}
+
+		dst := reflect.New(v.Type().Elem())
+		dst.Elem().Set(cloneValue(v.Elem()))
+
+		return dst
+	case reflect.Slice:
+		if v.IsNil() {
+			return reflect.Zero(v.Type())
+		}
+
+		dst := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+
+		for i := range v.Len() {
+			dst.Index(i).Set(cloneValue(v.Index(i)))
+		}
+
+		return dst
+	case reflect.Map:
+		if v.IsNil() {
+			return reflect.Zero(v.Type())
+		}
+
+		dst := reflect.MakeMapWithSize(v.Type(), v.Len())
+		iter := v.MapRange()
+
+		for iter.Next() {
+			dst.SetMapIndex(cloneValue(iter.Key()), cloneValue(iter.Value()))
+		}
+
+		return dst
+	case reflect.Struct:
+		// Copy the full struct first so unexported fields (e.g. time.Time, netip.Addr) are preserved,
+		// then recursively clone exported fields that may contain mutable reference types.
+		dst := reflect.New(v.Type()).Elem()
+		dst.Set(v)
+
+		for i := range v.NumField() {
+			f := dst.Field(i)
+			if f.CanSet() {
+				f.Set(cloneValue(v.Field(i)))
+			}
+		}
+
+		return dst
+	case reflect.Array:
+		dst := reflect.New(v.Type()).Elem()
+
+		for i := range v.Len() {
+			dst.Index(i).Set(cloneValue(v.Index(i)))
+		}
+
+		return dst
+	case reflect.Interface:
+		if v.IsNil() {
+			return reflect.Zero(v.Type())
+		}
+
+		return cloneValue(v.Elem())
+	default:
+		return v
+	}
 }

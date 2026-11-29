@@ -154,8 +154,25 @@ type serverHandler struct {
 	logger       *zap.SugaredLogger
 }
 
+const (
+	minLeaseDuration = 2 * time.Minute
+	leaseGracePeriod = 30 * time.Second
+)
+
+func (h *serverHandler) leaseDuration() time.Duration {
+	d := h.JobTimeout + leaseGracePeriod
+	if d < minLeaseDuration {
+		return minLeaseDuration
+	}
+
+	return d
+}
+
 func (h *serverHandler) start(ctx context.Context) {
 	checkTicker := time.NewTicker(1)
+	defer checkTicker.Stop()
+
+	wakeup := make(chan struct{}, 1)
 
 	for {
 		select {
@@ -170,6 +187,8 @@ func (h *serverHandler) start(ctx context.Context) {
 				defer h.sem.Release(1)
 				_, _, _ = h.handleJob(ctx, h.query.QueueJob.ID.Eq(notification.Payload))
 			}()
+		case <-wakeup:
+			checkTicker.Reset(1)
 		case <-checkTicker.C:
 			if semErr := h.sem.Acquire(ctx, 1); semErr != nil {
 				return
@@ -180,21 +199,25 @@ func (h *serverHandler) start(ctx context.Context) {
 			go func() {
 				defer h.sem.Release(1)
 				jobID, _, err := h.handleJob(ctx)
-				// if a job was found, we should check straight away for another job,
-				// otherwise we wait for the check interval
+				// if a job was found, signal the main loop to check straight away for another job,
+				// otherwise wait for the check interval
 				if err == nil && jobID != "" {
-					checkTicker.Reset(1)
+					select {
+					case wakeup <- struct{}{}:
+					default:
+					}
 				}
 			}()
 		}
 	}
 }
 
-func (h *serverHandler) handleJob(
-	ctx context.Context,
-	conds ...gen.Condition,
-) (jobID string, processed bool, err error) {
-	err = h.query.Transaction(func(tx *dao.Query) error {
+func (h *serverHandler) claimJob(ctx context.Context, conds ...gen.Condition) (*model.QueueJob, error) {
+	var claimed *model.QueueJob
+
+	err := h.query.Transaction(func(tx *dao.Query) error {
+		now := time.Now()
+
 		job, findErr := tx.QueueJob.WithContext(ctx).Where(
 			append(
 				conds,
@@ -203,12 +226,13 @@ func (h *serverHandler) handleJob(
 					string(model.QueueJobStatusPending),
 					string(model.QueueJobStatusRetry),
 				),
-				h.query.QueueJob.RunAfter.Lte(time.Now()),
+				h.query.QueueJob.RunAfter.Lte(now),
 			)...,
 		).Order(
 			h.query.QueueJob.Status.Eq(string(model.QueueJobStatusRetry)),
 			h.query.QueueJob.Priority,
 			h.query.QueueJob.RunAfter,
+			h.query.QueueJob.ID,
 		).Clauses(clause.Locking{
 			Strength: "UPDATE",
 			Options:  "SKIP LOCKED",
@@ -221,44 +245,88 @@ func (h *serverHandler) handleJob(
 			return findErr
 		}
 
-		jobID = job.ID
+		// Lease the job by pushing run_after ahead of the job timeout so no other worker claims it,
+		// while ensuring crashed workers' jobs are automatically reclaimed once the lease expires.
+		leaseUntil := now.Add(h.leaseDuration())
+		job.RunAfter = leaseUntil
 
-		var jobErr error
-		if job.Deadline.Valid && job.Deadline.Time.Before(time.Now()) {
-			jobErr = ErrJobExceededDeadline
-
-			h.logger.Debugw("job deadline is in the past, skipping", "job_id", job.ID)
-		} else {
-			// check if the job is being retried and increment retry count accordingly
-			if job.Status != model.QueueJobStatusPending {
-				job.Retries++
-			}
-			// execute the queue handler of this job
-			jobErr = handler.Exec(ctx, h.Handler, *job)
+		if _, updateErr := tx.QueueJob.WithContext(ctx).
+			Where(tx.QueueJob.ID.Eq(job.ID)).
+			UpdateSimple(tx.QueueJob.RunAfter.Value(leaseUntil)); updateErr != nil {
+			return updateErr
 		}
 
-		job.RanAt = sql.NullTime{Time: time.Now(), Valid: true}
+		claimed = job
 
-		if jobErr != nil {
-			h.logger.Errorw("job failed", "error", jobErr)
-
-			if job.Retries < job.MaxRetries {
-				job.Status = model.QueueJobStatusRetry
-				job.RunAfter = queue.CalculateBackoff(job.Retries)
-			} else {
-				job.Status = model.QueueJobStatusFailed
-			}
-
-			job.Error = model.NewNullString(jobErr.Error())
-		} else {
-			job.Status = model.QueueJobStatusProcessed
-			processed = true
-		}
-
-		_, updateErr := tx.QueueJob.WithContext(ctx).Updates(job)
-
-		return updateErr
+		return nil
 	})
+
+	return claimed, err
+}
+
+func (h *serverHandler) handleJob(
+	ctx context.Context,
+	conds ...gen.Condition,
+) (jobID string, processed bool, err error) {
+	job, claimErr := h.claimJob(ctx, conds...)
+	if claimErr != nil {
+		h.logger.Error("error claiming job", "error", claimErr)
+		return "", false, claimErr
+	}
+
+	if job == nil {
+		return "", false, nil
+	}
+
+	jobID = job.ID
+
+	var jobErr error
+	if job.Deadline.Valid && job.Deadline.Time.Before(time.Now()) {
+		jobErr = ErrJobExceededDeadline
+
+		h.logger.Debugw("job deadline is in the past, skipping", "job_id", job.ID)
+	} else {
+		// check if the job is being retried and increment retry count accordingly
+		if job.Status != model.QueueJobStatusPending {
+			job.Retries++
+		}
+		// execute the queue handler outside of any database transaction
+		jobErr = handler.Exec(ctx, h.Handler, *job)
+	}
+
+	job.RanAt = sql.NullTime{Time: time.Now(), Valid: true}
+
+	if jobErr != nil {
+		h.logger.Errorw("job failed", "error", jobErr)
+
+		if job.Retries < job.MaxRetries {
+			job.Status = model.QueueJobStatusRetry
+			job.RunAfter = queue.CalculateBackoff(job.Retries)
+		} else {
+			job.Status = model.QueueJobStatusFailed
+		}
+
+		job.Error = model.NewNullString(jobErr.Error())
+	} else {
+		job.Status = model.QueueJobStatusProcessed
+		processed = true
+	}
+
+	// Persist final status using a fresh background-derived context if the parent context was canceled
+	// during shutdown, so completed work is recorded cleanly.
+	updateCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+
+	_, err = h.query.QueueJob.WithContext(updateCtx).
+		Where(h.query.QueueJob.ID.Eq(job.ID)).
+		Select(
+			h.query.QueueJob.Status,
+			h.query.QueueJob.Retries,
+			h.query.QueueJob.RunAfter,
+			h.query.QueueJob.RanAt,
+			h.query.QueueJob.Error,
+		).
+		Updates(job)
 	if err != nil {
 		h.logger.Error("error handling job", "error", err)
 	} else if processed {

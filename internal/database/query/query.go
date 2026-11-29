@@ -160,9 +160,12 @@ func (gq *genericQuery[_]) doCount() {
 // The CTE strategy uses a stopping point, and will only return items where there are fewer than the stopping point.
 func (gq *genericQuery[T]) doItems() {
 	if !gq.builder.hasZeroLimit() || gq.builder.needsNextPage() {
-		var finalItems []T
+		var (
+			finalItems []T
+			finished   bool
+		)
 
-		doneChan := make(chan error)
+		doneChan := make(chan error, 2)
 
 		raceCtx, raceCancel := context.WithCancel(gq.ctx)
 		defer raceCancel()
@@ -172,14 +175,17 @@ func (gq *genericQuery[T]) doItems() {
 			mtx.Lock()
 			defer mtx.Unlock()
 
-			if finalItems != nil || raceCtx.Err() != nil {
+			if finished || raceCtx.Err() != nil {
 				return
 			}
+
+			finished = true
 
 			if err == nil {
 				// copy items slice to avoid modifying cached results
 				finalItems = append([]T{}, items...)
 			}
+
 			doneChan <- err
 		}
 		// start the default strategy
@@ -269,9 +275,22 @@ func (gq *genericQuery[T]) doItems() {
 		}
 
 		if len(finalItems) > 0 {
-			if cbErr := gq.builder.applyCallbacks(gq.ctx, finalItems); cbErr != nil {
+			dropped, cbErr := gq.builder.applyCallbacks(gq.ctx, finalItems)
+			if cbErr != nil {
 				gq.addError(cbErr)
 				return
+			}
+
+			if len(dropped) > 0 {
+				filtered := make([]T, 0, len(finalItems)-len(dropped))
+
+				for i, item := range finalItems {
+					if _, skip := dropped[i]; !skip {
+						filtered = append(filtered, item)
+					}
+				}
+
+				finalItems = filtered
 			}
 		}
 
@@ -347,11 +366,19 @@ type CallbackContext interface {
 	DBContext
 	Lock()
 	Unlock()
+	// DropIndex marks a result index for removal after all callbacks complete
+	// (caller must hold Lock()).
+	DropIndex(i int)
 }
 
 type callbackContext struct {
 	dbContext
 	*sync.Mutex
+	dropped map[int]bool
+}
+
+func (c callbackContext) DropIndex(i int) {
+	c.dropped[i] = true
 }
 
 type Callback func(ctx context.Context, cbCtx CallbackContext, results any) error
@@ -387,7 +414,7 @@ type OptionBuilder interface {
 	WithAggregationBudget(float64) OptionBuilder
 	AggregationBudget() float64
 	withTotalCount() bool
-	applyCallbacks(context.Context, any) error
+	applyCallbacks(context.Context, any) (map[int]bool, error)
 	hasZeroLimit() bool
 	needsNextPage() bool
 	hasNextPage(nItems int) bool
@@ -782,10 +809,11 @@ func (b optionBuilder) applyPost(db *gorm.DB) error {
 	return nil
 }
 
-func (b optionBuilder) applyCallbacks(ctx context.Context, results any) error {
+func (b optionBuilder) applyCallbacks(ctx context.Context, results any) (map[int]bool, error) {
 	cbCtx := callbackContext{
 		dbContext: b.dbContext,
 		Mutex:     &sync.Mutex{},
+		dropped:   make(map[int]bool),
 	}
 
 	var errs []error
@@ -806,7 +834,7 @@ func (b optionBuilder) applyCallbacks(ctx context.Context, results any) error {
 
 	wg.Wait()
 
-	return errors.Join(errs...)
+	return cbCtx.dropped, errors.Join(errs...)
 }
 
 func (b optionBuilder) shouldTryCteStrategy() bool {
