@@ -25,7 +25,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Redact `api_key` in TMDB request failure logs (upstream PR #530)
 - [x] Exclude common padding files from `torrent_files` (upstream #166 / PR #458)
 - [x] Add AV1 video codec support (upstream PR #515)
-- [ ] Add Polish (`pl`) Web UI translation (upstream PR #529)
+- [x] Add Polish (`pl`) Web UI translation (upstream PR #529)
 - [ ] Increase Postgres Docker stop grace period to `1m30s` (upstream PR #523)
 - [ ] Update default DHT bootstrap nodes (upstream PR #454)
 - [ ] Upgrade deprecated GitHub Actions (`actions/checkout`, `actions/setup-go`, `golangci-lint-action`, `codeql-action`) to Node 24-compatible versions and update `ubuntu-22.04` runners when ready

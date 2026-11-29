@@ -10,6 +10,7 @@ module.exports = {
     "hi",
     "ja",
     "nl",
+    "pl",
     "pt",
     "ru",
     "tr",
