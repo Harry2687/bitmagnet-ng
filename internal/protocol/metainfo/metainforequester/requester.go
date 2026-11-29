@@ -127,6 +127,10 @@ func (r requester) Request(ctx context.Context, infoHash protocol.ID, addr netip
 }
 
 func (r requester) connect(ctx context.Context, addr netip.AddrPort) (conn *net.TCPConn, err error) {
+	if !addr.IsValid() || addr.Port() == 0 {
+		return nil, errors.New("invalid peer address")
+	}
+
 	unmapped := netip.AddrPortFrom(addr.Addr().Unmap(), addr.Port())
 
 	network := "tcp4"

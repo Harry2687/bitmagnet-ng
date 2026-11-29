@@ -1,9 +1,11 @@
 package client
 
 import (
+	"net"
 	"net/netip"
 	"testing"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
 	"github.com/stretchr/testify/assert"
 )
@@ -11,8 +13,12 @@ import (
 func TestExtractNodes(t *testing.T) {
 	t.Parallel()
 
-	n4 := dht.RandomNodeInfo(4)
-	n6 := dht.RandomNodeInfo(16)
+	id4 := protocol.RandomNodeID()
+	id6 := protocol.RandomNodeID()
+	addr4 := netip.MustParseAddrPort("192.0.2.1:6881")
+	addr6 := netip.MustParseAddrPort("[2001:db8::1]:6881")
+	n4 := dht.NodeInfo{ID: id4, Addr: dht.NewNodeAddrFromAddrPort(addr4)}
+	n6 := dht.NodeInfo{ID: id6, Addr: dht.NewNodeAddrFromAddrPort(addr6)}
 
 	t.Run("empty returns nil", func(t *testing.T) {
 		t.Parallel()
@@ -30,28 +36,41 @@ func TestExtractNodes(t *testing.T) {
 			},
 		})
 		assert.Equal(t, []NodeInfo{
-			{ID: n4.ID, Addr: n4.Addr.ToAddrPort()},
-			{ID: n6.ID, Addr: n6.Addr.ToAddrPort()},
+			{ID: id4, Addr: addr4},
+			{ID: id6, Addr: addr6},
 		}, got)
 		assert.True(t, got[0].Addr.Addr().Is4())
 		assert.True(t, got[1].Addr.Addr().Is6())
 	})
 
-	t.Run("extracts IPv6-only nodes", func(t *testing.T) {
+	t.Run("skips invalid and zero-port entries", func(t *testing.T) {
 		t.Parallel()
 
-		addr := netip.MustParseAddrPort("[2001:db8::1]:6881")
-		node6 := dht.NodeInfo{
-			ID:   n6.ID,
-			Addr: dht.NewNodeAddrFromAddrPort(addr),
-		}
 		got := extractNodes(dht.Msg{
 			R: &dht.Return{
-				Nodes6: dht.CompactIPv6NodeInfo{node6},
+				Nodes: dht.CompactIPv4NodeInfo{
+					{ID: id4, Addr: dht.NodeAddr{IP: nil, Port: 6881}},
+					{ID: id4, Addr: dht.NodeAddr{IP: net.IPv4(1, 2, 3, 4).To4(), Port: 0}},
+					n4,
+				},
 			},
 		})
-		assert.Equal(t, []NodeInfo{
-			{ID: n6.ID, Addr: addr},
-		}, got)
+		assert.Equal(t, []NodeInfo{{ID: id4, Addr: addr4}}, got)
 	})
+}
+
+func TestExtractValues(t *testing.T) {
+	t.Parallel()
+
+	valid := netip.MustParseAddrPort("192.0.2.10:51413")
+	got := extractValues(dht.Msg{
+		R: &dht.Return{
+			Values: []dht.NodeAddr{
+				{IP: nil, Port: 6881},
+				{IP: net.IPv4(192, 0, 2, 10).To4(), Port: 0},
+				dht.NewNodeAddrFromAddrPort(valid),
+			},
+		},
+	})
+	assert.Equal(t, []netip.AddrPort{valid}, got)
 }
