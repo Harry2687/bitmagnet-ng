@@ -12,6 +12,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
 	ktable_mocks "github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable/mocks"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type testResponderMocks struct {
@@ -187,12 +188,12 @@ func TestResponder_find_node_ipv6(t *testing.T) {
 	}
 	mocks.table.On("GetClosestNodes", target).Return(peers)
 	ret, err := mocks.responder.Respond(t.Context(), msg)
+	require.NoError(t, err)
 	assert.Equal(t, dht.Return{
 		ID:     mocks.nodeID,
 		Nodes:  nodes,
 		Nodes6: nodes6,
 	}, ret)
-	assert.NoError(t, err)
 }
 
 func TestResponder_find_node_want_filter(t *testing.T) {
@@ -220,7 +221,7 @@ func TestResponder_find_node_want_filter(t *testing.T) {
 		},
 	}
 	ret, err := mocks.responder.Respond(t.Context(), msgV6Only)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	assert.Equal(t, dht.Return{
 		ID:     mocks.nodeID,
 		Nodes6: nodes6,
