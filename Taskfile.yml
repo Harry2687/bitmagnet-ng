@@ -43,12 +43,12 @@ tasks:
   gen-webui-graphql:
     dir: ./webui
     cmds:
-      - npm run graphql:codegen
+      - bun run graphql:codegen
 
   i18n-extract:
     dir: ./webui
     cmds:
-      - npm run i18n:extract
+      - bun run i18n:extract
 
   lint:
     cmds:
@@ -64,7 +64,7 @@ tasks:
   lint-webui:
     dir: ./webui
     cmds:
-      - npm run lint
+      - bun run lint
 
   lint-prettier:
     cmds:
@@ -82,7 +82,7 @@ tasks:
   test-webui:
     dir: ./webui
     cmds:
-      - npm test
+      - bun run test
     env:
       CHROME_BIN: chromium
 
@@ -97,7 +97,7 @@ tasks:
   build-webui:
     dir: ./webui
     cmds:
-      - npm run build
+      - bun run build
 
   build-docsite:
     dir: ./bitmagnet.io
@@ -108,12 +108,14 @@ tasks:
   install-webui:
     dir: ./webui
     cmds:
-      - npm ci
+      - bun install --frozen-lockfile
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "true"
 
   serve-webui:
     dir: ./webui
     cmds:
-      - npm start -- --host {{.HOST}} --port {{.PORT}}
+      - bun run start -- --host {{.HOST}} --port {{.PORT}}
     vars:
       HOST: localhost
       PORT: 3334
