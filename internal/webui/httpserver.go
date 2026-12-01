@@ -44,7 +44,7 @@ func (b *builder) Apply(e *gin.Engine) error {
 	appRoot, appRootErr := fs.Sub(webuiFS, "dist/bitmagnet/browser")
 	if appRootErr != nil {
 		b.logger.Errorf(
-			"the webui app root directory is missing; run `npm run build` within the `webui` folder: %v",
+			"the webui app root directory is missing; run `bun run build` within the `webui` folder: %v",
 			appRootErr)
 
 		return nil
