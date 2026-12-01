@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"testing"
 	"time"
 
@@ -15,18 +16,20 @@ import (
 	"gorm.io/gorm"
 )
 
+var errNoopConnPool = errors.New("noop conn pool")
+
 type noopConnPool struct{}
 
 func (noopConnPool) PrepareContext(context.Context, string) (*sql.Stmt, error) {
-	return nil, nil
+	return nil, errNoopConnPool
 }
 
 func (noopConnPool) ExecContext(context.Context, string, ...any) (sql.Result, error) {
-	return nil, nil
+	return nil, errNoopConnPool
 }
 
 func (noopConnPool) QueryContext(context.Context, string, ...any) (*sql.Rows, error) {
-	return nil, nil
+	return nil, errNoopConnPool
 }
 
 func (noopConnPool) QueryRowContext(context.Context, string, ...any) *sql.Row {
