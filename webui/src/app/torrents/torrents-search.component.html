@@ -120,6 +120,205 @@
           </mat-expansion-panel>
         }
       }
+      <mat-expansion-panel [expanded]="!!controls.sizeRange">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <mat-icon>storage</mat-icon>
+            {{ t("torrents.size") }}
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <section class="range-filter-section">
+          <div class="range-presets">
+            @for (preset of sizePresets; track preset.key) {
+              <button
+                type="button"
+                mat-stroked-button
+                class="range-preset-btn"
+                [color]="isSizePresetActive(preset) ? 'primary' : undefined"
+                [class.active]="isSizePresetActive(preset)"
+                (click)="toggleSizePreset(preset)"
+              >
+                {{ t("torrents.filters.size_presets." + preset.key) }}
+              </button>
+            }
+          </div>
+          <div class="range-inputs">
+            <mat-form-field subscriptSizing="dynamic" class="range-input">
+              <mat-label>{{ t("torrents.filters.min") }}</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                step="any"
+                [formControl]="sizeMinControl"
+                (keyup.enter)="applySizeRange()"
+              />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic" class="range-input">
+              <mat-label>{{ t("torrents.filters.max") }}</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                step="any"
+                [formControl]="sizeMaxControl"
+                (keyup.enter)="applySizeRange()"
+              />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic" class="range-unit">
+              <mat-label>{{ t("torrents.filters.unit") }}</mat-label>
+              <mat-select [formControl]="sizeUnitControl">
+                @for (unit of sizeUnits; track unit) {
+                  <mat-option [value]="unit">{{ unit }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="range-actions">
+            <button
+              type="button"
+              mat-stroked-button
+              color="primary"
+              (click)="applySizeRange()"
+            >
+              {{ t("torrents.filters.apply") }}
+            </button>
+            @if (controls.sizeRange) {
+              <button type="button" mat-button (click)="clearSizeRange()">
+                {{ t("torrents.filters.clear") }}
+              </button>
+            }
+          </div>
+        </section>
+      </mat-expansion-panel>
+      <mat-expansion-panel [expanded]="!!controls.seedersRange">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <mat-icon>group</mat-icon>
+            {{ t("torrents.seeders") }}
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <section class="range-filter-section">
+          <div class="range-presets">
+            @for (minSeeders of seederPresets; track minSeeders) {
+              <button
+                type="button"
+                mat-stroked-button
+                class="range-preset-btn"
+                [color]="
+                  isSeederPresetActive(minSeeders) ? 'primary' : undefined
+                "
+                [class.active]="isSeederPresetActive(minSeeders)"
+                (click)="toggleSeederPreset(minSeeders)"
+              >
+                &ge; {{ minSeeders }}
+              </button>
+            }
+          </div>
+          <div class="range-inputs">
+            <mat-form-field subscriptSizing="dynamic" class="range-input">
+              <mat-label>{{ t("torrents.filters.min") }}</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                step="1"
+                [formControl]="seedersMinControl"
+                (keyup.enter)="applySeedersRange()"
+              />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic" class="range-input">
+              <mat-label>{{ t("torrents.filters.max") }}</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                step="1"
+                [formControl]="seedersMaxControl"
+                (keyup.enter)="applySeedersRange()"
+              />
+            </mat-form-field>
+          </div>
+          <div class="range-actions">
+            <button
+              type="button"
+              mat-stroked-button
+              color="primary"
+              (click)="applySeedersRange()"
+            >
+              {{ t("torrents.filters.apply") }}
+            </button>
+            @if (controls.seedersRange) {
+              <button type="button" mat-button (click)="clearSeedersRange()">
+                {{ t("torrents.filters.clear") }}
+              </button>
+            }
+          </div>
+        </section>
+      </mat-expansion-panel>
+      <mat-expansion-panel [expanded]="!!controls.publishedRange">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <mat-icon>schedule</mat-icon>
+            {{ t("torrents.published") }}
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <section class="range-filter-section">
+          <div class="range-presets">
+            @for (preset of publishedPresetOptions; track preset.key) {
+              <button
+                type="button"
+                mat-stroked-button
+                class="range-preset-btn"
+                [color]="
+                  controls.publishedRange?.preset === preset.key
+                    ? 'primary'
+                    : undefined
+                "
+                [class.active]="controls.publishedRange?.preset === preset.key"
+                (click)="togglePublishedPreset(preset.key)"
+              >
+                {{ t("torrents.filters.published_presets." + preset.key) }}
+              </button>
+            }
+          </div>
+          <div class="range-inputs range-date-inputs">
+            <mat-form-field subscriptSizing="dynamic" class="range-date-input">
+              <mat-label>{{ t("torrents.filters.from") }}</mat-label>
+              <input
+                matInput
+                type="date"
+                [formControl]="publishedFromControl"
+                (keyup.enter)="applyPublishedDates()"
+              />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic" class="range-date-input">
+              <mat-label>{{ t("torrents.filters.to") }}</mat-label>
+              <input
+                matInput
+                type="date"
+                [formControl]="publishedToControl"
+                (keyup.enter)="applyPublishedDates()"
+              />
+            </mat-form-field>
+          </div>
+          <div class="range-actions">
+            <button
+              type="button"
+              mat-stroked-button
+              color="primary"
+              (click)="applyPublishedDates()"
+            >
+              {{ t("torrents.filters.apply") }}
+            </button>
+            @if (controls.publishedRange) {
+              <button type="button" mat-button (click)="clearPublishedRange()">
+                {{ t("torrents.filters.clear") }}
+              </button>
+            }
+          </div>
+        </section>
+      </mat-expansion-panel>
     </mat-drawer>
     <mat-drawer-content>
       <div class="search-form">

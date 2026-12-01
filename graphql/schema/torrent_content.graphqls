@@ -1,3 +1,13 @@
+input IntRangeInput {
+  min: Int
+  max: Int
+}
+
+input DateTimeRangeInput {
+  from: DateTime
+  to: DateTime
+}
+
 input TorrentContentSearchQueryInput {
   queryString: String
   limit: Int
@@ -10,6 +20,9 @@ input TorrentContentSearchQueryInput {
   hasNextPage: Boolean
   infoHashes: [Hash20!]
   facets: TorrentContentFacetsInput
+  sizeRange: IntRangeInput
+  seedersRange: IntRangeInput
+  publishedAtRange: DateTimeRangeInput
   orderBy: [TorrentContentOrderByInput!]
   cached: Boolean
   aggregationBudget: Float

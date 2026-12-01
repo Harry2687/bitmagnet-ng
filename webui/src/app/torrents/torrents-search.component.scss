@@ -47,6 +47,52 @@
       right: 0;
     }
   }
+  section.range-filter-section {
+    margin-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    .range-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      .range-preset-btn {
+        min-width: 0;
+        padding: 0 10px;
+        line-height: 28px;
+        height: 30px;
+        font-size: 0.8rem;
+        &.active {
+          font-weight: 600;
+        }
+      }
+    }
+    .range-inputs {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      .range-input {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .range-unit {
+        width: 72px;
+        flex: 0 0 auto;
+      }
+      &.range-date-inputs {
+        flex-direction: column;
+        align-items: stretch;
+        .range-date-input {
+          width: 100%;
+        }
+      }
+    }
+    .range-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+  }
 }
 
 .search-form {

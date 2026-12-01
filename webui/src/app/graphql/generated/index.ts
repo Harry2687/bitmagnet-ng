@@ -94,6 +94,11 @@ export type ContentTypeFacetInput = {
   filter?: InputMaybe<Array<InputMaybe<ContentType>>>;
 };
 
+export type DateTimeRangeInput = {
+  from?: InputMaybe<Scalars['DateTime']['input']>;
+  to?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
 export type Episodes = {
   __typename?: 'Episodes';
   label: Scalars['String']['output'];
@@ -159,6 +164,11 @@ export type HealthStatus =
   | 'inactive'
   | 'unknown'
   | 'up';
+
+export type IntRangeInput = {
+  max?: InputMaybe<Scalars['Int']['input']>;
+  min?: InputMaybe<Scalars['Int']['input']>;
+};
 
 export type Language =
   | 'af'
@@ -567,7 +577,10 @@ export type TorrentContentSearchQueryInput = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<Array<TorrentContentOrderByInput>>;
   page?: InputMaybe<Scalars['Int']['input']>;
+  publishedAtRange?: InputMaybe<DateTimeRangeInput>;
   queryString?: InputMaybe<Scalars['String']['input']>;
+  seedersRange?: InputMaybe<IntRangeInput>;
+  sizeRange?: InputMaybe<IntRangeInput>;
   totalCount?: InputMaybe<Scalars['Boolean']['input']>;
 };
 

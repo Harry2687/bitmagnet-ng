@@ -27,6 +27,11 @@ type ContentTypeFacetInput struct {
 	Filter    graphql.Omittable[[]*model.ContentType] `json:"filter,omitempty"`
 }
 
+type DateTimeRangeInput struct {
+	From graphql.Omittable[*time.Time] `json:"from,omitempty"`
+	To   graphql.Omittable[*time.Time] `json:"to,omitempty"`
+}
+
 type GenreAgg struct {
 	Value      string `json:"value"`
 	Label      string `json:"label"`
@@ -50,6 +55,11 @@ type HealthCheck struct {
 type HealthQuery struct {
 	Status HealthStatus  `json:"status"`
 	Checks []HealthCheck `json:"checks"`
+}
+
+type IntRangeInput struct {
+	Min graphql.Omittable[*int] `json:"min,omitempty"`
+	Max graphql.Omittable[*int] `json:"max,omitempty"`
 }
 
 type LanguageAgg struct {
