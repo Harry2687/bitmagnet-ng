@@ -256,6 +256,28 @@
     "files_count_n": "{{count}} 件のファイル",
     "files_no_info": "ファイル情報はありません",
     "files_single": "単一ファイル",
+    "filters": {
+      "apply": "__missing__",
+      "clear": "__missing__",
+      "from": "__missing__",
+      "max": "__missing__",
+      "min": "__missing__",
+      "published_presets": {
+        "1y": "__missing__",
+        "24h": "__missing__",
+        "30d": "__missing__",
+        "7d": "__missing__",
+        "90d": "__missing__"
+      },
+      "size_presets": {
+        "1_to_5gb": "__missing__",
+        "5_to_20gb": "__missing__",
+        "over_20gb": "__missing__",
+        "under_1gb": "__missing__"
+      },
+      "to": "__missing__",
+      "unit": "__missing__"
+    },
     "genres": "ジャンル",
     "info_hash": "情報ハッシュ",
     "info_hashes": "情報ハッシュ",

@@ -36,12 +36,72 @@ const compareTorrentSelection = (
   return a === b;
 };
 
+export type NumericRangeFilter = {
+  min?: number;
+  max?: number;
+};
+
+export const publishedPresetOptions = [
+  { key: "24h", days: 1 },
+  { key: "7d", days: 7 },
+  { key: "30d", days: 30 },
+  { key: "90d", days: 90 },
+  { key: "1y", days: 365 },
+] as const;
+
+export type PublishedPresetKey = (typeof publishedPresetOptions)[number]["key"];
+
+export type PublishedRangeFilter = {
+  preset?: PublishedPresetKey;
+  from?: string;
+  to?: string;
+};
+
+export const resolvePublishedAtRange = (
+  filter?: PublishedRangeFilter,
+  now: Date = new Date(),
+): generated.DateTimeRangeInput | undefined => {
+  if (!filter) {
+    return undefined;
+  }
+  if (filter.preset) {
+    const preset = publishedPresetOptions.find((p) => p.key === filter.preset);
+    if (!preset) {
+      return undefined;
+    }
+    return {
+      from: new Date(now.getTime() - preset.days * 86_400_000).toISOString(),
+    };
+  }
+  const from = filter.from ? `${filter.from}T00:00:00.000Z` : undefined;
+  const to = filter.to ? `${filter.to}T23:59:59.999Z` : undefined;
+  if (!from && !to) {
+    return undefined;
+  }
+  return { from, to };
+};
+
+const toIntRangeInput = (
+  range?: NumericRangeFilter,
+): generated.IntRangeInput | undefined => {
+  if (!range || (range.min === undefined && range.max === undefined)) {
+    return undefined;
+  }
+  return {
+    min: range.min,
+    max: range.max,
+  };
+};
+
 export type TorrentSearchControls = {
   limit: number;
   page: number;
   queryString?: string;
   contentType: ContentTypeSelection;
   orderBy: OrderBySelection;
+  sizeRange?: NumericRangeFilter;
+  seedersRange?: NumericRangeFilter;
+  publishedRange?: PublishedRangeFilter;
   facets: {
     genre: FacetInput<string>;
     language: FacetInput<generated.Language>;
@@ -64,6 +124,9 @@ const controlsToQueryVariables = (
     totalCount: true,
     hasNextPage: true,
     orderBy: [ctrl.orderBy],
+    sizeRange: toIntRangeInput(ctrl.sizeRange),
+    seedersRange: toIntRangeInput(ctrl.seedersRange),
+    publishedAtRange: resolvePublishedAtRange(ctrl.publishedRange),
     facets: {
       contentType: {
         aggregate: true,
@@ -351,6 +414,44 @@ export class TorrentsSearchController {
       ...ctrl,
       limit: event.pageSize,
       page: event.page,
+    }));
+  }
+
+  setSizeRange(range?: NumericRangeFilter) {
+    const normalized =
+      range && (range.min !== undefined || range.max !== undefined)
+        ? { min: range.min, max: range.max }
+        : undefined;
+    this.update((ctrl) => ({
+      ...ctrl,
+      sizeRange: normalized,
+      page: 1,
+    }));
+  }
+
+  setSeedersRange(range?: NumericRangeFilter) {
+    const normalized =
+      range && (range.min !== undefined || range.max !== undefined)
+        ? { min: range.min, max: range.max }
+        : undefined;
+    this.update((ctrl) => ({
+      ...ctrl,
+      seedersRange: normalized,
+      page: 1,
+    }));
+  }
+
+  setPublishedRange(range?: PublishedRangeFilter) {
+    const normalized =
+      range && (range.preset || range.from || range.to)
+        ? range.preset
+          ? { preset: range.preset }
+          : { from: range.from || undefined, to: range.to || undefined }
+        : undefined;
+    this.update((ctrl) => ({
+      ...ctrl,
+      publishedRange: normalized,
+      page: 1,
     }));
   }
 }

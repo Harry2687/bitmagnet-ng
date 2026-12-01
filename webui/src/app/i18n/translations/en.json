@@ -253,6 +253,28 @@
     "files_count_n": "{{count}} files",
     "files_no_info": "No files information available",
     "files_single": "Single file",
+    "filters": {
+      "apply": "Apply",
+      "clear": "Clear",
+      "from": "From",
+      "max": "Max",
+      "min": "Min",
+      "published_presets": {
+        "1y": "1y",
+        "24h": "24h",
+        "30d": "30d",
+        "7d": "7d",
+        "90d": "90d"
+      },
+      "size_presets": {
+        "1_to_5gb": "1-5 GB",
+        "5_to_20gb": "5-20 GB",
+        "over_20gb": "> 20 GB",
+        "under_1gb": "< 1 GB"
+      },
+      "to": "To",
+      "unit": "Unit"
+    },
     "genres": "Genres",
     "info_hash": "Info hash",
     "info_hashes": "Info hashes",

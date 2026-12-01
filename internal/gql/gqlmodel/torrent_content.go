@@ -2,6 +2,7 @@ package gqlmodel
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -113,9 +114,12 @@ func TorrentSourceInfosFromTorrent(t model.Torrent) []TorrentSourceInfo {
 
 type TorrentContentSearchQueryInput struct {
 	q.SearchParams
-	Facets     *gen.TorrentContentFacetsInput
-	OrderBy    []gen.TorrentContentOrderByInput
-	InfoHashes graphql.Omittable[[]protocol.ID]
+	Facets           *gen.TorrentContentFacetsInput
+	SizeRange        graphql.Omittable[*gen.IntRangeInput]
+	SeedersRange     graphql.Omittable[*gen.IntRangeInput]
+	PublishedAtRange graphql.Omittable[*gen.DateTimeRangeInput]
+	OrderBy          []gen.TorrentContentOrderByInput
+	InfoHashes       graphql.Omittable[[]protocol.ID]
 }
 
 type TorrentContentSearchResult struct {
@@ -145,6 +149,47 @@ func (t TorrentContentQuery) Search(
 
 	if infoHashes, ok := input.InfoHashes.ValueOK(); ok {
 		options = append(options, q.Where(search.TorrentContentInfoHashCriteria(infoHashes...)))
+	}
+
+	if sizeRange, ok := input.SizeRange.ValueOK(); ok && sizeRange != nil {
+		minBytes, maxBytes, rangeErr := parseUintRangeInput(*sizeRange)
+		if rangeErr != nil {
+			return TorrentContentSearchResult{}, rangeErr
+		}
+
+		if minBytes != nil || maxBytes != nil {
+			options = append(options, q.Where(search.TorrentContentSizeRangeCriteria(minBytes, maxBytes)))
+		}
+	}
+
+	if seedersRange, ok := input.SeedersRange.ValueOK(); ok && seedersRange != nil {
+		minSeeders, maxSeeders, rangeErr := parseUintRangeInput(*seedersRange)
+		if rangeErr != nil {
+			return TorrentContentSearchResult{}, rangeErr
+		}
+
+		if minSeeders != nil || maxSeeders != nil {
+			options = append(
+				options,
+				q.Where(search.TorrentContentSeedersRangeCriteria(minSeeders, maxSeeders)),
+			)
+		}
+	}
+
+	if publishedAtRange, ok := input.PublishedAtRange.ValueOK(); ok && publishedAtRange != nil {
+		var from, to *time.Time
+
+		if v, ok := publishedAtRange.From.ValueOK(); ok && v != nil {
+			from = v
+		}
+
+		if v, ok := publishedAtRange.To.ValueOK(); ok && v != nil {
+			to = v
+		}
+
+		if from != nil || to != nil {
+			options = append(options, q.Where(search.TorrentContentPublishedAtRangeCriteria(from, to)))
+		}
 	}
 
 	fullOrderBy := maps.NewInsertMap[search.TorrentContentOrderBy, search.OrderDirection]()
@@ -216,6 +261,30 @@ func torrentContentFacetsOption(input gen.TorrentContentFacetsInput) q.Option {
 	}
 
 	return q.WithFacet(qFacets...)
+}
+
+var errNegativeRangeBound = errors.New("range filter bound must be non-negative")
+
+func parseUintRangeInput(input gen.IntRangeInput) (minVal, maxVal *uint, err error) {
+	if v, ok := input.Min.ValueOK(); ok && v != nil {
+		if *v < 0 {
+			return nil, nil, errNegativeRangeBound
+		}
+
+		u := uint(*v)
+		minVal = &u
+	}
+
+	if v, ok := input.Max.ValueOK(); ok && v != nil {
+		if *v < 0 {
+			return nil, nil, errNegativeRangeBound
+		}
+
+		u := uint(*v)
+		maxVal = &u
+	}
+
+	return minVal, maxVal, nil
 }
 
 func transformTorrentContentSearchResult(
