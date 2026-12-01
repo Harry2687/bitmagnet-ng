@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/prometheus/client_golang/prometheus"
 	"go.uber.org/zap"
 )
 
@@ -14,6 +13,10 @@ const (
 	defaultDBSizeCheckInterval = time.Minute
 	defaultDBPruneBatchSize    = 1000
 )
+
+type gaugeSetter interface {
+	Set(float64)
+}
 
 type dbSizeMonitor struct {
 	limit                uint64
@@ -23,14 +26,14 @@ type dbSizeMonitor struct {
 	paused               atomic.Bool
 	querySize            func(context.Context) (uint64, error)
 	pruneOldUnclassified func(context.Context, uint) (int64, error)
-	pausedGauge          prometheus.Gauge
+	pausedGauge          gaugeSetter
 	logger               *zap.SugaredLogger
 }
 
 func newDBSizeMonitor(
 	cfg Config,
 	q *dao.Query,
-	pausedGauge prometheus.Gauge,
+	pausedGauge gaugeSetter,
 	logger *zap.SugaredLogger,
 ) *dbSizeMonitor {
 	if cfg.DBSizeLimit == 0 {

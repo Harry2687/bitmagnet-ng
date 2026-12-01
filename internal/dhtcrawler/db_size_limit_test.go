@@ -3,6 +3,7 @@ package dhtcrawler
 import (
 	"context"
 	"errors"
+	"math"
 	"net/netip"
 	"sync/atomic"
 	"testing"
@@ -11,22 +12,22 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
-	"github.com/prometheus/client_golang/prometheus"
-	dto "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	boom "github.com/tylertreat/BoomFilters"
 	"go.uber.org/zap"
 )
 
-func readGaugeValue(t *testing.T, g prometheus.Gauge) float64 {
-	t.Helper()
+type testGauge struct {
+	bits atomic.Uint64
+}
 
-	var m dto.Metric
+func (g *testGauge) Set(v float64) {
+	g.bits.Store(math.Float64bits(v))
+}
 
-	require.NoError(t, g.Write(&m))
-
-	return m.GetGauge().GetValue()
+func (g *testGauge) Value() float64 {
+	return math.Float64frombits(g.bits.Load())
 }
 
 func TestDBSizeMonitor_DisabledWhenLimitZero(t *testing.T) {
@@ -52,9 +53,7 @@ func TestDBSizeMonitor_PauseResumeAndErrorHandling(t *testing.T) {
 		pruneCalls  atomic.Int32
 	)
 
-	gauge := prometheus.NewGauge(prometheus.GaugeOpts{
-		Name: "test_db_size_limit_exceeded",
-	})
+	gauge := &testGauge{}
 
 	m := &dbSizeMonitor{
 		limit:          1000,
@@ -80,14 +79,14 @@ func TestDBSizeMonitor_PauseResumeAndErrorHandling(t *testing.T) {
 	currentSize.Store(500)
 	m.check(t.Context())
 	assert.False(t, m.isPaused())
-	assert.InDelta(t, 0, readGaugeValue(t, gauge), 0.001)
+	assert.InDelta(t, 0, gauge.Value(), 0.001)
 	assert.Equal(t, int32(0), pruneCalls.Load())
 
 	// At/above limit: paused, and pruning stays disabled.
 	currentSize.Store(1000)
 	m.check(t.Context())
 	assert.True(t, m.isPaused())
-	assert.InDelta(t, 1, readGaugeValue(t, gauge), 0.001)
+	assert.InDelta(t, 1, gauge.Value(), 0.001)
 	assert.Equal(t, int32(0), pruneCalls.Load())
 
 	// Query error preserves current paused state.
@@ -101,7 +100,7 @@ func TestDBSizeMonitor_PauseResumeAndErrorHandling(t *testing.T) {
 	currentSize.Store(999)
 	m.check(t.Context())
 	assert.False(t, m.isPaused())
-	assert.InDelta(t, 0, readGaugeValue(t, gauge), 0.001)
+	assert.InDelta(t, 0, gauge.Value(), 0.001)
 }
 
 func TestDBSizeMonitor_PruneOnLimit(t *testing.T) {
