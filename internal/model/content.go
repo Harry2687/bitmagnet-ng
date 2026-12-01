@@ -104,5 +104,5 @@ func (c *Content) UpdateTsv() {
 		}
 	}
 
-	c.Tsv = tsv
+	c.Tsv = tsv.Truncate(fts.MaxTsvectorBytes)
 }

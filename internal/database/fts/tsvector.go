@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/lexer"
 	"github.com/bitmagnet-io/bitmagnet/internal/maps"
@@ -23,6 +24,15 @@ const (
 	TsvectorWeightB TsvectorWeight = 'B'
 	TsvectorWeightC TsvectorWeight = 'C'
 	TsvectorWeightD TsvectorWeight = 'D'
+
+	// PostgreSQL tsvector limits (src/include/tsearch/ts_type.h):
+	// MAXSTRLEN = (1<<20) - 1 = 1,048,575 bytes total, 2046 bytes per lexeme,
+	// MAXENTRYPOS = 16383 max position value, 256 max positions per lexeme.
+	MaxLexemeBytes        = 2046
+	MaxTsvectorPosition   = 16383
+	MaxPositionsPerLexeme = 256
+	// MaxTsvectorBytes leaves headroom below PostgreSQL's 1,048,575-byte hard limit.
+	MaxTsvectorBytes = 900_000
 )
 
 type TsvectorLabel struct {
@@ -207,6 +217,16 @@ func isWeight(r rune) bool {
 }
 
 func (v Tsvector) AddText(text string, weight TsvectorWeight) {
+	v.AddTexts([]string{text}, weight)
+}
+
+// AddTexts tokenizes and appends multiple text blocks in linear time,
+// enforcing PostgreSQL lexeme length, position value, and per-lexeme position limits.
+func (v Tsvector) AddTexts(texts []string, weight TsvectorWeight) {
+	if len(texts) == 0 {
+		return
+	}
+
 	nextPos := 1
 
 	for _, pls := range v {
@@ -217,18 +237,229 @@ func (v Tsvector) AddText(text string, weight TsvectorWeight) {
 		}
 	}
 
-	if nextPos > 1 {
-		nextPos++
-	}
+	hasTokens := nextPos > 1
 
-	for _, lexeme := range TokenizeFlat(text) {
-		if _, ok := v[lexeme]; !ok {
-			v[lexeme] = make(map[int]TsvectorWeight)
+	for _, text := range texts {
+		tokens := TokenizeFlat(text)
+		if len(tokens) == 0 {
+			continue
 		}
 
-		v[lexeme][nextPos] = weight
-		nextPos++
+		if hasTokens {
+			nextPos++
+		}
+
+		hasTokens = true
+
+		for _, rawLexeme := range tokens {
+			lexeme := truncateUTF8(rawLexeme, MaxLexemeBytes)
+			if lexeme == "" {
+				continue
+			}
+
+			pos := min(nextPos, MaxTsvectorPosition)
+
+			labels, ok := v[lexeme]
+			if !ok {
+				labels = make(map[int]TsvectorWeight)
+				v[lexeme] = labels
+			}
+
+			if existing, exists := labels[pos]; exists {
+				if weight < existing {
+					labels[pos] = weight
+				}
+			} else if len(labels) < MaxPositionsPerLexeme {
+				labels[pos] = weight
+			}
+
+			if nextPos < MaxTsvectorPosition {
+				nextPos++
+			}
+		}
 	}
+}
+
+type tsvPriorityEntry struct {
+	lexeme     string
+	labels     map[int]TsvectorWeight
+	bestWeight TsvectorWeight
+	minPos     int
+	pgBytes    int
+}
+
+// Truncate returns a Tsvector guaranteed to fit within PostgreSQL's tsvector byte limit,
+// prioritizing higher-weight lexemes (A > B > C > D) and earlier positions.
+func (v Tsvector) Truncate(maxBytes int) Tsvector {
+	if maxBytes <= 0 || len(v) == 0 {
+		return v
+	}
+
+	totalBytes := 0
+	needsTrim := false
+
+	for lexeme, labels := range v {
+		if len(lexeme) > MaxLexemeBytes || len(labels) > MaxPositionsPerLexeme {
+			needsTrim = true
+		}
+
+		totalBytes += estimateEntryPostgresBytes(lexeme, len(labels))
+	}
+
+	if !needsTrim && totalBytes <= maxBytes {
+		return v
+	}
+
+	entries := make([]tsvPriorityEntry, 0, len(v))
+
+	for rawLexeme, rawLabels := range v {
+		lexeme := truncateUTF8(rawLexeme, MaxLexemeBytes)
+		if lexeme == "" {
+			continue
+		}
+
+		labels := clampLabels(rawLabels)
+		bestWeight := TsvectorWeightD
+		minPos := MaxTsvectorPosition
+
+		for pos, w := range labels {
+			if w < bestWeight {
+				bestWeight = w
+			}
+
+			if pos < minPos {
+				minPos = pos
+			}
+		}
+
+		entries = append(entries, tsvPriorityEntry{
+			lexeme:     lexeme,
+			labels:     labels,
+			bestWeight: bestWeight,
+			minPos:     minPos,
+			pgBytes:    estimateEntryPostgresBytes(lexeme, len(labels)),
+		})
+	}
+
+	sort.Slice(entries, func(i, j int) bool {
+		if entries[i].bestWeight != entries[j].bestWeight {
+			return entries[i].bestWeight < entries[j].bestWeight
+		}
+
+		if entries[i].minPos != entries[j].minPos {
+			return entries[i].minPos < entries[j].minPos
+		}
+
+		return entries[i].lexeme < entries[j].lexeme
+	})
+
+	result := make(Tsvector, len(entries))
+	usedBytes := 0
+
+	for _, entry := range entries {
+		if existing, exists := result[entry.lexeme]; exists {
+			mergeLabels(existing, entry.labels)
+			continue
+		}
+
+		if usedBytes+entry.pgBytes > maxBytes {
+			continue
+		}
+
+		result[entry.lexeme] = entry.labels
+		usedBytes += entry.pgBytes
+	}
+
+	return result
+}
+
+func estimateEntryPostgresBytes(lexeme string, numPositions int) int {
+	// PostgreSQL stores each lexeme's string bytes (2-byte aligned when positions are present)
+	// plus uint16 count and uint16 per position entry.
+	size := len(lexeme)
+	if numPositions > 0 {
+		if size%2 == 1 {
+			size++
+		}
+
+		size += 2 + 2*min(numPositions, MaxPositionsPerLexeme)
+	}
+
+	return size
+}
+
+func clampLabels(raw map[int]TsvectorWeight) map[int]TsvectorWeight {
+	if len(raw) == 0 {
+		return map[int]TsvectorWeight{}
+	}
+
+	if len(raw) <= MaxPositionsPerLexeme {
+		out := make(map[int]TsvectorWeight, len(raw))
+
+		for pos, w := range raw {
+			clampedPos := min(pos, MaxTsvectorPosition)
+			if existing, ok := out[clampedPos]; !ok || w < existing {
+				out[clampedPos] = w
+			}
+		}
+
+		return out
+	}
+
+	labels := make([]TsvectorLabel, 0, len(raw))
+
+	for pos, w := range raw {
+		labels = append(labels, TsvectorLabel{Position: min(pos, MaxTsvectorPosition), Weight: w})
+	}
+
+	sort.Slice(labels, func(i, j int) bool {
+		if labels[i].Weight != labels[j].Weight {
+			return labels[i].Weight < labels[j].Weight
+		}
+
+		return labels[i].Position < labels[j].Position
+	})
+
+	out := make(map[int]TsvectorWeight, MaxPositionsPerLexeme)
+
+	for _, l := range labels {
+		if _, ok := out[l.Position]; ok {
+			continue
+		}
+
+		if len(out) >= MaxPositionsPerLexeme {
+			break
+		}
+
+		out[l.Position] = l.Weight
+	}
+
+	return out
+}
+
+func mergeLabels(dst, src map[int]TsvectorWeight) {
+	for pos, w := range src {
+		if existing, ok := dst[pos]; ok {
+			if w < existing {
+				dst[pos] = w
+			}
+		} else if len(dst) < MaxPositionsPerLexeme {
+			dst[pos] = w
+		}
+	}
+}
+
+func truncateUTF8(s string, maxBytes int) string {
+	if len(s) <= maxBytes {
+		return s
+	}
+
+	cut := maxBytes
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+
+	return s[:cut]
 }
 
 var nonWordChar = regexp.MustCompile(`\W`)
@@ -272,6 +503,6 @@ func (Tsvector) GormDataType() string {
 func (v Tsvector) GormValue(context.Context, *gorm.DB) clause.Expr {
 	return clause.Expr{
 		SQL:  "?::tsvector",
-		Vars: []interface{}{v.String()},
+		Vars: []interface{}{v.Truncate(MaxTsvectorBytes).String()},
 	}
 }
