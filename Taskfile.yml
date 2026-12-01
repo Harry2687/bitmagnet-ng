@@ -91,6 +91,8 @@ tasks:
       - go run ./internal/dev migrate up
 
   build:
+    deps:
+      - build-webui
     cmds:
       - go build -ldflags "-X github.com/bitmagnet-io/bitmagnet/internal/version.GitTag=$(git describe --tags --always --dirty)"
 

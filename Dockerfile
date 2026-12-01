@@ -1,3 +1,14 @@
+FROM oven/bun:1-alpine AS webui-builder
+RUN apk add --no-cache nodejs
+
+WORKDIR /src/webui
+
+COPY webui/package.json webui/bun.lock ./
+RUN PUPPETEER_SKIP_DOWNLOAD=true bun install --frozen-lockfile
+
+COPY webui ./
+RUN bun run build
+
 FROM golang:1.25.14-alpine3.24 AS build
 
 RUN apk --update add \
@@ -8,6 +19,7 @@ RUN apk --update add \
 RUN mkdir /build
 
 COPY . /build
+COPY --from=webui-builder /src/webui/dist/bitmagnet/browser /build/webui/dist/bitmagnet/browser
 
 WORKDIR /build
 

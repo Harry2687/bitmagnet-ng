@@ -29,6 +29,22 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Build web UI
+        working-directory: ./webui
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
       - name: Run GoReleaser build
         if: github.event_name == 'pull_request'
         uses: goreleaser/goreleaser-action@v7
