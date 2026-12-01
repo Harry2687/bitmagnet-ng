@@ -43,7 +43,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Fix recurring crashes and queue deadlocks (`context deadline exceeded` #359, `failed to hydrateHasOne` #462, stale-job reclamation, running jobs outside long DB transactions)
 - [x] Guard against oversized strings / `tsvector` processing failures (upstream #410)
 - [x] Refactor `torrent_files` primary key to `(info_hash, index)` for ~30% storage reduction (upstream PR #535)
-- [ ] Fix `queue_jobs` fetch performance and drop unused indexes (upstream #496 / PR #533)
+- [x] Fix `queue_jobs` fetch performance and drop unused indexes (upstream #496 / PR #533)
 - [ ] Add database size / disk usage limit to pause DHT crawling or prune old/unclassified torrents above a configured threshold (upstream #187, #495)
 
 ---

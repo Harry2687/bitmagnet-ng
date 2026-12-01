@@ -212,31 +212,40 @@ func (h *serverHandler) start(ctx context.Context) {
 	}
 }
 
+func (h *serverHandler) claimJobQuery(
+	ctx context.Context,
+	tx *dao.Query,
+	now time.Time,
+	conds ...gen.Condition,
+) dao.IQueueJobDo {
+	return tx.QueueJob.WithContext(ctx).Where(
+		append(
+			conds,
+			tx.QueueJob.Queue.Eq(h.Queue),
+			tx.QueueJob.Status.In(
+				string(model.QueueJobStatusPending),
+				string(model.QueueJobStatusRetry),
+			),
+			tx.QueueJob.RunAfter.Lte(now),
+		)...,
+	).Order(
+		tx.QueueJob.Status.Eq(string(model.QueueJobStatusRetry)),
+		tx.QueueJob.Priority,
+		tx.QueueJob.RunAfter,
+		tx.QueueJob.ID,
+	).Clauses(clause.Locking{
+		Strength: "UPDATE",
+		Options:  "SKIP LOCKED",
+	})
+}
+
 func (h *serverHandler) claimJob(ctx context.Context, conds ...gen.Condition) (*model.QueueJob, error) {
 	var claimed *model.QueueJob
 
 	err := h.query.Transaction(func(tx *dao.Query) error {
 		now := time.Now()
 
-		job, findErr := tx.QueueJob.WithContext(ctx).Where(
-			append(
-				conds,
-				h.query.QueueJob.Queue.Eq(h.Queue),
-				h.query.QueueJob.Status.In(
-					string(model.QueueJobStatusPending),
-					string(model.QueueJobStatusRetry),
-				),
-				h.query.QueueJob.RunAfter.Lte(now),
-			)...,
-		).Order(
-			h.query.QueueJob.Status.Eq(string(model.QueueJobStatusRetry)),
-			h.query.QueueJob.Priority,
-			h.query.QueueJob.RunAfter,
-			h.query.QueueJob.ID,
-		).Clauses(clause.Locking{
-			Strength: "UPDATE",
-			Options:  "SKIP LOCKED",
-		}).First()
+		job, findErr := h.claimJobQuery(ctx, tx, now, conds...).Take()
 		if findErr != nil {
 			if errors.Is(findErr, gorm.ErrRecordNotFound) {
 				return nil
