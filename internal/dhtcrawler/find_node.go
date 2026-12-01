@@ -10,17 +10,23 @@ import (
 
 func (c *crawler) getNodesForFindNode(ctx context.Context) {
 	for {
-		peers := c.kTable.GetOldestNodes(time.Now().Add(-(5 * time.Second)), 10)
-		for _, p := range peers {
-			select {
-			case <-ctx.Done():
-				return
-			case c.nodesForFindNode.In() <- p:
-				continue
+		if !c.isPaused() {
+			peers := c.kTable.GetOldestNodes(time.Now().Add(-(5 * time.Second)), 10)
+			for _, p := range peers {
+				select {
+				case <-ctx.Done():
+					return
+				case c.nodesForFindNode.In() <- p:
+					continue
+				}
 			}
 		}
 
-		<-time.After(time.Second)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Second):
+		}
 	}
 }
 

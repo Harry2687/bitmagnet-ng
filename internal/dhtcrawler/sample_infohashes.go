@@ -12,17 +12,23 @@ import (
 
 func (c *crawler) getNodesForSampleInfoHashes(ctx context.Context) {
 	for {
-		peers := c.kTable.GetNodesForSampleInfoHashes(60)
-		for _, p := range peers {
-			select {
-			case <-ctx.Done():
-				return
-			case c.nodesForSampleInfoHashes.In() <- p:
-				continue
+		if !c.isPaused() {
+			peers := c.kTable.GetNodesForSampleInfoHashes(60)
+			for _, p := range peers {
+				select {
+				case <-ctx.Done():
+					return
+				case c.nodesForSampleInfoHashes.In() <- p:
+					continue
+				}
 			}
 		}
 
-		<-time.After(time.Second)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Second):
+		}
 	}
 }
 

@@ -146,6 +146,11 @@ func (c *crawler) reseedBootstrapNodes(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-time.After(interval):
+			if c.isPaused() {
+				interval = 5 * time.Second
+				continue
+			}
+
 			for _, strAddr := range c.bootstrapNodes {
 				addrs, err := resolver.resolve(ctx, strAddr)
 				if err != nil {

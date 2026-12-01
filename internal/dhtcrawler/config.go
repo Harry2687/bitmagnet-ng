@@ -22,6 +22,17 @@ type Config struct {
 	// RescrapeThreshold is the amount of time that must pass before a torrent is rescraped
 	// to count seeders and leechers.
 	RescrapeThreshold time.Duration
+	// DBSizeLimit specifies a maximum PostgreSQL database size in bytes before the DHT crawler pauses.
+	// A value of 0 disables the limit.
+	DBSizeLimit uint64
+	// DBSizeCheckInterval specifies how often the PostgreSQL database size is checked when DBSizeLimit > 0.
+	DBSizeCheckInterval time.Duration
+	// DBPruneOnLimit when true deletes batches of the oldest unclassified torrents
+	// whenever DBSizeLimit is exceeded.
+	DBPruneOnLimit bool
+	// DBPruneBatchSize specifies the maximum number of oldest unclassified torrents deleted per check interval
+	// when DBPruneOnLimit is enabled.
+	DBPruneBatchSize uint
 }
 
 func NewDefaultConfig() Config {
@@ -32,6 +43,10 @@ func NewDefaultConfig() Config {
 		SaveFilesThreshold:           100,
 		SavePieces:                   false,
 		RescrapeThreshold:            time.Hour * 24 * 30,
+		DBSizeLimit:                  0,
+		DBSizeCheckInterval:          time.Minute,
+		DBPruneOnLimit:               false,
+		DBPruneBatchSize:             1000,
 	}
 }
 
