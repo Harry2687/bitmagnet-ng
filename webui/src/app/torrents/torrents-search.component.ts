@@ -37,6 +37,7 @@ import {
   emptyResult,
   TorrentsSearchDatasource,
 } from "./torrents-search.datasource";
+import { TorrentsOrderPreferenceService } from "./torrents-order-preference.service";
 import {
   ContentTypeSelection,
   defaultOrderBy,
@@ -76,13 +77,17 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
   private apollo = inject(Apollo);
   private errorsService = inject(ErrorsService);
   private transloco = inject(TranslocoService);
+  private orderPreference = inject(TorrentsOrderPreferenceService);
   breakpoints = inject(BreakpointsService);
 
   dataSource: TorrentsSearchDatasource;
 
   controller: TorrentsSearchController;
 
-  controls = initControls;
+  controls: TorrentSearchControls = {
+    ...initControls,
+    orderBy: this.orderPreference.resolveOrderBy(false),
+  };
 
   contentTypes = contentTypeList;
   orderByOptions = orderByOptions;
@@ -107,7 +112,14 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
   private subscriptions = Array<Subscription>();
 
   constructor() {
-    this.controller = new TorrentsSearchController(this.controls);
+    this.controller = new TorrentsSearchController(this.controls, {
+      getPreferredOrderBy: (hasQuery) =>
+        this.orderPreference.getStoredOrderBy()
+          ? this.orderPreference.resolveOrderBy(hasQuery)
+          : undefined,
+      onOrderByChange: (orderBy) =>
+        this.orderPreference.setStoredOrderBy(orderBy),
+    });
     this.dataSource = new TorrentsSearchDatasource(
       this.apollo,
       this.errorsService,
@@ -159,7 +171,9 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.route.queryParams.subscribe((params) => {
         this.queryString.setValue(stringParam(params, "query") ?? null);
-        this.controller.update(() => paramsToControls(params));
+        this.controller.update(() =>
+          paramsToControls(params, this.orderPreference),
+        );
       }),
       this.controller.controls$.subscribe((ctrl) => {
         void this.router.navigate([], {
@@ -201,7 +215,10 @@ const initControls: TorrentSearchControls = {
   },
 };
 
-const paramsToControls = (params: Params): TorrentSearchControls => {
+const paramsToControls = (
+  params: Params,
+  orderPreference: TorrentsOrderPreferenceService,
+): TorrentSearchControls => {
   const queryString = stringParam(params, "query");
   const activeFacets = stringListParam(params, "facets");
   let selectedTorrent: TorrentSelection | undefined;
@@ -219,7 +236,7 @@ const paramsToControls = (params: Params): TorrentSearchControls => {
   }
   return {
     queryString,
-    orderBy: orderByParam(params, !!queryString),
+    orderBy: orderByParam(params, !!queryString, orderPreference),
     contentType: contentTypeParam(params),
     limit: intParam(params, "limit") ?? defaultLimit,
     page: intParam(params, "page") ?? 1,
@@ -271,7 +288,11 @@ const contentTypeParam = (params: Params): ContentTypeSelection => {
   return str && str in contentTypeMap ? (str as ContentTypeSelection) : null;
 };
 
-const orderByParam = (params: Params, hasQuery: boolean): OrderBySelection => {
+const orderByParam = (
+  params: Params,
+  hasQuery: boolean,
+  orderPreference: TorrentsOrderPreferenceService,
+): OrderBySelection => {
   let desc: boolean | null = null;
   const strDesc = stringParam(params, "desc");
   if (strDesc === "1") {
@@ -288,10 +309,7 @@ const orderByParam = (params: Params, hasQuery: boolean): OrderBySelection => {
       };
     }
   }
-  return {
-    field: hasQuery ? "relevance" : "published_at",
-    descending: desc ?? true,
-  };
+  return orderPreference.resolveOrderBy(hasQuery, desc);
 };
 
 const flattenFacets = (

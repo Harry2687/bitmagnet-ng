@@ -121,6 +121,11 @@ export const inactiveFacet = {
   active: false,
 };
 
+export type TorrentsSearchControllerOptions = {
+  getPreferredOrderBy?: (hasQuery: boolean) => OrderBySelection | undefined;
+  onOrderByChange?: (orderBy: OrderBySelection) => void;
+};
+
 export class TorrentsSearchController {
   private controlsSubject: BehaviorSubject<TorrentSearchControls>;
   controls$: Observable<TorrentSearchControls>;
@@ -131,7 +136,13 @@ export class TorrentsSearchController {
   private selectionSubject: BehaviorSubject<TorrentSelection | undefined>;
   selection$: Observable<TorrentSelection | undefined>;
 
-  constructor(initialControls: TorrentSearchControls) {
+  private options?: TorrentsSearchControllerOptions;
+
+  constructor(
+    initialControls: TorrentSearchControls,
+    options?: TorrentsSearchControllerOptions,
+  ) {
+    this.options = options;
     this.controlsSubject = new BehaviorSubject(initialControls);
     this.controls$ = this.controlsSubject.asObservable();
     this.paramsSubject = new BehaviorSubject(
@@ -275,12 +286,16 @@ export class TorrentsSearchController {
     str = str || undefined;
     this.update((ctrl) => {
       let orderBy = ctrl.orderBy;
+      const preferred = this.options?.getPreferredOrderBy?.(!!str);
       if (str) {
         if (str !== ctrl.queryString) {
-          orderBy = defaultQueryOrderBy;
+          orderBy = preferred ?? defaultQueryOrderBy;
         }
       } else if (orderBy.field === "relevance") {
-        orderBy = defaultOrderBy;
+        orderBy =
+          preferred && preferred.field !== "relevance"
+            ? preferred
+            : defaultOrderBy;
       }
       return {
         ...ctrl,
@@ -298,25 +313,37 @@ export class TorrentsSearchController {
         orderByOptions.find((option) => option.field === field)?.descending ??
         false,
     };
-    this.update((ctrl) => ({
-      ...ctrl,
-      orderBy:
+    let nextOrderBy = orderBy;
+    this.update((ctrl) => {
+      nextOrderBy =
         orderBy.field !== "relevance" || ctrl.queryString
           ? orderBy
-          : defaultOrderBy,
-      page: 1,
-    }));
+          : defaultOrderBy;
+      return {
+        ...ctrl,
+        orderBy: nextOrderBy,
+        page: 1,
+      };
+    });
+    this.options?.onOrderByChange?.(nextOrderBy);
   }
 
   toggleOrderByDirection() {
-    this.update((ctrl) => ({
-      ...ctrl,
-      orderBy: {
+    let nextOrderBy: OrderBySelection | undefined;
+    this.update((ctrl) => {
+      nextOrderBy = {
         ...ctrl.orderBy,
         descending: !ctrl.orderBy.descending,
-      },
-      page: 1,
-    }));
+      };
+      return {
+        ...ctrl,
+        orderBy: nextOrderBy,
+        page: 1,
+      };
+    });
+    if (nextOrderBy) {
+      this.options?.onOrderByChange?.(nextOrderBy);
+    }
   }
 
   handlePageEvent(event: PageEvent) {
