@@ -56,14 +56,25 @@ type crawler struct {
 	// soughtNodeID is a random node ID used as the target for find_node and sample_infohashes requests.
 	// It is rotated every 10 seconds.
 	soughtNodeID   *concurrency.AtomicValue[protocol.ID]
+	dbSizeMonitor  *dbSizeMonitor
 	stopped        chan struct{}
 	persistedTotal *prometheus.CounterVec
 	logger         *zap.SugaredLogger
 }
 
+func (c *crawler) isPaused() bool {
+	return c.dbSizeMonitor != nil && c.dbSizeMonitor.isPaused()
+}
+
 func (c *crawler) start() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+
+	if c.dbSizeMonitor != nil {
+		c.dbSizeMonitor.check(ctx)
+		go c.dbSizeMonitor.run(ctx)
+	}
+
 	// start the various pipeline workers
 	go c.rotateSoughtNodeID(ctx)
 	go c.runDiscoveredNodes(ctx)

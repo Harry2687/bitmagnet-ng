@@ -25,6 +25,10 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case is := <-c.persistTorrents.Out():
+			if c.isPaused() {
+				continue
+			}
+
 			torrentsToPersist := make([]*model.Torrent, 0, len(is))
 
 			var torrentFilesToPersist []*model.TorrentFile
@@ -271,6 +275,10 @@ func (c *crawler) runPersistSources(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case scrapes := <-c.persistSources.Out():
+			if c.isPaused() {
+				continue
+			}
+
 			srcs := make([]*model.TorrentsTorrentSource, 0, len(scrapes))
 
 			hashSet := make(map[protocol.ID]struct{}, len(scrapes))

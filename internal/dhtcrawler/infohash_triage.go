@@ -26,6 +26,10 @@ func (c *crawler) runInfoHashTriage(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case reqs := <-c.infoHashTriage.Out():
+			if c.isPaused() {
+				continue
+			}
+
 			allHashes := make([]protocol.ID, 0, len(reqs))
 
 			reqMap := make(map[protocol.ID]nodeHasPeersForHash, len(reqs))

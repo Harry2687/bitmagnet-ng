@@ -59,6 +59,10 @@ func (c *crawler) getOldNodes(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-time.After(c.getOldestNodesInterval):
+			if c.isPaused() {
+				continue
+			}
+
 			for _, p := range c.kTable.GetOldestNodes(time.Now().Add(-c.oldPeerThreshold), 0) {
 				select {
 				case <-ctx.Done():

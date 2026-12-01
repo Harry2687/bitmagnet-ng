@@ -123,6 +123,10 @@ func (c *crawler) runDiscoveredNodes(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case ps := <-c.discoveredNodes.Out():
+			if c.isPaused() {
+				continue
+			}
+
 			// For any newly discovered node not already seen or in the routing table,
 			// dispatch to whichever pipeline channel accepts it first.
 			for _, p := range c.filterDiscoveredNodes(ps) {
@@ -148,6 +152,10 @@ func (c *crawler) runDiscoveredHashes(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case hs := <-c.discoveredHashes.Out():
+			if c.isPaused() {
+				continue
+			}
+
 			for _, h := range hs {
 				if h.InfoHash.IsZero() || c.ignoreHashes.testAndAdd(h.InfoHash) {
 					continue

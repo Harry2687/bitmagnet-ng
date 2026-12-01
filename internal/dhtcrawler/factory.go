@@ -44,7 +44,8 @@ type Result struct {
 
 	DhtCrawlerActive *concurrency.AtomicValue[bool] `name:"dht_crawler_active"`
 
-	PersistedTotal prometheus.Collector `group:"prometheus_collectors"`
+	PersistedTotal      prometheus.Collector `group:"prometheus_collectors"`
+	DBSizeLimitExceeded prometheus.Collector `group:"prometheus_collectors"`
 }
 
 func New(params Params) Result {
@@ -58,6 +59,13 @@ func New(params Params) Result {
 		Name:      "persisted_total",
 		Help:      "A counter of persisted database entities.",
 	}, []string{"entity"})
+
+	dbSizeLimitExceeded := prometheus.NewGauge(prometheus.GaugeOpts{
+		Namespace: "bitmagnet",
+		Subsystem: "dht_crawler",
+		Name:      "db_size_limit_exceeded",
+		Help:      "Whether the DHT crawler is paused due to exceeding db_size_limit (1 = paused, 0 = active).",
+	})
 
 	return Result{
 		Worker: worker.NewWorker(
@@ -90,6 +98,8 @@ func New(params Params) Result {
 					if reseedInterval <= 0 {
 						reseedInterval = time.Minute * 10
 					}
+
+					logger := params.Logger.Named("dht_crawler")
 
 					c = crawler{
 						kTable:                       params.KTable,
@@ -144,9 +154,15 @@ func New(params Params) Result {
 						},
 						blockingManager: blockingManager,
 						soughtNodeID:    &concurrency.AtomicValue[protocol.ID]{},
-						stopped:         make(chan struct{}),
-						persistedTotal:  persistedTotal,
-						logger:          params.Logger.Named("dht_crawler"),
+						dbSizeMonitor: newDBSizeMonitor(
+							params.Config,
+							query,
+							dbSizeLimitExceeded,
+							logger,
+						),
+						stopped:        make(chan struct{}),
+						persistedTotal: persistedTotal,
+						logger:         logger,
 					}
 					c.soughtNodeID.Set(protocol.RandomNodeID())
 
@@ -164,7 +180,8 @@ func New(params Params) Result {
 				},
 			},
 		),
-		PersistedTotal:   persistedTotal,
-		DhtCrawlerActive: active,
+		PersistedTotal:      persistedTotal,
+		DBSizeLimitExceeded: dbSizeLimitExceeded,
+		DhtCrawlerActive:    active,
 	}
 }
