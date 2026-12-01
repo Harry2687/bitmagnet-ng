@@ -62,7 +62,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [ ] Bulk delete / bulk actions across all matching search results, not just the current 100-item page (upstream #441 / PR #516)
 - [ ] On-demand peer/seeder refresh action and `peersUpdatedAt` display
 - [x] Persist "Order by" sort preference in Web UI (upstream #501)
-- [ ] Reverse-proxy URL prefix support (upstream #453)
+- [x] Reverse-proxy URL prefix support (upstream #453)
 - [ ] Show matched file names in search results and support field-scoped / partial-match search (upstream #222, #223, #442, #478)
 - [ ] Update Web UI branding/links for `bitmagnet-ng` and upgrade Angular toolchain
 

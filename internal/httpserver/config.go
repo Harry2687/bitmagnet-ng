@@ -1,10 +1,33 @@
 package httpserver
 
+import "strings"
+
 type Config struct {
 	LocalAddress string
-	GinMode      string
-	Cors         CorsConfig
-	Options      []string
+	// BasePath is an optional URL path prefix when serving bitmagnet behind a reverse proxy
+	// under a sub-path (for example "/bitmagnet"). Leave empty when serving at the root path.
+	BasePath string
+	GinMode  string
+	Cors     CorsConfig
+	Options  []string
+}
+
+// NormalizedBasePath returns BasePath normalized to either "" (root) or a leading-slash path
+// with no trailing slash (for example "/bitmagnet").
+func (c Config) NormalizedBasePath() string {
+	return NormalizeBasePath(c.BasePath)
+}
+
+// NormalizeBasePath normalizes a reverse-proxy URL prefix to "" or "/segment(/segment...)".
+func NormalizeBasePath(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	trimmed = strings.Trim(trimmed, "/")
+
+	if trimmed == "" {
+		return ""
+	}
+
+	return "/" + trimmed
 }
 
 type CorsConfig struct {
@@ -51,6 +74,7 @@ type CorsConfig struct {
 func NewDefaultConfig() Config {
 	return Config{
 		LocalAddress: ":3333",
+		BasePath:     "",
 		GinMode:      "release",
 		// todo review
 		Cors: CorsConfig{
