@@ -90,3 +90,29 @@ func TestCreateTorrentModelCountsNonPaddingFilesPastThreshold(t *testing.T) {
 	require.Len(t, torrent.Files, 1)
 	assert.Equal(t, uint(1), torrent.Files[0].Index)
 }
+
+func TestCreateTorrentModelSkipsDuplicateFilePaths(t *testing.T) {
+	t.Parallel()
+
+	info := metainfo.Info{
+		Name: "test",
+		Files: []metainfo.FileInfo{
+			{Path: []string{"a.txt"}, Length: 1},
+			{Path: []string{"a.txt"}, Length: 2},
+			{Path: []string{"b.txt"}, Length: 3},
+		},
+	}
+
+	torrent, err := createTorrentModel(protocol.ID{}, info, false, 100)
+	require.NoError(t, err)
+	require.Len(t, torrent.Files, 2)
+
+	assert.Equal(t, "a.txt", torrent.Files[0].Path)
+	assert.Equal(t, uint(0), torrent.Files[0].Index)
+	assert.Equal(t, uint(1), torrent.Files[0].Size)
+	assert.Equal(t, "b.txt", torrent.Files[1].Path)
+	assert.Equal(t, uint(2), torrent.Files[1].Index)
+	assert.Equal(t, uint(3), torrent.Files[1].Size)
+	require.True(t, torrent.FilesCount.Valid)
+	assert.Equal(t, uint(2), torrent.FilesCount.Uint)
+}

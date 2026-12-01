@@ -170,6 +170,7 @@ func createTorrentModel(
 	if len(info.Files) > 0 {
 		filesStatus = model.FilesStatusMulti
 		nonPaddingFiles := 0
+		seenPaths := make(map[string]struct{}, min(int(saveFilesThreshold), len(info.Files)))
 
 		for i, file := range info.Files {
 			if isPaddingFile(file) {
@@ -179,12 +180,21 @@ func createTorrentModel(
 			if nonPaddingFiles >= int(saveFilesThreshold) {
 				filesStatus = model.FilesStatusOverThreshold
 			} else {
+				// Keep the first occurrence of a duplicate path, matching the old
+				// (info_hash, path) primary key behavior for malformed metadata.
+				path := file.DisplayPath(&info)
+				if _, ok := seenPaths[path]; ok {
+					continue
+				}
+
+				seenPaths[path] = struct{}{}
+
 				// Persist only the subset of files we keep locally;
 				// the DB entry count still reflects every non-padding file.
 				files = append(files, model.TorrentFile{
 					InfoHash: hash,
 					Index:    uint(i),
-					Path:     file.DisplayPath(&info),
+					Path:     path,
 					Size:     uint(file.Length),
 				})
 			}
