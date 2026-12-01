@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/httpserver/ginzap"
@@ -50,7 +51,7 @@ func New(p Params) Result {
 					}
 					s = &http.Server{
 						Addr:    p.Config.LocalAddress,
-						Handler: g.Handler(),
+						Handler: wrapWithBasePath(p.Config.NormalizedBasePath(), g.Handler()),
 					}
 					ln, listenErr := (&net.ListenConfig{}).Listen(ctx, "tcp", s.Addr)
 					if listenErr != nil {
@@ -119,4 +120,60 @@ func resolveOptions(param []string, options []Option) ([]Option, error) {
 type Option interface {
 	Key() string
 	Apply(engine *gin.Engine) error
+}
+
+// wrapWithBasePath strips a configured URL prefix from incoming requests so bitmagnet works
+// behind reverse proxies whether they preserve or strip the prefix before forwarding.
+func wrapWithBasePath(basePath string, next http.Handler) http.Handler {
+	if basePath == "" {
+		return next
+	}
+
+	webuiTarget := basePath + "/webui/"
+	prefixWithSlash := basePath + "/"
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path := r.URL.Path
+
+		if path == basePath || path == prefixWithSlash || path == "/" {
+			http.Redirect(w, r, redirectWithQuery(webuiTarget, r.URL.RawQuery), http.StatusMovedPermanently)
+			return
+		}
+
+		if strings.HasPrefix(path, prefixWithSlash) {
+			stripped := strings.TrimPrefix(path, basePath)
+			if stripped == "/webui" {
+				target := redirectWithQuery(webuiTarget, r.URL.RawQuery)
+				http.Redirect(w, r, target, http.StatusMovedPermanently)
+
+				return
+			}
+
+			r2 := r.Clone(r.Context())
+			r2.URL.Path = stripped
+
+			if r2.URL.RawPath != "" && strings.HasPrefix(r2.URL.RawPath, prefixWithSlash) {
+				r2.URL.RawPath = strings.TrimPrefix(r2.URL.RawPath, basePath)
+			}
+
+			next.ServeHTTP(w, r2)
+
+			return
+		}
+
+		if path == "/webui" {
+			http.Redirect(w, r, redirectWithQuery(webuiTarget, r.URL.RawQuery), http.StatusMovedPermanently)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
+func redirectWithQuery(target, rawQuery string) string {
+	if rawQuery == "" {
+		return target
+	}
+
+	return target + "?" + rawQuery
 }

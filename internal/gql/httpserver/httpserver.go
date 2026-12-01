@@ -19,8 +19,9 @@ import (
 
 type Params struct {
 	fx.In
-	Schema lazy.Lazy[graphql.ExecutableSchema]
-	Logger *zap.SugaredLogger
+	HTTPServerConfig httpserver.Config
+	Schema           lazy.Lazy[graphql.ExecutableSchema]
+	Logger           *zap.SugaredLogger
 }
 
 type Result struct {
@@ -31,13 +32,15 @@ type Result struct {
 func New(p Params) Result {
 	return Result{
 		Option: &builder{
-			schema: p.Schema,
+			basePath: p.HTTPServerConfig.NormalizedBasePath(),
+			schema:   p.Schema,
 		},
 	}
 }
 
 type builder struct {
-	schema lazy.Lazy[graphql.ExecutableSchema]
+	basePath string
+	schema   lazy.Lazy[graphql.ExecutableSchema]
 }
 
 func (builder) Key() string {
@@ -56,7 +59,7 @@ func (b builder) Apply(e *gin.Engine) error {
 		gql.ServeHTTP(c.Writer, c.Request)
 	})
 
-	pg := playground.Handler("GraphQL playground", "/graphql")
+	pg := playground.Handler("GraphQL playground", b.basePath+"/graphql")
 
 	e.GET("/graphql", func(c *gin.Context) {
 		pg.ServeHTTP(c.Writer, c.Request)
