@@ -10,8 +10,10 @@ dump.rdb
 .jekyll-cache
 .sass-cache
 
-# Node
+# Node / Bun
 /webui/node_modules
+/webui/dist/*
+!/webui/dist/.gitkeep
 npm-debug.log
 yarn-error.log
 

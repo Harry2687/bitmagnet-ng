@@ -2,7 +2,7 @@ package webui
 
 import "embed"
 
-//go:embed dist/bitmagnet/browser/*
+//go:embed all:dist
 var staticFS embed.FS
 
 func StaticFS() embed.FS {

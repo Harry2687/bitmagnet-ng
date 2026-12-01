@@ -32,6 +32,6 @@
   - Go tests: `go test ./...`
   - Go lint: `golangci-lint run --timeout=10m` (must use Go version from `go.mod` when using `golangci-lint v2.4.0`)
   - Formatting: Prettier checks Markdown/YAML/TS files (`prettier --check .`); ensure blank lines after Markdown headings before lists.
-  - Codegen & Web UI: if GraphQL schema, GORM models, protobufs, classifier schema, or `webui/src/` change, regenerate outputs and rebuild `webui/dist/` so the `generated` CI job stays clean.
+  - Codegen & Web UI: if GraphQL schema, GORM models, protobufs, classifier schema, or `webui/src/` change, regenerate outputs (`graphql:codegen`, `i18n:extract`, etc.) so the `generated` CI job stays clean. Compiled `webui/dist/` bundles are gitignored and built via Bun at Docker/release time.
 - Preserve upstream MIT copyright notices and credit original PR/fork authors when porting changes.
 - Do not use emojis in code, docs, PRs, or commit messages.
