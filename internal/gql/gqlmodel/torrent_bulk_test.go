@@ -46,7 +46,7 @@ type stubBlockingManager struct {
 	err        error
 }
 
-func (s *stubBlockingManager) Filter(_ context.Context, hashes []protocol.ID) ([]protocol.ID, error) {
+func (*stubBlockingManager) Filter(_ context.Context, hashes []protocol.ID) ([]protocol.ID, error) {
 	return hashes, nil
 }
 
