@@ -1,0 +1,7 @@
+mutation SavedSearchCreate($input: SavedSearchCreateInput!) {
+  savedSearch {
+    create(input: $input) {
+      ...SavedSearchFields
+    }
+  }
+}

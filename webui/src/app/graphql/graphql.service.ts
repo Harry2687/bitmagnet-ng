@@ -171,6 +171,58 @@ export class GraphQLService {
       })
       .pipe(map((r) => r.data.torrent.suggestTags));
   }
+
+  savedSearchList(): Observable<generated.SavedSearchFieldsFragment[]> {
+    return this.apollo
+      .query<generated.SavedSearchListQuery>({
+        query: generated.SavedSearchListDocument,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data.savedSearch.list.items));
+  }
+
+  savedSearchCreate(
+    input: generated.SavedSearchCreateInput,
+  ): Observable<generated.SavedSearchFieldsFragment> {
+    return this.apollo
+      .mutate<
+        generated.SavedSearchCreateMutation,
+        generated.SavedSearchCreateMutationVariables
+      >({
+        mutation: generated.SavedSearchCreateDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.savedSearch.create));
+  }
+
+  savedSearchUpdate(
+    input: generated.SavedSearchUpdateInput,
+  ): Observable<generated.SavedSearchFieldsFragment> {
+    return this.apollo
+      .mutate<
+        generated.SavedSearchUpdateMutation,
+        generated.SavedSearchUpdateMutationVariables
+      >({
+        mutation: generated.SavedSearchUpdateDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.savedSearch.update));
+  }
+
+  savedSearchDelete(id: string): Observable<void> {
+    return this.apollo
+      .mutate<
+        generated.SavedSearchDeleteMutation,
+        generated.SavedSearchDeleteMutationVariables
+      >({
+        mutation: generated.SavedSearchDeleteDocument,
+        variables: { id },
+        fetchPolicy,
+      })
+      .pipe(map(() => void 0));
+  }
 }
 
 const fetchPolicy = "no-cache";

@@ -2,11 +2,46 @@ package adapter
 
 import (
 	"strconv"
+	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/torznab"
 )
+
+// TorrentContentResultToFeedResult renders a torrent content search result as an RSS 2.0 + Torznab feed.
+func TorrentContentResultToFeedResult(
+	title string,
+	description string,
+	link string,
+	now time.Time,
+	res search.TorrentContentResult,
+) torznab.SearchResult {
+	entries := make([]torznab.SearchResultItem, 0, len(res.Items))
+
+	for _, item := range res.Items {
+		entry := torrentContentResultItemToTorznabResultItem(item)
+		entry.Link = item.Torrent.MagnetURI()
+
+		entries = append(entries, entry)
+	}
+
+	return torznab.SearchResult{
+		Channel: torznab.SearchResultChannel{
+			Title:         title,
+			Link:          link,
+			Description:   description,
+			Generator:     "bitmagnet",
+			PubDate:       torznab.RSSDate(now),
+			LastBuildDate: torznab.RSSDate(now),
+			Response: torznab.SearchResultResponse{
+				Offset: 0,
+				Total:  uint(len(entries)),
+			},
+			Items: entries,
+		},
+	}
+}
 
 func torrentContentResultToTorznabResult(
 	req torznab.SearchRequest,

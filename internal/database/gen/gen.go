@@ -387,6 +387,15 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 		"key_values",
 		createdAtReadOnly,
 	)
+	savedSearches := g.GenerateModel(
+		"saved_searches",
+		gen.FieldGORMTag("id", func(tag field.GormTag) field.GormTag {
+			tag.Set("<-", "false")
+			return tag
+		}),
+		gen.FieldType("feed_limit", "uint"),
+		createdAtReadOnly,
+	)
 	queueJobs := g.GenerateModel(
 		"queue_jobs",
 		gen.FieldGORMTag("id", func(tag field.GormTag) field.GormTag {
@@ -445,6 +454,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 		contentCollectionContent,
 		contentAttributes,
 		keyValues,
+		savedSearches,
 		queueJobs,
 	)
 

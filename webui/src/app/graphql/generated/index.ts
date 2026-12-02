@@ -267,6 +267,7 @@ export type MetricsBucketDuration =
 export type Mutation = {
   __typename?: 'Mutation';
   queue: QueueMutation;
+  savedSearch: SavedSearchMutation;
   torrent: TorrentMutation;
 };
 
@@ -274,6 +275,7 @@ export type Query = {
   __typename?: 'Query';
   health: HealthQuery;
   queue: QueueQuery;
+  savedSearch: SavedSearchQuery;
   torrent: TorrentQuery;
   torrentContent: TorrentContentQuery;
   version: Scalars['String']['output'];
@@ -449,6 +451,138 @@ export type ReleaseYearAgg = {
 export type ReleaseYearFacetInput = {
   aggregate?: InputMaybe<Scalars['Boolean']['input']>;
   filter?: InputMaybe<Array<InputMaybe<Scalars['Year']['input']>>>;
+};
+
+export type SavedSearch = {
+  __typename?: 'SavedSearch';
+  createdAt: Scalars['DateTime']['output'];
+  feedEnabled: Scalars['Boolean']['output'];
+  feedLimit: Scalars['Int']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  queryParams: SavedSearchParams;
+  slug: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type SavedSearchCreateInput = {
+  feedEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  feedLimit?: InputMaybe<Scalars['Int']['input']>;
+  name: Scalars['String']['input'];
+  queryParams: SavedSearchParamsInput;
+  slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SavedSearchFacets = {
+  __typename?: 'SavedSearchFacets';
+  fileType?: Maybe<Array<Scalars['String']['output']>>;
+  genre?: Maybe<Array<Scalars['String']['output']>>;
+  language?: Maybe<Array<Scalars['String']['output']>>;
+  torrentSource?: Maybe<Array<Scalars['String']['output']>>;
+  torrentTag?: Maybe<Array<Scalars['String']['output']>>;
+  videoResolution?: Maybe<Array<Scalars['String']['output']>>;
+  videoSource?: Maybe<Array<Scalars['String']['output']>>;
+};
+
+export type SavedSearchFacetsInput = {
+  fileType?: InputMaybe<Array<Scalars['String']['input']>>;
+  genre?: InputMaybe<Array<Scalars['String']['input']>>;
+  language?: InputMaybe<Array<Scalars['String']['input']>>;
+  torrentSource?: InputMaybe<Array<Scalars['String']['input']>>;
+  torrentTag?: InputMaybe<Array<Scalars['String']['input']>>;
+  videoResolution?: InputMaybe<Array<Scalars['String']['input']>>;
+  videoSource?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type SavedSearchIntRange = {
+  __typename?: 'SavedSearchIntRange';
+  max?: Maybe<Scalars['Int']['output']>;
+  min?: Maybe<Scalars['Int']['output']>;
+};
+
+export type SavedSearchListResult = {
+  __typename?: 'SavedSearchListResult';
+  items: Array<SavedSearch>;
+};
+
+export type SavedSearchMutation = {
+  __typename?: 'SavedSearchMutation';
+  create: SavedSearch;
+  delete?: Maybe<Scalars['Void']['output']>;
+  update: SavedSearch;
+};
+
+
+export type SavedSearchMutationCreateArgs = {
+  input: SavedSearchCreateInput;
+};
+
+
+export type SavedSearchMutationDeleteArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type SavedSearchMutationUpdateArgs = {
+  input: SavedSearchUpdateInput;
+};
+
+export type SavedSearchOrderBy = {
+  __typename?: 'SavedSearchOrderBy';
+  descending: Scalars['Boolean']['output'];
+  field: TorrentContentOrderByField;
+};
+
+export type SavedSearchParams = {
+  __typename?: 'SavedSearchParams';
+  contentType?: Maybe<Scalars['String']['output']>;
+  facets: SavedSearchFacets;
+  orderBy?: Maybe<SavedSearchOrderBy>;
+  partialMatch?: Maybe<Scalars['Boolean']['output']>;
+  publishedRange?: Maybe<SavedSearchPublishedRange>;
+  queryString?: Maybe<Scalars['String']['output']>;
+  searchScope?: Maybe<TorrentContentSearchScope>;
+  seedersRange?: Maybe<SavedSearchIntRange>;
+  sizeRange?: Maybe<SavedSearchIntRange>;
+};
+
+export type SavedSearchParamsInput = {
+  contentType?: InputMaybe<Scalars['String']['input']>;
+  facets?: InputMaybe<SavedSearchFacetsInput>;
+  orderBy?: InputMaybe<TorrentContentOrderByInput>;
+  partialMatch?: InputMaybe<Scalars['Boolean']['input']>;
+  publishedRange?: InputMaybe<SavedSearchPublishedRangeInput>;
+  queryString?: InputMaybe<Scalars['String']['input']>;
+  searchScope?: InputMaybe<TorrentContentSearchScope>;
+  seedersRange?: InputMaybe<IntRangeInput>;
+  sizeRange?: InputMaybe<IntRangeInput>;
+};
+
+export type SavedSearchPublishedRange = {
+  __typename?: 'SavedSearchPublishedRange';
+  from?: Maybe<Scalars['String']['output']>;
+  preset?: Maybe<Scalars['String']['output']>;
+  to?: Maybe<Scalars['String']['output']>;
+};
+
+export type SavedSearchPublishedRangeInput = {
+  from?: InputMaybe<Scalars['String']['input']>;
+  preset?: InputMaybe<Scalars['String']['input']>;
+  to?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SavedSearchQuery = {
+  __typename?: 'SavedSearchQuery';
+  list: SavedSearchListResult;
+};
+
+export type SavedSearchUpdateInput = {
+  feedEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  feedLimit?: InputMaybe<Scalars['Int']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  queryParams?: InputMaybe<SavedSearchParamsInput>;
+  slug?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type Season = {
@@ -958,6 +1092,8 @@ export type QueueJobFragment = { __typename?: 'QueueJob', id: string, queue: str
 
 export type QueueJobsQueryResultFragment = { __typename?: 'QueueJobsQueryResult', totalCount: number, hasNextPage?: boolean | null, items: Array<{ __typename?: 'QueueJob', id: string, queue: string, status: QueueJobStatus, payload: string, priority: number, retries: number, maxRetries: number, runAfter: string, ranAt?: string | null, error?: string | null, createdAt: string }>, aggregations: { __typename?: 'QueueJobsAggregations', queue?: Array<{ __typename?: 'QueueJobQueueAgg', value: string, label: string, count: number }> | null, status?: Array<{ __typename?: 'QueueJobStatusAgg', value: QueueJobStatus, label: string, count: number }> | null } };
 
+export type SavedSearchFieldsFragment = { __typename?: 'SavedSearch', id: string, name: string, slug: string, feedEnabled: boolean, feedLimit: number, createdAt: string, updatedAt: string, queryParams: { __typename?: 'SavedSearchParams', queryString?: string | null, searchScope?: TorrentContentSearchScope | null, partialMatch?: boolean | null, contentType?: string | null, sizeRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, seedersRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, publishedRange?: { __typename?: 'SavedSearchPublishedRange', preset?: string | null, from?: string | null, to?: string | null } | null, facets: { __typename?: 'SavedSearchFacets', genre?: Array<string> | null, language?: Array<string> | null, fileType?: Array<string> | null, torrentSource?: Array<string> | null, torrentTag?: Array<string> | null, videoResolution?: Array<string> | null, videoSource?: Array<string> | null }, orderBy?: { __typename?: 'SavedSearchOrderBy', field: TorrentContentOrderByField, descending: boolean } | null } };
+
 export type TorrentFragment = { __typename?: 'Torrent', infoHash: string, name: string, size: number, filesStatus: FilesStatus, filesCount?: number | null, hasFilesInfo: boolean, singleFile?: boolean | null, fileType?: FileType | null, seeders?: number | null, leechers?: number | null, tagNames: Array<string>, magnetUri: string, createdAt: string, updatedAt: string, sources: Array<{ __typename?: 'TorrentSourceInfo', key: string, name: string }> };
 
 export type TorrentContentFragment = { __typename?: 'TorrentContent', id: string, infoHash: string, contentType?: ContentType | null, title: string, video3d?: Video3D | null, videoCodec?: VideoCodec | null, videoModifier?: VideoModifier | null, videoResolution?: VideoResolution | null, videoSource?: VideoSource | null, seeders?: number | null, leechers?: number | null, peersUpdatedAt?: string | null, publishedAt: string, createdAt: string, updatedAt: string, matchedFilesCount: number, torrent: { __typename?: 'Torrent', infoHash: string, name: string, size: number, filesStatus: FilesStatus, filesCount?: number | null, hasFilesInfo: boolean, singleFile?: boolean | null, fileType?: FileType | null, seeders?: number | null, leechers?: number | null, tagNames: Array<string>, magnetUri: string, createdAt: string, updatedAt: string, sources: Array<{ __typename?: 'TorrentSourceInfo', key: string, name: string }> }, content?: { __typename?: 'Content', type: ContentType, source: string, id: string, title: string, releaseDate?: string | null, releaseYear?: number | null, overview?: string | null, runtime?: number | null, voteAverage?: number | null, voteCount?: number | null, createdAt: string, updatedAt: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string }, originalLanguage?: { __typename?: 'LanguageInfo', id: string, name: string } | null, attributes: Array<{ __typename?: 'ContentAttribute', source: string, key: string, value: string, createdAt: string, updatedAt: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string } }>, collections: Array<{ __typename?: 'ContentCollection', type: string, source: string, id: string, name: string, createdAt: string, updatedAt: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string } }>, externalLinks: Array<{ __typename?: 'ExternalLink', url: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string } }> } | null, languages?: Array<{ __typename?: 'LanguageInfo', id: string, name: string }> | null, episodes?: { __typename?: 'Episodes', label: string, seasons: Array<{ __typename?: 'Season', season: number, episodes?: Array<number> | null }> } | null, matchedFiles?: Array<{ __typename?: 'TorrentFile', infoHash: string, index: number, path: string, size: number, fileType?: FileType | null, createdAt: string, updatedAt: string }> | null };
@@ -981,6 +1117,27 @@ export type QueuePurgeJobsMutationVariables = Exact<{
 
 
 export type QueuePurgeJobsMutation = { __typename?: 'Mutation', queue: { __typename?: 'QueueMutation', purgeJobs?: void | null } };
+
+export type SavedSearchCreateMutationVariables = Exact<{
+  input: SavedSearchCreateInput;
+}>;
+
+
+export type SavedSearchCreateMutation = { __typename?: 'Mutation', savedSearch: { __typename?: 'SavedSearchMutation', create: { __typename?: 'SavedSearch', id: string, name: string, slug: string, feedEnabled: boolean, feedLimit: number, createdAt: string, updatedAt: string, queryParams: { __typename?: 'SavedSearchParams', queryString?: string | null, searchScope?: TorrentContentSearchScope | null, partialMatch?: boolean | null, contentType?: string | null, sizeRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, seedersRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, publishedRange?: { __typename?: 'SavedSearchPublishedRange', preset?: string | null, from?: string | null, to?: string | null } | null, facets: { __typename?: 'SavedSearchFacets', genre?: Array<string> | null, language?: Array<string> | null, fileType?: Array<string> | null, torrentSource?: Array<string> | null, torrentTag?: Array<string> | null, videoResolution?: Array<string> | null, videoSource?: Array<string> | null }, orderBy?: { __typename?: 'SavedSearchOrderBy', field: TorrentContentOrderByField, descending: boolean } | null } } } };
+
+export type SavedSearchDeleteMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type SavedSearchDeleteMutation = { __typename?: 'Mutation', savedSearch: { __typename?: 'SavedSearchMutation', delete?: void | null } };
+
+export type SavedSearchUpdateMutationVariables = Exact<{
+  input: SavedSearchUpdateInput;
+}>;
+
+
+export type SavedSearchUpdateMutation = { __typename?: 'Mutation', savedSearch: { __typename?: 'SavedSearchMutation', update: { __typename?: 'SavedSearch', id: string, name: string, slug: string, feedEnabled: boolean, feedLimit: number, createdAt: string, updatedAt: string, queryParams: { __typename?: 'SavedSearchParams', queryString?: string | null, searchScope?: TorrentContentSearchScope | null, partialMatch?: boolean | null, contentType?: string | null, sizeRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, seedersRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, publishedRange?: { __typename?: 'SavedSearchPublishedRange', preset?: string | null, from?: string | null, to?: string | null } | null, facets: { __typename?: 'SavedSearchFacets', genre?: Array<string> | null, language?: Array<string> | null, fileType?: Array<string> | null, torrentSource?: Array<string> | null, torrentTag?: Array<string> | null, videoResolution?: Array<string> | null, videoSource?: Array<string> | null }, orderBy?: { __typename?: 'SavedSearchOrderBy', field: TorrentContentOrderByField, descending: boolean } | null } } } };
 
 export type TorrentDeleteMutationVariables = Exact<{
   infoHashes: Array<Scalars['Hash20']['input']> | Scalars['Hash20']['input'];
@@ -1084,6 +1241,11 @@ export type QueueMetricsQueryVariables = Exact<{
 
 export type QueueMetricsQuery = { __typename?: 'Query', queue: { __typename?: 'QueueQuery', metrics: { __typename?: 'QueueMetricsQueryResult', buckets: Array<{ __typename?: 'QueueMetricsBucket', queue: string, status: QueueJobStatus, createdAtBucket: string, ranAtBucket?: string | null, count: number, latency?: string | null }> } } };
 
+export type SavedSearchListQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SavedSearchListQuery = { __typename?: 'Query', savedSearch: { __typename?: 'SavedSearchQuery', list: { __typename?: 'SavedSearchListResult', items: Array<{ __typename?: 'SavedSearch', id: string, name: string, slug: string, feedEnabled: boolean, feedLimit: number, createdAt: string, updatedAt: string, queryParams: { __typename?: 'SavedSearchParams', queryString?: string | null, searchScope?: TorrentContentSearchScope | null, partialMatch?: boolean | null, contentType?: string | null, sizeRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, seedersRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, publishedRange?: { __typename?: 'SavedSearchPublishedRange', preset?: string | null, from?: string | null, to?: string | null } | null, facets: { __typename?: 'SavedSearchFacets', genre?: Array<string> | null, language?: Array<string> | null, fileType?: Array<string> | null, torrentSource?: Array<string> | null, torrentTag?: Array<string> | null, videoResolution?: Array<string> | null, videoSource?: Array<string> | null }, orderBy?: { __typename?: 'SavedSearchOrderBy', field: TorrentContentOrderByField, descending: boolean } | null } }> } } };
+
 export type TorrentContentSearchQueryVariables = Exact<{
   input: TorrentContentSearchQueryInput;
 }>;
@@ -1153,6 +1315,49 @@ export const QueueJobsQueryResultFragmentDoc = gql`
   }
 }
     ${QueueJobFragmentDoc}`;
+export const SavedSearchFieldsFragmentDoc = gql`
+    fragment SavedSearchFields on SavedSearch {
+  id
+  name
+  slug
+  feedEnabled
+  feedLimit
+  createdAt
+  updatedAt
+  queryParams {
+    queryString
+    searchScope
+    partialMatch
+    contentType
+    sizeRange {
+      min
+      max
+    }
+    seedersRange {
+      min
+      max
+    }
+    publishedRange {
+      preset
+      from
+      to
+    }
+    facets {
+      genre
+      language
+      fileType
+      torrentSource
+      torrentTag
+      videoResolution
+      videoSource
+    }
+    orderBy {
+      field
+      descending
+    }
+  }
+}
+    `;
 export const TorrentFragmentDoc = gql`
     fragment Torrent on Torrent {
   infoHash
@@ -1388,6 +1593,64 @@ export const QueuePurgeJobsDocument = gql`
   })
   export class QueuePurgeJobsGQL extends Apollo.Mutation<QueuePurgeJobsMutation, QueuePurgeJobsMutationVariables> {
     override document = QueuePurgeJobsDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const SavedSearchCreateDocument = gql`
+    mutation SavedSearchCreate($input: SavedSearchCreateInput!) {
+  savedSearch {
+    create(input: $input) {
+      ...SavedSearchFields
+    }
+  }
+}
+    ${SavedSearchFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class SavedSearchCreateGQL extends Apollo.Mutation<SavedSearchCreateMutation, SavedSearchCreateMutationVariables> {
+    override document = SavedSearchCreateDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const SavedSearchDeleteDocument = gql`
+    mutation SavedSearchDelete($id: ID!) {
+  savedSearch {
+    delete(id: $id)
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class SavedSearchDeleteGQL extends Apollo.Mutation<SavedSearchDeleteMutation, SavedSearchDeleteMutationVariables> {
+    override document = SavedSearchDeleteDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const SavedSearchUpdateDocument = gql`
+    mutation SavedSearchUpdate($input: SavedSearchUpdateInput!) {
+  savedSearch {
+    update(input: $input) {
+      ...SavedSearchFields
+    }
+  }
+}
+    ${SavedSearchFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class SavedSearchUpdateGQL extends Apollo.Mutation<SavedSearchUpdateMutation, SavedSearchUpdateMutationVariables> {
+    override document = SavedSearchUpdateDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);
@@ -1683,6 +1946,28 @@ export const QueueMetricsDocument = gql`
   })
   export class QueueMetricsGQL extends Apollo.Query<QueueMetricsQuery, QueueMetricsQueryVariables> {
     override document = QueueMetricsDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const SavedSearchListDocument = gql`
+    query SavedSearchList {
+  savedSearch {
+    list {
+      items {
+        ...SavedSearchFields
+      }
+    }
+  }
+}
+    ${SavedSearchFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class SavedSearchListGQL extends Apollo.Query<SavedSearchListQuery, SavedSearchListQueryVariables> {
+    override document = SavedSearchListDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);

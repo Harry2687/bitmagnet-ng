@@ -141,6 +141,89 @@ type ReleaseYearFacetInput struct {
 	Filter    graphql.Omittable[[]*model.Year] `json:"filter,omitempty"`
 }
 
+type SavedSearchCreateInput struct {
+	Name        string                     `json:"name"`
+	Slug        graphql.Omittable[*string] `json:"slug,omitempty"`
+	QueryParams SavedSearchParamsInput     `json:"queryParams"`
+	FeedEnabled graphql.Omittable[*bool]   `json:"feedEnabled,omitempty"`
+	FeedLimit   graphql.Omittable[*int]    `json:"feedLimit,omitempty"`
+}
+
+type SavedSearchFacets struct {
+	Genre           []string `json:"genre,omitempty"`
+	Language        []string `json:"language,omitempty"`
+	FileType        []string `json:"fileType,omitempty"`
+	TorrentSource   []string `json:"torrentSource,omitempty"`
+	TorrentTag      []string `json:"torrentTag,omitempty"`
+	VideoResolution []string `json:"videoResolution,omitempty"`
+	VideoSource     []string `json:"videoSource,omitempty"`
+}
+
+type SavedSearchFacetsInput struct {
+	Genre           graphql.Omittable[[]string] `json:"genre,omitempty"`
+	Language        graphql.Omittable[[]string] `json:"language,omitempty"`
+	FileType        graphql.Omittable[[]string] `json:"fileType,omitempty"`
+	TorrentSource   graphql.Omittable[[]string] `json:"torrentSource,omitempty"`
+	TorrentTag      graphql.Omittable[[]string] `json:"torrentTag,omitempty"`
+	VideoResolution graphql.Omittable[[]string] `json:"videoResolution,omitempty"`
+	VideoSource     graphql.Omittable[[]string] `json:"videoSource,omitempty"`
+}
+
+type SavedSearchIntRange struct {
+	Min *int `json:"min,omitempty"`
+	Max *int `json:"max,omitempty"`
+}
+
+type SavedSearchOrderBy struct {
+	Field      TorrentContentOrderByField `json:"field"`
+	Descending bool                       `json:"descending"`
+}
+
+type SavedSearchParams struct {
+	QueryString    *string                    `json:"queryString,omitempty"`
+	SearchScope    *TorrentContentSearchScope `json:"searchScope,omitempty"`
+	PartialMatch   *bool                      `json:"partialMatch,omitempty"`
+	ContentType    *string                    `json:"contentType,omitempty"`
+	SizeRange      *SavedSearchIntRange       `json:"sizeRange,omitempty"`
+	SeedersRange   *SavedSearchIntRange       `json:"seedersRange,omitempty"`
+	PublishedRange *SavedSearchPublishedRange `json:"publishedRange,omitempty"`
+	Facets         SavedSearchFacets          `json:"facets"`
+	OrderBy        *SavedSearchOrderBy        `json:"orderBy,omitempty"`
+}
+
+type SavedSearchParamsInput struct {
+	QueryString    graphql.Omittable[*string]                         `json:"queryString,omitempty"`
+	SearchScope    graphql.Omittable[*TorrentContentSearchScope]      `json:"searchScope,omitempty"`
+	PartialMatch   graphql.Omittable[*bool]                           `json:"partialMatch,omitempty"`
+	ContentType    graphql.Omittable[*string]                         `json:"contentType,omitempty"`
+	SizeRange      graphql.Omittable[*IntRangeInput]                  `json:"sizeRange,omitempty"`
+	SeedersRange   graphql.Omittable[*IntRangeInput]                  `json:"seedersRange,omitempty"`
+	PublishedRange graphql.Omittable[*SavedSearchPublishedRangeInput] `json:"publishedRange,omitempty"`
+	Facets         graphql.Omittable[*SavedSearchFacetsInput]         `json:"facets,omitempty"`
+	OrderBy        graphql.Omittable[*TorrentContentOrderByInput]     `json:"orderBy,omitempty"`
+}
+
+type SavedSearchPublishedRange struct {
+	Preset *string `json:"preset,omitempty"`
+	From   *string `json:"from,omitempty"`
+	To     *string `json:"to,omitempty"`
+}
+
+type SavedSearchPublishedRangeInput struct {
+	Preset graphql.Omittable[*string] `json:"preset,omitempty"`
+	From   graphql.Omittable[*string] `json:"from,omitempty"`
+	To     graphql.Omittable[*string] `json:"to,omitempty"`
+}
+
+type SavedSearchUpdateInput struct {
+	ID          string                                     `json:"id"`
+	Name        graphql.Omittable[*string]                 `json:"name,omitempty"`
+	Slug        graphql.Omittable[*string]                 `json:"slug,omitempty"`
+	QueryParams graphql.Omittable[*SavedSearchParamsInput] `json:"queryParams,omitempty"`
+	FeedEnabled graphql.Omittable[*bool]                   `json:"feedEnabled,omitempty"`
+	FeedLimit   graphql.Omittable[*int]                    `json:"feedLimit,omitempty"`
+}
+
 type SuggestTagsQueryInput struct {
 	Prefix     graphql.Omittable[*string]  `json:"prefix,omitempty"`
 	Exclusions graphql.Omittable[[]string] `json:"exclusions,omitempty"`

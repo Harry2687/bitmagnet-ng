@@ -105,6 +105,11 @@ func (r *queryResolver) TorrentContent(ctx context.Context) (gqlmodel.TorrentCon
 	}, nil
 }
 
+// SavedSearch is the resolver for the savedSearch field.
+func (r *queryResolver) SavedSearch(ctx context.Context) (gqlmodel.SavedSearchQuery, error) {
+	return gqlmodel.SavedSearchQuery{SavedSearch: r.Resolver.SavedSearch}, nil
+}
+
 // Files is the resolver for the files field.
 func (r *torrentQueryResolver) Files(ctx context.Context, obj *gqlmodel.TorrentQuery, input gqlmodel.TorrentFilesQueryInput) (query.GenericResult[model.TorrentFile], error) {
 	return gqlmodel.TorrentQuery{

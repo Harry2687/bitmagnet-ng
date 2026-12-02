@@ -106,6 +106,7 @@
   },
   "general": {
     "all": "All",
+    "cancel": "Cancel",
     "dismiss": "Dismiss",
     "error": "Error",
     "none": "None",
@@ -324,6 +325,29 @@
       "reprocess": "Reprocess"
     },
     "s_l": "S / L",
+    "saved_searches": {
+      "actions": "Saved search actions",
+      "copied": "Feed URL copied",
+      "copy_feed_url": "Copy feed URL",
+      "create_title": "Save search",
+      "delete": "Delete",
+      "edit": "Edit",
+      "edit_title": "Edit saved search",
+      "empty": "No saved searches yet.",
+      "enable_feed": "Enable custom RSS / Torznab feed",
+      "feed_limit": "Feed limit",
+      "feed_url": "Feed URL",
+      "name": "Name",
+      "name_placeholder": "e.g. 4K Sci-Fi Movies",
+      "open_feed": "Open feed XML",
+      "replace_filters": "Replace saved filters with current search",
+      "save": "Save",
+      "save_changes": "Save changes",
+      "save_current": "Save current search",
+      "slug": "Feed slug",
+      "slug_hint": "Lowercase letters, numbers, and hyphens",
+      "title": "Saved Searches"
+    },
     "search": "Search",
     "search_scope": "Search in",
     "search_scopes": {

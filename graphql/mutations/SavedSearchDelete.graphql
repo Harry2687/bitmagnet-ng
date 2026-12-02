@@ -1,0 +1,5 @@
+mutation SavedSearchDelete($id: ID!) {
+  savedSearch {
+    delete(id: $id)
+  }
+}

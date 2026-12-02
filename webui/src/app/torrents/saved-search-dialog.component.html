@@ -1,0 +1,109 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>
+    {{
+      data.mode === "edit"
+        ? t("torrents.saved_searches.edit_title")
+        : t("torrents.saved_searches.create_title")
+    }}
+  </h2>
+  <mat-dialog-content class="saved-search-dialog-content">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ t("torrents.saved_searches.name") }}</mat-label>
+      <input
+        matInput
+        [formControl]="nameControl"
+        [placeholder]="t('torrents.saved_searches.name_placeholder')"
+        maxlength="120"
+        required
+      />
+    </mat-form-field>
+
+    @if (data.mode === "edit") {
+      <mat-checkbox [formControl]="replaceFiltersControl" class="option-row">
+        {{ t("torrents.saved_searches.replace_filters") }}
+      </mat-checkbox>
+    }
+
+    <mat-checkbox [formControl]="feedEnabledControl" class="option-row">
+      {{ t("torrents.saved_searches.enable_feed") }}
+    </mat-checkbox>
+
+    @if (feedEnabledControl.value) {
+      <div class="feed-settings">
+        <div class="feed-fields-row">
+          <mat-form-field appearance="outline" class="slug-field">
+            <mat-label>{{ t("torrents.saved_searches.slug") }}</mat-label>
+            <input
+              matInput
+              [formControl]="slugControl"
+              (input)="onSlugInput()"
+              placeholder="my-custom-feed"
+              maxlength="80"
+              required
+            />
+            <mat-hint>{{ t("torrents.saved_searches.slug_hint") }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="limit-field">
+            <mat-label>{{ t("torrents.saved_searches.feed_limit") }}</mat-label>
+            <input
+              matInput
+              type="number"
+              min="1"
+              max="200"
+              [formControl]="feedLimitControl"
+              required
+            />
+          </mat-form-field>
+        </div>
+
+        @if (previewFeedUrl) {
+          <div class="feed-url-preview">
+            <span class="feed-url-label">{{
+              t("torrents.saved_searches.feed_url")
+            }}</span>
+            <div class="feed-url-row">
+              <code>{{ previewFeedUrl }}</code>
+              <button
+                type="button"
+                mat-icon-button
+                (click)="copyFeedUrl()"
+                [matTooltip]="
+                  copiedFeedUrl
+                    ? t('torrents.saved_searches.copied')
+                    : t('torrents.saved_searches.copy_feed_url')
+                "
+              >
+                <mat-icon>{{
+                  copiedFeedUrl ? "check" : "content_copy"
+                }}</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-banner">{{ errorMessage }}</div>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" mat-button mat-dialog-close [disabled]="submitting">
+      {{ t("general.cancel") }}
+    </button>
+    <button
+      type="button"
+      mat-flat-button
+      color="primary"
+      [disabled]="!canSubmit"
+      (click)="submit()"
+    >
+      {{
+        data.mode === "edit"
+          ? t("torrents.saved_searches.save_changes")
+          : t("torrents.saved_searches.save")
+      }}
+    </button>
+  </mat-dialog-actions>
+</ng-container>

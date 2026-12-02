@@ -61,7 +61,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 ### Search & Web UI Improvements (Angular)
 
 - [x] Numeric range filters for size, seeders, and published/first-seen date (upstream #229 / PRs #406, #407)
-- [ ] Saved searches (and custom feeds) (upstream #228)
+- [x] Saved searches (and custom feeds) (upstream #228)
 - [x] Bulk delete / bulk actions across all matching search results, not just the current 100-item page (upstream #441 / PR #516)
 - [x] On-demand peer/seeder refresh action and `peersUpdatedAt` display
 - [x] Persist "Order by" sort preference in Web UI (upstream #501)

@@ -1,0 +1,41 @@
+fragment SavedSearchFields on SavedSearch {
+  id
+  name
+  slug
+  feedEnabled
+  feedLimit
+  createdAt
+  updatedAt
+  queryParams {
+    queryString
+    searchScope
+    partialMatch
+    contentType
+    sizeRange {
+      min
+      max
+    }
+    seedersRange {
+      min
+      max
+    }
+    publishedRange {
+      preset
+      from
+      to
+    }
+    facets {
+      genre
+      language
+      fileType
+      torrentSource
+      torrentTag
+      videoResolution
+      videoSource
+    }
+    orderBy {
+      field
+      descending
+    }
+  }
+}

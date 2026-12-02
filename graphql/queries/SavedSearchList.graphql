@@ -1,0 +1,9 @@
+query SavedSearchList {
+  savedSearch {
+    list {
+      items {
+        ...SavedSearchFields
+      }
+    }
+  }
+}

@@ -14,7 +14,8 @@
       }
     }
   }
-  .panel-content-type {
+  .panel-content-type,
+  .panel-saved-searches {
     li {
       &.active {
         color: mat.get-theme-color($theme, secondary);
