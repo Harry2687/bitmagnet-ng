@@ -394,6 +394,7 @@ type OptionBuilder interface {
 	Join(...TableJoin) OptionBuilder
 	RequireJoin(...string) OptionBuilder
 	QueryString(string) OptionBuilder
+	QueryStringWithOptions(string, fts.QueryOptions) OptionBuilder
 	Scope(...Scope) OptionBuilder
 	Select(...clause.Expr) OptionBuilder
 	OrderBy(...OrderByColumn) OptionBuilder
@@ -501,7 +502,11 @@ func (b optionBuilder) RequireJoin(names ...string) OptionBuilder {
 }
 
 func (b optionBuilder) QueryString(str string) OptionBuilder {
-	b.tsquery = fts.AppQueryToTsquery(str)
+	return b.QueryStringWithOptions(str, fts.QueryOptions{})
+}
+
+func (b optionBuilder) QueryStringWithOptions(str string, opts fts.QueryOptions) OptionBuilder {
+	b.tsquery = fts.AppQueryToTsqueryWithOptions(str, opts)
 	return b
 }
 

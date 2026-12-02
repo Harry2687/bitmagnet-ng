@@ -271,27 +271,29 @@ type ComplexityRoot struct {
 	}
 
 	TorrentContent struct {
-		Content         func(childComplexity int) int
-		ContentID       func(childComplexity int) int
-		ContentSource   func(childComplexity int) int
-		ContentType     func(childComplexity int) int
-		CreatedAt       func(childComplexity int) int
-		Episodes        func(childComplexity int) int
-		ID              func(childComplexity int) int
-		InfoHash        func(childComplexity int) int
-		Languages       func(childComplexity int) int
-		Leechers        func(childComplexity int) int
-		PublishedAt     func(childComplexity int) int
-		ReleaseGroup    func(childComplexity int) int
-		Seeders         func(childComplexity int) int
-		Title           func(childComplexity int) int
-		Torrent         func(childComplexity int) int
-		UpdatedAt       func(childComplexity int) int
-		Video3D         func(childComplexity int) int
-		VideoCodec      func(childComplexity int) int
-		VideoModifier   func(childComplexity int) int
-		VideoResolution func(childComplexity int) int
-		VideoSource     func(childComplexity int) int
+		Content           func(childComplexity int) int
+		ContentID         func(childComplexity int) int
+		ContentSource     func(childComplexity int) int
+		ContentType       func(childComplexity int) int
+		CreatedAt         func(childComplexity int) int
+		Episodes          func(childComplexity int) int
+		ID                func(childComplexity int) int
+		InfoHash          func(childComplexity int) int
+		Languages         func(childComplexity int) int
+		Leechers          func(childComplexity int) int
+		MatchedFiles      func(childComplexity int) int
+		MatchedFilesCount func(childComplexity int) int
+		PublishedAt       func(childComplexity int) int
+		ReleaseGroup      func(childComplexity int) int
+		Seeders           func(childComplexity int) int
+		Title             func(childComplexity int) int
+		Torrent           func(childComplexity int) int
+		UpdatedAt         func(childComplexity int) int
+		Video3D           func(childComplexity int) int
+		VideoCodec        func(childComplexity int) int
+		VideoModifier     func(childComplexity int) int
+		VideoResolution   func(childComplexity int) int
+		VideoSource       func(childComplexity int) int
 	}
 
 	TorrentContentAggregations struct {
@@ -1468,6 +1470,20 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.TorrentContent.Leechers(childComplexity), true
 
+	case "TorrentContent.matchedFiles":
+		if e.complexity.TorrentContent.MatchedFiles == nil {
+			break
+		}
+
+		return e.complexity.TorrentContent.MatchedFiles(childComplexity), true
+
+	case "TorrentContent.matchedFilesCount":
+		if e.complexity.TorrentContent.MatchedFilesCount == nil {
+			break
+		}
+
+		return e.complexity.TorrentContent.MatchedFilesCount(childComplexity), true
+
 	case "TorrentContent.publishedAt":
 		if e.complexity.TorrentContent.PublishedAt == nil {
 			break
@@ -2519,6 +2535,8 @@ type TorrentContent {
   publishedAt: DateTime!
   createdAt: DateTime!
   updatedAt: DateTime!
+  matchedFiles: [TorrentFile!]
+  matchedFilesCount: Int!
 }
 
 type LanguageInfo {
@@ -2792,7 +2810,13 @@ scalar Duration
 scalar Void
 scalar Year
 `, BuiltIn: false},
-	{Name: "../../graphql/schema/torrent_content.graphqls", Input: `input IntRangeInput {
+	{Name: "../../graphql/schema/torrent_content.graphqls", Input: `enum TorrentContentSearchScope {
+  all
+  name
+  files
+}
+
+input IntRangeInput {
   min: Int
   max: Int
 }
@@ -2804,6 +2828,8 @@ input DateTimeRangeInput {
 
 input TorrentContentSearchQueryInput {
   queryString: String
+  searchScope: TorrentContentSearchScope
+  partialMatch: Boolean
   limit: Int
   page: Int
   offset: Int
@@ -10462,6 +10488,109 @@ func (ec *executionContext) fieldContext_TorrentContent_updatedAt(_ context.Cont
 	return fc, nil
 }
 
+func (ec *executionContext) _TorrentContent_matchedFiles(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentContent) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentContent_matchedFiles(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.MatchedFiles, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]model.TorrentFile)
+	fc.Result = res
+	return ec.marshalOTorrentFile2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐTorrentFileᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentContent_matchedFiles(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentContent",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "infoHash":
+				return ec.fieldContext_TorrentFile_infoHash(ctx, field)
+			case "index":
+				return ec.fieldContext_TorrentFile_index(ctx, field)
+			case "path":
+				return ec.fieldContext_TorrentFile_path(ctx, field)
+			case "extension":
+				return ec.fieldContext_TorrentFile_extension(ctx, field)
+			case "fileType":
+				return ec.fieldContext_TorrentFile_fileType(ctx, field)
+			case "size":
+				return ec.fieldContext_TorrentFile_size(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_TorrentFile_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_TorrentFile_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentFile", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentContent_matchedFilesCount(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentContent) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentContent_matchedFilesCount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.MatchedFilesCount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(uint)
+	fc.Result = res
+	return ec.marshalNInt2uint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentContent_matchedFilesCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentContent",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TorrentContentAggregations_contentType(ctx context.Context, field graphql.CollectedField, obj *gen.TorrentContentAggregations) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_TorrentContentAggregations_contentType(ctx, field)
 	if err != nil {
@@ -11198,6 +11327,10 @@ func (ec *executionContext) fieldContext_TorrentContentSearchResult_items(_ cont
 				return ec.fieldContext_TorrentContent_createdAt(ctx, field)
 			case "updatedAt":
 				return ec.fieldContext_TorrentContent_updatedAt(ctx, field)
+			case "matchedFiles":
+				return ec.fieldContext_TorrentContent_matchedFiles(ctx, field)
+			case "matchedFilesCount":
+				return ec.fieldContext_TorrentContent_matchedFilesCount(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type TorrentContent", field.Name)
 		},
@@ -16653,7 +16786,7 @@ func (ec *executionContext) unmarshalInputTorrentContentSearchQueryInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"queryString", "limit", "page", "offset", "totalCount", "hasNextPage", "infoHashes", "facets", "sizeRange", "seedersRange", "publishedAtRange", "orderBy", "cached", "aggregationBudget"}
+	fieldsInOrder := [...]string{"queryString", "searchScope", "partialMatch", "limit", "page", "offset", "totalCount", "hasNextPage", "infoHashes", "facets", "sizeRange", "seedersRange", "publishedAtRange", "orderBy", "cached", "aggregationBudget"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -16667,6 +16800,20 @@ func (ec *executionContext) unmarshalInputTorrentContentSearchQueryInput(ctx con
 				return it, err
 			}
 			it.QueryString = data
+		case "searchScope":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("searchScope"))
+			data, err := ec.unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SearchScope = graphql.OmittableOf(data)
+		case "partialMatch":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("partialMatch"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PartialMatch = graphql.OmittableOf(data)
 		case "limit":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("limit"))
 			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐNullUint(ctx, v)
@@ -19054,6 +19201,13 @@ func (ec *executionContext) _TorrentContent(ctx context.Context, sel ast.Selecti
 			}
 		case "updatedAt":
 			out.Values[i] = ec._TorrentContent_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "matchedFiles":
+			out.Values[i] = ec._TorrentContent_matchedFiles(ctx, field, obj)
+		case "matchedFilesCount":
+			out.Values[i] = ec._TorrentContent_matchedFilesCount(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -23310,6 +23464,22 @@ func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcom
 		}
 	}
 	return res, nil
+}
+
+func (ec *executionContext) unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx context.Context, v any) (*gen.TorrentContentSearchScope, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(gen.TorrentContentSearchScope)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx context.Context, sel ast.SelectionSet, v *gen.TorrentContentSearchScope) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
 }
 
 func (ec *executionContext) marshalOTorrentFile2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐTorrentFileᚄ(ctx context.Context, sel ast.SelectionSet, v []model.TorrentFile) graphql.Marshaler {

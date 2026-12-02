@@ -128,6 +128,12 @@
         padding-right: 50px;
       }
     }
+    &.form-field-container-search-scope {
+      width: 145px;
+    }
+    &.form-field-container-partial-match {
+      justify-content: center;
+    }
   }
   .button-container-toggle-direction {
     margin-left: 4px;

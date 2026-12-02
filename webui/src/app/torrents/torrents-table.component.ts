@@ -25,6 +25,7 @@ import { contentTypeInfo } from "./content-types";
 import { TorrentChipsComponent } from "./torrent-chips.component";
 import { TorrentContentComponent } from "./torrent-content.component";
 import { TorrentsSearchController } from "./torrents-search.controller";
+import { HighlightMatchPipe } from "./highlight-match.pipe";
 
 @Component({
   selector: "app-torrents-table",
@@ -35,6 +36,7 @@ import { TorrentsSearchController } from "./torrents-search.controller";
     TimeAgoPipe,
     TorrentChipsComponent,
     TorrentContentComponent,
+    HighlightMatchPipe,
   ],
   templateUrl: "./torrents-table.component.html",
   styleUrl: "./torrents-table.component.scss",
@@ -58,6 +60,7 @@ export class TorrentsTableComponent implements OnInit {
 
   @Input() dataSource: TorrentsSearchDatasource;
   @Input() controller: TorrentsSearchController;
+  @Input() queryString?: string;
   @Input() multiSelection: SelectionModel<string>;
   @Input() displayedColumns: readonly Column[] = allColumns;
 

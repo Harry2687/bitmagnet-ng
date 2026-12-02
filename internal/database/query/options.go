@@ -5,6 +5,7 @@ import (
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/cache"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
+	"github.com/bitmagnet-io/bitmagnet/internal/database/fts"
 	"github.com/bitmagnet-io/bitmagnet/internal/maps"
 	"gorm.io/gen/field"
 	"gorm.io/gorm/clause"
@@ -78,6 +79,12 @@ func RequireJoin(names ...string) Option {
 func SearchString(str string) Option {
 	return func(ctx OptionBuilder) (OptionBuilder, error) {
 		return ctx.QueryString(str), nil
+	}
+}
+
+func SearchStringWithOptions(str string, opts fts.QueryOptions) Option {
+	return func(ctx OptionBuilder) (OptionBuilder, error) {
+		return ctx.QueryStringWithOptions(str, opts), nil
 	}
 }
 

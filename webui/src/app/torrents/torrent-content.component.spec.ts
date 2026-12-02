@@ -33,6 +33,7 @@ describe("TorrentContentComponent", () => {
       publishedAt: date,
       createdAt: date,
       updatedAt: date,
+      matchedFilesCount: 0,
     };
     fixture.detectChanges();
   });

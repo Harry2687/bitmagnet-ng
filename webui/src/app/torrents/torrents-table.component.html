@@ -56,6 +56,49 @@
           <p class="original-name">{{ item(i).torrent.name }}</p>
         }
         <app-torrent-chips [torrentContent]="i" />
+        @if (item(i).matchedFiles?.length) {
+          <div
+            class="matched-files"
+            (click)="
+              controller.selectTorrent(i.infoHash, 'files');
+              $event.stopPropagation()
+            "
+          >
+            @for (file of item(i).matchedFiles; track file.index) {
+              <div class="matched-file-row">
+                <mat-icon class="matched-file-icon">description</mat-icon>
+                <span class="matched-file-path">
+                  @for (
+                    segment of file.path | highlightMatch: queryString;
+                    track $index
+                  ) {
+                    @if (segment.matched) {
+                      <mark class="match-highlight">{{ segment.text }}</mark>
+                    } @else {
+                      <span>{{ segment.text }}</span>
+                    }
+                  }
+                </span>
+                <span class="matched-file-size">{{
+                  file.size | filesize
+                }}</span>
+              </div>
+            }
+            @if (
+              item(i).matchedFilesCount > (item(i).matchedFiles?.length ?? 0)
+            ) {
+              <div class="matched-files-more">
+                {{
+                  t("torrents.matched_files_more", {
+                    count:
+                      item(i).matchedFilesCount -
+                      (item(i).matchedFiles?.length ?? 0),
+                  })
+                }}
+              </div>
+            }
+          </div>
+        }
       </td>
     </ng-container>
 

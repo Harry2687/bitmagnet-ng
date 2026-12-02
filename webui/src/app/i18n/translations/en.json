@@ -282,6 +282,7 @@
     "leechers": "Leechers",
     "magnet": "Magnet",
     "magnet_links": "Magnet links",
+    "matched_files_more": "+{{count}} more matching files",
     "new_tag": "New tag",
     "order_by": "Order by",
     "order_direction_toggle": "Toggle direction",
@@ -297,6 +298,8 @@
       "updated_at": "Updated at"
     },
     "original_release_date": "Original release date",
+    "partial_match": "Partial match",
+    "partial_match_tooltip": "Match word prefixes automatically (e.g. ubunt matches ubuntu). You can also use inline prefixes like name:, file:, or group:.",
     "permalink": "Permalink",
     "poster": "Poster",
     "published": "Published",
@@ -310,6 +313,12 @@
     },
     "s_l": "S / L",
     "search": "Search",
+    "search_scope": "Search in",
+    "search_scopes": {
+      "all": "All fields",
+      "files": "Files",
+      "name": "Name / Title"
+    },
     "seeders": "Seeders",
     "select_all": "Select All",
     "showing_x_of_y_files": "Showing {{x}} of {{y}} files",

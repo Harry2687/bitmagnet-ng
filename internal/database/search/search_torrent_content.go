@@ -13,6 +13,8 @@ import (
 type TorrentContentResultItem struct {
 	query.ResultItem
 	model.TorrentContent
+	MatchedFiles      []model.TorrentFile `gorm:"-"`
+	MatchedFilesCount uint                `gorm:"-"`
 }
 
 type TorrentContentResult = query.GenericResult[TorrentContentResultItem]

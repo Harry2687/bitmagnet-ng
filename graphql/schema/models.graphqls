@@ -65,6 +65,8 @@ type TorrentContent {
   publishedAt: DateTime!
   createdAt: DateTime!
   updatedAt: DateTime!
+  matchedFiles: [TorrentFile!]
+  matchedFilesCount: Int!
 }
 
 type LanguageInfo {

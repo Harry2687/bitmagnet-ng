@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/bitmagnet-io/bitmagnet/internal/database/fts"
 	q "github.com/bitmagnet-io/bitmagnet/internal/database/query"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
 	"github.com/bitmagnet-io/bitmagnet/internal/gql/gqlmodel/gen"
@@ -19,28 +20,30 @@ type TorrentContentQuery struct {
 }
 
 type TorrentContent struct {
-	ID              string
-	InfoHash        protocol.ID
-	ContentType     model.NullContentType
-	ContentSource   model.NullString
-	ContentID       model.NullString
-	Title           string
-	Languages       []model.Language `json:"omitempty"`
-	Episodes        *Episodes
-	VideoResolution model.NullVideoResolution
-	VideoSource     model.NullVideoSource
-	VideoCodec      model.NullVideoCodec
-	Video3D         model.NullVideo3D
-	VideoModifier   model.NullVideoModifier
-	ReleaseGroup    model.NullString
-	SearchString    string
-	Seeders         model.NullUint
-	Leechers        model.NullUint
-	PublishedAt     time.Time
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	Torrent         model.Torrent
-	Content         *model.Content
+	ID                string
+	InfoHash          protocol.ID
+	ContentType       model.NullContentType
+	ContentSource     model.NullString
+	ContentID         model.NullString
+	Title             string
+	Languages         []model.Language `json:"omitempty"`
+	Episodes          *Episodes
+	VideoResolution   model.NullVideoResolution
+	VideoSource       model.NullVideoSource
+	VideoCodec        model.NullVideoCodec
+	Video3D           model.NullVideo3D
+	VideoModifier     model.NullVideoModifier
+	ReleaseGroup      model.NullString
+	SearchString      string
+	Seeders           model.NullUint
+	Leechers          model.NullUint
+	PublishedAt       time.Time
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	Torrent           model.Torrent
+	Content           *model.Content
+	MatchedFiles      []model.TorrentFile
+	MatchedFilesCount uint
 }
 
 type Episodes struct {
@@ -50,24 +53,26 @@ type Episodes struct {
 
 func NewTorrentContentFromResultItem(item search.TorrentContentResultItem) TorrentContent {
 	c := TorrentContent{
-		ID:              item.ID,
-		InfoHash:        item.InfoHash,
-		ContentType:     item.ContentType,
-		ContentSource:   item.ContentSource,
-		ContentID:       item.ContentID,
-		Title:           item.Title(),
-		VideoResolution: item.VideoResolution,
-		VideoSource:     item.VideoSource,
-		VideoCodec:      item.VideoCodec,
-		Video3D:         item.Video3D,
-		VideoModifier:   item.VideoModifier,
-		ReleaseGroup:    item.ReleaseGroup,
-		Seeders:         item.Seeders,
-		Leechers:        item.Leechers,
-		PublishedAt:     item.PublishedAt,
-		CreatedAt:       item.CreatedAt,
-		UpdatedAt:       item.UpdatedAt,
-		Torrent:         item.Torrent,
+		ID:                item.ID,
+		InfoHash:          item.InfoHash,
+		ContentType:       item.ContentType,
+		ContentSource:     item.ContentSource,
+		ContentID:         item.ContentID,
+		Title:             item.Title(),
+		VideoResolution:   item.VideoResolution,
+		VideoSource:       item.VideoSource,
+		VideoCodec:        item.VideoCodec,
+		Video3D:           item.Video3D,
+		VideoModifier:     item.VideoModifier,
+		ReleaseGroup:      item.ReleaseGroup,
+		Seeders:           item.Seeders,
+		Leechers:          item.Leechers,
+		PublishedAt:       item.PublishedAt,
+		CreatedAt:         item.CreatedAt,
+		UpdatedAt:         item.UpdatedAt,
+		Torrent:           item.Torrent,
+		MatchedFiles:      item.MatchedFiles,
+		MatchedFilesCount: item.MatchedFilesCount,
 	}
 	if item.Content.ID != "" {
 		c.Content = &item.Content
@@ -114,6 +119,8 @@ func TorrentSourceInfosFromTorrent(t model.Torrent) []TorrentSourceInfo {
 
 type TorrentContentSearchQueryInput struct {
 	q.SearchParams
+	SearchScope      graphql.Omittable[*gen.TorrentContentSearchScope]
+	PartialMatch     graphql.Omittable[*bool]
 	Facets           *gen.TorrentContentFacetsInput
 	SizeRange        graphql.Omittable[*gen.IntRangeInput]
 	SeedersRange     graphql.Omittable[*gen.IntRangeInput]
@@ -142,6 +149,37 @@ func (t TorrentContentQuery) Search(
 	}
 	options = append(options, input.Option())
 	hasQueryString := input.QueryString.Valid
+
+	if hasQueryString {
+		scope := resolveSearchScope(input.SearchScope)
+		defaultWeight := searchScopeWeight(scope)
+		partialMatch := resolveBoolOption(input.PartialMatch)
+
+		if defaultWeight != "" || partialMatch {
+			options = append(options, q.SearchStringWithOptions(
+				input.QueryString.String,
+				fts.QueryOptions{
+					DefaultWeight: defaultWeight,
+					PrefixMatch:   partialMatch,
+				},
+			))
+		}
+
+		fileTerms := fts.ExtractFileMatchTerms(input.QueryString.String, defaultWeight)
+		if scope == gen.TorrentContentSearchScopeFiles && len(fileTerms) > 0 {
+			options = append(options, q.Where(search.TorrentContentFilesMatchCriteria(fileTerms)))
+		}
+
+		if len(fileTerms) > 0 {
+			options = append(
+				options,
+				search.HydrateTorrentContentMatchedFiles(
+					fileTerms,
+					search.DefaultMaxMatchedFilesPerTorrent,
+				),
+			)
+		}
+	}
 
 	if input.Facets != nil {
 		options = append(options, torrentContentFacetsOption(*input.Facets))
@@ -264,6 +302,33 @@ func torrentContentFacetsOption(input gen.TorrentContentFacetsInput) q.Option {
 }
 
 var errNegativeRangeBound = errors.New("range filter bound must be non-negative")
+
+func resolveSearchScope(input graphql.Omittable[*gen.TorrentContentSearchScope]) gen.TorrentContentSearchScope {
+	if v, ok := input.ValueOK(); ok && v != nil && v.IsValid() {
+		return *v
+	}
+
+	return gen.TorrentContentSearchScopeAll
+}
+
+func searchScopeWeight(scope gen.TorrentContentSearchScope) string {
+	switch scope {
+	case gen.TorrentContentSearchScopeName:
+		return "A"
+	case gen.TorrentContentSearchScopeFiles:
+		return "D"
+	default:
+		return ""
+	}
+}
+
+func resolveBoolOption(input graphql.Omittable[*bool]) bool {
+	if v, ok := input.ValueOK(); ok && v != nil {
+		return *v
+	}
+
+	return false
+}
 
 func parseUintRangeInput(input gen.IntRangeInput) (minVal, maxVal *uint, err error) {
 	if v, ok := input.Min.ValueOK(); ok && v != nil {

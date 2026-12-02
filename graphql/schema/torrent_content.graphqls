@@ -1,3 +1,9 @@
+enum TorrentContentSearchScope {
+  all
+  name
+  files
+}
+
 input IntRangeInput {
   min: Int
   max: Int
@@ -10,6 +16,8 @@ input DateTimeRangeInput {
 
 input TorrentContentSearchQueryInput {
   queryString: String
+  searchScope: TorrentContentSearchScope
+  partialMatch: Boolean
   limit: Int
   page: Int
   offset: Int

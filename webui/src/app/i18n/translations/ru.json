@@ -285,6 +285,7 @@
     "leechers": "Личеры",
     "magnet": "Магнет",
     "magnet_links": "Магнет ссылки",
+    "matched_files_more": "__missing__",
     "new_tag": "Новый тег",
     "order_by": "Сортировать по",
     "order_direction_toggle": "Переключить направление",
@@ -300,6 +301,8 @@
       "updated_at": "Дата обновления"
     },
     "original_release_date": "Оригинальная дата выпуска",
+    "partial_match": "__missing__",
+    "partial_match_tooltip": "__missing__",
     "permalink": "Постоянная ссылка",
     "poster": "Постер",
     "published": "Опубликовано",
@@ -313,6 +316,12 @@
     },
     "s_l": "S / L",
     "search": "Поиск",
+    "search_scope": "__missing__",
+    "search_scopes": {
+      "all": "__missing__",
+      "files": "__missing__",
+      "name": "__missing__"
+    },
     "seeders": "Сидеры",
     "select_all": "Выбрать все",
     "showing_x_of_y_files": "Показано {{x}} из {{y}} файлов",
