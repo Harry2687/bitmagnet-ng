@@ -5,19 +5,47 @@ import (
 	"errors"
 	"net/netip"
 	"sync"
+	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainforequester"
 )
 
-const maxMetaInfoPeerConcurrency = 4
+const (
+	maxMetaInfoPeerConcurrency = 4
+	defaultMetaInfoTimeout     = 15 * time.Second
+)
+
+var errAllPeersRecentlyFailed = errors.New("all candidate peers recently failed metadata fetch")
 
 func (c *crawler) runRequestMetaInfo(ctx context.Context) {
 	_ = c.requestMetaInfo.Run(ctx, func(req infoHashWithPeers) {
-		mi, reqErr := c.doRequestMetaInfo(ctx, req.infoHash, req.peers)
+		budget := c.metaInfoTimeout
+		if budget <= 0 {
+			budget = defaultMetaInfoTimeout
+		}
+
+		torrentCtx, cancel := context.WithTimeout(ctx, budget)
+		defer cancel()
+
+		mi, reqErr := c.doRequestMetaInfo(torrentCtx, req.infoHash, req.peers)
 		if reqErr != nil {
 			return
 		}
+
+		// Opportunistically scrape within the same unified per-torrent timeout budget
+		// if we have a DHT node address and remaining time.
+		if req.node.IsValid() && req.node.Port() > 0 && torrentCtx.Err() == nil && c.client != nil {
+			if pfh, scrapeErr := c.requestScrape(torrentCtx, req.nodeHasPeersForHash); scrapeErr == nil &&
+				c.persistSources != nil {
+				select {
+				case <-ctx.Done():
+				case c.persistSources.In() <- pfh:
+				default:
+				}
+			}
+		}
+
 		select {
 		case <-ctx.Done():
 		case c.persistTorrents.In() <- infoHashWithMetaInfo{
@@ -37,13 +65,44 @@ func (c *crawler) doRequestMetaInfo(
 		return metainforequester.Response{}, errors.New("no peers provided")
 	}
 
-	fetchCtx, cancel := context.WithCancel(ctx)
+	filteredPeers := make([]netip.AddrPort, 0, len(peers))
+	seenPeers := make(map[netip.AddrPort]struct{}, len(peers))
+
+	for _, rawPeer := range peers {
+		p := canonicalPeerAddr(rawPeer)
+		if !p.IsValid() || p.Port() == 0 {
+			continue
+		}
+
+		if _, dup := seenPeers[p]; dup {
+			continue
+		}
+
+		seenPeers[p] = struct{}{}
+
+		if c.failedPeers != nil && c.failedPeers.contains(p) {
+			continue
+		}
+
+		filteredPeers = append(filteredPeers, p)
+	}
+
+	if len(filteredPeers) == 0 {
+		return metainforequester.Response{}, errAllPeersRecentlyFailed
+	}
+
+	budget := c.metaInfoTimeout
+	if budget <= 0 {
+		budget = defaultMetaInfoTimeout
+	}
+
+	fetchCtx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 
-	workerCount := min(len(peers), maxMetaInfoPeerConcurrency)
-	peerCh := make(chan netip.AddrPort, len(peers))
+	workerCount := min(len(filteredPeers), maxMetaInfoPeerConcurrency)
+	peerCh := make(chan netip.AddrPort, len(filteredPeers))
 
-	for _, p := range peers {
+	for _, p := range filteredPeers {
 		peerCh <- p
 	}
 
@@ -57,11 +116,19 @@ func (c *crawler) doRequestMetaInfo(
 		wg       sync.WaitGroup
 	)
 
-	recordErr := func(err error) {
+	recordErr := func(peer netip.AddrPort, err error) {
 		mu.Lock()
-		defer mu.Unlock()
+		won := gotValid
 
 		errs = append(errs, err)
+
+		mu.Unlock()
+
+		// Do not penalize a peer when its attempt was canceled because another peer won
+		// or the parent crawler context is shutting down.
+		if !won && ctx.Err() == nil && !errors.Is(err, context.Canceled) && c.failedPeers != nil {
+			c.failedPeers.add(peer)
+		}
 	}
 
 	recordWinner := func(res metainforequester.Response) {
@@ -89,7 +156,7 @@ func (c *crawler) doRequestMetaInfo(
 
 				res, err := c.metainfoRequester.Request(fetchCtx, hash, p)
 				if err != nil {
-					recordErr(err)
+					recordErr(p, err)
 					continue
 				}
 

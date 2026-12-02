@@ -14,10 +14,28 @@ import (
 	"go.uber.org/zap"
 )
 
+const (
+	defaultQueryWorkers   = 64
+	defaultQueryQueueSize = 1024
+)
+
 type Server interface {
 	start() error
 	stop()
 	Query(ctx context.Context, addr netip.AddrPort, q string, args dht.MsgArgs) (dht.RecvMsg, error)
+}
+
+type queryKey struct {
+	addr          netip.AddrPort
+	transactionID string
+}
+
+func canonicalAddrPort(addr netip.AddrPort) netip.AddrPort {
+	if !addr.IsValid() {
+		return addr
+	}
+
+	return netip.AddrPortFrom(addr.Addr().Unmap(), addr.Port())
 }
 
 type server struct {
@@ -26,7 +44,10 @@ type server struct {
 	localAddr        netip.AddrPort
 	socket           Socket
 	queryTimeout     time.Duration
-	queries          map[string]chan dht.RecvMsg
+	queries          map[queryKey]chan dht.RecvMsg
+	queryWorkers     int
+	queryQueueSize   int
+	queryQueue       chan dht.RecvMsg
 	responder        responder.Responder
 	responderTimeout time.Duration
 	idIssuer         IDIssuer
@@ -38,8 +59,27 @@ func (s *server) start() error {
 		return fmt.Errorf("could not open socket: %w", err)
 	}
 
+	workers := s.queryWorkers
+	if workers <= 0 {
+		workers = defaultQueryWorkers
+	}
+
+	queueSize := s.queryQueueSize
+	if queueSize <= 0 {
+		queueSize = defaultQueryQueueSize
+	}
+
+	if s.queryQueue == nil {
+		s.queryQueue = make(chan dht.RecvMsg, queueSize)
+	}
+
 	go func() {
 		ctx, cancel := context.WithCancel(context.Background())
+
+		for range workers {
+			go s.runQueryWorker(ctx)
+		}
+
 		go s.read(ctx)
 		<-s.stopped
 		cancel()
@@ -52,6 +92,34 @@ func (s *server) start() error {
 
 func (s *server) stop() {
 	close(s.stopped)
+}
+
+func (s *server) runQueryWorker(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case msg := <-s.queryQueue:
+			s.handleQuery(ctx, msg)
+		}
+	}
+}
+
+func (s *server) dispatchIncoming(ctx context.Context, recvMsg dht.RecvMsg) {
+	switch recvMsg.Msg.Y {
+	case dht.YQuery:
+		if s.queryQueue != nil {
+			// Drop excess incoming queries non-blockingly under flood conditions.
+			select {
+			case s.queryQueue <- recvMsg:
+			default:
+			}
+		} else {
+			s.handleQuery(ctx, recvMsg)
+		}
+	case dht.YResponse, dht.YError:
+		s.handleResponse(recvMsg)
+	}
 }
 
 func (s *server) read(ctx context.Context) {
@@ -100,15 +168,10 @@ func (s *server) read(ctx context.Context) {
 
 		recvMsg := dht.RecvMsg{
 			Msg:  msg,
-			From: from,
+			From: canonicalAddrPort(from),
 		}
 
-		switch msg.Y {
-		case dht.YQuery:
-			go s.handleQuery(ctx, recvMsg)
-		case dht.YResponse, dht.YError:
-			go s.handleResponse(recvMsg)
-		}
+		s.dispatchIncoming(ctx, recvMsg)
 	}
 }
 
@@ -144,14 +207,25 @@ func (s *server) handleQuery(ctx context.Context, msg dht.RecvMsg) {
 }
 
 func (s *server) handleResponse(msg dht.RecvMsg) {
-	transactionID := msg.Msg.T
+	key := queryKey{
+		addr:          canonicalAddrPort(msg.From),
+		transactionID: msg.Msg.T,
+	}
 
 	s.mutex.Lock()
-	ch, ok := s.queries[transactionID]
+
+	ch, ok := s.queries[key]
+	if ok {
+		delete(s.queries, key)
+	}
+
 	s.mutex.Unlock()
 
 	if ok {
-		ch <- msg
+		select {
+		case ch <- msg:
+		default:
+		}
 	}
 }
 
@@ -161,16 +235,21 @@ func (s *server) Query(
 	q string,
 	args dht.MsgArgs,
 ) (r dht.RecvMsg, err error) {
+	canonicalAddr := canonicalAddrPort(addr)
 	transactionID := s.idIssuer.Issue()
+	key := queryKey{
+		addr:          canonicalAddr,
+		transactionID: transactionID,
+	}
 	ch := make(chan dht.RecvMsg, 1)
 
 	s.mutex.Lock()
-	s.queries[transactionID] = ch
+	s.queries[key] = ch
 	s.mutex.Unlock()
 
 	defer (func() {
 		s.mutex.Lock()
-		delete(s.queries, transactionID)
+		delete(s.queries, key)
 		s.mutex.Unlock()
 	})()
 
@@ -180,7 +259,7 @@ func (s *server) Query(
 		A: &args,
 		Y: dht.YQuery,
 	}
-	if sendErr := s.send(addr, msg); sendErr != nil {
+	if sendErr := s.send(canonicalAddr, msg); sendErr != nil {
 		s.logger.Debugw("could not send query", "msg", msg, "sendErr", sendErr)
 		err = sendErr
 

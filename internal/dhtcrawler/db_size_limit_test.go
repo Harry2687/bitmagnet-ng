@@ -14,7 +14,6 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	boom "github.com/tylertreat/BoomFilters"
 	"go.uber.org/zap"
 )
 
@@ -196,10 +195,8 @@ func TestCrawler_DiscoveredHashesDroppedWhilePaused(t *testing.T) {
 	c := &crawler{
 		discoveredHashes: discoveredHashes,
 		infoHashTriage:   infoHashTriage,
-		ignoreHashes: &ignoreHashes{
-			bloom: boom.NewStableBloomFilter(1000, 2, 0.001),
-		},
-		dbSizeMonitor: monitor,
+		ignoreHashes:     newIgnoreHashes(1000, 0.001, 0),
+		dbSizeMonitor:    monitor,
 	}
 
 	ctx, cancel := context.WithCancel(t.Context())

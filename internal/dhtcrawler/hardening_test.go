@@ -225,3 +225,94 @@ func TestDoRequestMetaInfo_ConcurrentPeersCancelsSlowOnFirstSuccess(t *testing.T
 	assert.Less(t, time.Since(start), time.Second)
 	assert.GreaterOrEqual(t, req.canceledCnt.Load(), int32(1))
 }
+
+type failingPeerRequester struct {
+	attempts atomic.Int32
+	delay    time.Duration
+}
+
+func (f *failingPeerRequester) Request(
+	ctx context.Context,
+	_ protocol.ID,
+	_ netip.AddrPort,
+) (metainforequester.Response, error) {
+	f.attempts.Add(1)
+
+	if f.delay > 0 {
+		select {
+		case <-ctx.Done():
+			return metainforequester.Response{}, ctx.Err()
+		case <-time.After(f.delay):
+		}
+	}
+
+	return metainforequester.Response{}, errors.New("connection refused")
+}
+
+func TestDoRequestMetaInfo_FailedPeerCacheAndBudget(t *testing.T) {
+	t.Parallel()
+
+	t.Run("caches failed peers and skips redialing within TTL", func(t *testing.T) {
+		t.Parallel()
+
+		req := &failingPeerRequester{}
+		c := &crawler{
+			metainfoRequester: req,
+			failedPeers:       newFailedPeersCache(100, time.Minute),
+			metaInfoTimeout:   time.Second,
+		}
+
+		badPeer := netip.MustParseAddrPort("192.0.2.55:6881")
+		mappedBadPeer := netip.MustParseAddrPort("[::ffff:192.0.2.55]:6881")
+
+		_, err := c.doRequestMetaInfo(t.Context(), protocol.RandomNodeID(), []netip.AddrPort{badPeer})
+		require.Error(t, err)
+		assert.Equal(t, int32(1), req.attempts.Load())
+
+		// Subsequent attempt with IPv4-in-IPv6 mapped form of the same peer skips dialing.
+		_, err = c.doRequestMetaInfo(t.Context(), protocol.RandomNodeID(), []netip.AddrPort{mappedBadPeer})
+		require.ErrorIs(t, err, errAllPeersRecentlyFailed)
+		assert.Equal(t, int32(1), req.attempts.Load())
+	})
+
+	t.Run("does not cache sibling peers canceled when another peer wins", func(t *testing.T) {
+		t.Parallel()
+
+		fastPeer := netip.MustParseAddrPort("192.0.2.60:6881")
+		slowPeer := netip.MustParseAddrPort("192.0.2.61:6881")
+		cache := newFailedPeersCache(100, time.Minute)
+		c := &crawler{
+			metainfoRequester: &stubMetaInfoRequester{fastPeer: fastPeer},
+			failedPeers:       cache,
+			metaInfoTimeout:   time.Second,
+		}
+
+		res, err := c.doRequestMetaInfo(
+			t.Context(),
+			protocol.RandomNodeID(),
+			[]netip.AddrPort{slowPeer, fastPeer},
+		)
+		require.NoError(t, err)
+		assert.Equal(t, "fast-torrent", res.Info.Name)
+		assert.False(t, cache.contains(slowPeer))
+	})
+
+	t.Run("enforces unified per-torrent metadata timeout budget", func(t *testing.T) {
+		t.Parallel()
+
+		req := &failingPeerRequester{delay: 5 * time.Second}
+		c := &crawler{
+			metainfoRequester: req,
+			metaInfoTimeout:   80 * time.Millisecond,
+		}
+
+		start := time.Now()
+		_, err := c.doRequestMetaInfo(
+			t.Context(),
+			protocol.RandomNodeID(),
+			[]netip.AddrPort{netip.MustParseAddrPort("192.0.2.70:6881")},
+		)
+		require.ErrorIs(t, err, context.DeadlineExceeded)
+		assert.Less(t, time.Since(start), time.Second)
+	})
+}

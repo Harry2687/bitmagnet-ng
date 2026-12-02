@@ -37,9 +37,9 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Fix router DNS flooding caused by IP reverse/host lookups (upstream #305)
 - [x] Add configurable DHT server rate limits and cap concurrent outgoing metadata connections (upstream #348 / PR #514)
 - [x] Harden DHT crawler: dead-node pruning, seen-node filtering, incoming `announce_peer` infohash harvesting, concurrent multi-peer metadata fetch, and BEP 9 decoding safety (drawing from `Charg/bitmagnet` and `ghobs91/lodestone`)
-- [ ] Harden DHT UDP server: key pending queries by `{addr, transactionID}`, drop duplicate replies non-blockingly in `handleResponse`, and bound incoming packet dispatch instead of spawning a goroutine per packet (drawing from `BitTrawler/bittrawler`)
-- [ ] Add an expirable failed-peer LRU cache and unified per-torrent metadata timeout budget across peer attempts and scrape (drawing from `BitTrawler/bittrawler`)
-- [ ] Evaluate replacing the single `StableBloomFilter` (`ignoreHashes`) with a rotating two-generation bloom filter to prevent random-eviction degradation over multi-day runs (drawing from `BitTrawler/bittrawler`)
+- [x] Harden DHT UDP server: key pending queries by `{addr, transactionID}`, drop duplicate replies non-blockingly in `handleResponse`, and bound incoming packet dispatch instead of spawning a goroutine per packet (drawing from `BitTrawler/bittrawler`)
+- [x] Add an expirable failed-peer LRU cache and unified per-torrent metadata timeout budget across peer attempts and scrape (drawing from `BitTrawler/bittrawler`)
+- [x] Evaluate replacing the single `StableBloomFilter` (`ignoreHashes`) with a rotating two-generation bloom filter to prevent random-eviction degradation over multi-day runs (drawing from `BitTrawler/bittrawler`)
 
 ### Database & Queue Stability / Compaction
 
