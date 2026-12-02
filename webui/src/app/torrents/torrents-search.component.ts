@@ -9,6 +9,7 @@ import { ActivatedRoute, Params, Router } from "@angular/router";
 import {
   BehaviorSubject,
   combineLatestWith,
+  distinctUntilChanged,
   Observable,
   Subscription,
 } from "rxjs";
@@ -152,6 +153,7 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
     generated.TorrentContent[]
   >([]);
   selectedItems$ = this.selectedItemsSubject.asObservable();
+  bulkSearchInput$: Observable<generated.TorrentContentSearchQueryInput>;
 
   private subscriptions = Array<Subscription>();
 
@@ -168,6 +170,10 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
       this.apollo,
       this.errorsService,
       this.controller.params$,
+    );
+    this.bulkSearchInput$ = this.controller.params$.pipe(
+      map(({ input }) => toBulkSearchInput(input)),
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
     );
     this.subscriptions.push(
       this.controller.controls$.subscribe((ctrl) => {
@@ -449,6 +455,19 @@ const controlsToParams = (ctrl: TorrentSearchControls): Params => {
     ...flattenFacets(ctrl.facets),
   };
 };
+
+const toBulkSearchInput = (
+  input: generated.TorrentContentSearchQueryInput,
+): generated.TorrentContentSearchQueryInput => ({
+  queryString: input.queryString,
+  searchScope: input.searchScope,
+  partialMatch: input.partialMatch,
+  infoHashes: input.infoHashes,
+  facets: input.facets,
+  sizeRange: input.sizeRange,
+  seedersRange: input.seedersRange,
+  publishedAtRange: input.publishedAtRange,
+});
 
 const parseNonNegativeFloat = (raw: string | null): number | undefined => {
   if (raw === null || raw.trim() === "") {

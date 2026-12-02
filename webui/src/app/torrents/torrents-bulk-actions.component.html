@@ -1,4 +1,47 @@
 <ng-container *transloco="let t">
+  @if (selectAllMatching) {
+    <div class="select-all-banner active">
+      <span>
+        {{
+          t("torrents.bulk.all_matching_selected", {
+            count: totalCount | intEstimate: totalCountIsEstimate,
+          })
+        }}
+      </span>
+      <button
+        type="button"
+        mat-button
+        color="primary"
+        [disabled]="busy"
+        (click)="clearAllSelection()"
+      >
+        {{ t("torrents.bulk.clear_selection") }}
+      </button>
+    </div>
+  } @else if (canSelectAllMatching) {
+    <div class="select-all-banner">
+      <span>
+        {{
+          t("torrents.bulk.page_selected", {
+            count: selectedItems.length,
+          })
+        }}
+      </span>
+      <button
+        type="button"
+        mat-button
+        color="primary"
+        [disabled]="busy"
+        (click)="enableSelectAllMatching()"
+      >
+        {{
+          t("torrents.bulk.select_all_matching", {
+            count: totalCount | intEstimate: totalCountIsEstimate,
+          })
+        }}
+      </button>
+    </div>
+  }
   <mat-tab-group
     animationDuration="0"
     class="tab-group-bulk-actions"
@@ -21,6 +64,17 @@
 
       <ng-template matTabContent>
         <mat-card>
+          @if (selectAllMatching) {
+            <mat-card-content>
+              <p class="bulk-scope-note">
+                {{
+                  t("torrents.bulk.copy_page_only_note", {
+                    count: selectedItems.length,
+                  })
+                }}
+              </p>
+            </mat-card-content>
+          }
           <mat-card-actions class="button-row">
             <button
               mat-stroked-button
@@ -89,7 +143,7 @@
             <button
               mat-stroked-button
               color="primary"
-              [disabled]="!selectedItems.length"
+              [disabled]="busy || !hasSelection"
               (click)="setTags()"
               matTooltip="{{ t('torrents.tags.set_tip') }}"
             >
@@ -99,7 +153,8 @@
               mat-stroked-button
               color="primary"
               [disabled]="
-                !selectedItems.length ||
+                busy ||
+                !hasSelection ||
                 (!editedTags.length && !newTagCtrl.value)
               "
               (click)="putTags()"
@@ -111,7 +166,8 @@
               mat-stroked-button
               color="primary"
               [disabled]="
-                !selectedItems.length ||
+                busy ||
+                !hasSelection ||
                 (!editedTags.length && !newTagCtrl.value)
               "
               (click)="deleteTags()"
@@ -135,6 +191,7 @@
       <ng-template matTabContent>
         <app-torrent-reprocess
           [infoHashes]="selectedInfoHashes"
+          [searchInput]="activeBulkSearchInput"
           (updated)="updated.emit(null)"
         />
       </ng-template>
@@ -151,16 +208,27 @@
       <ng-template matTabContent>
         <mat-card>
           <mat-card-content>
-            <p>
-              <strong>{{ t("torrents.delete_are_you_sure") }}</strong>
-              <br />{{ t("torrents.delete_action_cannot_be_undone") }}.
-            </p>
+            @if (selectAllMatching) {
+              <p>
+                <strong>{{
+                  t("torrents.bulk.delete_all_matching_are_you_sure", {
+                    count: totalCount | intEstimate: totalCountIsEstimate,
+                  })
+                }}</strong>
+                <br />{{ t("torrents.delete_action_cannot_be_undone") }}.
+              </p>
+            } @else {
+              <p>
+                <strong>{{ t("torrents.delete_are_you_sure") }}</strong>
+                <br />{{ t("torrents.delete_action_cannot_be_undone") }}.
+              </p>
+            }
           </mat-card-content>
           <mat-card-actions class="button-row">
             <button
               mat-stroked-button
               color="warning"
-              [disabled]="!selectedItems.length"
+              [disabled]="busy || !hasSelection"
               (click)="deleteTorrents()"
             >
               <mat-icon>delete_forever</mat-icon>{{ t("torrents.delete") }}

@@ -150,84 +150,21 @@ func (t TorrentContentQuery) Search(
 	options = append(options, input.Option())
 	hasQueryString := input.QueryString.Valid
 
-	if hasQueryString {
-		scope := resolveSearchScope(input.SearchScope)
-		defaultWeight := searchScopeWeight(scope)
-		partialMatch := resolveBoolOption(input.PartialMatch)
-
-		if defaultWeight != "" || partialMatch {
-			options = append(options, q.SearchStringWithOptions(
-				input.QueryString.String,
-				fts.QueryOptions{
-					DefaultWeight: defaultWeight,
-					PrefixMatch:   partialMatch,
-				},
-			))
-		}
-
-		fileTerms := fts.ExtractFileMatchTerms(input.QueryString.String, defaultWeight)
-		if scope == gen.TorrentContentSearchScopeFiles && len(fileTerms) > 0 {
-			options = append(options, q.Where(search.TorrentContentFilesMatchCriteria(fileTerms)))
-		}
-
-		if len(fileTerms) > 0 {
-			options = append(
-				options,
-				search.HydrateTorrentContentMatchedFiles(
-					fileTerms,
-					search.DefaultMaxMatchedFilesPerTorrent,
-				),
-			)
-		}
+	filterOptions, fileTerms, filterErr := buildTorrentContentFilterOptions(input, true)
+	if filterErr != nil {
+		return TorrentContentSearchResult{}, filterErr
 	}
 
-	if input.Facets != nil {
-		options = append(options, torrentContentFacetsOption(*input.Facets))
-	}
+	options = append(options, filterOptions...)
 
-	if infoHashes, ok := input.InfoHashes.ValueOK(); ok {
-		options = append(options, q.Where(search.TorrentContentInfoHashCriteria(infoHashes...)))
-	}
-
-	if sizeRange, ok := input.SizeRange.ValueOK(); ok && sizeRange != nil {
-		minBytes, maxBytes, rangeErr := parseUintRangeInput(*sizeRange)
-		if rangeErr != nil {
-			return TorrentContentSearchResult{}, rangeErr
-		}
-
-		if minBytes != nil || maxBytes != nil {
-			options = append(options, q.Where(search.TorrentContentSizeRangeCriteria(minBytes, maxBytes)))
-		}
-	}
-
-	if seedersRange, ok := input.SeedersRange.ValueOK(); ok && seedersRange != nil {
-		minSeeders, maxSeeders, rangeErr := parseUintRangeInput(*seedersRange)
-		if rangeErr != nil {
-			return TorrentContentSearchResult{}, rangeErr
-		}
-
-		if minSeeders != nil || maxSeeders != nil {
-			options = append(
-				options,
-				q.Where(search.TorrentContentSeedersRangeCriteria(minSeeders, maxSeeders)),
-			)
-		}
-	}
-
-	if publishedAtRange, ok := input.PublishedAtRange.ValueOK(); ok && publishedAtRange != nil {
-		var from, to *time.Time
-
-		if v, ok := publishedAtRange.From.ValueOK(); ok && v != nil {
-			from = v
-		}
-
-		if v, ok := publishedAtRange.To.ValueOK(); ok && v != nil {
-			to = v
-		}
-
-		if from != nil || to != nil {
-			options = append(options, q.Where(search.TorrentContentPublishedAtRangeCriteria(from, to)))
-		}
+	if len(fileTerms) > 0 {
+		options = append(
+			options,
+			search.HydrateTorrentContentMatchedFiles(
+				fileTerms,
+				search.DefaultMaxMatchedFilesPerTorrent,
+			),
+		)
 	}
 
 	fullOrderBy := maps.NewInsertMap[search.TorrentContentOrderBy, search.OrderDirection]()
@@ -258,6 +195,151 @@ func (t TorrentContentQuery) Search(
 	}
 
 	return transformTorrentContentSearchResult(result)
+}
+
+func buildTorrentContentFilterOptions(
+	input TorrentContentSearchQueryInput,
+	includeAggregations bool,
+) ([]q.Option, []string, error) {
+	var (
+		options   []q.Option
+		fileTerms []string
+	)
+
+	if input.QueryString.Valid {
+		scope := resolveSearchScope(input.SearchScope)
+		defaultWeight := searchScopeWeight(scope)
+		partialMatch := resolveBoolOption(input.PartialMatch)
+
+		options = append(options, q.SearchStringWithOptions(
+			input.QueryString.String,
+			fts.QueryOptions{
+				DefaultWeight: defaultWeight,
+				PrefixMatch:   partialMatch,
+			},
+		))
+
+		fileTerms = fts.ExtractFileMatchTerms(input.QueryString.String, defaultWeight)
+		if scope == gen.TorrentContentSearchScopeFiles && len(fileTerms) > 0 {
+			options = append(options, q.Where(search.TorrentContentFilesMatchCriteria(fileTerms)))
+		}
+	}
+
+	if input.Facets != nil {
+		facetsInput := *input.Facets
+		if !includeAggregations {
+			facetsInput = stripFacetAggregations(facetsInput)
+		}
+
+		options = append(options, torrentContentFacetsOption(facetsInput))
+	}
+
+	if infoHashes, ok := input.InfoHashes.ValueOK(); ok {
+		options = append(options, q.Where(search.TorrentContentInfoHashCriteria(infoHashes...)))
+	}
+
+	if sizeRange, ok := input.SizeRange.ValueOK(); ok && sizeRange != nil {
+		minBytes, maxBytes, rangeErr := parseUintRangeInput(*sizeRange)
+		if rangeErr != nil {
+			return nil, nil, rangeErr
+		}
+
+		if minBytes != nil || maxBytes != nil {
+			options = append(options, q.Where(search.TorrentContentSizeRangeCriteria(minBytes, maxBytes)))
+		}
+	}
+
+	if seedersRange, ok := input.SeedersRange.ValueOK(); ok && seedersRange != nil {
+		minSeeders, maxSeeders, rangeErr := parseUintRangeInput(*seedersRange)
+		if rangeErr != nil {
+			return nil, nil, rangeErr
+		}
+
+		if minSeeders != nil || maxSeeders != nil {
+			options = append(
+				options,
+				q.Where(search.TorrentContentSeedersRangeCriteria(minSeeders, maxSeeders)),
+			)
+		}
+	}
+
+	if publishedAtRange, ok := input.PublishedAtRange.ValueOK(); ok && publishedAtRange != nil {
+		var from, to *time.Time
+
+		if v, ok := publishedAtRange.From.ValueOK(); ok && v != nil {
+			from = v
+		}
+
+		if v, ok := publishedAtRange.To.ValueOK(); ok && v != nil {
+			to = v
+		}
+
+		if from != nil || to != nil {
+			options = append(options, q.Where(search.TorrentContentPublishedAtRangeCriteria(from, to)))
+		}
+	}
+
+	return options, fileTerms, nil
+}
+
+func stripFacetAggregations(input gen.TorrentContentFacetsInput) gen.TorrentContentFacetsInput {
+	out := input
+
+	if v, ok := out.ContentType.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.ContentType = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.TorrentSource.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.TorrentSource = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.TorrentTag.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.TorrentTag = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.TorrentFileType.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.TorrentFileType = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.Language.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.Language = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.Genre.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.Genre = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.ReleaseYear.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.ReleaseYear = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.VideoResolution.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.VideoResolution = graphql.OmittableOf(&cp)
+	}
+
+	if v, ok := out.VideoSource.ValueOK(); ok && v != nil {
+		cp := *v
+		cp.Aggregate = graphql.Omittable[*bool]{}
+		out.VideoSource = graphql.OmittableOf(&cp)
+	}
+
+	return out
 }
 
 func torrentContentFacetsOption(input gen.TorrentContentFacetsInput) q.Option {

@@ -1,0 +1,7 @@
+mutation TorrentReprocessBySearch($input: TorrentReprocessBySearchInput!) {
+  torrent {
+    reprocessBySearch(input: $input) {
+      affectedCount
+    }
+  }
+}

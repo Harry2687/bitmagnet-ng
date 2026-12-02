@@ -270,6 +270,10 @@ type ComplexityRoot struct {
 		UpdatedAt    func(childComplexity int) int
 	}
 
+	TorrentBulkActionResult struct {
+		AffectedCount func(childComplexity int) int
+	}
+
 	TorrentContent struct {
 		Content           func(childComplexity int) int
 		ContentID         func(childComplexity int) int
@@ -360,11 +364,16 @@ type ComplexityRoot struct {
 	}
 
 	TorrentMutation struct {
-		Delete     func(childComplexity int, infoHashes []protocol.ID) int
-		DeleteTags func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
-		PutTags    func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
-		Reprocess  func(childComplexity int, input gen.TorrentReprocessInput) int
-		SetTags    func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
+		Delete             func(childComplexity int, infoHashes []protocol.ID) int
+		DeleteBySearch     func(childComplexity int, search gqlmodel.TorrentContentSearchQueryInput) int
+		DeleteTags         func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
+		DeleteTagsBySearch func(childComplexity int, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) int
+		PutTags            func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
+		PutTagsBySearch    func(childComplexity int, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) int
+		Reprocess          func(childComplexity int, input gen.TorrentReprocessInput) int
+		ReprocessBySearch  func(childComplexity int, input gqlmodel.TorrentReprocessBySearchInput) int
+		SetTags            func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
+		SetTagsBySearch    func(childComplexity int, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) int
 	}
 
 	TorrentQuery struct {
@@ -459,10 +468,15 @@ type TorrentResolver interface {
 }
 type TorrentMutationResolver interface {
 	Delete(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID) (*string, error)
+	DeleteBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput) (gqlmodel.TorrentBulkActionResult, error)
 	PutTags(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID, tagNames []string) (*string, error)
+	PutTagsBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) (gqlmodel.TorrentBulkActionResult, error)
 	SetTags(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID, tagNames []string) (*string, error)
+	SetTagsBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) (gqlmodel.TorrentBulkActionResult, error)
 	DeleteTags(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID, tagNames []string) (*string, error)
+	DeleteTagsBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) (gqlmodel.TorrentBulkActionResult, error)
 	Reprocess(ctx context.Context, obj *gqlmodel.TorrentMutation, input gen.TorrentReprocessInput) (*string, error)
+	ReprocessBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, input gqlmodel.TorrentReprocessBySearchInput) (gqlmodel.TorrentBulkActionResult, error)
 }
 type TorrentQueryResolver interface {
 	Files(ctx context.Context, obj *gqlmodel.TorrentQuery, input gqlmodel.TorrentFilesQueryInput) (query.GenericResult[model.TorrentFile], error)
@@ -1400,6 +1414,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Torrent.UpdatedAt(childComplexity), true
 
+	case "TorrentBulkActionResult.affectedCount":
+		if e.complexity.TorrentBulkActionResult.AffectedCount == nil {
+			break
+		}
+
+		return e.complexity.TorrentBulkActionResult.AffectedCount(childComplexity), true
+
 	case "TorrentContent.content":
 		if e.complexity.TorrentContent.Content == nil {
 			break
@@ -1830,6 +1851,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.TorrentMutation.Delete(childComplexity, args["infoHashes"].([]protocol.ID)), true
 
+	case "TorrentMutation.deleteBySearch":
+		if e.complexity.TorrentMutation.DeleteBySearch == nil {
+			break
+		}
+
+		args, err := ec.field_TorrentMutation_deleteBySearch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.TorrentMutation.DeleteBySearch(childComplexity, args["search"].(gqlmodel.TorrentContentSearchQueryInput)), true
+
 	case "TorrentMutation.deleteTags":
 		if e.complexity.TorrentMutation.DeleteTags == nil {
 			break
@@ -1841,6 +1874,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.TorrentMutation.DeleteTags(childComplexity, args["infoHashes"].([]protocol.ID), args["tagNames"].([]string)), true
+
+	case "TorrentMutation.deleteTagsBySearch":
+		if e.complexity.TorrentMutation.DeleteTagsBySearch == nil {
+			break
+		}
+
+		args, err := ec.field_TorrentMutation_deleteTagsBySearch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.TorrentMutation.DeleteTagsBySearch(childComplexity, args["search"].(gqlmodel.TorrentContentSearchQueryInput), args["tagNames"].([]string)), true
 
 	case "TorrentMutation.putTags":
 		if e.complexity.TorrentMutation.PutTags == nil {
@@ -1854,6 +1899,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.TorrentMutation.PutTags(childComplexity, args["infoHashes"].([]protocol.ID), args["tagNames"].([]string)), true
 
+	case "TorrentMutation.putTagsBySearch":
+		if e.complexity.TorrentMutation.PutTagsBySearch == nil {
+			break
+		}
+
+		args, err := ec.field_TorrentMutation_putTagsBySearch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.TorrentMutation.PutTagsBySearch(childComplexity, args["search"].(gqlmodel.TorrentContentSearchQueryInput), args["tagNames"].([]string)), true
+
 	case "TorrentMutation.reprocess":
 		if e.complexity.TorrentMutation.Reprocess == nil {
 			break
@@ -1866,6 +1923,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.TorrentMutation.Reprocess(childComplexity, args["input"].(gen.TorrentReprocessInput)), true
 
+	case "TorrentMutation.reprocessBySearch":
+		if e.complexity.TorrentMutation.ReprocessBySearch == nil {
+			break
+		}
+
+		args, err := ec.field_TorrentMutation_reprocessBySearch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.TorrentMutation.ReprocessBySearch(childComplexity, args["input"].(gqlmodel.TorrentReprocessBySearchInput)), true
+
 	case "TorrentMutation.setTags":
 		if e.complexity.TorrentMutation.SetTags == nil {
 			break
@@ -1877,6 +1946,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.TorrentMutation.SetTags(childComplexity, args["infoHashes"].([]protocol.ID), args["tagNames"].([]string)), true
+
+	case "TorrentMutation.setTagsBySearch":
+		if e.complexity.TorrentMutation.SetTagsBySearch == nil {
+			break
+		}
+
+		args, err := ec.field_TorrentMutation_setTagsBySearch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.TorrentMutation.SetTagsBySearch(childComplexity, args["search"].(gqlmodel.TorrentContentSearchQueryInput), args["tagNames"].([]string)), true
 
 	case "TorrentQuery.files":
 		if e.complexity.TorrentQuery.Files == nil {
@@ -2147,6 +2228,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputTorrentFilesOrderByInput,
 		ec.unmarshalInputTorrentFilesQueryInput,
 		ec.unmarshalInputTorrentMetricsQueryInput,
+		ec.unmarshalInputTorrentReprocessBySearchInput,
 		ec.unmarshalInputTorrentReprocessInput,
 		ec.unmarshalInputTorrentSourceFacetInput,
 		ec.unmarshalInputTorrentTagFacetInput,
@@ -2611,16 +2693,46 @@ type ContentCollection {
   queue: QueueMutation!
 }
 
+type TorrentBulkActionResult {
+  affectedCount: Int!
+}
+
 type TorrentMutation {
   delete(infoHashes: [Hash20!]!): Void
+  deleteBySearch(
+    search: TorrentContentSearchQueryInput!
+  ): TorrentBulkActionResult!
   putTags(infoHashes: [Hash20!]!, tagNames: [String!]!): Void
+  putTagsBySearch(
+    search: TorrentContentSearchQueryInput!
+    tagNames: [String!]!
+  ): TorrentBulkActionResult!
   setTags(infoHashes: [Hash20!]!, tagNames: [String!]!): Void
+  setTagsBySearch(
+    search: TorrentContentSearchQueryInput!
+    tagNames: [String!]!
+  ): TorrentBulkActionResult!
   deleteTags(infoHashes: [Hash20!], tagNames: [String!]): Void
+  deleteTagsBySearch(
+    search: TorrentContentSearchQueryInput!
+    tagNames: [String!]!
+  ): TorrentBulkActionResult!
   reprocess(input: TorrentReprocessInput!): Void
+  reprocessBySearch(
+    input: TorrentReprocessBySearchInput!
+  ): TorrentBulkActionResult!
 }
 
 input TorrentReprocessInput {
   infoHashes: [Hash20!]!
+  classifierRematch: Boolean
+  classifierWorkflow: String
+  apisDisabled: Boolean
+  localSearchDisabled: Boolean
+}
+
+input TorrentReprocessBySearchInput {
+  search: TorrentContentSearchQueryInput!
   classifierRematch: Boolean
   classifierWorkflow: String
   apisDisabled: Boolean
@@ -3197,6 +3309,85 @@ func (ec *executionContext) field_TorrentContentQuery_search_argsInput(
 	return zeroVal, nil
 }
 
+func (ec *executionContext) field_TorrentMutation_deleteBySearch_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_TorrentMutation_deleteBySearch_argsSearch(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["search"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_TorrentMutation_deleteBySearch_argsSearch(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gqlmodel.TorrentContentSearchQueryInput, error) {
+	if _, ok := rawArgs["search"]; !ok {
+		var zeroVal gqlmodel.TorrentContentSearchQueryInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
+	if tmp, ok := rawArgs["search"]; ok {
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+	}
+
+	var zeroVal gqlmodel.TorrentContentSearchQueryInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_TorrentMutation_deleteTagsBySearch_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_TorrentMutation_deleteTagsBySearch_argsSearch(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["search"] = arg0
+	arg1, err := ec.field_TorrentMutation_deleteTagsBySearch_argsTagNames(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["tagNames"] = arg1
+	return args, nil
+}
+func (ec *executionContext) field_TorrentMutation_deleteTagsBySearch_argsSearch(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gqlmodel.TorrentContentSearchQueryInput, error) {
+	if _, ok := rawArgs["search"]; !ok {
+		var zeroVal gqlmodel.TorrentContentSearchQueryInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
+	if tmp, ok := rawArgs["search"]; ok {
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+	}
+
+	var zeroVal gqlmodel.TorrentContentSearchQueryInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_TorrentMutation_deleteTagsBySearch_argsTagNames(
+	ctx context.Context,
+	rawArgs map[string]any,
+) ([]string, error) {
+	if _, ok := rawArgs["tagNames"]; !ok {
+		var zeroVal []string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("tagNames"))
+	if tmp, ok := rawArgs["tagNames"]; ok {
+		return ec.unmarshalNString2ᚕstringᚄ(ctx, tmp)
+	}
+
+	var zeroVal []string
+	return zeroVal, nil
+}
+
 func (ec *executionContext) field_TorrentMutation_deleteTags_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3276,6 +3467,57 @@ func (ec *executionContext) field_TorrentMutation_delete_argsInfoHashes(
 	return zeroVal, nil
 }
 
+func (ec *executionContext) field_TorrentMutation_putTagsBySearch_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_TorrentMutation_putTagsBySearch_argsSearch(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["search"] = arg0
+	arg1, err := ec.field_TorrentMutation_putTagsBySearch_argsTagNames(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["tagNames"] = arg1
+	return args, nil
+}
+func (ec *executionContext) field_TorrentMutation_putTagsBySearch_argsSearch(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gqlmodel.TorrentContentSearchQueryInput, error) {
+	if _, ok := rawArgs["search"]; !ok {
+		var zeroVal gqlmodel.TorrentContentSearchQueryInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
+	if tmp, ok := rawArgs["search"]; ok {
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+	}
+
+	var zeroVal gqlmodel.TorrentContentSearchQueryInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_TorrentMutation_putTagsBySearch_argsTagNames(
+	ctx context.Context,
+	rawArgs map[string]any,
+) ([]string, error) {
+	if _, ok := rawArgs["tagNames"]; !ok {
+		var zeroVal []string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("tagNames"))
+	if tmp, ok := rawArgs["tagNames"]; ok {
+		return ec.unmarshalNString2ᚕstringᚄ(ctx, tmp)
+	}
+
+	var zeroVal []string
+	return zeroVal, nil
+}
+
 func (ec *executionContext) field_TorrentMutation_putTags_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3327,6 +3569,34 @@ func (ec *executionContext) field_TorrentMutation_putTags_argsTagNames(
 	return zeroVal, nil
 }
 
+func (ec *executionContext) field_TorrentMutation_reprocessBySearch_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_TorrentMutation_reprocessBySearch_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_TorrentMutation_reprocessBySearch_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gqlmodel.TorrentReprocessBySearchInput, error) {
+	if _, ok := rawArgs["input"]; !ok {
+		var zeroVal gqlmodel.TorrentReprocessBySearchInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNTorrentReprocessBySearchInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentReprocessBySearchInput(ctx, tmp)
+	}
+
+	var zeroVal gqlmodel.TorrentReprocessBySearchInput
+	return zeroVal, nil
+}
+
 func (ec *executionContext) field_TorrentMutation_reprocess_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -3352,6 +3622,57 @@ func (ec *executionContext) field_TorrentMutation_reprocess_argsInput(
 	}
 
 	var zeroVal gen.TorrentReprocessInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_TorrentMutation_setTagsBySearch_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_TorrentMutation_setTagsBySearch_argsSearch(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["search"] = arg0
+	arg1, err := ec.field_TorrentMutation_setTagsBySearch_argsTagNames(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["tagNames"] = arg1
+	return args, nil
+}
+func (ec *executionContext) field_TorrentMutation_setTagsBySearch_argsSearch(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gqlmodel.TorrentContentSearchQueryInput, error) {
+	if _, ok := rawArgs["search"]; !ok {
+		var zeroVal gqlmodel.TorrentContentSearchQueryInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
+	if tmp, ok := rawArgs["search"]; ok {
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+	}
+
+	var zeroVal gqlmodel.TorrentContentSearchQueryInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_TorrentMutation_setTagsBySearch_argsTagNames(
+	ctx context.Context,
+	rawArgs map[string]any,
+) ([]string, error) {
+	if _, ok := rawArgs["tagNames"]; !ok {
+		var zeroVal []string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("tagNames"))
+	if tmp, ok := rawArgs["tagNames"]; ok {
+		return ec.unmarshalNString2ᚕstringᚄ(ctx, tmp)
+	}
+
+	var zeroVal []string
 	return zeroVal, nil
 }
 
@@ -6293,14 +6614,24 @@ func (ec *executionContext) fieldContext_Mutation_torrent(_ context.Context, fie
 			switch field.Name {
 			case "delete":
 				return ec.fieldContext_TorrentMutation_delete(ctx, field)
+			case "deleteBySearch":
+				return ec.fieldContext_TorrentMutation_deleteBySearch(ctx, field)
 			case "putTags":
 				return ec.fieldContext_TorrentMutation_putTags(ctx, field)
+			case "putTagsBySearch":
+				return ec.fieldContext_TorrentMutation_putTagsBySearch(ctx, field)
 			case "setTags":
 				return ec.fieldContext_TorrentMutation_setTags(ctx, field)
+			case "setTagsBySearch":
+				return ec.fieldContext_TorrentMutation_setTagsBySearch(ctx, field)
 			case "deleteTags":
 				return ec.fieldContext_TorrentMutation_deleteTags(ctx, field)
+			case "deleteTagsBySearch":
+				return ec.fieldContext_TorrentMutation_deleteTagsBySearch(ctx, field)
 			case "reprocess":
 				return ec.fieldContext_TorrentMutation_reprocess(ctx, field)
+			case "reprocessBySearch":
+				return ec.fieldContext_TorrentMutation_reprocessBySearch(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type TorrentMutation", field.Name)
 		},
@@ -9514,6 +9845,50 @@ func (ec *executionContext) fieldContext_Torrent_updatedAt(_ context.Context, fi
 	return fc, nil
 }
 
+func (ec *executionContext) _TorrentBulkActionResult_affectedCount(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentBulkActionResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentBulkActionResult_affectedCount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.AffectedCount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentBulkActionResult_affectedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentBulkActionResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TorrentContent_id(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentContent) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_TorrentContent_id(ctx, field)
 	if err != nil {
@@ -12403,6 +12778,65 @@ func (ec *executionContext) fieldContext_TorrentMutation_delete(ctx context.Cont
 	return fc, nil
 }
 
+func (ec *executionContext) _TorrentMutation_deleteBySearch(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentMutation_deleteBySearch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.TorrentMutation().DeleteBySearch(rctx, obj, fc.Args["search"].(gqlmodel.TorrentContentSearchQueryInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.TorrentBulkActionResult)
+	fc.Result = res
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentMutation_deleteBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "affectedCount":
+				return ec.fieldContext_TorrentBulkActionResult_affectedCount(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentBulkActionResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_TorrentMutation_deleteBySearch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TorrentMutation_putTags(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_TorrentMutation_putTags(ctx, field)
 	if err != nil {
@@ -12449,6 +12883,65 @@ func (ec *executionContext) fieldContext_TorrentMutation_putTags(ctx context.Con
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_TorrentMutation_putTags_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentMutation_putTagsBySearch(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentMutation_putTagsBySearch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.TorrentMutation().PutTagsBySearch(rctx, obj, fc.Args["search"].(gqlmodel.TorrentContentSearchQueryInput), fc.Args["tagNames"].([]string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.TorrentBulkActionResult)
+	fc.Result = res
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentMutation_putTagsBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "affectedCount":
+				return ec.fieldContext_TorrentBulkActionResult_affectedCount(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentBulkActionResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_TorrentMutation_putTagsBySearch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -12507,6 +13000,65 @@ func (ec *executionContext) fieldContext_TorrentMutation_setTags(ctx context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _TorrentMutation_setTagsBySearch(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentMutation_setTagsBySearch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.TorrentMutation().SetTagsBySearch(rctx, obj, fc.Args["search"].(gqlmodel.TorrentContentSearchQueryInput), fc.Args["tagNames"].([]string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.TorrentBulkActionResult)
+	fc.Result = res
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentMutation_setTagsBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "affectedCount":
+				return ec.fieldContext_TorrentBulkActionResult_affectedCount(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentBulkActionResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_TorrentMutation_setTagsBySearch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TorrentMutation_deleteTags(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_TorrentMutation_deleteTags(ctx, field)
 	if err != nil {
@@ -12559,6 +13111,65 @@ func (ec *executionContext) fieldContext_TorrentMutation_deleteTags(ctx context.
 	return fc, nil
 }
 
+func (ec *executionContext) _TorrentMutation_deleteTagsBySearch(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentMutation_deleteTagsBySearch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.TorrentMutation().DeleteTagsBySearch(rctx, obj, fc.Args["search"].(gqlmodel.TorrentContentSearchQueryInput), fc.Args["tagNames"].([]string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.TorrentBulkActionResult)
+	fc.Result = res
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentMutation_deleteTagsBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "affectedCount":
+				return ec.fieldContext_TorrentBulkActionResult_affectedCount(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentBulkActionResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_TorrentMutation_deleteTagsBySearch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TorrentMutation_reprocess(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_TorrentMutation_reprocess(ctx, field)
 	if err != nil {
@@ -12605,6 +13216,65 @@ func (ec *executionContext) fieldContext_TorrentMutation_reprocess(ctx context.C
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_TorrentMutation_reprocess_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentMutation_reprocessBySearch(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentMutation_reprocessBySearch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.TorrentMutation().ReprocessBySearch(rctx, obj, fc.Args["input"].(gqlmodel.TorrentReprocessBySearchInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.TorrentBulkActionResult)
+	fc.Result = res
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentMutation_reprocessBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "affectedCount":
+				return ec.fieldContext_TorrentBulkActionResult_affectedCount(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentBulkActionResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_TorrentMutation_reprocessBySearch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -17110,6 +17780,61 @@ func (ec *executionContext) unmarshalInputTorrentMetricsQueryInput(ctx context.C
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputTorrentReprocessBySearchInput(ctx context.Context, obj any) (gqlmodel.TorrentReprocessBySearchInput, error) {
+	var it gqlmodel.TorrentReprocessBySearchInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"search", "classifierRematch", "classifierWorkflow", "apisDisabled", "localSearchDisabled"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "search":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
+			data, err := ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Search = data
+		case "classifierRematch":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("classifierRematch"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ClassifierRematch = graphql.OmittableOf(data)
+		case "classifierWorkflow":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("classifierWorkflow"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ClassifierWorkflow = graphql.OmittableOf(data)
+		case "apisDisabled":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("apisDisabled"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ApisDisabled = graphql.OmittableOf(data)
+		case "localSearchDisabled":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("localSearchDisabled"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.LocalSearchDisabled = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputTorrentReprocessInput(ctx context.Context, obj any) (gen.TorrentReprocessInput, error) {
 	var it gen.TorrentReprocessInput
 	asMap := map[string]any{}
@@ -19130,6 +19855,45 @@ func (ec *executionContext) _Torrent(ctx context.Context, sel ast.SelectionSet, 
 	return out
 }
 
+var torrentBulkActionResultImplementors = []string{"TorrentBulkActionResult"}
+
+func (ec *executionContext) _TorrentBulkActionResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.TorrentBulkActionResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, torrentBulkActionResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TorrentBulkActionResult")
+		case "affectedCount":
+			out.Values[i] = ec._TorrentBulkActionResult_affectedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var torrentContentImplementors = []string{"TorrentContent"}
 
 func (ec *executionContext) _TorrentContent(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.TorrentContent) graphql.Marshaler {
@@ -19756,6 +20520,42 @@ func (ec *executionContext) _TorrentMutation(ctx context.Context, sel ast.Select
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "deleteBySearch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._TorrentMutation_deleteBySearch(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "putTags":
 			field := field
 
@@ -19766,6 +20566,42 @@ func (ec *executionContext) _TorrentMutation(ctx context.Context, sel ast.Select
 					}
 				}()
 				res = ec._TorrentMutation_putTags(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "putTagsBySearch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._TorrentMutation_putTagsBySearch(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
 				return res
 			}
 
@@ -19822,6 +20658,42 @@ func (ec *executionContext) _TorrentMutation(ctx context.Context, sel ast.Select
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "setTagsBySearch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._TorrentMutation_setTagsBySearch(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "deleteTags":
 			field := field
 
@@ -19855,6 +20727,42 @@ func (ec *executionContext) _TorrentMutation(ctx context.Context, sel ast.Select
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "deleteTagsBySearch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._TorrentMutation_deleteTagsBySearch(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "reprocess":
 			field := field
 
@@ -19865,6 +20773,42 @@ func (ec *executionContext) _TorrentMutation(ctx context.Context, sel ast.Select
 					}
 				}()
 				res = ec._TorrentMutation_reprocess(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "reprocessBySearch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._TorrentMutation_reprocessBySearch(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
 				return res
 			}
 
@@ -21633,6 +22577,10 @@ func (ec *executionContext) marshalNTorrent2githubᚗcomᚋbitmagnetᚑioᚋbitm
 	return ec._Torrent(ctx, sel, &v)
 }
 
+func (ec *executionContext) marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentBulkActionResult) graphql.Marshaler {
+	return ec._TorrentBulkActionResult(ctx, sel, &v)
+}
+
 func (ec *executionContext) marshalNTorrentContent2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentContent(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentContent) graphql.Marshaler {
 	return ec._TorrentContent(ctx, sel, &v)
 }
@@ -21862,6 +22810,11 @@ func (ec *executionContext) marshalNTorrentMutation2githubᚗcomᚋbitmagnetᚑi
 
 func (ec *executionContext) marshalNTorrentQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentQuery) graphql.Marshaler {
 	return ec._TorrentQuery(ctx, sel, &v)
+}
+
+func (ec *executionContext) unmarshalNTorrentReprocessBySearchInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentReprocessBySearchInput(ctx context.Context, v any) (gqlmodel.TorrentReprocessBySearchInput, error) {
+	res, err := ec.unmarshalInputTorrentReprocessBySearchInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNTorrentReprocessInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentReprocessInput(ctx context.Context, v any) (gen.TorrentReprocessInput, error) {

@@ -1,0 +1,7 @@
+mutation TorrentDeleteBySearch($search: TorrentContentSearchQueryInput!) {
+  torrent {
+    deleteBySearch(search: $search) {
+      affectedCount
+    }
+  }
+}

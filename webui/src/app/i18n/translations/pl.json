@@ -234,6 +234,14 @@
     "visualize": "Wizualizacja"
   },
   "torrents": {
+    "bulk": {
+      "all_matching_selected": "__missing__",
+      "clear_selection": "__missing__",
+      "copy_page_only_note": "__missing__",
+      "delete_all_matching_are_you_sure": "__missing__",
+      "page_selected": "__missing__",
+      "select_all_matching": "__missing__"
+    },
     "classification": "Klasyfikacja",
     "clear_search": "Wyczyść wyszukiwanie",
     "copy": "Kopiuj",
