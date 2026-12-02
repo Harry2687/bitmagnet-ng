@@ -362,6 +362,30 @@
             }
           </mat-form-field>
         </div>
+        <div class="form-field-container form-field-container-search-scope">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ t("torrents.search_scope") }}</mat-label>
+            <mat-select
+              [value]="controls.searchScope ?? 'all'"
+              (valueChange)="controller.setSearchScope($event)"
+            >
+              @for (scope of searchScopeOptions; track scope) {
+                <mat-option [value]="scope">
+                  {{ t("torrents.search_scopes." + scope) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="form-field-container form-field-container-partial-match">
+          <mat-checkbox
+            [checked]="!!controls.partialMatch"
+            (change)="controller.setPartialMatch($event.checked)"
+            [matTooltip]="t('torrents.partial_match_tooltip')"
+          >
+            {{ t("torrents.partial_match") }}
+          </mat-checkbox>
+        </div>
         <div class="form-field-container form-field-container-order-by">
           <mat-form-field subscriptSizing="dynamic">
             <mat-label>{{ t("torrents.order_by") }}</mat-label>
@@ -410,6 +434,7 @@
       <app-torrents-table
         [dataSource]="dataSource"
         [controller]="controller"
+        [queryString]="controls.queryString"
         [displayedColumns]="
           breakpoints.sizeAtLeast('Medium') ? allColumns : compactColumns
         "

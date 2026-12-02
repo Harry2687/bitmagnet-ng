@@ -285,6 +285,7 @@
     "leechers": "المستفيدون",
     "magnet": "مغناطيس",
     "magnet_links": "روابط مغناطيسية",
+    "matched_files_more": "__missing__",
     "new_tag": "علامة جديدة",
     "order_by": "ترتيب حسب",
     "order_direction_toggle": "تبديل الاتجاه",
@@ -300,6 +301,8 @@
       "updated_at": "تم التحديث في"
     },
     "original_release_date": "تاريخ الإصدار الأصلي",
+    "partial_match": "__missing__",
+    "partial_match_tooltip": "__missing__",
     "permalink": "رابط دائم",
     "poster": "ملصق",
     "published": "منشور",
@@ -313,6 +316,12 @@
     },
     "s_l": "S / L",
     "search": "بحث",
+    "search_scope": "__missing__",
+    "search_scopes": {
+      "all": "__missing__",
+      "files": "__missing__",
+      "name": "__missing__"
+    },
     "seeders": "الباذرون",
     "select_all": "تحديد الكل",
     "showing_x_of_y_files": "عرض {{x}} من {{y}} ملفات",

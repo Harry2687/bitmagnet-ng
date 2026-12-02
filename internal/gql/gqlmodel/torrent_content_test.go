@@ -53,3 +53,27 @@ func TestParseUintRangeInput(t *testing.T) {
 		require.ErrorIs(t, err, errNegativeRangeBound)
 	})
 }
+
+func TestSearchScopeHelpers(t *testing.T) {
+	t.Parallel()
+
+	nameScope := gen.TorrentContentSearchScopeName
+	filesScope := gen.TorrentContentSearchScopeFiles
+	allScope := gen.TorrentContentSearchScopeAll
+
+	assert.Equal(
+		t,
+		gen.TorrentContentSearchScopeAll,
+		resolveSearchScope(graphql.Omittable[*gen.TorrentContentSearchScope]{}),
+	)
+	assert.Equal(t, gen.TorrentContentSearchScopeName, resolveSearchScope(graphql.OmittableOf(&nameScope)))
+	assert.Equal(t, gen.TorrentContentSearchScopeFiles, resolveSearchScope(graphql.OmittableOf(&filesScope)))
+
+	assert.Empty(t, searchScopeWeight(allScope))
+	assert.Equal(t, "A", searchScopeWeight(nameScope))
+	assert.Equal(t, "D", searchScopeWeight(filesScope))
+
+	trueVal := true
+	assert.False(t, resolveBoolOption(graphql.Omittable[*bool]{}))
+	assert.True(t, resolveBoolOption(graphql.OmittableOf(&trueVal)))
+}

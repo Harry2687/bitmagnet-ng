@@ -465,6 +465,49 @@ func (e TorrentContentOrderByField) MarshalGQL(w io.Writer) {
 	fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
+type TorrentContentSearchScope string
+
+const (
+	TorrentContentSearchScopeAll   TorrentContentSearchScope = "all"
+	TorrentContentSearchScopeName  TorrentContentSearchScope = "name"
+	TorrentContentSearchScopeFiles TorrentContentSearchScope = "files"
+)
+
+var AllTorrentContentSearchScope = []TorrentContentSearchScope{
+	TorrentContentSearchScopeAll,
+	TorrentContentSearchScopeName,
+	TorrentContentSearchScopeFiles,
+}
+
+func (e TorrentContentSearchScope) IsValid() bool {
+	switch e {
+	case TorrentContentSearchScopeAll, TorrentContentSearchScopeName, TorrentContentSearchScopeFiles:
+		return true
+	}
+	return false
+}
+
+func (e TorrentContentSearchScope) String() string {
+	return string(e)
+}
+
+func (e *TorrentContentSearchScope) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = TorrentContentSearchScope(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid TorrentContentSearchScope", str)
+	}
+	return nil
+}
+
+func (e TorrentContentSearchScope) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
 type TorrentFilesOrderByField string
 
 const (

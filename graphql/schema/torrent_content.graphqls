@@ -10,6 +10,8 @@ input DateTimeRangeInput {
 
 input TorrentContentSearchQueryInput {
   queryString: String
+  searchScope: TorrentContentSearchScope
+  partialMatch: Boolean
   limit: Int
   page: Int
   offset: Int

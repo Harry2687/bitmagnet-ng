@@ -51,6 +51,7 @@ import {
   PublishedPresetKey,
   publishedPresetOptions,
   PublishedRangeFilter,
+  searchScopeOptions,
   TorrentSearchControls,
   TorrentSelection,
   TorrentsSearchController,
@@ -122,6 +123,7 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
 
   contentTypes = contentTypeList;
   orderByOptions = orderByOptions;
+  searchScopeOptions = searchScopeOptions;
   sizeUnits: SizeUnit[] = ["MB", "GB", "TB"];
   sizePresets = sizePresets;
   seederPresets = seederPresets;
@@ -380,6 +382,8 @@ const paramsToControls = (
   }
   return {
     queryString,
+    searchScope: searchScopeParam(params),
+    partialMatch: stringParam(params, "partial") === "1" ? true : undefined,
     orderBy: orderByParam(params, !!queryString, orderPreference),
     contentType: contentTypeParam(params),
     sizeRange: numericRangeParam(params, "size_min", "size_max"),
@@ -415,6 +419,11 @@ const controlsToParams = (ctrl: TorrentSearchControls): Params => {
   }
   return {
     query: ctrl.queryString ? encodeURIComponent(ctrl.queryString) : undefined,
+    scope:
+      ctrl.searchScope && ctrl.searchScope !== "all"
+        ? ctrl.searchScope
+        : undefined,
+    partial: ctrl.partialMatch ? "1" : undefined,
     page,
     limit,
     content_type: ctrl.contentType,
@@ -492,6 +501,20 @@ const publishedRangeParam = (
     return undefined;
   }
   return { from, to };
+};
+
+const searchScopeParam = (
+  params: Params,
+): generated.TorrentContentSearchScope | undefined => {
+  const scope = stringParam(params, "scope");
+  if (
+    scope &&
+    scope !== "all" &&
+    searchScopeOptions.includes(scope as generated.TorrentContentSearchScope)
+  ) {
+    return scope as generated.TorrentContentSearchScope;
+  }
+  return undefined;
 };
 
 const contentTypeParam = (params: Params): ContentTypeSelection => {

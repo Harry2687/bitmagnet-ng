@@ -285,6 +285,7 @@
     "leechers": "Leechers",
     "magnet": "Magnet",
     "magnet_links": "Liens Magnet",
+    "matched_files_more": "__missing__",
     "new_tag": "Nouveau tag",
     "order_by": "Trier par",
     "order_direction_toggle": "Inverser le sens",
@@ -300,6 +301,8 @@
       "updated_at": "Mis à jour à"
     },
     "original_release_date": "Date de sortie originale",
+    "partial_match": "__missing__",
+    "partial_match_tooltip": "__missing__",
     "permalink": "Permalien",
     "poster": "Affiche",
     "published": "Publié",
@@ -313,6 +316,12 @@
     },
     "s_l": "S / L",
     "search": "Rechercher",
+    "search_scope": "__missing__",
+    "search_scopes": {
+      "all": "__missing__",
+      "files": "__missing__",
+      "name": "__missing__"
+    },
     "seeders": "Seeders",
     "select_all": "Tout sélectionner",
     "showing_x_of_y_files": "Affichage de {{x}} sur {{y}} fichiers",

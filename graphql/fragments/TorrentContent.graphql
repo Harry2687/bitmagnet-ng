@@ -1,5 +1,6 @@
 #import "./Content"
 #import "./Torrent"
+#import "./TorrentFile"
 
 fragment TorrentContent on TorrentContent {
   id
@@ -33,4 +34,8 @@ fragment TorrentContent on TorrentContent {
   publishedAt
   createdAt
   updatedAt
+  matchedFiles {
+    ...TorrentFile
+  }
+  matchedFilesCount
 }

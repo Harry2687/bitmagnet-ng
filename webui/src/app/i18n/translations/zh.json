@@ -285,6 +285,7 @@
     "leechers": "下载者",
     "magnet": "磁力链接",
     "magnet_links": "磁力链接",
+    "matched_files_more": "__missing__",
     "new_tag": "新标签",
     "order_by": "排序依据",
     "order_direction_toggle": "切换方向",
@@ -300,6 +301,8 @@
       "updated_at": "更新于"
     },
     "original_release_date": "原始发布日期",
+    "partial_match": "__missing__",
+    "partial_match_tooltip": "__missing__",
     "permalink": "永久链接",
     "poster": "海报",
     "published": "已发布",
@@ -313,6 +316,12 @@
     },
     "s_l": "S / L",
     "search": "搜索",
+    "search_scope": "__missing__",
+    "search_scopes": {
+      "all": "__missing__",
+      "files": "__missing__",
+      "name": "__missing__"
+    },
     "seeders": "上传者",
     "select_all": "全选",
     "showing_x_of_y_files": "显示{{x}}个，共{{y}}个文件",

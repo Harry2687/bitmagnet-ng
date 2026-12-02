@@ -285,6 +285,7 @@
     "leechers": "लीचर्स",
     "magnet": "मैग्नेट",
     "magnet_links": "मैग्नेट लिंक",
+    "matched_files_more": "__missing__",
     "new_tag": "नया टैग",
     "order_by": "क्रमबद्ध करें",
     "order_direction_toggle": "दिशा बदलें",
@@ -300,6 +301,8 @@
       "updated_at": "अपडेट समय"
     },
     "original_release_date": "मूल रिलीज़ तिथि",
+    "partial_match": "__missing__",
+    "partial_match_tooltip": "__missing__",
     "permalink": "स्थायी लिंक",
     "poster": "पोस्टर",
     "published": "प्रकाशित",
@@ -313,6 +316,12 @@
     },
     "s_l": "S / L",
     "search": "खोज",
+    "search_scope": "__missing__",
+    "search_scopes": {
+      "all": "__missing__",
+      "files": "__missing__",
+      "name": "__missing__"
+    },
     "seeders": "सीडर्स",
     "select_all": "सभी का चयन करें",
     "showing_x_of_y_files": "{{x}} में से {{y}} फ़ाइलें दिखा रहा है",

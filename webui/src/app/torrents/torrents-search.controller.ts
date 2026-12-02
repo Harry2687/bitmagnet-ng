@@ -93,10 +93,15 @@ const toIntRangeInput = (
   };
 };
 
+export const searchScopeOptions: readonly generated.TorrentContentSearchScope[] =
+  ["all", "name", "files"] as const;
+
 export type TorrentSearchControls = {
   limit: number;
   page: number;
   queryString?: string;
+  searchScope?: generated.TorrentContentSearchScope;
+  partialMatch?: boolean;
   contentType: ContentTypeSelection;
   orderBy: OrderBySelection;
   sizeRange?: NumericRangeFilter;
@@ -119,6 +124,11 @@ const controlsToQueryVariables = (
 ): generated.TorrentContentSearchQueryVariables => ({
   input: {
     queryString: ctrl.queryString,
+    searchScope:
+      ctrl.searchScope && ctrl.searchScope !== "all"
+        ? ctrl.searchScope
+        : undefined,
+    partialMatch: ctrl.partialMatch ? true : undefined,
     limit: ctrl.limit,
     page: ctrl.page,
     totalCount: true,
@@ -367,6 +377,23 @@ export class TorrentsSearchController {
         page: str === ctrl.queryString ? ctrl.page : 1,
       };
     });
+  }
+
+  setSearchScope(scope: generated.TorrentContentSearchScope) {
+    const normalized = scope === "all" ? undefined : scope;
+    this.update((ctrl) => ({
+      ...ctrl,
+      searchScope: normalized,
+      page: 1,
+    }));
+  }
+
+  setPartialMatch(partialMatch: boolean) {
+    this.update((ctrl) => ({
+      ...ctrl,
+      partialMatch: partialMatch ? true : undefined,
+      page: 1,
+    }));
   }
 
   selectOrderBy(field: generated.TorrentContentOrderByField) {

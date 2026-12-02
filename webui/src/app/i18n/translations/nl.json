@@ -285,6 +285,7 @@
     "leechers": "Leechers",
     "magnet": "Magnet",
     "magnet_links": "Magnet-links",
+    "matched_files_more": "__missing__",
     "new_tag": "Nieuwe tag",
     "order_by": "Sorteren op",
     "order_direction_toggle": "Richting omkeren",
@@ -300,6 +301,8 @@
       "updated_at": "Bijgewerkt op"
     },
     "original_release_date": "Oorspronkelijke releasedatum",
+    "partial_match": "__missing__",
+    "partial_match_tooltip": "__missing__",
     "permalink": "Permalink",
     "poster": "Poster",
     "published": "Gepubliceerd",
@@ -313,6 +316,12 @@
     },
     "s_l": "S / L",
     "search": "Zoeken",
+    "search_scope": "__missing__",
+    "search_scopes": {
+      "all": "__missing__",
+      "files": "__missing__",
+      "name": "__missing__"
+    },
     "seeders": "Seeders",
     "select_all": "Alles selecteren",
     "showing_x_of_y_files": "{{x}} van {{y}} bestanden weergegeven",

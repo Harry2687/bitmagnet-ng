@@ -159,6 +159,12 @@ enum TorrentContentOrderByField {
   info_hash
 }
 
+enum TorrentContentSearchScope {
+  all
+  name
+  files
+}
+
 enum TorrentFilesOrderByField {
   index
   path

@@ -147,4 +147,7 @@
  * t(torrents.ordering.seeders)
  * t(torrents.ordering.size)
  * t(torrents.ordering.updated_at)
+ * t(torrents.search_scopes.all)
+ * t(torrents.search_scopes.name)
+ * t(torrents.search_scopes.files)
  */

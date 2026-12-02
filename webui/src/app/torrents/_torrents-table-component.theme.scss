@@ -11,5 +11,22 @@
         }
       }
     }
+    .matched-files {
+      @if mat.get-theme-type($theme) == dark {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-left: 2px solid mat.get-theme-color($theme, primary, 60);
+        mark.match-highlight {
+          background-color: rgba(255, 213, 79, 0.25);
+          color: #ffe082;
+        }
+      } @else {
+        background-color: rgba(0, 0, 0, 0.04);
+        border-left: 2px solid mat.get-theme-color($theme, primary, 40);
+        mark.match-highlight {
+          background-color: rgba(255, 213, 79, 0.45);
+          color: inherit;
+        }
+      }
+    }
   }
 }
