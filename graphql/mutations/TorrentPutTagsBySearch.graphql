@@ -1,0 +1,10 @@
+mutation TorrentPutTagsBySearch(
+  $search: TorrentContentSearchQueryInput!
+  $tagNames: [String!]!
+) {
+  torrent {
+    putTagsBySearch(search: $search, tagNames: $tagNames) {
+      affectedCount
+    }
+  }
+}

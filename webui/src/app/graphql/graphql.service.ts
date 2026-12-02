@@ -22,6 +22,21 @@ export class GraphQLService {
       .pipe(map(() => void 0));
   }
 
+  torrentDeleteBySearch(
+    input: generated.TorrentDeleteBySearchMutationVariables,
+  ): Observable<generated.TorrentBulkActionResult> {
+    return this.apollo
+      .mutate<
+        generated.TorrentDeleteBySearchMutation,
+        generated.TorrentDeleteBySearchMutationVariables
+      >({
+        mutation: generated.TorrentDeleteBySearchDocument,
+        variables: input,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.torrent.deleteBySearch));
+  }
+
   torrentPutTags(
     input: generated.TorrentPutTagsMutationVariables,
   ): Observable<void> {
@@ -35,6 +50,21 @@ export class GraphQLService {
         fetchPolicy,
       })
       .pipe(map(() => void 0));
+  }
+
+  torrentPutTagsBySearch(
+    input: generated.TorrentPutTagsBySearchMutationVariables,
+  ): Observable<generated.TorrentBulkActionResult> {
+    return this.apollo
+      .mutate<
+        generated.TorrentPutTagsBySearchMutation,
+        generated.TorrentPutTagsBySearchMutationVariables
+      >({
+        mutation: generated.TorrentPutTagsBySearchDocument,
+        variables: input,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.torrent.putTagsBySearch));
   }
 
   torrentSetTags(
@@ -52,6 +82,21 @@ export class GraphQLService {
       .pipe(map(() => void 0));
   }
 
+  torrentSetTagsBySearch(
+    input: generated.TorrentSetTagsBySearchMutationVariables,
+  ): Observable<generated.TorrentBulkActionResult> {
+    return this.apollo
+      .mutate<
+        generated.TorrentSetTagsBySearchMutation,
+        generated.TorrentSetTagsBySearchMutationVariables
+      >({
+        mutation: generated.TorrentSetTagsBySearchDocument,
+        variables: input,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.torrent.setTagsBySearch));
+  }
+
   torrentDeleteTags(
     input: generated.TorrentDeleteTagsMutationVariables,
   ): Observable<void> {
@@ -65,6 +110,36 @@ export class GraphQLService {
         fetchPolicy,
       })
       .pipe(map(() => void 0));
+  }
+
+  torrentDeleteTagsBySearch(
+    input: generated.TorrentDeleteTagsBySearchMutationVariables,
+  ): Observable<generated.TorrentBulkActionResult> {
+    return this.apollo
+      .mutate<
+        generated.TorrentDeleteTagsBySearchMutation,
+        generated.TorrentDeleteTagsBySearchMutationVariables
+      >({
+        mutation: generated.TorrentDeleteTagsBySearchDocument,
+        variables: input,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.torrent.deleteTagsBySearch));
+  }
+
+  torrentReprocessBySearch(
+    input: generated.TorrentReprocessBySearchMutationVariables,
+  ): Observable<generated.TorrentBulkActionResult> {
+    return this.apollo
+      .mutate<
+        generated.TorrentReprocessBySearchMutation,
+        generated.TorrentReprocessBySearchMutationVariables
+      >({
+        mutation: generated.TorrentReprocessBySearchDocument,
+        variables: input,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.torrent.reprocessBySearch));
   }
 
   torrentSuggestTags(

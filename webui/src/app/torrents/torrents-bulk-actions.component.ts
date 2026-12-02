@@ -3,34 +3,51 @@ import {
   EventEmitter,
   inject,
   Input,
+  OnDestroy,
   OnInit,
   Output,
 } from "@angular/core";
 import { FormControl } from "@angular/forms";
-import { catchError, EMPTY, Observable, tap } from "rxjs";
+import {
+  catchError,
+  EMPTY,
+  finalize,
+  Observable,
+  Subscription,
+  tap,
+} from "rxjs";
 import { COMMA, ENTER } from "@angular/cdk/keycodes";
 import * as generated from "../graphql/generated";
 import { BreakpointsService } from "../layout/breakpoints.service";
 import { ErrorsService } from "../errors/errors.service";
 import { GraphQLService } from "../graphql/graphql.service";
 import { AppModule } from "../app.module";
+import { IntEstimatePipe } from "../pipes/int-estimate.pipe";
 import { TorrentReprocessComponent } from "./torrent-reprocess.component";
 
 @Component({
   selector: "app-torrents-bulk-actions",
   standalone: true,
-  imports: [AppModule, TorrentReprocessComponent],
+  imports: [AppModule, IntEstimatePipe, TorrentReprocessComponent],
   templateUrl: "./torrents-bulk-actions.component.html",
   styleUrl: "./torrents-bulk-actions.component.scss",
 })
-export class TorrentsBulkActionsComponent implements OnInit {
+export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
   private graphQLService = inject(GraphQLService);
   private errorsService = inject(ErrorsService);
   breakpoints = inject(BreakpointsService);
 
   @Input() selectedItems$: Observable<generated.TorrentContent[]> =
     new Observable();
+  @Input() searchInput$: Observable<generated.TorrentContentSearchQueryInput> =
+    EMPTY;
+  @Input() totalCount = 0;
+  @Input() totalCountIsEstimate = false;
+  @Input() hasNextPage = false;
+  @Input() pageItemCount = 0;
+
   @Output() updated = new EventEmitter<null>();
+  @Output() clearSelection = new EventEmitter<void>();
 
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
   selectedTabIndex = 0;
@@ -39,13 +56,66 @@ export class TorrentsBulkActionsComponent implements OnInit {
   suggestedTags = Array<string>();
   selectedItems = new Array<generated.TorrentContent>();
   selectedInfoHashes = new Array<string>();
+  currentSearchInput?: generated.TorrentContentSearchQueryInput;
+  selectAllMatching = false;
+  busy = false;
+
+  private subscriptions: Subscription[] = [];
 
   ngOnInit() {
-    this.selectedItems$.subscribe((items) => {
-      this.selectedItems = items;
-      this.selectedInfoHashes = items.map((i) => i.infoHash);
-    });
+    this.subscriptions.push(
+      this.selectedItems$.subscribe((items) => {
+        this.selectedItems = items;
+        this.selectedInfoHashes = items.map((i) => i.infoHash);
+        if (
+          this.selectAllMatching &&
+          (items.length === 0 ||
+            (this.pageItemCount > 0 && items.length < this.pageItemCount))
+        ) {
+          this.selectAllMatching = false;
+        }
+      }),
+      this.searchInput$.subscribe((input) => {
+        this.currentSearchInput = input;
+        this.selectAllMatching = false;
+      }),
+    );
     this.newTagCtrl.reset();
+  }
+
+  ngOnDestroy() {
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
+    this.subscriptions = [];
+  }
+
+  get canSelectAllMatching(): boolean {
+    return (
+      !!this.currentSearchInput &&
+      this.pageItemCount > 0 &&
+      this.selectedItems.length === this.pageItemCount &&
+      (this.totalCount > this.pageItemCount || this.hasNextPage)
+    );
+  }
+
+  get hasSelection(): boolean {
+    return this.selectAllMatching || this.selectedItems.length > 0;
+  }
+
+  get activeBulkSearchInput():
+    | generated.TorrentContentSearchQueryInput
+    | undefined {
+    return this.selectAllMatching ? this.currentSearchInput : undefined;
+  }
+
+  enableSelectAllMatching(): void {
+    if (this.canSelectAllMatching) {
+      this.selectAllMatching = true;
+    }
+  }
+
+  clearAllSelection(): void {
+    this.selectAllMatching = false;
+    this.clearSelection.emit();
   }
 
   selectTab(index: number): void {
@@ -81,25 +151,32 @@ export class TorrentsBulkActionsComponent implements OnInit {
   }
 
   putTags() {
-    const infoHashes = this.selectedItems.map(({ infoHash }) => infoHash);
-    if (!infoHashes.length) {
+    if (this.busy || !this.hasSelection) {
       return;
     }
     if (this.newTagCtrl.value) {
       this.addTag(this.newTagCtrl.value);
     }
-    return this.graphQLService
-      .torrentPutTags({
-        infoHashes,
-        tagNames: this.editedTags,
-      })
+    this.busy = true;
+    const bulkSearch = this.activeBulkSearchInput;
+    const obs$: Observable<unknown> = bulkSearch
+      ? this.graphQLService.torrentPutTagsBySearch({
+          search: bulkSearch,
+          tagNames: this.editedTags,
+        })
+      : this.graphQLService.torrentPutTags({
+          infoHashes: this.selectedInfoHashes,
+          tagNames: this.editedTags,
+        });
+    return obs$
       .pipe(
         catchError((err: Error) => {
           this.errorsService.addError(`Error putting tags: ${err.message}`);
           return EMPTY;
         }),
-      )
-      .pipe(
+        finalize(() => {
+          this.busy = false;
+        }),
         tap(() => {
           this.updated.emit();
         }),
@@ -108,25 +185,32 @@ export class TorrentsBulkActionsComponent implements OnInit {
   }
 
   setTags() {
-    const infoHashes = this.selectedItems.map(({ infoHash }) => infoHash);
-    if (!infoHashes.length) {
+    if (this.busy || !this.hasSelection) {
       return;
     }
     if (this.newTagCtrl.value) {
       this.addTag(this.newTagCtrl.value);
     }
-    return this.graphQLService
-      .torrentSetTags({
-        infoHashes,
-        tagNames: this.editedTags,
-      })
+    this.busy = true;
+    const bulkSearch = this.activeBulkSearchInput;
+    const obs$: Observable<unknown> = bulkSearch
+      ? this.graphQLService.torrentSetTagsBySearch({
+          search: bulkSearch,
+          tagNames: this.editedTags,
+        })
+      : this.graphQLService.torrentSetTags({
+          infoHashes: this.selectedInfoHashes,
+          tagNames: this.editedTags,
+        });
+    return obs$
       .pipe(
         catchError((err: Error) => {
           this.errorsService.addError(`Error setting tags: ${err.message}`);
           return EMPTY;
         }),
-      )
-      .pipe(
+        finalize(() => {
+          this.busy = false;
+        }),
         tap(() => {
           this.updated.emit();
         }),
@@ -135,25 +219,32 @@ export class TorrentsBulkActionsComponent implements OnInit {
   }
 
   deleteTags() {
-    const infoHashes = this.selectedItems.map(({ infoHash }) => infoHash);
-    if (!infoHashes.length) {
+    if (this.busy || !this.hasSelection) {
       return;
     }
     if (this.newTagCtrl.value) {
       this.addTag(this.newTagCtrl.value);
     }
-    return this.graphQLService
-      .torrentDeleteTags({
-        infoHashes,
-        tagNames: this.editedTags,
-      })
+    this.busy = true;
+    const bulkSearch = this.activeBulkSearchInput;
+    const obs$: Observable<unknown> = bulkSearch
+      ? this.graphQLService.torrentDeleteTagsBySearch({
+          search: bulkSearch,
+          tagNames: this.editedTags,
+        })
+      : this.graphQLService.torrentDeleteTags({
+          infoHashes: this.selectedInfoHashes,
+          tagNames: this.editedTags,
+        });
+    return obs$
       .pipe(
         catchError((err: Error) => {
           this.errorsService.addError(`Error deleting tags: ${err.message}`);
           return EMPTY;
         }),
-      )
-      .pipe(
+        finalize(() => {
+          this.busy = false;
+        }),
         tap(() => {
           this.updated.emit();
         }),
@@ -182,9 +273,17 @@ export class TorrentsBulkActionsComponent implements OnInit {
   }
 
   deleteTorrents() {
-    const infoHashes = this.selectedItems.map(({ infoHash }) => infoHash);
-    this.graphQLService
-      .torrentDelete({ infoHashes })
+    if (this.busy || !this.hasSelection) {
+      return;
+    }
+    this.busy = true;
+    const bulkSearch = this.activeBulkSearchInput;
+    const obs$: Observable<unknown> = bulkSearch
+      ? this.graphQLService.torrentDeleteBySearch({ search: bulkSearch })
+      : this.graphQLService.torrentDelete({
+          infoHashes: this.selectedInfoHashes,
+        });
+    obs$
       .pipe(
         catchError((err: Error) => {
           this.errorsService.addError(
@@ -192,9 +291,13 @@ export class TorrentsBulkActionsComponent implements OnInit {
           );
           return EMPTY;
         }),
-      )
-      .pipe(
+        finalize(() => {
+          this.busy = false;
+        }),
         tap(() => {
+          if (bulkSearch) {
+            this.clearAllSelection();
+          }
           this.updated.emit();
         }),
       )

@@ -30,7 +30,7 @@
     <mat-card-actions class="button-row">
       <button
         mat-stroked-button
-        [disabled]="!infoHashes.length"
+        [disabled]="!canReprocess"
         (click)="reprocess()"
       >
         <mat-icon>cycle</mat-icon>{{ t("torrents.reprocess.reprocess") }}

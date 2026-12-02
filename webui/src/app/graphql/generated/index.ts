@@ -490,6 +490,11 @@ export type Torrent = {
   updatedAt: Scalars['DateTime']['output'];
 };
 
+export type TorrentBulkActionResult = {
+  __typename?: 'TorrentBulkActionResult';
+  affectedCount: Scalars['Int']['output'];
+};
+
 export type TorrentContent = {
   __typename?: 'TorrentContent';
   content?: Maybe<Content>;
@@ -686,15 +691,25 @@ export type TorrentMetricsQueryResult = {
 export type TorrentMutation = {
   __typename?: 'TorrentMutation';
   delete?: Maybe<Scalars['Void']['output']>;
+  deleteBySearch: TorrentBulkActionResult;
   deleteTags?: Maybe<Scalars['Void']['output']>;
+  deleteTagsBySearch: TorrentBulkActionResult;
   putTags?: Maybe<Scalars['Void']['output']>;
+  putTagsBySearch: TorrentBulkActionResult;
   reprocess?: Maybe<Scalars['Void']['output']>;
+  reprocessBySearch: TorrentBulkActionResult;
   setTags?: Maybe<Scalars['Void']['output']>;
+  setTagsBySearch: TorrentBulkActionResult;
 };
 
 
 export type TorrentMutationDeleteArgs = {
   infoHashes: Array<Scalars['Hash20']['input']>;
+};
+
+
+export type TorrentMutationDeleteBySearchArgs = {
+  search: TorrentContentSearchQueryInput;
 };
 
 
@@ -704,8 +719,20 @@ export type TorrentMutationDeleteTagsArgs = {
 };
 
 
+export type TorrentMutationDeleteTagsBySearchArgs = {
+  search: TorrentContentSearchQueryInput;
+  tagNames: Array<Scalars['String']['input']>;
+};
+
+
 export type TorrentMutationPutTagsArgs = {
   infoHashes: Array<Scalars['Hash20']['input']>;
+  tagNames: Array<Scalars['String']['input']>;
+};
+
+
+export type TorrentMutationPutTagsBySearchArgs = {
+  search: TorrentContentSearchQueryInput;
   tagNames: Array<Scalars['String']['input']>;
 };
 
@@ -715,8 +742,19 @@ export type TorrentMutationReprocessArgs = {
 };
 
 
+export type TorrentMutationReprocessBySearchArgs = {
+  input: TorrentReprocessBySearchInput;
+};
+
+
 export type TorrentMutationSetTagsArgs = {
   infoHashes: Array<Scalars['Hash20']['input']>;
+  tagNames: Array<Scalars['String']['input']>;
+};
+
+
+export type TorrentMutationSetTagsBySearchArgs = {
+  search: TorrentContentSearchQueryInput;
   tagNames: Array<Scalars['String']['input']>;
 };
 
@@ -741,6 +779,14 @@ export type TorrentQueryMetricsArgs = {
 
 export type TorrentQuerySuggestTagsArgs = {
   input?: InputMaybe<SuggestTagsQueryInput>;
+};
+
+export type TorrentReprocessBySearchInput = {
+  apisDisabled?: InputMaybe<Scalars['Boolean']['input']>;
+  classifierRematch?: InputMaybe<Scalars['Boolean']['input']>;
+  classifierWorkflow?: InputMaybe<Scalars['String']['input']>;
+  localSearchDisabled?: InputMaybe<Scalars['Boolean']['input']>;
+  search: TorrentContentSearchQueryInput;
 };
 
 export type TorrentReprocessInput = {
@@ -922,6 +968,13 @@ export type TorrentDeleteMutationVariables = Exact<{
 
 export type TorrentDeleteMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', delete?: void | null } };
 
+export type TorrentDeleteBySearchMutationVariables = Exact<{
+  search: TorrentContentSearchQueryInput;
+}>;
+
+
+export type TorrentDeleteBySearchMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', deleteBySearch: { __typename?: 'TorrentBulkActionResult', affectedCount: number } } };
+
 export type TorrentDeleteTagsMutationVariables = Exact<{
   infoHashes?: InputMaybe<Array<Scalars['Hash20']['input']> | Scalars['Hash20']['input']>;
   tagNames?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
@@ -929,6 +982,14 @@ export type TorrentDeleteTagsMutationVariables = Exact<{
 
 
 export type TorrentDeleteTagsMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', deleteTags?: void | null } };
+
+export type TorrentDeleteTagsBySearchMutationVariables = Exact<{
+  search: TorrentContentSearchQueryInput;
+  tagNames: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+export type TorrentDeleteTagsBySearchMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', deleteTagsBySearch: { __typename?: 'TorrentBulkActionResult', affectedCount: number } } };
 
 export type TorrentPutTagsMutationVariables = Exact<{
   infoHashes: Array<Scalars['Hash20']['input']> | Scalars['Hash20']['input'];
@@ -938,12 +999,27 @@ export type TorrentPutTagsMutationVariables = Exact<{
 
 export type TorrentPutTagsMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', putTags?: void | null } };
 
+export type TorrentPutTagsBySearchMutationVariables = Exact<{
+  search: TorrentContentSearchQueryInput;
+  tagNames: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+export type TorrentPutTagsBySearchMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', putTagsBySearch: { __typename?: 'TorrentBulkActionResult', affectedCount: number } } };
+
 export type TorrentReprocessMutationVariables = Exact<{
   input: TorrentReprocessInput;
 }>;
 
 
 export type TorrentReprocessMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', reprocess?: void | null } };
+
+export type TorrentReprocessBySearchMutationVariables = Exact<{
+  input: TorrentReprocessBySearchInput;
+}>;
+
+
+export type TorrentReprocessBySearchMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', reprocessBySearch: { __typename?: 'TorrentBulkActionResult', affectedCount: number } } };
 
 export type TorrentSetTagsMutationVariables = Exact<{
   infoHashes: Array<Scalars['Hash20']['input']> | Scalars['Hash20']['input'];
@@ -952,6 +1028,14 @@ export type TorrentSetTagsMutationVariables = Exact<{
 
 
 export type TorrentSetTagsMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', setTags?: void | null } };
+
+export type TorrentSetTagsBySearchMutationVariables = Exact<{
+  search: TorrentContentSearchQueryInput;
+  tagNames: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+export type TorrentSetTagsBySearchMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', setTagsBySearch: { __typename?: 'TorrentBulkActionResult', affectedCount: number } } };
 
 export type HealthCheckQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1298,6 +1382,26 @@ export const TorrentDeleteDocument = gql`
       super(apollo);
     }
   }
+export const TorrentDeleteBySearchDocument = gql`
+    mutation TorrentDeleteBySearch($search: TorrentContentSearchQueryInput!) {
+  torrent {
+    deleteBySearch(search: $search) {
+      affectedCount
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class TorrentDeleteBySearchGQL extends Apollo.Mutation<TorrentDeleteBySearchMutation, TorrentDeleteBySearchMutationVariables> {
+    override document = TorrentDeleteBySearchDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
 export const TorrentDeleteTagsDocument = gql`
     mutation TorrentDeleteTags($infoHashes: [Hash20!], $tagNames: [String!]) {
   torrent {
@@ -1311,6 +1415,26 @@ export const TorrentDeleteTagsDocument = gql`
   })
   export class TorrentDeleteTagsGQL extends Apollo.Mutation<TorrentDeleteTagsMutation, TorrentDeleteTagsMutationVariables> {
     override document = TorrentDeleteTagsDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const TorrentDeleteTagsBySearchDocument = gql`
+    mutation TorrentDeleteTagsBySearch($search: TorrentContentSearchQueryInput!, $tagNames: [String!]!) {
+  torrent {
+    deleteTagsBySearch(search: $search, tagNames: $tagNames) {
+      affectedCount
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class TorrentDeleteTagsBySearchGQL extends Apollo.Mutation<TorrentDeleteTagsBySearchMutation, TorrentDeleteTagsBySearchMutationVariables> {
+    override document = TorrentDeleteTagsBySearchDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);
@@ -1334,6 +1458,26 @@ export const TorrentPutTagsDocument = gql`
       super(apollo);
     }
   }
+export const TorrentPutTagsBySearchDocument = gql`
+    mutation TorrentPutTagsBySearch($search: TorrentContentSearchQueryInput!, $tagNames: [String!]!) {
+  torrent {
+    putTagsBySearch(search: $search, tagNames: $tagNames) {
+      affectedCount
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class TorrentPutTagsBySearchGQL extends Apollo.Mutation<TorrentPutTagsBySearchMutation, TorrentPutTagsBySearchMutationVariables> {
+    override document = TorrentPutTagsBySearchDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
 export const TorrentReprocessDocument = gql`
     mutation TorrentReprocess($input: TorrentReprocessInput!) {
   torrent {
@@ -1352,6 +1496,26 @@ export const TorrentReprocessDocument = gql`
       super(apollo);
     }
   }
+export const TorrentReprocessBySearchDocument = gql`
+    mutation TorrentReprocessBySearch($input: TorrentReprocessBySearchInput!) {
+  torrent {
+    reprocessBySearch(input: $input) {
+      affectedCount
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class TorrentReprocessBySearchGQL extends Apollo.Mutation<TorrentReprocessBySearchMutation, TorrentReprocessBySearchMutationVariables> {
+    override document = TorrentReprocessBySearchDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
 export const TorrentSetTagsDocument = gql`
     mutation TorrentSetTags($infoHashes: [Hash20!]!, $tagNames: [String!]!) {
   torrent {
@@ -1365,6 +1529,26 @@ export const TorrentSetTagsDocument = gql`
   })
   export class TorrentSetTagsGQL extends Apollo.Mutation<TorrentSetTagsMutation, TorrentSetTagsMutationVariables> {
     override document = TorrentSetTagsDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const TorrentSetTagsBySearchDocument = gql`
+    mutation TorrentSetTagsBySearch($search: TorrentContentSearchQueryInput!, $tagNames: [String!]!) {
+  torrent {
+    setTagsBySearch(search: $search, tagNames: $tagNames) {
+      affectedCount
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class TorrentSetTagsBySearchGQL extends Apollo.Mutation<TorrentSetTagsBySearchMutation, TorrentSetTagsBySearchMutationVariables> {
+    override document = TorrentSetTagsBySearchDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);

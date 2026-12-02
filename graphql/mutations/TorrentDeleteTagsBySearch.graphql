@@ -1,0 +1,10 @@
+mutation TorrentDeleteTagsBySearch(
+  $search: TorrentContentSearchQueryInput!
+  $tagNames: [String!]!
+) {
+  torrent {
+    deleteTagsBySearch(search: $search, tagNames: $tagNames) {
+      affectedCount
+    }
+  }
+}

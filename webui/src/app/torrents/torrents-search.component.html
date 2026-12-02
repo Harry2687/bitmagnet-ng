@@ -428,6 +428,12 @@
       <mat-divider />
       <app-torrents-bulk-actions
         [selectedItems$]="selectedItems$"
+        [searchInput$]="bulkSearchInput$"
+        [totalCount]="dataSource.result.totalCount"
+        [totalCountIsEstimate]="dataSource.result.totalCountIsEstimate"
+        [hasNextPage]="!!dataSource.result.hasNextPage"
+        [pageItemCount]="dataSource.result.items.length"
+        (clearSelection)="multiSelection.clear()"
         (updated)="dataSource.refresh()"
       />
       <mat-divider />

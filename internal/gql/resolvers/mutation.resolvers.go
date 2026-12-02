@@ -31,9 +31,19 @@ func (r *torrentMutationResolver) Delete(ctx context.Context, obj *gqlmodel.Torr
 	return nil, err
 }
 
+// DeleteBySearch is the resolver for the deleteBySearch field.
+func (r *torrentMutationResolver) DeleteBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput) (gqlmodel.TorrentBulkActionResult, error) {
+	return gqlmodel.DeleteTorrentsBySearch(ctx, r.Search, r.BlockingManager, search)
+}
+
 // PutTags is the resolver for the putTags field.
 func (r *torrentMutationResolver) PutTags(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID, tagNames []string) (*string, error) {
 	return nil, r.Dao.TorrentTag.Put(ctx, infoHashes, tagNames)
+}
+
+// PutTagsBySearch is the resolver for the putTagsBySearch field.
+func (r *torrentMutationResolver) PutTagsBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) (gqlmodel.TorrentBulkActionResult, error) {
+	return gqlmodel.PutTagsBySearch(ctx, r.Search, r.Dao, search, tagNames)
 }
 
 // SetTags is the resolver for the setTags field.
@@ -41,9 +51,19 @@ func (r *torrentMutationResolver) SetTags(ctx context.Context, obj *gqlmodel.Tor
 	return nil, r.Dao.TorrentTag.Set(ctx, infoHashes, tagNames)
 }
 
+// SetTagsBySearch is the resolver for the setTagsBySearch field.
+func (r *torrentMutationResolver) SetTagsBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) (gqlmodel.TorrentBulkActionResult, error) {
+	return gqlmodel.SetTagsBySearch(ctx, r.Search, r.Dao, search, tagNames)
+}
+
 // DeleteTags is the resolver for the deleteTags field.
 func (r *torrentMutationResolver) DeleteTags(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID, tagNames []string) (*string, error) {
 	return nil, r.Dao.TorrentTag.Delete(ctx, infoHashes, tagNames)
+}
+
+// DeleteTagsBySearch is the resolver for the deleteTagsBySearch field.
+func (r *torrentMutationResolver) DeleteTagsBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) (gqlmodel.TorrentBulkActionResult, error) {
+	return gqlmodel.DeleteTagsBySearch(ctx, r.Search, r.Dao, search, tagNames)
 }
 
 // Reprocess is the resolver for the reprocess field.
@@ -69,6 +89,11 @@ func (r *torrentMutationResolver) Reprocess(ctx context.Context, obj *gqlmodel.T
 	}
 
 	return nil, r.Processor.Process(ctx, params)
+}
+
+// ReprocessBySearch is the resolver for the reprocessBySearch field.
+func (r *torrentMutationResolver) ReprocessBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, input gqlmodel.TorrentReprocessBySearchInput) (gqlmodel.TorrentBulkActionResult, error) {
+	return gqlmodel.ReprocessTorrentsBySearch(ctx, r.Search, r.Dao, input)
 }
 
 // Mutation returns gql.MutationResolver implementation.

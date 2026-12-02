@@ -234,6 +234,14 @@
     "visualize": "Visualize"
   },
   "torrents": {
+    "bulk": {
+      "all_matching_selected": "All {{count}} matching torrents across the current search are selected.",
+      "clear_selection": "Clear selection",
+      "copy_page_only_note": "Copy actions apply to the {{count}} torrents selected on the current page.",
+      "delete_all_matching_are_you_sure": "Are you sure you want to delete all {{count}} matching torrents across all pages?",
+      "page_selected": "All {{count}} torrents on this page are selected.",
+      "select_all_matching": "Select all {{count}} matching torrents"
+    },
     "classification": "Classification",
     "clear_search": "Clear Search",
     "copy": "Copy",
