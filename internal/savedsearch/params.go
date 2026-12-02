@@ -19,6 +19,10 @@ const (
 	MaxFeedLimit     uint = 200
 	maxNameLength         = 120
 	maxSlugLength         = 80
+
+	searchScopeAll   = "all"
+	searchScopeName  = "name"
+	searchScopeFiles = "files"
 )
 
 var (
@@ -106,7 +110,7 @@ func ValidateSlug(slug string) error {
 
 func ValidateParams(p Params) error {
 	switch p.SearchScope {
-	case "", "all", "name", "files":
+	case "", searchScopeAll, searchScopeName, searchScopeFiles:
 	default:
 		return fmt.Errorf("%w: invalid search scope %q", ErrInvalidInput, p.SearchScope)
 	}
@@ -128,7 +132,7 @@ func ValidateParams(p Params) error {
 
 func EncodeParams(p Params) (string, error) {
 	p.QueryString = strings.TrimSpace(p.QueryString)
-	if p.SearchScope == "all" {
+	if p.SearchScope == searchScopeAll {
 		p.SearchScope = ""
 	}
 
@@ -232,7 +236,7 @@ func BuildSearchOptions(p Params, limit uint, now time.Time) ([]q.Option, error)
 			},
 		))
 
-		if p.SearchScope == "files" {
+		if p.SearchScope == searchScopeFiles {
 			fileTerms := fts.ExtractFileMatchTerms(queryStr, defaultWeight)
 			if len(fileTerms) > 0 {
 				options = append(options, q.Where(search.TorrentContentFilesMatchCriteria(fileTerms)))
@@ -282,9 +286,9 @@ func BuildSearchOptions(p Params, limit uint, now time.Time) ([]q.Option, error)
 
 func searchScopeWeight(scope string) string {
 	switch scope {
-	case "name":
+	case searchScopeName:
 		return "A"
-	case "files":
+	case searchScopeFiles:
 		return "D"
 	default:
 		return ""

@@ -98,15 +98,18 @@ func TestFeedsHandler(t *testing.T) {
 				gotSlug = slug
 				gotLimit = limitOverride
 
-				return savedsearch.SavedSearch{
+				saved := savedsearch.SavedSearch{
 					ID:          "1",
 					Name:        "4K Sci-Fi",
 					Slug:        "4k-sci-fi",
 					FeedEnabled: true,
 					FeedLimit:   50,
-				}, search.TorrentContentResult{
+				}
+				res := search.TorrentContentResult{
 					Items: []search.TorrentContentResultItem{item},
-				}, nil
+				}
+
+				return saved, res, nil
 			},
 		}
 
@@ -136,6 +139,7 @@ func TestFeedsHandler(t *testing.T) {
 		assert.Equal(t, uint(15), *gotLimit)
 
 		var parsed torznab.SearchResult
+
 		require.NoError(t, xml.Unmarshal(rec.Body.Bytes(), &parsed))
 		assert.Equal(t, "bitmagnet - 4K Sci-Fi", parsed.Channel.Title)
 		require.Len(t, parsed.Channel.Items, 1)
