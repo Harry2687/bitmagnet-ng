@@ -62,6 +62,7 @@ func hydrateMatchedFiles(
 		}
 
 		seen[item.InfoHash] = struct{}{}
+
 		hashes = append(hashes, item.InfoHash[:])
 	}
 	cbCtx.Unlock()
@@ -125,10 +126,11 @@ func buildMatchedFilesSQL(hashes [][]byte, terms []string, maxPerTorrent uint) (
 
 	for _, term := range terms {
 		pattern := escapeLikePattern(term)
-		scoreParts = append(scoreParts, `(CASE WHEN path ILIKE ? ESCAPE '\' THEN 1 ELSE 0 END)`)
 		scoreArgs = append(scoreArgs, pattern)
-		whereParts = append(whereParts, `path ILIKE ? ESCAPE '\'`)
 		whereArgs = append(whereArgs, pattern)
+
+		scoreParts = append(scoreParts, `(CASE WHEN path ILIKE ? ESCAPE '\' THEN 1 ELSE 0 END)`)
+		whereParts = append(whereParts, `path ILIKE ? ESCAPE '\'`)
 	}
 
 	sqlQuery := "WITH matched AS (" +

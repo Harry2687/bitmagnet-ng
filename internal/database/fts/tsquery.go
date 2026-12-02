@@ -347,6 +347,7 @@ func extractFileTermsFromTokens(
 		}
 
 		seen[lower] = struct{}{}
+
 		*out = append(*out, lower)
 	}
 

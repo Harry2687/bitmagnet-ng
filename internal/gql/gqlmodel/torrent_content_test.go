@@ -74,6 +74,7 @@ func TestSearchScopeHelpers(t *testing.T) {
 	assert.Equal(t, "D", searchScopeWeight(filesScope))
 
 	trueVal := true
+
 	assert.False(t, resolveBoolOption(graphql.Omittable[*bool]{}))
 	assert.True(t, resolveBoolOption(graphql.OmittableOf(&trueVal)))
 }

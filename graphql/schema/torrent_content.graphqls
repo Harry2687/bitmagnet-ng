@@ -1,3 +1,9 @@
+enum TorrentContentSearchScope {
+  all
+  name
+  files
+}
+
 input IntRangeInput {
   min: Int
   max: Int
