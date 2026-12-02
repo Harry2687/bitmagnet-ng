@@ -109,6 +109,7 @@
   },
   "general": {
     "all": "Tümü",
+    "cancel": "__missing__",
     "dismiss": "Kapat",
     "error": "Hata",
     "none": "Hiçbiri",
@@ -327,6 +328,29 @@
       "reprocess": "Yeniden işle"
     },
     "s_l": "S / L",
+    "saved_searches": {
+      "actions": "__missing__",
+      "copied": "__missing__",
+      "copy_feed_url": "__missing__",
+      "create_title": "__missing__",
+      "delete": "__missing__",
+      "edit": "__missing__",
+      "edit_title": "__missing__",
+      "empty": "__missing__",
+      "enable_feed": "__missing__",
+      "feed_limit": "__missing__",
+      "feed_url": "__missing__",
+      "name": "__missing__",
+      "name_placeholder": "__missing__",
+      "open_feed": "__missing__",
+      "replace_filters": "__missing__",
+      "save": "__missing__",
+      "save_changes": "__missing__",
+      "save_current": "__missing__",
+      "slug": "__missing__",
+      "slug_hint": "__missing__",
+      "title": "__missing__"
+    },
     "search": "Ara",
     "search_scope": "__missing__",
     "search_scopes": {

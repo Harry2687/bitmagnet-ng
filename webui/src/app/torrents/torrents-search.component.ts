@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   inject,
   OnDestroy,
@@ -8,18 +9,23 @@ import {
 import { ActivatedRoute, Params, Router } from "@angular/router";
 import {
   BehaviorSubject,
+  catchError,
   combineLatestWith,
   distinctUntilChanged,
+  EMPTY,
   Observable,
   Subscription,
 } from "rxjs";
 import { map } from "rxjs/operators";
 import { TranslocoService } from "@jsverse/transloco";
 import { FormControl } from "@angular/forms";
+import { Clipboard } from "@angular/cdk/clipboard";
 import { SelectionModel } from "@angular/cdk/collections";
+import { MatDialog } from "@angular/material/dialog";
 import { Apollo } from "apollo-angular";
 import { ErrorsService } from "../errors/errors.service";
 import { GraphQLModule } from "../graphql/graphql.module";
+import { GraphQLService } from "../graphql/graphql.service";
 import { PaginatorComponent } from "../paginator/paginator.component";
 import { BreakpointsService } from "../layout/breakpoints.service";
 import * as generated from "../graphql/generated";
@@ -28,6 +34,11 @@ import { AppModule } from "../app.module";
 import { DocumentTitleComponent } from "../layout/document-title.component";
 import { IntEstimatePipe } from "../pipes/int-estimate.pipe";
 import { TorrentsBulkActionsComponent } from "./torrents-bulk-actions.component";
+import {
+  SavedSearchDialogComponent,
+  SavedSearchDialogData,
+} from "./saved-search-dialog.component";
+import { buildFeedUrl, savedSearchToControls } from "./saved-search.utils";
 import { contentTypeList, contentTypeMap } from "./content-types";
 import {
   allColumns,
@@ -108,10 +119,18 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private apollo = inject(Apollo);
+  private graphql = inject(GraphQLService);
+  private dialog = inject(MatDialog);
+  private clipboard = inject(Clipboard);
+  private cdr = inject(ChangeDetectorRef);
   private errorsService = inject(ErrorsService);
   private transloco = inject(TranslocoService);
   private orderPreference = inject(TorrentsOrderPreferenceService);
   breakpoints = inject(BreakpointsService);
+
+  savedSearches: generated.SavedSearchFieldsFragment[] = [];
+  activeSavedSearchId?: string;
+  copiedFeedId?: string;
 
   dataSource: TorrentsSearchDatasource;
 
@@ -218,6 +237,7 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.loadSavedSearches();
     this.subscriptions.push(
       this.route.queryParams.subscribe((params) => {
         this.queryString.setValue(stringParam(params, "query") ?? null);
@@ -324,6 +344,125 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
     this.publishedFromControl.setValue("");
     this.publishedToControl.setValue("");
     this.controller.setPublishedRange(undefined);
+  }
+
+  loadSavedSearches() {
+    this.subscriptions.push(
+      this.graphql
+        .savedSearchList()
+        .pipe(catchError(() => EMPTY))
+        .subscribe((items) => {
+          this.savedSearches = items;
+          this.cdr.markForCheck();
+        }),
+    );
+  }
+
+  openSaveSearchDialog() {
+    const dialogRef = this.dialog.open<
+      SavedSearchDialogComponent,
+      SavedSearchDialogData,
+      generated.SavedSearchFieldsFragment | undefined
+    >(SavedSearchDialogComponent, {
+      data: {
+        mode: "create",
+        currentControls: this.controls,
+      },
+    });
+    this.subscriptions.push(
+      dialogRef.afterClosed().subscribe((created) => {
+        if (!created) {
+          return;
+        }
+        this.savedSearches = [
+          created,
+          ...this.savedSearches.filter((s) => s.id !== created.id),
+        ];
+        this.activeSavedSearchId = created.id;
+        this.cdr.markForCheck();
+      }),
+    );
+  }
+
+  openEditSavedSearchDialog(
+    saved: generated.SavedSearchFieldsFragment,
+    event: Event,
+  ) {
+    event.stopPropagation();
+    const dialogRef = this.dialog.open<
+      SavedSearchDialogComponent,
+      SavedSearchDialogData,
+      generated.SavedSearchFieldsFragment | undefined
+    >(SavedSearchDialogComponent, {
+      data: {
+        mode: "edit",
+        currentControls: this.controls,
+        savedSearch: saved,
+      },
+    });
+    this.subscriptions.push(
+      dialogRef.afterClosed().subscribe((updated) => {
+        if (!updated) {
+          return;
+        }
+        this.savedSearches = this.savedSearches.map((s) =>
+          s.id === updated.id ? updated : s,
+        );
+        this.cdr.markForCheck();
+      }),
+    );
+  }
+
+  applySavedSearch(saved: generated.SavedSearchFieldsFragment) {
+    const nextControls = savedSearchToControls(saved, this.controls.limit);
+    this.queryString.setValue(nextControls.queryString ?? null);
+    this.syncRangeControls(nextControls);
+    this.activeSavedSearchId = saved.id;
+    this.controller.update(() => nextControls);
+    this.cdr.markForCheck();
+  }
+
+  getSavedSearchFeedUrl(saved: generated.SavedSearchFieldsFragment): string {
+    return buildFeedUrl(saved.slug);
+  }
+
+  copySavedSearchFeedUrl(
+    saved: generated.SavedSearchFieldsFragment,
+    event: Event,
+  ) {
+    event.stopPropagation();
+    this.clipboard.copy(this.getSavedSearchFeedUrl(saved));
+    this.copiedFeedId = saved.id;
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      if (this.copiedFeedId === saved.id) {
+        this.copiedFeedId = undefined;
+        this.cdr.markForCheck();
+      }
+    }, 2000);
+  }
+
+  deleteSavedSearch(saved: generated.SavedSearchFieldsFragment, event: Event) {
+    event.stopPropagation();
+    this.subscriptions.push(
+      this.graphql
+        .savedSearchDelete(saved.id)
+        .pipe(
+          catchError((err: Error) => {
+            this.errorsService.addError(err.message);
+            return EMPTY;
+          }),
+        )
+        .subscribe(() => {
+          this.savedSearches = this.savedSearches.filter(
+            (s) => s.id !== saved.id,
+          );
+          if (this.activeSavedSearchId === saved.id) {
+            this.activeSavedSearchId = undefined;
+          }
+          this.cdr.markForCheck();
+        }),
+    );
   }
 
   private syncRangeControls(ctrl: TorrentSearchControls) {

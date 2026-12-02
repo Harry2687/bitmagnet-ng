@@ -1,0 +1,7 @@
+mutation SavedSearchUpdate($input: SavedSearchUpdateInput!) {
+  savedSearch {
+    update(input: $input) {
+      ...SavedSearchFields
+    }
+  }
+}

@@ -18,6 +18,110 @@
       [opened]="breakpoints.sizeAtLeast('Medium')"
     >
       <mat-expansion-panel
+        class="panel-saved-searches"
+        [expanded]="savedSearches.length > 0"
+      >
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <mat-icon>bookmarks</mat-icon>
+            {{ t("torrents.saved_searches.title") }}
+            @if (savedSearches.length) {
+              <small class="saved-count">{{ savedSearches.length }}</small>
+            }
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <section class="saved-searches-section">
+          @if (savedSearches.length) {
+            <ul class="saved-search-list">
+              @for (saved of savedSearches; track saved.id) {
+                <li
+                  class="saved-search-item"
+                  [class.active]="activeSavedSearchId === saved.id"
+                  (click)="applySavedSearch(saved)"
+                >
+                  <mat-icon>{{
+                    saved.feedEnabled ? "rss_feed" : "bookmark"
+                  }}</mat-icon>
+                  <span class="saved-search-name" [matTooltip]="saved.name">{{
+                    saved.name
+                  }}</span>
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="saved-search-menu-btn"
+                    [matMenuTriggerFor]="savedSearchMenu"
+                    (click)="$event.stopPropagation()"
+                    [matTooltip]="t('torrents.saved_searches.actions')"
+                  >
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #savedSearchMenu="matMenu">
+                    @if (saved.feedEnabled) {
+                      <button
+                        type="button"
+                        mat-menu-item
+                        (click)="copySavedSearchFeedUrl(saved, $event)"
+                      >
+                        <mat-icon>{{
+                          copiedFeedId === saved.id ? "check" : "content_copy"
+                        }}</mat-icon>
+                        <span>{{
+                          copiedFeedId === saved.id
+                            ? t("torrents.saved_searches.copied")
+                            : t("torrents.saved_searches.copy_feed_url")
+                        }}</span>
+                      </button>
+                      <a
+                        mat-menu-item
+                        [href]="getSavedSearchFeedUrl(saved)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <mat-icon>open_in_new</mat-icon>
+                        <span>{{
+                          t("torrents.saved_searches.open_feed")
+                        }}</span>
+                      </a>
+                    }
+                    <button
+                      type="button"
+                      mat-menu-item
+                      (click)="openEditSavedSearchDialog(saved, $event)"
+                    >
+                      <mat-icon>edit</mat-icon>
+                      <span>{{ t("torrents.saved_searches.edit") }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      mat-menu-item
+                      (click)="deleteSavedSearch(saved, $event)"
+                    >
+                      <mat-icon>delete</mat-icon>
+                      <span>{{ t("torrents.saved_searches.delete") }}</span>
+                    </button>
+                  </mat-menu>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="saved-searches-empty">
+              {{ t("torrents.saved_searches.empty") }}
+            </p>
+          }
+          <button
+            type="button"
+            mat-stroked-button
+            color="primary"
+            class="save-current-btn"
+            (click)="openSaveSearchDialog()"
+          >
+            <mat-icon>bookmark_add</mat-icon>
+            {{ t("torrents.saved_searches.save_current") }}
+          </button>
+        </section>
+      </mat-expansion-panel>
+      <mat-expansion-panel
         class="panel-content-type"
         [expanded]="breakpoints.sizeAtLeast('Medium')"
       >
@@ -410,6 +514,18 @@
             <mat-icon>{{
               controls.orderBy.descending ? "arrow_downward" : "arrow_upward"
             }}</mat-icon>
+          </button>
+        </div>
+        <div
+          class="form-field-container button-container button-container-save-search"
+        >
+          <button
+            type="button"
+            mat-icon-button
+            [matTooltip]="t('torrents.saved_searches.save_current')"
+            (click)="openSaveSearchDialog()"
+          >
+            <mat-icon>bookmark_add</mat-icon>
           </button>
         </div>
         <div

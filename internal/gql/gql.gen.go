@@ -158,13 +158,15 @@ type ComplexityRoot struct {
 	}
 
 	Mutation struct {
-		Queue   func(childComplexity int) int
-		Torrent func(childComplexity int) int
+		Queue       func(childComplexity int) int
+		SavedSearch func(childComplexity int) int
+		Torrent     func(childComplexity int) int
 	}
 
 	Query struct {
 		Health         func(childComplexity int) int
 		Queue          func(childComplexity int) int
+		SavedSearch    func(childComplexity int) int
 		Torrent        func(childComplexity int) int
 		TorrentContent func(childComplexity int) int
 		Version        func(childComplexity int) int
@@ -237,6 +239,69 @@ type ComplexityRoot struct {
 		IsEstimate func(childComplexity int) int
 		Label      func(childComplexity int) int
 		Value      func(childComplexity int) int
+	}
+
+	SavedSearch struct {
+		CreatedAt   func(childComplexity int) int
+		FeedEnabled func(childComplexity int) int
+		FeedLimit   func(childComplexity int) int
+		ID          func(childComplexity int) int
+		Name        func(childComplexity int) int
+		QueryParams func(childComplexity int) int
+		Slug        func(childComplexity int) int
+		UpdatedAt   func(childComplexity int) int
+	}
+
+	SavedSearchFacets struct {
+		FileType        func(childComplexity int) int
+		Genre           func(childComplexity int) int
+		Language        func(childComplexity int) int
+		TorrentSource   func(childComplexity int) int
+		TorrentTag      func(childComplexity int) int
+		VideoResolution func(childComplexity int) int
+		VideoSource     func(childComplexity int) int
+	}
+
+	SavedSearchIntRange struct {
+		Max func(childComplexity int) int
+		Min func(childComplexity int) int
+	}
+
+	SavedSearchListResult struct {
+		Items func(childComplexity int) int
+	}
+
+	SavedSearchMutation struct {
+		Create func(childComplexity int, input gen.SavedSearchCreateInput) int
+		Delete func(childComplexity int, id string) int
+		Update func(childComplexity int, input gen.SavedSearchUpdateInput) int
+	}
+
+	SavedSearchOrderBy struct {
+		Descending func(childComplexity int) int
+		Field      func(childComplexity int) int
+	}
+
+	SavedSearchParams struct {
+		ContentType    func(childComplexity int) int
+		Facets         func(childComplexity int) int
+		OrderBy        func(childComplexity int) int
+		PartialMatch   func(childComplexity int) int
+		PublishedRange func(childComplexity int) int
+		QueryString    func(childComplexity int) int
+		SearchScope    func(childComplexity int) int
+		SeedersRange   func(childComplexity int) int
+		SizeRange      func(childComplexity int) int
+	}
+
+	SavedSearchPublishedRange struct {
+		From   func(childComplexity int) int
+		Preset func(childComplexity int) int
+		To     func(childComplexity int) int
+	}
+
+	SavedSearchQuery struct {
+		List func(childComplexity int) int
 	}
 
 	Season struct {
@@ -462,6 +527,7 @@ type ContentResolver interface {
 type MutationResolver interface {
 	Torrent(ctx context.Context) (gqlmodel.TorrentMutation, error)
 	Queue(ctx context.Context) (gqlmodel.QueueMutation, error)
+	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchMutation, error)
 }
 type QueryResolver interface {
 	Version(ctx context.Context) (string, error)
@@ -470,6 +536,7 @@ type QueryResolver interface {
 	Queue(ctx context.Context) (gqlmodel.QueueQuery, error)
 	Torrent(ctx context.Context) (gqlmodel.TorrentQuery, error)
 	TorrentContent(ctx context.Context) (gqlmodel.TorrentContentQuery, error)
+	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchQuery, error)
 }
 type QueueJobResolver interface {
 	RanAt(ctx context.Context, obj *model.QueueJob) (*time.Time, error)
@@ -940,6 +1007,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.Queue(childComplexity), true
 
+	case "Mutation.savedSearch":
+		if e.complexity.Mutation.SavedSearch == nil {
+			break
+		}
+
+		return e.complexity.Mutation.SavedSearch(childComplexity), true
+
 	case "Mutation.torrent":
 		if e.complexity.Mutation.Torrent == nil {
 			break
@@ -960,6 +1034,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.Queue(childComplexity), true
+
+	case "Query.savedSearch":
+		if e.complexity.Query.SavedSearch == nil {
+			break
+		}
+
+		return e.complexity.Query.SavedSearch(childComplexity), true
 
 	case "Query.torrent":
 		if e.complexity.Query.Torrent == nil {
@@ -1274,6 +1355,273 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.ReleaseYearAgg.Value(childComplexity), true
+
+	case "SavedSearch.createdAt":
+		if e.complexity.SavedSearch.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.CreatedAt(childComplexity), true
+
+	case "SavedSearch.feedEnabled":
+		if e.complexity.SavedSearch.FeedEnabled == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.FeedEnabled(childComplexity), true
+
+	case "SavedSearch.feedLimit":
+		if e.complexity.SavedSearch.FeedLimit == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.FeedLimit(childComplexity), true
+
+	case "SavedSearch.id":
+		if e.complexity.SavedSearch.ID == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.ID(childComplexity), true
+
+	case "SavedSearch.name":
+		if e.complexity.SavedSearch.Name == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.Name(childComplexity), true
+
+	case "SavedSearch.queryParams":
+		if e.complexity.SavedSearch.QueryParams == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.QueryParams(childComplexity), true
+
+	case "SavedSearch.slug":
+		if e.complexity.SavedSearch.Slug == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.Slug(childComplexity), true
+
+	case "SavedSearch.updatedAt":
+		if e.complexity.SavedSearch.UpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.SavedSearch.UpdatedAt(childComplexity), true
+
+	case "SavedSearchFacets.fileType":
+		if e.complexity.SavedSearchFacets.FileType == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchFacets.FileType(childComplexity), true
+
+	case "SavedSearchFacets.genre":
+		if e.complexity.SavedSearchFacets.Genre == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchFacets.Genre(childComplexity), true
+
+	case "SavedSearchFacets.language":
+		if e.complexity.SavedSearchFacets.Language == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchFacets.Language(childComplexity), true
+
+	case "SavedSearchFacets.torrentSource":
+		if e.complexity.SavedSearchFacets.TorrentSource == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchFacets.TorrentSource(childComplexity), true
+
+	case "SavedSearchFacets.torrentTag":
+		if e.complexity.SavedSearchFacets.TorrentTag == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchFacets.TorrentTag(childComplexity), true
+
+	case "SavedSearchFacets.videoResolution":
+		if e.complexity.SavedSearchFacets.VideoResolution == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchFacets.VideoResolution(childComplexity), true
+
+	case "SavedSearchFacets.videoSource":
+		if e.complexity.SavedSearchFacets.VideoSource == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchFacets.VideoSource(childComplexity), true
+
+	case "SavedSearchIntRange.max":
+		if e.complexity.SavedSearchIntRange.Max == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchIntRange.Max(childComplexity), true
+
+	case "SavedSearchIntRange.min":
+		if e.complexity.SavedSearchIntRange.Min == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchIntRange.Min(childComplexity), true
+
+	case "SavedSearchListResult.items":
+		if e.complexity.SavedSearchListResult.Items == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchListResult.Items(childComplexity), true
+
+	case "SavedSearchMutation.create":
+		if e.complexity.SavedSearchMutation.Create == nil {
+			break
+		}
+
+		args, err := ec.field_SavedSearchMutation_create_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.SavedSearchMutation.Create(childComplexity, args["input"].(gen.SavedSearchCreateInput)), true
+
+	case "SavedSearchMutation.delete":
+		if e.complexity.SavedSearchMutation.Delete == nil {
+			break
+		}
+
+		args, err := ec.field_SavedSearchMutation_delete_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.SavedSearchMutation.Delete(childComplexity, args["id"].(string)), true
+
+	case "SavedSearchMutation.update":
+		if e.complexity.SavedSearchMutation.Update == nil {
+			break
+		}
+
+		args, err := ec.field_SavedSearchMutation_update_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.SavedSearchMutation.Update(childComplexity, args["input"].(gen.SavedSearchUpdateInput)), true
+
+	case "SavedSearchOrderBy.descending":
+		if e.complexity.SavedSearchOrderBy.Descending == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchOrderBy.Descending(childComplexity), true
+
+	case "SavedSearchOrderBy.field":
+		if e.complexity.SavedSearchOrderBy.Field == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchOrderBy.Field(childComplexity), true
+
+	case "SavedSearchParams.contentType":
+		if e.complexity.SavedSearchParams.ContentType == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.ContentType(childComplexity), true
+
+	case "SavedSearchParams.facets":
+		if e.complexity.SavedSearchParams.Facets == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.Facets(childComplexity), true
+
+	case "SavedSearchParams.orderBy":
+		if e.complexity.SavedSearchParams.OrderBy == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.OrderBy(childComplexity), true
+
+	case "SavedSearchParams.partialMatch":
+		if e.complexity.SavedSearchParams.PartialMatch == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.PartialMatch(childComplexity), true
+
+	case "SavedSearchParams.publishedRange":
+		if e.complexity.SavedSearchParams.PublishedRange == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.PublishedRange(childComplexity), true
+
+	case "SavedSearchParams.queryString":
+		if e.complexity.SavedSearchParams.QueryString == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.QueryString(childComplexity), true
+
+	case "SavedSearchParams.searchScope":
+		if e.complexity.SavedSearchParams.SearchScope == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.SearchScope(childComplexity), true
+
+	case "SavedSearchParams.seedersRange":
+		if e.complexity.SavedSearchParams.SeedersRange == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.SeedersRange(childComplexity), true
+
+	case "SavedSearchParams.sizeRange":
+		if e.complexity.SavedSearchParams.SizeRange == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchParams.SizeRange(childComplexity), true
+
+	case "SavedSearchPublishedRange.from":
+		if e.complexity.SavedSearchPublishedRange.From == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchPublishedRange.From(childComplexity), true
+
+	case "SavedSearchPublishedRange.preset":
+		if e.complexity.SavedSearchPublishedRange.Preset == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchPublishedRange.Preset(childComplexity), true
+
+	case "SavedSearchPublishedRange.to":
+		if e.complexity.SavedSearchPublishedRange.To == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchPublishedRange.To(childComplexity), true
+
+	case "SavedSearchQuery.list":
+		if e.complexity.SavedSearchQuery.List == nil {
+			break
+		}
+
+		return e.complexity.SavedSearchQuery.List(childComplexity), true
 
 	case "Season.episodes":
 		if e.complexity.Season.Episodes == nil {
@@ -2296,6 +2644,11 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputQueueMetricsQueryInput,
 		ec.unmarshalInputQueuePurgeJobsInput,
 		ec.unmarshalInputReleaseYearFacetInput,
+		ec.unmarshalInputSavedSearchCreateInput,
+		ec.unmarshalInputSavedSearchFacetsInput,
+		ec.unmarshalInputSavedSearchParamsInput,
+		ec.unmarshalInputSavedSearchPublishedRangeInput,
+		ec.unmarshalInputSavedSearchUpdateInput,
 		ec.unmarshalInputSuggestTagsQueryInput,
 		ec.unmarshalInputTorrentContentFacetsInput,
 		ec.unmarshalInputTorrentContentOrderByInput,
@@ -2768,6 +3121,7 @@ type ContentCollection {
 	{Name: "../../graphql/schema/mutation.graphqls", Input: `type Mutation {
   torrent: TorrentMutation!
   queue: QueueMutation!
+  savedSearch: SavedSearchMutation!
 }
 
 type TorrentBulkActionResult {
@@ -2836,6 +3190,7 @@ input TorrentReprocessBySearchInput {
   queue: QueueQuery!
   torrent: TorrentQuery!
   torrentContent: TorrentContentQuery!
+  savedSearch: SavedSearchQuery!
 }
 
 type TorrentQuery {
@@ -3003,6 +3358,114 @@ type QueueMutation {
 input QueuePurgeJobsInput {
   queues: [String!]
   statuses: [QueueJobStatus!]
+}
+`, BuiltIn: false},
+	{Name: "../../graphql/schema/saved_searches.graphqls", Input: `type SavedSearchQuery {
+  list: SavedSearchListResult!
+}
+
+type SavedSearchListResult {
+  items: [SavedSearch!]!
+}
+
+type SavedSearchMutation {
+  create(input: SavedSearchCreateInput!): SavedSearch!
+  update(input: SavedSearchUpdateInput!): SavedSearch!
+  delete(id: ID!): Void
+}
+
+type SavedSearch {
+  id: ID!
+  name: String!
+  slug: String!
+  queryParams: SavedSearchParams!
+  feedEnabled: Boolean!
+  feedLimit: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type SavedSearchIntRange {
+  min: Int
+  max: Int
+}
+
+type SavedSearchPublishedRange {
+  preset: String
+  from: String
+  to: String
+}
+
+type SavedSearchOrderBy {
+  field: TorrentContentOrderByField!
+  descending: Boolean!
+}
+
+type SavedSearchFacets {
+  genre: [String!]
+  language: [String!]
+  fileType: [String!]
+  torrentSource: [String!]
+  torrentTag: [String!]
+  videoResolution: [String!]
+  videoSource: [String!]
+}
+
+type SavedSearchParams {
+  queryString: String
+  searchScope: TorrentContentSearchScope
+  partialMatch: Boolean
+  contentType: String
+  sizeRange: SavedSearchIntRange
+  seedersRange: SavedSearchIntRange
+  publishedRange: SavedSearchPublishedRange
+  facets: SavedSearchFacets!
+  orderBy: SavedSearchOrderBy
+}
+
+input SavedSearchPublishedRangeInput {
+  preset: String
+  from: String
+  to: String
+}
+
+input SavedSearchFacetsInput {
+  genre: [String!]
+  language: [String!]
+  fileType: [String!]
+  torrentSource: [String!]
+  torrentTag: [String!]
+  videoResolution: [String!]
+  videoSource: [String!]
+}
+
+input SavedSearchParamsInput {
+  queryString: String
+  searchScope: TorrentContentSearchScope
+  partialMatch: Boolean
+  contentType: String
+  sizeRange: IntRangeInput
+  seedersRange: IntRangeInput
+  publishedRange: SavedSearchPublishedRangeInput
+  facets: SavedSearchFacetsInput
+  orderBy: TorrentContentOrderByInput
+}
+
+input SavedSearchCreateInput {
+  name: String!
+  slug: String
+  queryParams: SavedSearchParamsInput!
+  feedEnabled: Boolean
+  feedLimit: Int
+}
+
+input SavedSearchUpdateInput {
+  id: ID!
+  name: String
+  slug: String
+  queryParams: SavedSearchParamsInput
+  feedEnabled: Boolean
+  feedLimit: Int
 }
 `, BuiltIn: false},
 	{Name: "../../graphql/schema/scalars.graphqls", Input: `scalar Hash20
@@ -3368,6 +3831,90 @@ func (ec *executionContext) field_QueueQuery_metrics_argsInput(
 	}
 
 	var zeroVal gen.QueueMetricsQueryInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_SavedSearchMutation_create_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_SavedSearchMutation_create_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_SavedSearchMutation_create_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gen.SavedSearchCreateInput, error) {
+	if _, ok := rawArgs["input"]; !ok {
+		var zeroVal gen.SavedSearchCreateInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNSavedSearchCreateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchCreateInput(ctx, tmp)
+	}
+
+	var zeroVal gen.SavedSearchCreateInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_SavedSearchMutation_delete_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_SavedSearchMutation_delete_argsID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_SavedSearchMutation_delete_argsID(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (string, error) {
+	if _, ok := rawArgs["id"]; !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+	if tmp, ok := rawArgs["id"]; ok {
+		return ec.unmarshalNID2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_SavedSearchMutation_update_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_SavedSearchMutation_update_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_SavedSearchMutation_update_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gen.SavedSearchUpdateInput, error) {
+	if _, ok := rawArgs["input"]; !ok {
+		var zeroVal gen.SavedSearchUpdateInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNSavedSearchUpdateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchUpdateInput(ctx, tmp)
+	}
+
+	var zeroVal gen.SavedSearchUpdateInput
 	return zeroVal, nil
 }
 
@@ -6809,6 +7356,58 @@ func (ec *executionContext) fieldContext_Mutation_queue(_ context.Context, field
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_savedSearch(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_savedSearch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().SavedSearch(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.SavedSearchMutation)
+	fc.Result = res
+	return ec.marshalNSavedSearchMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchMutation(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_savedSearch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "create":
+				return ec.fieldContext_SavedSearchMutation_create(ctx, field)
+			case "update":
+				return ec.fieldContext_SavedSearchMutation_update(ctx, field)
+			case "delete":
+				return ec.fieldContext_SavedSearchMutation_delete(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchMutation", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_version(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query_version(ctx, field)
 	if err != nil {
@@ -7098,6 +7697,54 @@ func (ec *executionContext) fieldContext_Query_torrentContent(_ context.Context,
 				return ec.fieldContext_TorrentContentQuery_search(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type TorrentContentQuery", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_savedSearch(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_savedSearch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().SavedSearch(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.SavedSearchQuery)
+	fc.Result = res
+	return ec.marshalNSavedSearchQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchQuery(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_savedSearch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "list":
+				return ec.fieldContext_SavedSearchQuery_list(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchQuery", field.Name)
 		},
 	}
 	return fc, nil
@@ -8989,6 +9636,1680 @@ func (ec *executionContext) fieldContext_ReleaseYearAgg_isEstimate(_ context.Con
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_id(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_name(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_slug(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_slug(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Slug, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_slug(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_queryParams(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_queryParams(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.QueryParams, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gen.SavedSearchParams)
+	fc.Result = res
+	return ec.marshalNSavedSearchParams2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParams(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_queryParams(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "queryString":
+				return ec.fieldContext_SavedSearchParams_queryString(ctx, field)
+			case "searchScope":
+				return ec.fieldContext_SavedSearchParams_searchScope(ctx, field)
+			case "partialMatch":
+				return ec.fieldContext_SavedSearchParams_partialMatch(ctx, field)
+			case "contentType":
+				return ec.fieldContext_SavedSearchParams_contentType(ctx, field)
+			case "sizeRange":
+				return ec.fieldContext_SavedSearchParams_sizeRange(ctx, field)
+			case "seedersRange":
+				return ec.fieldContext_SavedSearchParams_seedersRange(ctx, field)
+			case "publishedRange":
+				return ec.fieldContext_SavedSearchParams_publishedRange(ctx, field)
+			case "facets":
+				return ec.fieldContext_SavedSearchParams_facets(ctx, field)
+			case "orderBy":
+				return ec.fieldContext_SavedSearchParams_orderBy(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchParams", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_feedEnabled(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_feedEnabled(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FeedEnabled, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_feedEnabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_feedLimit(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_feedLimit(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FeedLimit, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(uint)
+	fc.Result = res
+	return ec.marshalNInt2uint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_feedLimit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_createdAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(time.Time)
+	fc.Result = res
+	return ec.marshalNDateTime2timeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearch_updatedAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearch_updatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(time.Time)
+	fc.Result = res
+	return ec.marshalNDateTime2timeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearch_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchFacets_genre(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchFacets) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchFacets_genre(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Genre, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchFacets_genre(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchFacets",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchFacets_language(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchFacets) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchFacets_language(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Language, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchFacets_language(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchFacets",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchFacets_fileType(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchFacets) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchFacets_fileType(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FileType, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchFacets_fileType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchFacets",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchFacets_torrentSource(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchFacets) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchFacets_torrentSource(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TorrentSource, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchFacets_torrentSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchFacets",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchFacets_torrentTag(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchFacets) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchFacets_torrentTag(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TorrentTag, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchFacets_torrentTag(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchFacets",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchFacets_videoResolution(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchFacets) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchFacets_videoResolution(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.VideoResolution, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchFacets_videoResolution(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchFacets",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchFacets_videoSource(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchFacets) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchFacets_videoSource(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.VideoSource, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchFacets_videoSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchFacets",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchIntRange_min(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchIntRange) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchIntRange_min(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Min, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchIntRange_min(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchIntRange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchIntRange_max(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchIntRange) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchIntRange_max(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Max, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchIntRange_max(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchIntRange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchListResult_items(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearchListResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchListResult_items(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Items, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]gqlmodel.SavedSearch)
+	fc.Result = res
+	return ec.marshalNSavedSearch2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchListResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchListResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_SavedSearch_id(ctx, field)
+			case "name":
+				return ec.fieldContext_SavedSearch_name(ctx, field)
+			case "slug":
+				return ec.fieldContext_SavedSearch_slug(ctx, field)
+			case "queryParams":
+				return ec.fieldContext_SavedSearch_queryParams(ctx, field)
+			case "feedEnabled":
+				return ec.fieldContext_SavedSearch_feedEnabled(ctx, field)
+			case "feedLimit":
+				return ec.fieldContext_SavedSearch_feedLimit(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_SavedSearch_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_SavedSearch_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearch", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchMutation_create(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearchMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchMutation_create(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Create(ctx, fc.Args["input"].(gen.SavedSearchCreateInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.SavedSearch)
+	fc.Result = res
+	return ec.marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchMutation_create(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_SavedSearch_id(ctx, field)
+			case "name":
+				return ec.fieldContext_SavedSearch_name(ctx, field)
+			case "slug":
+				return ec.fieldContext_SavedSearch_slug(ctx, field)
+			case "queryParams":
+				return ec.fieldContext_SavedSearch_queryParams(ctx, field)
+			case "feedEnabled":
+				return ec.fieldContext_SavedSearch_feedEnabled(ctx, field)
+			case "feedLimit":
+				return ec.fieldContext_SavedSearch_feedLimit(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_SavedSearch_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_SavedSearch_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearch", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_SavedSearchMutation_create_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchMutation_update(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearchMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchMutation_update(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Update(ctx, fc.Args["input"].(gen.SavedSearchUpdateInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.SavedSearch)
+	fc.Result = res
+	return ec.marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchMutation_update(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_SavedSearch_id(ctx, field)
+			case "name":
+				return ec.fieldContext_SavedSearch_name(ctx, field)
+			case "slug":
+				return ec.fieldContext_SavedSearch_slug(ctx, field)
+			case "queryParams":
+				return ec.fieldContext_SavedSearch_queryParams(ctx, field)
+			case "feedEnabled":
+				return ec.fieldContext_SavedSearch_feedEnabled(ctx, field)
+			case "feedLimit":
+				return ec.fieldContext_SavedSearch_feedLimit(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_SavedSearch_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_SavedSearch_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearch", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_SavedSearchMutation_update_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchMutation_delete(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearchMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchMutation_delete(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Delete(ctx, fc.Args["id"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOVoid2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchMutation_delete(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Void does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_SavedSearchMutation_delete_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchOrderBy_field(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchOrderBy) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchOrderBy_field(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Field, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gen.TorrentContentOrderByField)
+	fc.Result = res
+	return ec.marshalNTorrentContentOrderByField2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchOrderBy_field(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchOrderBy",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type TorrentContentOrderByField does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchOrderBy_descending(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchOrderBy) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchOrderBy_descending(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Descending, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchOrderBy_descending(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchOrderBy",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_queryString(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_queryString(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.QueryString, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_queryString(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_searchScope(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_searchScope(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SearchScope, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*gen.TorrentContentSearchScope)
+	fc.Result = res
+	return ec.marshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_searchScope(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type TorrentContentSearchScope does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_partialMatch(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_partialMatch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PartialMatch, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*bool)
+	fc.Result = res
+	return ec.marshalOBoolean2ᚖbool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_partialMatch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_contentType(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_contentType(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ContentType, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_contentType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_sizeRange(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_sizeRange(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SizeRange, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*gen.SavedSearchIntRange)
+	fc.Result = res
+	return ec.marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_sizeRange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "min":
+				return ec.fieldContext_SavedSearchIntRange_min(ctx, field)
+			case "max":
+				return ec.fieldContext_SavedSearchIntRange_max(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchIntRange", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_seedersRange(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_seedersRange(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SeedersRange, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*gen.SavedSearchIntRange)
+	fc.Result = res
+	return ec.marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_seedersRange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "min":
+				return ec.fieldContext_SavedSearchIntRange_min(ctx, field)
+			case "max":
+				return ec.fieldContext_SavedSearchIntRange_max(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchIntRange", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_publishedRange(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_publishedRange(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PublishedRange, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*gen.SavedSearchPublishedRange)
+	fc.Result = res
+	return ec.marshalOSavedSearchPublishedRange2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRange(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_publishedRange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "preset":
+				return ec.fieldContext_SavedSearchPublishedRange_preset(ctx, field)
+			case "from":
+				return ec.fieldContext_SavedSearchPublishedRange_from(ctx, field)
+			case "to":
+				return ec.fieldContext_SavedSearchPublishedRange_to(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchPublishedRange", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_facets(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_facets(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Facets, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gen.SavedSearchFacets)
+	fc.Result = res
+	return ec.marshalNSavedSearchFacets2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacets(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_facets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "genre":
+				return ec.fieldContext_SavedSearchFacets_genre(ctx, field)
+			case "language":
+				return ec.fieldContext_SavedSearchFacets_language(ctx, field)
+			case "fileType":
+				return ec.fieldContext_SavedSearchFacets_fileType(ctx, field)
+			case "torrentSource":
+				return ec.fieldContext_SavedSearchFacets_torrentSource(ctx, field)
+			case "torrentTag":
+				return ec.fieldContext_SavedSearchFacets_torrentTag(ctx, field)
+			case "videoResolution":
+				return ec.fieldContext_SavedSearchFacets_videoResolution(ctx, field)
+			case "videoSource":
+				return ec.fieldContext_SavedSearchFacets_videoSource(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchFacets", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchParams_orderBy(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchParams) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchParams_orderBy(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.OrderBy, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*gen.SavedSearchOrderBy)
+	fc.Result = res
+	return ec.marshalOSavedSearchOrderBy2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchOrderBy(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchParams_orderBy(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchParams",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "field":
+				return ec.fieldContext_SavedSearchOrderBy_field(ctx, field)
+			case "descending":
+				return ec.fieldContext_SavedSearchOrderBy_descending(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchOrderBy", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchPublishedRange_preset(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchPublishedRange) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchPublishedRange_preset(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Preset, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchPublishedRange_preset(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchPublishedRange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchPublishedRange_from(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchPublishedRange) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchPublishedRange_from(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.From, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchPublishedRange_from(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchPublishedRange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchPublishedRange_to(ctx context.Context, field graphql.CollectedField, obj *gen.SavedSearchPublishedRange) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchPublishedRange_to(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.To, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchPublishedRange_to(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchPublishedRange",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SavedSearchQuery_list(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.SavedSearchQuery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SavedSearchQuery_list(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.List(ctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.SavedSearchListResult)
+	fc.Result = res
+	return ec.marshalNSavedSearchListResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchListResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SavedSearchQuery_list(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SavedSearchQuery",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "items":
+				return ec.fieldContext_SavedSearchListResult_items(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SavedSearchListResult", field.Name)
 		},
 	}
 	return fc, nil
@@ -17784,6 +20105,316 @@ func (ec *executionContext) unmarshalInputReleaseYearFacetInput(ctx context.Cont
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputSavedSearchCreateInput(ctx context.Context, obj any) (gen.SavedSearchCreateInput, error) {
+	var it gen.SavedSearchCreateInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"name", "slug", "queryParams", "feedEnabled", "feedLimit"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "slug":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("slug"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Slug = graphql.OmittableOf(data)
+		case "queryParams":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("queryParams"))
+			data, err := ec.unmarshalNSavedSearchParamsInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.QueryParams = data
+		case "feedEnabled":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("feedEnabled"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FeedEnabled = graphql.OmittableOf(data)
+		case "feedLimit":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("feedLimit"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FeedLimit = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputSavedSearchFacetsInput(ctx context.Context, obj any) (gen.SavedSearchFacetsInput, error) {
+	var it gen.SavedSearchFacetsInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"genre", "language", "fileType", "torrentSource", "torrentTag", "videoResolution", "videoSource"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "genre":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("genre"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Genre = graphql.OmittableOf(data)
+		case "language":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("language"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Language = graphql.OmittableOf(data)
+		case "fileType":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("fileType"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FileType = graphql.OmittableOf(data)
+		case "torrentSource":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("torrentSource"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TorrentSource = graphql.OmittableOf(data)
+		case "torrentTag":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("torrentTag"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TorrentTag = graphql.OmittableOf(data)
+		case "videoResolution":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("videoResolution"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.VideoResolution = graphql.OmittableOf(data)
+		case "videoSource":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("videoSource"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.VideoSource = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputSavedSearchParamsInput(ctx context.Context, obj any) (gen.SavedSearchParamsInput, error) {
+	var it gen.SavedSearchParamsInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"queryString", "searchScope", "partialMatch", "contentType", "sizeRange", "seedersRange", "publishedRange", "facets", "orderBy"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "queryString":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("queryString"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.QueryString = graphql.OmittableOf(data)
+		case "searchScope":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("searchScope"))
+			data, err := ec.unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SearchScope = graphql.OmittableOf(data)
+		case "partialMatch":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("partialMatch"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PartialMatch = graphql.OmittableOf(data)
+		case "contentType":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("contentType"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ContentType = graphql.OmittableOf(data)
+		case "sizeRange":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sizeRange"))
+			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SizeRange = graphql.OmittableOf(data)
+		case "seedersRange":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("seedersRange"))
+			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SeedersRange = graphql.OmittableOf(data)
+		case "publishedRange":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("publishedRange"))
+			data, err := ec.unmarshalOSavedSearchPublishedRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRangeInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PublishedRange = graphql.OmittableOf(data)
+		case "facets":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("facets"))
+			data, err := ec.unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacetsInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Facets = graphql.OmittableOf(data)
+		case "orderBy":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("orderBy"))
+			data, err := ec.unmarshalOTorrentContentOrderByInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.OrderBy = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputSavedSearchPublishedRangeInput(ctx context.Context, obj any) (gen.SavedSearchPublishedRangeInput, error) {
+	var it gen.SavedSearchPublishedRangeInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"preset", "from", "to"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "preset":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("preset"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Preset = graphql.OmittableOf(data)
+		case "from":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("from"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.From = graphql.OmittableOf(data)
+		case "to":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("to"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.To = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputSavedSearchUpdateInput(ctx context.Context, obj any) (gen.SavedSearchUpdateInput, error) {
+	var it gen.SavedSearchUpdateInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "name", "slug", "queryParams", "feedEnabled", "feedLimit"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = graphql.OmittableOf(data)
+		case "slug":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("slug"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Slug = graphql.OmittableOf(data)
+		case "queryParams":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("queryParams"))
+			data, err := ec.unmarshalOSavedSearchParamsInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.QueryParams = graphql.OmittableOf(data)
+		case "feedEnabled":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("feedEnabled"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FeedEnabled = graphql.OmittableOf(data)
+		case "feedLimit":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("feedLimit"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FeedLimit = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputSuggestTagsQueryInput(ctx context.Context, obj any) (gen.SuggestTagsQueryInput, error) {
 	var it gen.SuggestTagsQueryInput
 	asMap := map[string]any{}
@@ -19265,6 +21896,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "savedSearch":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_savedSearch(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -19427,6 +22065,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_torrentContent(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "savedSearch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_savedSearch(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -20102,6 +22762,553 @@ func (ec *executionContext) _ReleaseYearAgg(ctx context.Context, sel ast.Selecti
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchImplementors = []string{"SavedSearch"}
+
+func (ec *executionContext) _SavedSearch(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.SavedSearch) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearch")
+		case "id":
+			out.Values[i] = ec._SavedSearch_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._SavedSearch_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "slug":
+			out.Values[i] = ec._SavedSearch_slug(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "queryParams":
+			out.Values[i] = ec._SavedSearch_queryParams(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "feedEnabled":
+			out.Values[i] = ec._SavedSearch_feedEnabled(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "feedLimit":
+			out.Values[i] = ec._SavedSearch_feedLimit(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createdAt":
+			out.Values[i] = ec._SavedSearch_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._SavedSearch_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchFacetsImplementors = []string{"SavedSearchFacets"}
+
+func (ec *executionContext) _SavedSearchFacets(ctx context.Context, sel ast.SelectionSet, obj *gen.SavedSearchFacets) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchFacetsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchFacets")
+		case "genre":
+			out.Values[i] = ec._SavedSearchFacets_genre(ctx, field, obj)
+		case "language":
+			out.Values[i] = ec._SavedSearchFacets_language(ctx, field, obj)
+		case "fileType":
+			out.Values[i] = ec._SavedSearchFacets_fileType(ctx, field, obj)
+		case "torrentSource":
+			out.Values[i] = ec._SavedSearchFacets_torrentSource(ctx, field, obj)
+		case "torrentTag":
+			out.Values[i] = ec._SavedSearchFacets_torrentTag(ctx, field, obj)
+		case "videoResolution":
+			out.Values[i] = ec._SavedSearchFacets_videoResolution(ctx, field, obj)
+		case "videoSource":
+			out.Values[i] = ec._SavedSearchFacets_videoSource(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchIntRangeImplementors = []string{"SavedSearchIntRange"}
+
+func (ec *executionContext) _SavedSearchIntRange(ctx context.Context, sel ast.SelectionSet, obj *gen.SavedSearchIntRange) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchIntRangeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchIntRange")
+		case "min":
+			out.Values[i] = ec._SavedSearchIntRange_min(ctx, field, obj)
+		case "max":
+			out.Values[i] = ec._SavedSearchIntRange_max(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchListResultImplementors = []string{"SavedSearchListResult"}
+
+func (ec *executionContext) _SavedSearchListResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.SavedSearchListResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchListResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchListResult")
+		case "items":
+			out.Values[i] = ec._SavedSearchListResult_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchMutationImplementors = []string{"SavedSearchMutation"}
+
+func (ec *executionContext) _SavedSearchMutation(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.SavedSearchMutation) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchMutationImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchMutation")
+		case "create":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._SavedSearchMutation_create(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "update":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._SavedSearchMutation_update(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "delete":
+			field := field
+
+			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._SavedSearchMutation_delete(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchOrderByImplementors = []string{"SavedSearchOrderBy"}
+
+func (ec *executionContext) _SavedSearchOrderBy(ctx context.Context, sel ast.SelectionSet, obj *gen.SavedSearchOrderBy) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchOrderByImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchOrderBy")
+		case "field":
+			out.Values[i] = ec._SavedSearchOrderBy_field(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "descending":
+			out.Values[i] = ec._SavedSearchOrderBy_descending(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchParamsImplementors = []string{"SavedSearchParams"}
+
+func (ec *executionContext) _SavedSearchParams(ctx context.Context, sel ast.SelectionSet, obj *gen.SavedSearchParams) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchParamsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchParams")
+		case "queryString":
+			out.Values[i] = ec._SavedSearchParams_queryString(ctx, field, obj)
+		case "searchScope":
+			out.Values[i] = ec._SavedSearchParams_searchScope(ctx, field, obj)
+		case "partialMatch":
+			out.Values[i] = ec._SavedSearchParams_partialMatch(ctx, field, obj)
+		case "contentType":
+			out.Values[i] = ec._SavedSearchParams_contentType(ctx, field, obj)
+		case "sizeRange":
+			out.Values[i] = ec._SavedSearchParams_sizeRange(ctx, field, obj)
+		case "seedersRange":
+			out.Values[i] = ec._SavedSearchParams_seedersRange(ctx, field, obj)
+		case "publishedRange":
+			out.Values[i] = ec._SavedSearchParams_publishedRange(ctx, field, obj)
+		case "facets":
+			out.Values[i] = ec._SavedSearchParams_facets(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "orderBy":
+			out.Values[i] = ec._SavedSearchParams_orderBy(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchPublishedRangeImplementors = []string{"SavedSearchPublishedRange"}
+
+func (ec *executionContext) _SavedSearchPublishedRange(ctx context.Context, sel ast.SelectionSet, obj *gen.SavedSearchPublishedRange) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchPublishedRangeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchPublishedRange")
+		case "preset":
+			out.Values[i] = ec._SavedSearchPublishedRange_preset(ctx, field, obj)
+		case "from":
+			out.Values[i] = ec._SavedSearchPublishedRange_from(ctx, field, obj)
+		case "to":
+			out.Values[i] = ec._SavedSearchPublishedRange_to(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var savedSearchQueryImplementors = []string{"SavedSearchQuery"}
+
+func (ec *executionContext) _SavedSearchQuery(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.SavedSearchQuery) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, savedSearchQueryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SavedSearchQuery")
+		case "list":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._SavedSearchQuery_list(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -23040,6 +26247,89 @@ func (ec *executionContext) marshalNReleaseYearAgg2githubᚗcomᚋbitmagnetᚑio
 	return ec._ReleaseYearAgg(ctx, sel, &v)
 }
 
+func (ec *executionContext) marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearch) graphql.Marshaler {
+	return ec._SavedSearch(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSavedSearch2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.SavedSearch) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalNSavedSearchCreateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchCreateInput(ctx context.Context, v any) (gen.SavedSearchCreateInput, error) {
+	res, err := ec.unmarshalInputSavedSearchCreateInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSavedSearchFacets2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacets(ctx context.Context, sel ast.SelectionSet, v gen.SavedSearchFacets) graphql.Marshaler {
+	return ec._SavedSearchFacets(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSavedSearchListResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchListResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchListResult) graphql.Marshaler {
+	return ec._SavedSearchListResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSavedSearchMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchMutation) graphql.Marshaler {
+	return ec._SavedSearchMutation(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSavedSearchParams2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParams(ctx context.Context, sel ast.SelectionSet, v gen.SavedSearchParams) graphql.Marshaler {
+	return ec._SavedSearchParams(ctx, sel, &v)
+}
+
+func (ec *executionContext) unmarshalNSavedSearchParamsInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx context.Context, v any) (gen.SavedSearchParamsInput, error) {
+	res, err := ec.unmarshalInputSavedSearchParamsInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSavedSearchQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchQuery) graphql.Marshaler {
+	return ec._SavedSearchQuery(ctx, sel, &v)
+}
+
+func (ec *executionContext) unmarshalNSavedSearchUpdateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchUpdateInput(ctx context.Context, v any) (gen.SavedSearchUpdateInput, error) {
+	res, err := ec.unmarshalInputSavedSearchUpdateInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNSeason2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐSeason(ctx context.Context, sel ast.SelectionSet, v model.Season) graphql.Marshaler {
 	return ec._Season(ctx, sel, &v)
 }
@@ -24971,6 +28261,51 @@ func (ec *executionContext) unmarshalOReleaseYearFacetInput2ᚖgithubᚗcomᚋbi
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacetsInput(ctx context.Context, v any) (*gen.SavedSearchFacetsInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputSavedSearchFacetsInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchIntRange) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._SavedSearchIntRange(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOSavedSearchOrderBy2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchOrderBy(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchOrderBy) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._SavedSearchOrderBy(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOSavedSearchParamsInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx context.Context, v any) (*gen.SavedSearchParamsInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputSavedSearchParamsInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOSavedSearchPublishedRange2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRange(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchPublishedRange) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._SavedSearchPublishedRange(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOSavedSearchPublishedRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRangeInput(ctx context.Context, v any) (*gen.SavedSearchPublishedRangeInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputSavedSearchPublishedRangeInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) unmarshalOString2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐNullString(ctx context.Context, v any) (model.NullString, error) {
 	var res model.NullString
 	err := res.UnmarshalGQL(v)
@@ -25079,6 +28414,14 @@ func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcom
 		}
 	}
 	return res, nil
+}
+
+func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx context.Context, v any) (*gen.TorrentContentOrderByInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputTorrentContentOrderByInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx context.Context, v any) (*gen.TorrentContentSearchScope, error) {
