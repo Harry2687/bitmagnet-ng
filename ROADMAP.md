@@ -37,6 +37,9 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Fix router DNS flooding caused by IP reverse/host lookups (upstream #305)
 - [x] Add configurable DHT server rate limits and cap concurrent outgoing metadata connections (upstream #348 / PR #514)
 - [x] Harden DHT crawler: dead-node pruning, seen-node filtering, incoming `announce_peer` infohash harvesting, concurrent multi-peer metadata fetch, and BEP 9 decoding safety (drawing from `Charg/bitmagnet` and `ghobs91/lodestone`)
+- [ ] Harden DHT UDP server: key pending queries by `{addr, transactionID}`, drop duplicate replies non-blockingly in `handleResponse`, and bound incoming packet dispatch instead of spawning a goroutine per packet (drawing from `BitTrawler/bittrawler`)
+- [ ] Add an expirable failed-peer LRU cache and unified per-torrent metadata timeout budget across peer attempts and scrape (drawing from `BitTrawler/bittrawler`)
+- [ ] Evaluate replacing the single `StableBloomFilter` (`ignoreHashes`) with a rotating two-generation bloom filter to prevent random-eviction degradation over multi-day runs (drawing from `BitTrawler/bittrawler`)
 
 ### Database & Queue Stability / Compaction
 
@@ -79,14 +82,16 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ### Classifier & Metadata Expansion
 
+- [ ] Pre-persistence classification and malware/bait blocking: drop deceptive executable-dominant releases (`deceptive`) and fake size-bait scams (`claimedSizeBait`) before database persistence, feeding rejected hashes into `blocking.Manager` (adapting `upstream/next` and `BitTrawler/bittrawler`)
+- [ ] Quick classifier rule fixes: move `.bin` out of `extensions.software` (treat as archive/disk image so `bin`/`cue` video releases aren't misclassified) and evaluate TV episode markers before weak `xxx` keywords (drawing from `BitTrawler/bittrawler`)
 - [ ] Webhook classifier action (upstream PR #531)
-- [ ] Improved deterministic release-name parsing (CJK/anime absolute numbering, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports)
+- [ ] Improved deterministic release-name parsing (CJK/anime `Title - NN (1080p)` numbering, multi-language season keywords, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports)
 - [ ] Optional AI / LLM fallback classifier action (OpenAI-compatible / Ollama endpoint) targeting unclassified (`unknown`) or low-confidence torrents with batching and rate limits (upstream #474, #493)
 - [ ] Optional additional metadata providers (e.g., OMDb, ThePornDB, MatchLab)
 
 ### Servarr & BitTorrent Client Ecosystem
 
-- [ ] Torznab fixes: include missing `<link>` tag (upstream #349), permalinks (PR #411), and ID-search query optimization
+- [ ] Torznab fixes: include missing `<link>` tag (upstream #349), permalinks and `<comments>` links (PR #411, `BitTrawler/bittrawler`), daily episode `MM/dd` queries, season-pack prioritization (`PacksFirst`), and ID-search query optimization
 - [ ] Direct BitTorrent client integrations (qBittorrent and Transmission — upstream PR #301)
 
 ---
