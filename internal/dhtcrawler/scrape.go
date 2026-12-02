@@ -8,12 +8,18 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
 )
 
+const defaultScrapeTimeout = 5 * time.Second
+
 func (c *crawler) runScrape(ctx context.Context) {
 	_ = c.scrape.Run(ctx, func(req nodeHasPeersForHash) {
-		pfh, pfhErr := c.requestScrape(ctx, req)
+		scrapeCtx, cancel := context.WithTimeout(ctx, defaultScrapeTimeout)
+		defer cancel()
+
+		pfh, pfhErr := c.requestScrape(scrapeCtx, req)
 		if pfhErr != nil {
 			return
 		}
+
 		select {
 		case <-ctx.Done():
 		case c.persistSources.In() <- infoHashWithScrape{

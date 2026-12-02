@@ -3,7 +3,6 @@ package dhtcrawler
 import (
 	"context"
 	"net/netip"
-	"sync"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
@@ -17,7 +16,6 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/banning"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainforequester"
 	"github.com/prometheus/client_golang/prometheus"
-	boom "github.com/tylertreat/BoomFilters"
 	"go.uber.org/zap"
 )
 
@@ -34,6 +32,8 @@ type crawler struct {
 	discoveredNodes              concurrency.BatchingChannel[ktable.Node]
 	discoveredHashes             concurrency.BatchingChannel[ktable.DiscoveredHash]
 	seenNodes                    *seenNodesFilter
+	failedPeers                  *failedPeersCache
+	metaInfoTimeout              time.Duration
 	nodesForPing                 concurrency.BufferedConcurrentChannel[ktable.Node]
 	nodesForFindNode             concurrency.BufferedConcurrentChannel[ktable.Node]
 	nodesForSampleInfoHashes     concurrency.BufferedConcurrentChannel[ktable.Node]
@@ -115,18 +115,6 @@ type infoHashWithScrape struct {
 	nodeHasPeersForHash
 	bfsd bloom.Filter
 	bfpe bloom.Filter
-}
-
-type ignoreHashes struct {
-	mutex sync.Mutex
-	bloom *boom.StableBloomFilter
-}
-
-func (i *ignoreHashes) testAndAdd(id protocol.ID) bool {
-	i.mutex.Lock()
-	defer i.mutex.Unlock()
-
-	return i.bloom.TestAndAdd(id[:])
 }
 
 func (c *crawler) rotateSoughtNodeID(ctx context.Context) {
