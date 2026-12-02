@@ -46,7 +46,7 @@
     animationDuration="0"
     class="tab-group-bulk-actions"
     [selectedIndex]="selectedTabIndex"
-    (focusChange)="selectTab($event.index == 5 ? 0 : $event.index)"
+    (focusChange)="selectTab($event.index == 6 ? 0 : $event.index)"
     [mat-stretch-tabs]="false"
   >
     <mat-tab
@@ -194,6 +194,39 @@
           [searchInput]="activeBulkSearchInput"
           (updated)="updated.emit(null)"
         />
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>refresh</mat-icon>
+        @if (breakpoints.sizeAtLeast("Medium")) {
+          <span class="label">{{ t("torrents.refresh_peers") }}</span>
+        }
+      </ng-template>
+
+      <ng-template matTabContent>
+        <mat-card>
+          <mat-card-content>
+            <p class="bulk-scope-note">
+              {{
+                t("torrents.bulk.refresh_peers_note", {
+                  max: maxBulkPeerRefreshCount,
+                })
+              }}
+            </p>
+          </mat-card-content>
+          <mat-card-actions class="button-row">
+            <button
+              mat-stroked-button
+              color="primary"
+              [disabled]="busy || !selectedInfoHashes.length"
+              (click)="refreshSelectedPeers()"
+            >
+              <mat-icon>refresh</mat-icon>{{ t("torrents.refresh_peers") }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
       </ng-template>
     </mat-tab>
 

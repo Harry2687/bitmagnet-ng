@@ -243,6 +243,7 @@
       "copy_page_only_note": "__missing__",
       "delete_all_matching_are_you_sure": "__missing__",
       "page_selected": "__missing__",
+      "refresh_peers_note": "__missing__",
       "select_all_matching": "__missing__"
     },
     "classification": "वर्गीकरण",
@@ -311,11 +312,14 @@
     "original_release_date": "मूल रिलीज़ तिथि",
     "partial_match": "__missing__",
     "partial_match_tooltip": "__missing__",
+    "peers_updated_ago": "__missing__",
+    "peers_updated_tooltip": "__missing__",
     "permalink": "स्थायी लिंक",
     "poster": "पोस्टर",
     "published": "प्रकाशित",
     "rating": "रेटिंग",
     "refresh": "परिणाम ताज़ा करें",
+    "refresh_peers": "__missing__",
     "reprocess": {
       "force_rematch": "पहले से मेल खाई सामग्री को फिर से मिलाएं",
       "match_content_by_external_api_search": "बाहरी API खोज से सामग्री का मिलान करें",

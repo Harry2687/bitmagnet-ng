@@ -243,6 +243,7 @@
       "copy_page_only_note": "__missing__",
       "delete_all_matching_are_you_sure": "__missing__",
       "page_selected": "__missing__",
+      "refresh_peers_note": "__missing__",
       "select_all_matching": "__missing__"
     },
     "classification": "分類",
@@ -311,11 +312,14 @@
     "original_release_date": "オリジナルの発売日",
     "partial_match": "__missing__",
     "partial_match_tooltip": "__missing__",
+    "peers_updated_ago": "__missing__",
+    "peers_updated_tooltip": "__missing__",
     "permalink": "パーマリンク",
     "poster": "ポスター",
     "published": "公開済み",
     "rating": "評価",
     "refresh": "結果を更新",
+    "refresh_peers": "__missing__",
     "reprocess": {
       "force_rematch": "既に一致したコンテンツを強制的に再一致させる",
       "match_content_by_external_api_search": "外部API検索でコンテンツを一致させる",

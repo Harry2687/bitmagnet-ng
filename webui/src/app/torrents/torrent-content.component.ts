@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, Input, Output } from "@angular/core";
-import { catchError, EMPTY, tap } from "rxjs";
+import { catchError, EMPTY, finalize, tap } from "rxjs";
 import { NgOptimizedImage } from "@angular/common";
 import { TranslocoService } from "@jsverse/transloco";
 import { FilesizePipe } from "../pipes/filesize.pipe";
@@ -50,6 +50,7 @@ export class TorrentContentComponent {
   transloco = inject(TranslocoService);
   grapql = inject(GraphQLService);
   errors = inject(ErrorsService);
+  refreshingPeers = false;
 
   get selectedTabIndex(): number {
     return torrentTabNames.indexOf(this.selectedTab as TorrentTab) + 1;
@@ -58,6 +59,42 @@ export class TorrentContentComponent {
   selectTabIndex(index: number): void {
     this.selectedTab = torrentTabNames[index - 1];
     this.tabSelected.emit(this.selectedTab);
+  }
+
+  refreshPeers() {
+    if (this.refreshingPeers) {
+      return;
+    }
+    this.refreshingPeers = true;
+    this.grapql
+      .torrentRefreshPeers({ infoHashes: [this.torrentContent.infoHash] })
+      .pipe(
+        catchError((err: Error) => {
+          this.errors.addError(`Error refreshing peers: ${err.message}`);
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.refreshingPeers = false;
+        }),
+        tap((result) => {
+          const refreshed = result.items[0];
+          if (!refreshed) {
+            return;
+          }
+          if (refreshed.error) {
+            this.errors.addError(`Error refreshing peers: ${refreshed.error}`);
+            return;
+          }
+          this.torrentContent = {
+            ...this.torrentContent,
+            seeders: refreshed.seeders,
+            leechers: refreshed.leechers,
+            peersUpdatedAt: refreshed.peersUpdatedAt,
+          };
+          this.updated.emit(null);
+        }),
+      )
+      .subscribe();
   }
 
   delete() {

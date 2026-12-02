@@ -1,0 +1,13 @@
+mutation TorrentRefreshPeers($infoHashes: [Hash20!]!) {
+  torrent {
+    refreshPeers(infoHashes: $infoHashes) {
+      items {
+        infoHash
+        seeders
+        leechers
+        peersUpdatedAt
+        error
+      }
+    }
+  }
+}

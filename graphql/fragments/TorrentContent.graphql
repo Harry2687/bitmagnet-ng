@@ -31,6 +31,7 @@ fragment TorrentContent on TorrentContent {
   videoSource
   seeders
   leechers
+  peersUpdatedAt
   publishedAt
   createdAt
   updatedAt

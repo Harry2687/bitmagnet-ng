@@ -50,6 +50,7 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
   @Output() clearSelection = new EventEmitter<void>();
 
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
+  readonly maxBulkPeerRefreshCount = 25;
   selectedTabIndex = 0;
   newTagCtrl = new FormControl<string>("");
   editedTags = Array<string>();
@@ -297,6 +298,38 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
         tap(() => {
           if (bulkSearch) {
             this.clearAllSelection();
+          }
+          this.updated.emit();
+        }),
+      )
+      .subscribe();
+  }
+
+  refreshSelectedPeers() {
+    if (this.busy || !this.selectedInfoHashes.length) {
+      return;
+    }
+    const batch = this.selectedInfoHashes.slice(
+      0,
+      this.maxBulkPeerRefreshCount,
+    );
+    this.busy = true;
+    this.graphQLService
+      .torrentRefreshPeers({ infoHashes: batch })
+      .pipe(
+        catchError((err: Error) => {
+          this.errorsService.addError(`Error refreshing peers: ${err.message}`);
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.busy = false;
+        }),
+        tap((result) => {
+          const failed = result.items.filter((i) => i.error);
+          if (failed.length) {
+            this.errorsService.addError(
+              `Failed to refresh peers for ${failed.length} of ${result.items.length} torrents: ${failed[0].error}`,
+            );
           }
           this.updated.emit();
         }),

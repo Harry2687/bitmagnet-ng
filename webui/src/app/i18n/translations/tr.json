@@ -243,6 +243,7 @@
       "copy_page_only_note": "__missing__",
       "delete_all_matching_are_you_sure": "__missing__",
       "page_selected": "__missing__",
+      "refresh_peers_note": "__missing__",
       "select_all_matching": "__missing__"
     },
     "classification": "Sınıflandırma",
@@ -311,11 +312,14 @@
     "original_release_date": "Orijinal çıkış tarihi",
     "partial_match": "__missing__",
     "partial_match_tooltip": "__missing__",
+    "peers_updated_ago": "__missing__",
+    "peers_updated_tooltip": "__missing__",
     "permalink": "Kalıcı Bağlantı",
     "poster": "Poster",
     "published": "Yayınlandı",
     "rating": "Puan",
     "refresh": "Sonuçları Yenile",
+    "refresh_peers": "__missing__",
     "reprocess": {
       "force_rematch": "Zaten eşleşen içeriği yeniden eşleştir",
       "match_content_by_external_api_search": "Dış API aramasıyla içeriği eşleştir",

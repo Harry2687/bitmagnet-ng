@@ -240,6 +240,7 @@
       "copy_page_only_note": "Copy actions apply to the {{count}} torrents selected on the current page.",
       "delete_all_matching_are_you_sure": "Are you sure you want to delete all {{count}} matching torrents across all pages?",
       "page_selected": "All {{count}} torrents on this page are selected.",
+      "refresh_peers_note": "Refresh seeders and leechers from the DHT for selected torrents on this page (up to {{max}} at a time).",
       "select_all_matching": "Select all {{count}} matching torrents"
     },
     "classification": "Classification",
@@ -308,11 +309,14 @@
     "original_release_date": "Original release date",
     "partial_match": "Partial match",
     "partial_match_tooltip": "Match word prefixes automatically (e.g. ubunt matches ubuntu). You can also use inline prefixes like name:, file:, or group:.",
+    "peers_updated_ago": "updated {{timeAgo}}",
+    "peers_updated_tooltip": "Peers last updated: {{timestamp}}",
     "permalink": "Permalink",
     "poster": "Poster",
     "published": "Published",
     "rating": "Rating",
     "refresh": "Refresh results",
+    "refresh_peers": "Refresh peers",
     "reprocess": {
       "force_rematch": "Force rematch of already matched content",
       "match_content_by_external_api_search": "Match content by external API search",

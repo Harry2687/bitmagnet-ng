@@ -133,8 +133,38 @@
         >
       </th>
       <td mat-cell *matCellDef="let i">
-        {{ item(i).seeders ?? "?" }} /
-        {{ item(i).leechers ?? "?" }}
+        <div class="peers-cell">
+          <div class="peers-counts">
+            <span>
+              {{ displaySeeders(item(i)) ?? "?" }} /
+              {{ displayLeechers(item(i)) ?? "?" }}
+            </span>
+            @if (displayPeersUpdatedAt(item(i)); as peersUpdatedAt) {
+              <abbr
+                class="peers-updated-at"
+                [matTooltip]="
+                  t('torrents.peers_updated_tooltip', {
+                    timestamp: peersUpdatedAt,
+                  })
+                "
+              >
+                {{ peersUpdatedAt | timeAgo }}
+              </abbr>
+            }
+          </div>
+          <button
+            type="button"
+            mat-icon-button
+            class="refresh-peers-btn"
+            [disabled]="refreshingPeers.has(item(i).infoHash)"
+            [matTooltip]="t('torrents.refresh_peers')"
+            (click)="refreshPeers(item(i).infoHash, $event)"
+          >
+            <mat-icon [class.spinning]="refreshingPeers.has(item(i).infoHash)"
+              >refresh</mat-icon
+            >
+          </button>
+        </div>
       </td>
     </ng-container>
 
@@ -165,7 +195,7 @@
                 [torrentContent]="i"
                 [size]="false"
                 [published]="breakpoints.sizeAtLeast('Medium')"
-                [peers]="breakpoints.sizeAtLeast('Medium')"
+                [peers]="true"
                 [selectedTab]="(controller.selection$ | async)?.tab"
                 (updated)="updated.emit(item(i).infoHash)"
                 (tabSelected)="

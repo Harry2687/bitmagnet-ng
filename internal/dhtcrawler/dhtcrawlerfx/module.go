@@ -13,6 +13,7 @@ func New() fx.Option {
 		configfx.NewConfigModule[dhtcrawler.Config]("dht_crawler", dhtcrawler.NewDefaultConfig()),
 		fx.Provide(
 			dhtcrawler.New,
+			dhtcrawler.NewPeerRefresher,
 			dhtcrawler.NewDiscoveredNodes,
 			dhtcrawler.NewDiscoveredHashes,
 			dhtcrawlerhealthcheck.New,

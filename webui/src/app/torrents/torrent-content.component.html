@@ -37,6 +37,32 @@
     <p class="peers">
       <strong>{{ t("torrents.s_l") }}:</strong>
       {{ torrentContent.seeders ?? "?" }} / {{ torrentContent.leechers ?? "?" }}
+      @if (torrentContent.peersUpdatedAt; as peersUpdatedAt) {
+        <abbr
+          class="peers-updated-at"
+          [matTooltip]="
+            t('torrents.peers_updated_tooltip', {
+              timestamp: peersUpdatedAt,
+            })
+          "
+        >
+          ({{
+            t("torrents.peers_updated_ago", {
+              timeAgo: peersUpdatedAt | timeAgo,
+            })
+          }})
+        </abbr>
+      }
+      <button
+        type="button"
+        mat-icon-button
+        class="refresh-peers-btn"
+        [disabled]="refreshingPeers"
+        [matTooltip]="t('torrents.refresh_peers')"
+        (click)="refreshPeers()"
+      >
+        <mat-icon [class.spinning]="refreshingPeers">refresh</mat-icon>
+      </button>
     </p>
   }
   <p class="info-hash">

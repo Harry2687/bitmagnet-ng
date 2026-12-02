@@ -142,6 +142,21 @@ export class GraphQLService {
       .pipe(map((r) => r.data!.torrent.reprocessBySearch));
   }
 
+  torrentRefreshPeers(
+    input: generated.TorrentRefreshPeersMutationVariables,
+  ): Observable<generated.TorrentPeersRefreshResult> {
+    return this.apollo
+      .mutate<
+        generated.TorrentRefreshPeersMutation,
+        generated.TorrentRefreshPeersMutationVariables
+      >({
+        mutation: generated.TorrentRefreshPeersDocument,
+        variables: input,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.torrent.refreshPeers));
+  }
+
   torrentSuggestTags(
     input: generated.TorrentSuggestTagsQueryVariables,
   ): Observable<generated.TorrentSuggestTagsResult> {
