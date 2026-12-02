@@ -119,7 +119,9 @@ func (c *crawler) doRequestMetaInfo(
 	recordErr := func(peer netip.AddrPort, err error) {
 		mu.Lock()
 		won := gotValid
+
 		errs = append(errs, err)
+
 		mu.Unlock()
 
 		// Do not penalize a peer when its attempt was canceled because another peer won

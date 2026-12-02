@@ -109,10 +109,10 @@ func (s *server) dispatchIncoming(ctx context.Context, recvMsg dht.RecvMsg) {
 	switch recvMsg.Msg.Y {
 	case dht.YQuery:
 		if s.queryQueue != nil {
+			// Drop excess incoming queries non-blockingly under flood conditions.
 			select {
 			case s.queryQueue <- recvMsg:
 			default:
-				// Drop excess incoming queries non-blockingly under flood conditions.
 			}
 		} else {
 			s.handleQuery(ctx, recvMsg)

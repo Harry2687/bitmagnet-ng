@@ -54,10 +54,12 @@ func TestIgnoreHashesRotatingBloomFilter(t *testing.T) {
 
 		// Advance past 1 rotation interval -> h1 moves to previous (still remembered).
 		currentTime = currentTime.Add(time.Hour + time.Second)
+
 		assert.False(t, ih.testAndAdd(h2))
 
 		// Advance past a second rotation interval without touching h1 -> h1 expires.
 		currentTime = currentTime.Add(time.Hour + time.Second)
+
 		assert.False(t, ih.testAndAdd(h1))
 	})
 }

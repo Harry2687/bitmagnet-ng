@@ -79,6 +79,7 @@ func (i *ignoreHashes) testAndAdd(id protocol.ID) bool {
 
 	if !inCurrent {
 		i.current.Add(key)
+
 		i.currentCount++
 	}
 

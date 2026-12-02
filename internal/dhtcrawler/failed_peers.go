@@ -17,12 +17,12 @@ const (
 // so the crawler avoids repeatedly dialing unresponsive peers across torrents.
 type failedPeersCache struct {
 	mu    sync.Mutex
-	cache *lru.LRU[netip.AddrPort, struct{}]
+	cache *lru.LRU[netip.AddrPort, bool]
 }
 
 func newFailedPeersCache(size int, ttl time.Duration) *failedPeersCache {
 	return &failedPeersCache{
-		cache: lru.NewLRU[netip.AddrPort, struct{}](size, nil, ttl),
+		cache: lru.NewLRU[netip.AddrPort, bool](size, nil, ttl),
 	}
 }
 
@@ -53,5 +53,5 @@ func (f *failedPeersCache) add(addr netip.AddrPort) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
-	f.cache.Add(canonicalPeerAddr(addr), struct{}{})
+	f.cache.Add(canonicalPeerAddr(addr), true)
 }
