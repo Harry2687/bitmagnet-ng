@@ -287,6 +287,7 @@ type ComplexityRoot struct {
 		Leechers          func(childComplexity int) int
 		MatchedFiles      func(childComplexity int) int
 		MatchedFilesCount func(childComplexity int) int
+		PeersUpdatedAt    func(childComplexity int) int
 		PublishedAt       func(childComplexity int) int
 		ReleaseGroup      func(childComplexity int) int
 		Seeders           func(childComplexity int) int
@@ -370,10 +371,23 @@ type ComplexityRoot struct {
 		DeleteTagsBySearch func(childComplexity int, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) int
 		PutTags            func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
 		PutTagsBySearch    func(childComplexity int, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) int
+		RefreshPeers       func(childComplexity int, infoHashes []protocol.ID) int
 		Reprocess          func(childComplexity int, input gen.TorrentReprocessInput) int
 		ReprocessBySearch  func(childComplexity int, input gqlmodel.TorrentReprocessBySearchInput) int
 		SetTags            func(childComplexity int, infoHashes []protocol.ID, tagNames []string) int
 		SetTagsBySearch    func(childComplexity int, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) int
+	}
+
+	TorrentPeersRefreshItem struct {
+		Error          func(childComplexity int) int
+		InfoHash       func(childComplexity int) int
+		Leechers       func(childComplexity int) int
+		PeersUpdatedAt func(childComplexity int) int
+		Seeders        func(childComplexity int) int
+	}
+
+	TorrentPeersRefreshResult struct {
+		Items func(childComplexity int) int
 	}
 
 	TorrentQuery struct {
@@ -477,6 +491,7 @@ type TorrentMutationResolver interface {
 	DeleteTagsBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, search gqlmodel.TorrentContentSearchQueryInput, tagNames []string) (gqlmodel.TorrentBulkActionResult, error)
 	Reprocess(ctx context.Context, obj *gqlmodel.TorrentMutation, input gen.TorrentReprocessInput) (*string, error)
 	ReprocessBySearch(ctx context.Context, obj *gqlmodel.TorrentMutation, input gqlmodel.TorrentReprocessBySearchInput) (gqlmodel.TorrentBulkActionResult, error)
+	RefreshPeers(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID) (gqlmodel.TorrentPeersRefreshResult, error)
 }
 type TorrentQueryResolver interface {
 	Files(ctx context.Context, obj *gqlmodel.TorrentQuery, input gqlmodel.TorrentFilesQueryInput) (query.GenericResult[model.TorrentFile], error)
@@ -1505,6 +1520,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.TorrentContent.MatchedFilesCount(childComplexity), true
 
+	case "TorrentContent.peersUpdatedAt":
+		if e.complexity.TorrentContent.PeersUpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.TorrentContent.PeersUpdatedAt(childComplexity), true
+
 	case "TorrentContent.publishedAt":
 		if e.complexity.TorrentContent.PublishedAt == nil {
 			break
@@ -1911,6 +1933,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.TorrentMutation.PutTagsBySearch(childComplexity, args["search"].(gqlmodel.TorrentContentSearchQueryInput), args["tagNames"].([]string)), true
 
+	case "TorrentMutation.refreshPeers":
+		if e.complexity.TorrentMutation.RefreshPeers == nil {
+			break
+		}
+
+		args, err := ec.field_TorrentMutation_refreshPeers_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.TorrentMutation.RefreshPeers(childComplexity, args["infoHashes"].([]protocol.ID)), true
+
 	case "TorrentMutation.reprocess":
 		if e.complexity.TorrentMutation.Reprocess == nil {
 			break
@@ -1958,6 +1992,48 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.TorrentMutation.SetTagsBySearch(childComplexity, args["search"].(gqlmodel.TorrentContentSearchQueryInput), args["tagNames"].([]string)), true
+
+	case "TorrentPeersRefreshItem.error":
+		if e.complexity.TorrentPeersRefreshItem.Error == nil {
+			break
+		}
+
+		return e.complexity.TorrentPeersRefreshItem.Error(childComplexity), true
+
+	case "TorrentPeersRefreshItem.infoHash":
+		if e.complexity.TorrentPeersRefreshItem.InfoHash == nil {
+			break
+		}
+
+		return e.complexity.TorrentPeersRefreshItem.InfoHash(childComplexity), true
+
+	case "TorrentPeersRefreshItem.leechers":
+		if e.complexity.TorrentPeersRefreshItem.Leechers == nil {
+			break
+		}
+
+		return e.complexity.TorrentPeersRefreshItem.Leechers(childComplexity), true
+
+	case "TorrentPeersRefreshItem.peersUpdatedAt":
+		if e.complexity.TorrentPeersRefreshItem.PeersUpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.TorrentPeersRefreshItem.PeersUpdatedAt(childComplexity), true
+
+	case "TorrentPeersRefreshItem.seeders":
+		if e.complexity.TorrentPeersRefreshItem.Seeders == nil {
+			break
+		}
+
+		return e.complexity.TorrentPeersRefreshItem.Seeders(childComplexity), true
+
+	case "TorrentPeersRefreshResult.items":
+		if e.complexity.TorrentPeersRefreshResult.Items == nil {
+			break
+		}
+
+		return e.complexity.TorrentPeersRefreshResult.Items(childComplexity), true
 
 	case "TorrentQuery.files":
 		if e.complexity.TorrentQuery.Files == nil {
@@ -2614,6 +2690,7 @@ type TorrentContent {
   releaseGroup: String
   seeders: Int
   leechers: Int
+  peersUpdatedAt: DateTime
   publishedAt: DateTime!
   createdAt: DateTime!
   updatedAt: DateTime!
@@ -2697,6 +2774,18 @@ type TorrentBulkActionResult {
   affectedCount: Int!
 }
 
+type TorrentPeersRefreshItem {
+  infoHash: Hash20!
+  seeders: Int
+  leechers: Int
+  peersUpdatedAt: DateTime
+  error: String
+}
+
+type TorrentPeersRefreshResult {
+  items: [TorrentPeersRefreshItem!]!
+}
+
 type TorrentMutation {
   delete(infoHashes: [Hash20!]!): Void
   deleteBySearch(
@@ -2721,6 +2810,7 @@ type TorrentMutation {
   reprocessBySearch(
     input: TorrentReprocessBySearchInput!
   ): TorrentBulkActionResult!
+  refreshPeers(infoHashes: [Hash20!]!): TorrentPeersRefreshResult!
 }
 
 input TorrentReprocessInput {
@@ -3566,6 +3656,34 @@ func (ec *executionContext) field_TorrentMutation_putTags_argsTagNames(
 	}
 
 	var zeroVal []string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_TorrentMutation_refreshPeers_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_TorrentMutation_refreshPeers_argsInfoHashes(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["infoHashes"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_TorrentMutation_refreshPeers_argsInfoHashes(
+	ctx context.Context,
+	rawArgs map[string]any,
+) ([]protocol.ID, error) {
+	if _, ok := rawArgs["infoHashes"]; !ok {
+		var zeroVal []protocol.ID
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
+	if tmp, ok := rawArgs["infoHashes"]; ok {
+		return ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
+	}
+
+	var zeroVal []protocol.ID
 	return zeroVal, nil
 }
 
@@ -6632,6 +6750,8 @@ func (ec *executionContext) fieldContext_Mutation_torrent(_ context.Context, fie
 				return ec.fieldContext_TorrentMutation_reprocess(ctx, field)
 			case "reprocessBySearch":
 				return ec.fieldContext_TorrentMutation_reprocessBySearch(ctx, field)
+			case "refreshPeers":
+				return ec.fieldContext_TorrentMutation_refreshPeers(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type TorrentMutation", field.Name)
 		},
@@ -10731,6 +10851,47 @@ func (ec *executionContext) fieldContext_TorrentContent_leechers(_ context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _TorrentContent_peersUpdatedAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentContent) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentContent_peersUpdatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PeersUpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalODateTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentContent_peersUpdatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentContent",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TorrentContent_publishedAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentContent) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_TorrentContent_publishedAt(ctx, field)
 	if err != nil {
@@ -11696,6 +11857,8 @@ func (ec *executionContext) fieldContext_TorrentContentSearchResult_items(_ cont
 				return ec.fieldContext_TorrentContent_seeders(ctx, field)
 			case "leechers":
 				return ec.fieldContext_TorrentContent_leechers(ctx, field)
+			case "peersUpdatedAt":
+				return ec.fieldContext_TorrentContent_peersUpdatedAt(ctx, field)
 			case "publishedAt":
 				return ec.fieldContext_TorrentContent_publishedAt(ctx, field)
 			case "createdAt":
@@ -13277,6 +13440,329 @@ func (ec *executionContext) fieldContext_TorrentMutation_reprocessBySearch(ctx c
 	if fc.Args, err = ec.field_TorrentMutation_reprocessBySearch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentMutation_refreshPeers(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentMutation_refreshPeers(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.TorrentMutation().RefreshPeers(rctx, obj, fc.Args["infoHashes"].([]protocol.ID))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.TorrentPeersRefreshResult)
+	fc.Result = res
+	return ec.marshalNTorrentPeersRefreshResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentMutation_refreshPeers(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "items":
+				return ec.fieldContext_TorrentPeersRefreshResult_items(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentPeersRefreshResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_TorrentMutation_refreshPeers_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentPeersRefreshItem_infoHash(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentPeersRefreshItem) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentPeersRefreshItem_infoHash(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.InfoHash, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(protocol.ID)
+	fc.Result = res
+	return ec.marshalNHash202githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_infoHash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentPeersRefreshItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Hash20 does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentPeersRefreshItem_seeders(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentPeersRefreshItem) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentPeersRefreshItem_seeders(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Seeders, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(model.NullUint)
+	fc.Result = res
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_seeders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentPeersRefreshItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentPeersRefreshItem_leechers(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentPeersRefreshItem) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentPeersRefreshItem_leechers(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Leechers, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(model.NullUint)
+	fc.Result = res
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_leechers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentPeersRefreshItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentPeersRefreshItem_peersUpdatedAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentPeersRefreshItem) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentPeersRefreshItem_peersUpdatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PeersUpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalODateTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_peersUpdatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentPeersRefreshItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentPeersRefreshItem_error(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentPeersRefreshItem) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentPeersRefreshItem_error(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Error, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentPeersRefreshItem",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TorrentPeersRefreshResult_items(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.TorrentPeersRefreshResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_TorrentPeersRefreshResult_items(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Items, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]gqlmodel.TorrentPeersRefreshItem)
+	fc.Result = res
+	return ec.marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItemᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_TorrentPeersRefreshResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TorrentPeersRefreshResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "infoHash":
+				return ec.fieldContext_TorrentPeersRefreshItem_infoHash(ctx, field)
+			case "seeders":
+				return ec.fieldContext_TorrentPeersRefreshItem_seeders(ctx, field)
+			case "leechers":
+				return ec.fieldContext_TorrentPeersRefreshItem_leechers(ctx, field)
+			case "peersUpdatedAt":
+				return ec.fieldContext_TorrentPeersRefreshItem_peersUpdatedAt(ctx, field)
+			case "error":
+				return ec.fieldContext_TorrentPeersRefreshItem_error(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type TorrentPeersRefreshItem", field.Name)
+		},
 	}
 	return fc, nil
 }
@@ -19953,6 +20439,8 @@ func (ec *executionContext) _TorrentContent(ctx context.Context, sel ast.Selecti
 			out.Values[i] = ec._TorrentContent_seeders(ctx, field, obj)
 		case "leechers":
 			out.Values[i] = ec._TorrentContent_leechers(ctx, field, obj)
+		case "peersUpdatedAt":
+			out.Values[i] = ec._TorrentContent_peersUpdatedAt(ctx, field, obj)
 		case "publishedAt":
 			out.Values[i] = ec._TorrentContent_publishedAt(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -20832,6 +21320,128 @@ func (ec *executionContext) _TorrentMutation(ctx context.Context, sel ast.Select
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "refreshPeers":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._TorrentMutation_refreshPeers(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var torrentPeersRefreshItemImplementors = []string{"TorrentPeersRefreshItem"}
+
+func (ec *executionContext) _TorrentPeersRefreshItem(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.TorrentPeersRefreshItem) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, torrentPeersRefreshItemImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TorrentPeersRefreshItem")
+		case "infoHash":
+			out.Values[i] = ec._TorrentPeersRefreshItem_infoHash(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "seeders":
+			out.Values[i] = ec._TorrentPeersRefreshItem_seeders(ctx, field, obj)
+		case "leechers":
+			out.Values[i] = ec._TorrentPeersRefreshItem_leechers(ctx, field, obj)
+		case "peersUpdatedAt":
+			out.Values[i] = ec._TorrentPeersRefreshItem_peersUpdatedAt(ctx, field, obj)
+		case "error":
+			out.Values[i] = ec._TorrentPeersRefreshItem_error(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var torrentPeersRefreshResultImplementors = []string{"TorrentPeersRefreshResult"}
+
+func (ec *executionContext) _TorrentPeersRefreshResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.TorrentPeersRefreshResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, torrentPeersRefreshResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TorrentPeersRefreshResult")
+		case "items":
+			out.Values[i] = ec._TorrentPeersRefreshResult_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -22806,6 +23416,58 @@ func (ec *executionContext) marshalNTorrentMetricsQueryResult2ᚖgithubᚗcomᚋ
 
 func (ec *executionContext) marshalNTorrentMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentMutation) graphql.Marshaler {
 	return ec._TorrentMutation(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNTorrentPeersRefreshItem2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItem(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentPeersRefreshItem) graphql.Marshaler {
+	return ec._TorrentPeersRefreshItem(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItemᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.TorrentPeersRefreshItem) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNTorrentPeersRefreshItem2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItem(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNTorrentPeersRefreshResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentPeersRefreshResult) graphql.Marshaler {
+	return ec._TorrentPeersRefreshResult(ctx, sel, &v)
 }
 
 func (ec *executionContext) marshalNTorrentQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐTorrentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentQuery) graphql.Marshaler {

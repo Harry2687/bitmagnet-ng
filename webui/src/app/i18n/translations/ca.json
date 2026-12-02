@@ -223,6 +223,7 @@
       "copy_page_only_note": "__missing__",
       "delete_all_matching_are_you_sure": "__missing__",
       "page_selected": "__missing__",
+      "refresh_peers_note": "__missing__",
       "select_all_matching": "__missing__"
     },
     "classification": "Classificació",
@@ -289,11 +290,14 @@
     "original_release_date": "Data de llançament original",
     "partial_match": "__missing__",
     "partial_match_tooltip": "__missing__",
+    "peers_updated_ago": "__missing__",
+    "peers_updated_tooltip": "__missing__",
     "permalink": "Enllaç permanent",
     "poster": "Pòster",
     "published": "Publicat",
     "rating": "Valoració",
     "refresh": "Actualitza els resultats",
+    "refresh_peers": "__missing__",
     "reprocess": {
       "force_rematch": "Forçar nova coincidència del contingut ja coincident",
       "match_content_by_external_api_search": "Fes coincidir el contingut a través d'una cerca d'API externa",

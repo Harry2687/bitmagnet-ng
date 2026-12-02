@@ -7,6 +7,18 @@ type TorrentBulkActionResult {
   affectedCount: Int!
 }
 
+type TorrentPeersRefreshItem {
+  infoHash: Hash20!
+  seeders: Int
+  leechers: Int
+  peersUpdatedAt: DateTime
+  error: String
+}
+
+type TorrentPeersRefreshResult {
+  items: [TorrentPeersRefreshItem!]!
+}
+
 type TorrentMutation {
   delete(infoHashes: [Hash20!]!): Void
   deleteBySearch(
@@ -31,6 +43,7 @@ type TorrentMutation {
   reprocessBySearch(
     input: TorrentReprocessBySearchInput!
   ): TorrentBulkActionResult!
+  refreshPeers(infoHashes: [Hash20!]!): TorrentPeersRefreshResult!
 }
 
 input TorrentReprocessInput {

@@ -62,6 +62,7 @@ type TorrentContent {
   releaseGroup: String
   seeders: Int
   leechers: Int
+  peersUpdatedAt: DateTime
   publishedAt: DateTime!
   createdAt: DateTime!
   updatedAt: DateTime!

@@ -240,6 +240,7 @@
       "copy_page_only_note": "__missing__",
       "delete_all_matching_are_you_sure": "__missing__",
       "page_selected": "__missing__",
+      "refresh_peers_note": "__missing__",
       "select_all_matching": "__missing__"
     },
     "classification": "Klasyfikacja",
@@ -308,11 +309,14 @@
     "original_release_date": "Pierwotna data wydania",
     "partial_match": "__missing__",
     "partial_match_tooltip": "__missing__",
+    "peers_updated_ago": "__missing__",
+    "peers_updated_tooltip": "__missing__",
     "permalink": "Link bezpośredni",
     "poster": "Plakat",
     "published": "Opublikowano",
     "rating": "Ocena",
     "refresh": "Odśwież wyniki",
+    "refresh_peers": "__missing__",
     "reprocess": {
       "force_rematch": "Wymuś ponowne dopasowanie już rozpoznanych treści",
       "match_content_by_external_api_search": "Dopasuj zawartość przez wyszukiwanie w zewnętrznym API",

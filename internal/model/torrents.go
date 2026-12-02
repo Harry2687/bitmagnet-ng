@@ -61,6 +61,29 @@ func (t Torrent) Leechers() NullUint {
 	return leechers
 }
 
+// PeersUpdatedAt returns the latest UpdatedAt timestamp across sources that
+// have recorded seeders or leechers counts.
+func (t Torrent) PeersUpdatedAt() *time.Time {
+	var latest *time.Time
+
+	for _, source := range t.Sources {
+		if !source.Seeders.Valid && !source.Leechers.Valid {
+			continue
+		}
+
+		if source.UpdatedAt.IsZero() {
+			continue
+		}
+
+		if latest == nil || source.UpdatedAt.After(*latest) {
+			ts := source.UpdatedAt
+			latest = &ts
+		}
+	}
+
+	return latest
+}
+
 var cutoff = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 
 func (t Torrent) PublishedAt() time.Time {

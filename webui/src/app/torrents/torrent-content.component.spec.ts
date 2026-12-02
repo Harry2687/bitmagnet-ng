@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { of } from "rxjs";
 
 import { appConfig } from "../app.config";
+import { GraphQLService } from "../graphql/graphql.service";
 import { TorrentContentComponent } from "./torrent-content.component";
 
 describe("TorrentContentComponent", () => {
@@ -40,5 +42,31 @@ describe("TorrentContentComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("updates seeders, leechers, and peersUpdatedAt when refreshPeers succeeds", () => {
+    const graphQL = fixture.debugElement.injector.get(GraphQLService);
+    const updatedAt = "2026-12-02T05:00:00Z";
+    const refreshSpy = spyOn(graphQL, "torrentRefreshPeers").and.returnValue(
+      of({
+        items: [
+          {
+            infoHash: component.torrentContent.infoHash,
+            seeders: 99,
+            leechers: 12,
+            peersUpdatedAt: updatedAt,
+          },
+        ],
+      }),
+    );
+
+    component.refreshPeers();
+
+    expect(refreshSpy).toHaveBeenCalledWith({
+      infoHashes: [component.torrentContent.infoHash],
+    });
+    expect(component.torrentContent.seeders).toBe(99);
+    expect(component.torrentContent.leechers).toBe(12);
+    expect(component.torrentContent.peersUpdatedAt).toBe(updatedAt);
   });
 });

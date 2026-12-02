@@ -243,6 +243,7 @@
       "copy_page_only_note": "__missing__",
       "delete_all_matching_are_you_sure": "__missing__",
       "page_selected": "__missing__",
+      "refresh_peers_note": "__missing__",
       "select_all_matching": "__missing__"
     },
     "classification": "Классификация",
@@ -311,11 +312,14 @@
     "original_release_date": "Оригинальная дата выпуска",
     "partial_match": "__missing__",
     "partial_match_tooltip": "__missing__",
+    "peers_updated_ago": "__missing__",
+    "peers_updated_tooltip": "__missing__",
     "permalink": "Постоянная ссылка",
     "poster": "Постер",
     "published": "Опубликовано",
     "rating": "Рейтинг",
     "refresh": "Обновить результаты",
+    "refresh_peers": "__missing__",
     "reprocess": {
       "force_rematch": "Принудительное повторное сопоставление уже сопоставленного контента",
       "match_content_by_external_api_search": "Сопоставить контент через внешний API",

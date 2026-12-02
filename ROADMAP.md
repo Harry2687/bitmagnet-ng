@@ -60,7 +60,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Numeric range filters for size, seeders, and published/first-seen date (upstream #229 / PRs #406, #407)
 - [ ] Saved searches (and custom feeds) (upstream #228)
 - [x] Bulk delete / bulk actions across all matching search results, not just the current 100-item page (upstream #441 / PR #516)
-- [ ] On-demand peer/seeder refresh action and `peersUpdatedAt` display
+- [x] On-demand peer/seeder refresh action and `peersUpdatedAt` display
 - [x] Persist "Order by" sort preference in Web UI (upstream #501)
 - [x] Reverse-proxy URL prefix support (upstream #453)
 - [x] Show matched file names in search results and support field-scoped / partial-match search (upstream #222, #223, #442, #478)

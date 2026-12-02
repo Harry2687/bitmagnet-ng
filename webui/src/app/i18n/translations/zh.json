@@ -243,6 +243,7 @@
       "copy_page_only_note": "__missing__",
       "delete_all_matching_are_you_sure": "__missing__",
       "page_selected": "__missing__",
+      "refresh_peers_note": "__missing__",
       "select_all_matching": "__missing__"
     },
     "classification": "分类",
@@ -311,11 +312,14 @@
     "original_release_date": "原始发布日期",
     "partial_match": "__missing__",
     "partial_match_tooltip": "__missing__",
+    "peers_updated_ago": "__missing__",
+    "peers_updated_tooltip": "__missing__",
     "permalink": "永久链接",
     "poster": "海报",
     "published": "已发布",
     "rating": "评分",
     "refresh": "刷新结果",
+    "refresh_peers": "__missing__",
     "reprocess": {
       "force_rematch": "强制重新匹配已匹配的内容",
       "match_content_by_external_api_search": "通过外部API搜索匹配内容",

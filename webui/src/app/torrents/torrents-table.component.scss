@@ -128,6 +128,50 @@ app-torrent-content {
 
 .cdk-column-peers {
   white-space: nowrap;
+  .peers-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .peers-counts {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .peers-updated-at {
+    font-size: 0.72rem;
+    opacity: 0.65;
+    cursor: default;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+  }
+  .refresh-peers-btn {
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      line-height: 16px;
+    }
+  }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 span.filesize {

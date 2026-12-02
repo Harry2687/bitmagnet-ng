@@ -37,6 +37,7 @@ type TorrentContent struct {
 	SearchString      string
 	Seeders           model.NullUint
 	Leechers          model.NullUint
+	PeersUpdatedAt    *time.Time
 	PublishedAt       time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
@@ -67,6 +68,7 @@ func NewTorrentContentFromResultItem(item search.TorrentContentResultItem) Torre
 		ReleaseGroup:      item.ReleaseGroup,
 		Seeders:           item.Seeders,
 		Leechers:          item.Leechers,
+		PeersUpdatedAt:    item.Torrent.PeersUpdatedAt(),
 		PublishedAt:       item.PublishedAt,
 		CreatedAt:         item.CreatedAt,
 		UpdatedAt:         item.UpdatedAt,

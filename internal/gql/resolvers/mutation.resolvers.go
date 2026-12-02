@@ -96,6 +96,11 @@ func (r *torrentMutationResolver) ReprocessBySearch(ctx context.Context, obj *gq
 	return gqlmodel.ReprocessTorrentsBySearch(ctx, r.Search, r.Dao, input)
 }
 
+// RefreshPeers is the resolver for the refreshPeers field.
+func (r *torrentMutationResolver) RefreshPeers(ctx context.Context, obj *gqlmodel.TorrentMutation, infoHashes []protocol.ID) (gqlmodel.TorrentPeersRefreshResult, error) {
+	return gqlmodel.RefreshTorrentPeers(ctx, r.PeerRefresher, infoHashes)
+}
+
 // Mutation returns gql.MutationResolver implementation.
 func (r *Resolver) Mutation() gql.MutationResolver { return &mutationResolver{r} }
 
