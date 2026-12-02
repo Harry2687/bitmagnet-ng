@@ -2410,12 +2410,6 @@ enum TorrentContentOrderByField {
   info_hash
 }
 
-enum TorrentContentSearchScope {
-  all
-  name
-  files
-}
-
 enum TorrentFilesOrderByField {
   index
   path
@@ -2816,7 +2810,13 @@ scalar Duration
 scalar Void
 scalar Year
 `, BuiltIn: false},
-	{Name: "../../graphql/schema/torrent_content.graphqls", Input: `input IntRangeInput {
+	{Name: "../../graphql/schema/torrent_content.graphqls", Input: `enum TorrentContentSearchScope {
+  all
+  name
+  files
+}
+
+input IntRangeInput {
   min: Int
   max: Int
 }
