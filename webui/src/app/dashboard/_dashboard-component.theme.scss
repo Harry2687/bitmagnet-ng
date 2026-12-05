@@ -4,7 +4,7 @@
   app-dashboard {
     mat-drawer nav {
       a {
-        --mdc-text-button-label-text-color: mat.get-theme-color(
+        --mat-button-text-label-text-color: mat.get-theme-color(
           $theme,
           secondary,
           40

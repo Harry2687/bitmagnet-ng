@@ -7,6 +7,7 @@ import { provideRouter, withComponentInputBinding } from "@angular/router";
 
 import { provideAnimationsAsync } from "@angular/platform-browser/animations/async";
 import {
+  HttpHeaders,
   provideHttpClient,
   withInterceptorsFromDi,
 } from "@angular/common/http";
@@ -15,7 +16,6 @@ import { provideCharts, withDefaultRegisterables } from "ng2-charts";
 import { provideApollo } from "apollo-angular";
 import { HttpLink } from "apollo-angular/http";
 import { ApolloLink, InMemoryCache } from "@apollo/client/core";
-import { setContext } from "@apollo/client/link/context";
 import { graphqlEndpoint } from "../environments/environment";
 import { authTokenStorageKey } from "./auth/auth.service";
 import { TranslocoImportLoader } from "./i18n/transloco.loader";
@@ -27,25 +27,27 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     provideAnimationsAsync("animations"),
     provideHttpClient(withInterceptorsFromDi()),
-    provideHttpClient(),
     provideApollo(() => {
       const httpLink = inject(HttpLink);
-      const authLink = setContext((_, prevContext) => {
+      const authLink = new ApolloLink((operation, forward) => {
         const token =
           typeof localStorage !== "undefined"
             ? localStorage.getItem(authTokenStorageKey)
             : null;
-        if (!token) {
-          return {};
+        if (token) {
+          const prevHeaders = (
+            operation.getContext() as {
+              headers?: HttpHeaders | Record<string, string>;
+            }
+          ).headers;
+          let headers =
+            prevHeaders instanceof HttpHeaders
+              ? prevHeaders
+              : new HttpHeaders(prevHeaders);
+          headers = headers.set("Authorization", `Bearer ${token}`);
+          operation.setContext({ headers });
         }
-        const headers =
-          (prevContext as { headers?: Record<string, string> }).headers ?? {};
-        return {
-          headers: {
-            ...headers,
-            Authorization: `Bearer ${token}`,
-          },
-        };
+        return forward(operation);
       });
       return {
         link: ApolloLink.from([
@@ -56,6 +58,9 @@ export const appConfig: ApplicationConfig = {
           typePolicies: {
             Query: {
               fields: {
+                auth: {
+                  merge: true,
+                },
                 search: {
                   merge(
                     existing: Record<string, unknown>,

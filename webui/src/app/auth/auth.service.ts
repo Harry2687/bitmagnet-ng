@@ -132,8 +132,8 @@ export class AuthService {
       }),
     }).pipe(
       map(({ status, me }) => {
-        const st = status.data.auth.status;
-        const m = me.data.auth.me;
+        const st = status.data!.auth.status;
+        const m = me.data!.auth.me;
         return {
           loaded: true,
           enabled: st.enabled,

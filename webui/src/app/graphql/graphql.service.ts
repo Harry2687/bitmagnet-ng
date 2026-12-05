@@ -169,7 +169,7 @@ export class GraphQLService {
         variables: input,
         fetchPolicy,
       })
-      .pipe(map((r) => r.data.torrent.suggestTags));
+      .pipe(map((r) => r.data!.torrent.suggestTags));
   }
 
   savedSearchList(): Observable<generated.SavedSearchFieldsFragment[]> {
@@ -178,7 +178,7 @@ export class GraphQLService {
         query: generated.SavedSearchListDocument,
         fetchPolicy,
       })
-      .pipe(map((r) => r.data.savedSearch.list.items));
+      .pipe(map((r) => r.data!.savedSearch.list.items));
   }
 
   savedSearchCreate(
@@ -230,7 +230,7 @@ export class GraphQLService {
         query: generated.AuthStatusDocument,
         fetchPolicy,
       })
-      .pipe(map((r) => r.data.auth.status));
+      .pipe(map((r) => r.data!.auth.status));
   }
 
   authMe(): Observable<generated.AuthMeQuery["auth"]["me"]> {
@@ -239,7 +239,7 @@ export class GraphQLService {
         query: generated.AuthMeDocument,
         fetchPolicy,
       })
-      .pipe(map((r) => r.data.auth.me));
+      .pipe(map((r) => r.data!.auth.me));
   }
 
   authUsers(): Observable<generated.AuthUserFieldsFragment[]> {
@@ -248,7 +248,7 @@ export class GraphQLService {
         query: generated.AuthUsersDocument,
         fetchPolicy,
       })
-      .pipe(map((r) => r.data.auth.users));
+      .pipe(map((r) => r.data!.auth.users));
   }
 
   authAPIKeys(
@@ -260,7 +260,7 @@ export class GraphQLService {
         variables: { allUsers },
         fetchPolicy,
       })
-      .pipe(map((r) => r.data.auth.apiKeys));
+      .pipe(map((r) => r.data!.auth.apiKeys));
   }
 
   authSetupInitialAdmin(

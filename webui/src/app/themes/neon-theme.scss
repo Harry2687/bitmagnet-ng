@@ -206,7 +206,7 @@ $theme: map.merge(
       4
     )};
   --mat-table-background-color: #{mat.get-theme-color($theme, neutral, 10)};
-  --mdc-elevated-card-container-color: #{mat.get-theme-color(
+  --mat-card-elevated-container-color: #{mat.get-theme-color(
       $theme,
       neutral,
       10
