@@ -21,17 +21,19 @@ import (
 
 const (
 	jwtSecretKeyValueKey = "auth.jwt_secret"
+	lockedPasswordHash   = "!"
 	minPasswordLength    = 8
 	maxUsernameLength    = 64
 	maxAPIKeyNameLength  = 100
 )
 
-var usernameRegexp = regexp.MustCompile(`^[a-zA-Z0-9._@-]+$`)
+var usernameRegexp = regexp.MustCompile(`^[a-zA-Z0-9._@+-]+$`)
 
 type Status struct {
 	Enabled            bool
 	AllowAnonymousRead bool
 	HasUsers           bool
+	ProxyEnabled       bool
 }
 
 type User struct {
@@ -106,13 +108,22 @@ type service struct {
 	now       func() time.Time
 	secretMu  sync.Mutex
 	jwtSecret []byte
+	proxyAuth *ProxyAuthenticator
 }
 
 func NewService(cfg Config, q *dao.Query) Service {
+	proxyAuth, err := NewProxyAuthenticator(cfg.Proxy)
+	if err != nil {
+		// Fail closed if callers construct Service directly with invalid proxy config;
+		// authfx still validates config eagerly at application startup.
+		proxyAuth = nil
+	}
+
 	return &service{
-		cfg: cfg,
-		dao: q,
-		now: time.Now,
+		cfg:       cfg,
+		dao:       q,
+		now:       time.Now,
+		proxyAuth: proxyAuth,
 	}
 }
 
@@ -130,6 +141,7 @@ func (s *service) Status(ctx context.Context) (Status, error) {
 		Enabled:            s.cfg.Enabled,
 		AllowAnonymousRead: s.cfg.AllowAnonymousRead,
 		HasUsers:           count > 0,
+		ProxyEnabled:       s.cfg.Enabled && s.cfg.Proxy.Enabled,
 	}, nil
 }
 
@@ -263,6 +275,14 @@ func (s *service) Authenticate(ctx context.Context, req Request) (Identity, erro
 		}
 	}
 
+	if s.cfg.Proxy.Enabled {
+		if id, ok, err := s.authenticateProxy(ctx, req); err != nil {
+			return Identity{}, err
+		} else if ok {
+			return id, nil
+		}
+	}
+
 	if s.cfg.AllowAnonymousRead {
 		return Identity{
 			Authenticated: false,
@@ -374,6 +394,108 @@ func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Iden
 		Role:          effective,
 		APIKeyID:      keyRow.ID,
 	}, true, nil
+}
+
+func (s *service) authenticateProxy(ctx context.Context, req Request) (Identity, bool, error) {
+	if s.proxyAuth == nil {
+		return Identity{}, false, nil
+	}
+
+	username, ok := s.proxyAuth.Extract(req)
+	if !ok {
+		return Identity{}, false, nil
+	}
+
+	if s.dao == nil {
+		return Identity{
+			Authenticated: true,
+			AuthMethod:    "proxy",
+			Username:      username,
+			Role:          s.proxyAuth.ResolveRole(req.Headers, username, nil),
+		}, true, nil
+	}
+
+	row, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.Username.Lower().Eq(strings.ToLower(username))).
+		First()
+	if err == nil {
+		if !row.Enabled {
+			return Identity{}, false, nil
+		}
+
+		dbRole := Role(row.Role)
+
+		return Identity{
+			Authenticated: true,
+			AuthMethod:    "proxy",
+			UserID:        row.ID,
+			Username:      row.Username,
+			Role:          s.proxyAuth.ResolveRole(req.Headers, row.Username, &dbRole),
+		}, true, nil
+	}
+
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return Identity{}, false, err
+	}
+
+	role := s.proxyAuth.ResolveRole(req.Headers, username, nil)
+
+	if s.cfg.Proxy.AutoProvision {
+		if validUser, validErr := validateUsername(username); validErr == nil {
+			provisioned, provErr := s.autoProvisionProxyUser(ctx, validUser, role)
+			if provErr != nil {
+				return Identity{}, false, provErr
+			}
+
+			if !provisioned.Enabled {
+				return Identity{}, false, nil
+			}
+
+			return Identity{
+				Authenticated: true,
+				AuthMethod:    "proxy",
+				UserID:        provisioned.ID,
+				Username:      provisioned.Username,
+				Role:          role,
+			}, true, nil
+		}
+	}
+
+	return Identity{
+		Authenticated: true,
+		AuthMethod:    "proxy",
+		Username:      username,
+		Role:          role,
+	}, true, nil
+}
+
+func (s *service) autoProvisionProxyUser(ctx context.Context, username string, role Role) (User, error) {
+	now := s.now().UTC()
+	record := model.AuthUser{
+		Username:     username,
+		PasswordHash: lockedPasswordHash,
+		Role:         role.String(),
+		Enabled:      true,
+		CreatedAt:    now,
+		UpdatedAt:    now,
+	}
+
+	if err := s.dao.AuthUser.WithContext(ctx).Create(&record); err != nil {
+		if !isUniqueViolation(err) {
+			return User{}, err
+		}
+
+		existing, findErr := s.dao.AuthUser.WithContext(ctx).
+			Where(s.dao.AuthUser.Username.Lower().Eq(strings.ToLower(username))).
+			First()
+		if findErr != nil {
+			return User{}, findErr
+		}
+
+		return userFromModel(*existing), nil
+	}
+
+	return userFromModel(record), nil
 }
 
 func (s *service) ListUsers(ctx context.Context) ([]User, error) {
@@ -871,7 +993,7 @@ func validateUsername(raw string) (string, error) {
 
 	if !usernameRegexp.MatchString(trimmed) {
 		return "", fmt.Errorf(
-			"%w: username may only contain letters, numbers, '.', '_', '@', and '-'",
+			"%w: username may only contain letters, numbers, '.', '_', '@', '+', and '-'",
 			ErrInvalidInput,
 		)
 	}
