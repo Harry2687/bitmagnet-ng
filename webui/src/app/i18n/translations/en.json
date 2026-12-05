@@ -26,6 +26,8 @@
     "password": "Password",
     "password_min_hint": "At least 8 characters",
     "password_updated": "Password updated.",
+    "proxy_api_keys_notice": "Creating personal API keys requires a linked local user account (enable AUTH_PROXY_AUTO_PROVISION or create a matching user).",
+    "proxy_managed_notice": "Your session is authenticated by the upstream reverse proxy. Password and sign-out controls are managed by your proxy.",
     "role": "Role",
     "roles": {
       "admin": "Admin",

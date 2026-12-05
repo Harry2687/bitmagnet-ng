@@ -26,6 +26,8 @@
     "password": "__missing__",
     "password_min_hint": "__missing__",
     "password_updated": "__missing__",
+    "proxy_api_keys_notice": "__missing__",
+    "proxy_managed_notice": "__missing__",
     "role": "__missing__",
     "setup_admin_subtitle": "__missing__",
     "setup_admin_title": "__missing__",

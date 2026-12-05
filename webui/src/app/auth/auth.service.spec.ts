@@ -38,6 +38,7 @@ describe("AuthService", () => {
                   enabled: true,
                   allowAnonymousRead: false,
                   hasUsers: true,
+                  proxyEnabled: false,
                 },
               },
             },
@@ -50,6 +51,7 @@ describe("AuthService", () => {
                 authenticated: true,
                 authMethod: "jwt",
                 role: "read_only",
+                username: "reader",
                 user: {
                   id: "u1",
                   username: "reader",
@@ -82,6 +84,66 @@ describe("AuthService", () => {
     expect(service.canRead).toBeTrue();
     expect(service.isAdmin).toBeFalse();
     expect(service.requiresLogin).toBeFalse();
+    expect(service.isProxyAuth).toBeFalse();
+    expect(service.displayName).toEqual("reader");
     expect(service.state.user?.username).toEqual("reader");
+  });
+
+  it("supports synthetic proxy-authenticated admin sessions", () => {
+    const querySpy = jasmine
+      .createSpy("query")
+      .and.callFake((opts: { query: unknown }) => {
+        const docName =
+          (opts.query as { definitions?: Array<{ name?: { value?: string } }> })
+            ?.definitions?.[0]?.name?.value ?? "";
+        if (docName === "AuthStatus") {
+          return of({
+            data: {
+              auth: {
+                status: {
+                  enabled: true,
+                  allowAnonymousRead: false,
+                  hasUsers: false,
+                  proxyEnabled: true,
+                },
+              },
+            },
+          });
+        }
+        return of({
+          data: {
+            auth: {
+              me: {
+                authenticated: true,
+                authMethod: "proxy",
+                role: "admin",
+                username: "alice",
+                user: null,
+              },
+            },
+          },
+        });
+      });
+
+    TestBed.configureTestingModule({
+      providers: [
+        ...appConfig.providers,
+        {
+          provide: Apollo,
+          useValue: { query: querySpy, mutate: jasmine.createSpy("mutate") },
+        },
+      ],
+    });
+
+    const service = TestBed.inject(AuthService);
+    service.refresh().subscribe();
+
+    expect(service.enabled).toBeTrue();
+    expect(service.state.proxyEnabled).toBeTrue();
+    expect(service.authenticated).toBeTrue();
+    expect(service.isProxyAuth).toBeTrue();
+    expect(service.isAdmin).toBeTrue();
+    expect(service.displayName).toEqual("alice");
+    expect(service.state.user).toBeUndefined();
   });
 });

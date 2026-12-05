@@ -17,67 +17,71 @@
       <mat-card>
         <mat-card-header>
           <mat-icon mat-card-avatar>account_circle</mat-icon>
-          <mat-card-title>{{ auth.state.user?.username }}</mat-card-title>
+          <mat-card-title>{{ auth.displayName }}</mat-card-title>
           <mat-card-subtitle>
             {{ t("auth.roles." + auth.state.role) }}
           </mat-card-subtitle>
         </mat-card-header>
         <mat-card-content class="account-section">
-          <div class="password-form">
-            <h3>{{ t("auth.change_password") }}</h3>
-            <div class="inline-fields">
-              <mat-form-field appearance="outline">
-                <mat-label>{{ t("auth.current_password") }}</mat-label>
-                <input
-                  matInput
-                  type="password"
-                  [formControl]="currentPassword"
-                  autocomplete="current-password"
-                />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ t("auth.new_password") }}</mat-label>
-                <input
-                  matInput
-                  type="password"
-                  [formControl]="newPassword"
-                  autocomplete="new-password"
-                />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>{{ t("auth.confirm_password") }}</mat-label>
-                <input
-                  matInput
-                  type="password"
-                  [formControl]="confirmNewPassword"
-                  autocomplete="new-password"
-                />
-              </mat-form-field>
-            </div>
-            <div class="actions-row">
-              <button
-                type="button"
-                mat-flat-button
-                color="primary"
-                [disabled]="!canChangePassword"
-                (click)="changePassword()"
-              >
-                {{ t("auth.update_password") }}
-              </button>
-              <button type="button" mat-stroked-button (click)="signOut()">
-                <mat-icon>logout</mat-icon>
-                {{ t("auth.sign_out") }}
-              </button>
-            </div>
-            @if (passwordMessage) {
-              <div class="success-banner">
-                {{ t("auth.password_updated") }}
+          @if (auth.isProxyAuth) {
+            <p class="empty-note">{{ t("auth.proxy_managed_notice") }}</p>
+          } @else {
+            <div class="password-form">
+              <h3>{{ t("auth.change_password") }}</h3>
+              <div class="inline-fields">
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ t("auth.current_password") }}</mat-label>
+                  <input
+                    matInput
+                    type="password"
+                    [formControl]="currentPassword"
+                    autocomplete="current-password"
+                  />
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ t("auth.new_password") }}</mat-label>
+                  <input
+                    matInput
+                    type="password"
+                    [formControl]="newPassword"
+                    autocomplete="new-password"
+                  />
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ t("auth.confirm_password") }}</mat-label>
+                  <input
+                    matInput
+                    type="password"
+                    [formControl]="confirmNewPassword"
+                    autocomplete="new-password"
+                  />
+                </mat-form-field>
               </div>
-            }
-            @if (passwordError) {
-              <div class="error-banner">{{ passwordError }}</div>
-            }
-          </div>
+              <div class="actions-row">
+                <button
+                  type="button"
+                  mat-flat-button
+                  color="primary"
+                  [disabled]="!canChangePassword"
+                  (click)="changePassword()"
+                >
+                  {{ t("auth.update_password") }}
+                </button>
+                <button type="button" mat-stroked-button (click)="signOut()">
+                  <mat-icon>logout</mat-icon>
+                  {{ t("auth.sign_out") }}
+                </button>
+              </div>
+              @if (passwordMessage) {
+                <div class="success-banner">
+                  {{ t("auth.password_updated") }}
+                </div>
+              }
+              @if (passwordError) {
+                <div class="error-banner">{{ passwordError }}</div>
+              }
+            </div>
+          }
         </mat-card-content>
       </mat-card>
 
@@ -90,36 +94,40 @@
           }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content class="account-section">
-          <div class="inline-fields">
-            <mat-form-field appearance="outline" class="grow-field">
-              <mat-label>{{ t("auth.api_key_name") }}</mat-label>
-              <input
-                matInput
-                [formControl]="newKeyName"
-                [placeholder]="t('auth.api_key_name_placeholder')"
-                maxlength="100"
-              />
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="role-field">
-              <mat-label>{{ t("auth.role") }}</mat-label>
-              <mat-select [formControl]="newKeyRole">
-                @for (r of availableKeyRoles; track r) {
-                  <mat-option [value]="r">{{
-                    t("auth.roles." + r)
-                  }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <button
-              type="button"
-              mat-flat-button
-              color="primary"
-              [disabled]="newKeyName.invalid"
-              (click)="createAPIKey()"
-            >
-              {{ t("auth.create_api_key") }}
-            </button>
-          </div>
+          @if (auth.state.user) {
+            <div class="inline-fields">
+              <mat-form-field appearance="outline" class="grow-field">
+                <mat-label>{{ t("auth.api_key_name") }}</mat-label>
+                <input
+                  matInput
+                  [formControl]="newKeyName"
+                  [placeholder]="t('auth.api_key_name_placeholder')"
+                  maxlength="100"
+                />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="role-field">
+                <mat-label>{{ t("auth.role") }}</mat-label>
+                <mat-select [formControl]="newKeyRole">
+                  @for (r of availableKeyRoles; track r) {
+                    <mat-option [value]="r">{{
+                      t("auth.roles." + r)
+                    }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button
+                type="button"
+                mat-flat-button
+                color="primary"
+                [disabled]="newKeyName.invalid"
+                (click)="createAPIKey()"
+              >
+                {{ t("auth.create_api_key") }}
+              </button>
+            </div>
+          } @else {
+            <p class="empty-note">{{ t("auth.proxy_api_keys_notice") }}</p>
+          }
 
           @if (newlyCreatedToken) {
             <div class="token-reveal">

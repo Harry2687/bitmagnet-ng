@@ -68,6 +68,7 @@ export type AuthMe = {
   authenticated: Scalars['Boolean']['output'];
   role: Scalars['String']['output'];
   user?: Maybe<AuthUser>;
+  username: Scalars['String']['output'];
 };
 
 export type AuthMutation = {
@@ -147,6 +148,7 @@ export type AuthStatus = {
   allowAnonymousRead: Scalars['Boolean']['output'];
   enabled: Scalars['Boolean']['output'];
   hasUsers: Scalars['Boolean']['output'];
+  proxyEnabled: Scalars['Boolean']['output'];
 };
 
 export type AuthUpdateUserInput = {
@@ -1437,12 +1439,12 @@ export type AuthApiKeysQuery = { __typename?: 'Query', auth: { __typename?: 'Aut
 export type AuthMeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AuthMeQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', me: { __typename?: 'AuthMe', authenticated: boolean, authMethod: string, role: string, user?: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } | null } } };
+export type AuthMeQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', me: { __typename?: 'AuthMe', authenticated: boolean, authMethod: string, role: string, username: string, user?: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } | null } } };
 
 export type AuthStatusQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AuthStatusQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', status: { __typename?: 'AuthStatus', enabled: boolean, allowAnonymousRead: boolean, hasUsers: boolean } } };
+export type AuthStatusQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', status: { __typename?: 'AuthStatus', enabled: boolean, allowAnonymousRead: boolean, hasUsers: boolean, proxyEnabled: boolean } } };
 
 export type AuthUsersQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2312,6 +2314,7 @@ export const AuthMeDocument = gql`
       authenticated
       authMethod
       role
+      username
       user {
         ...AuthUserFields
       }
@@ -2337,6 +2340,7 @@ export const AuthStatusDocument = gql`
       enabled
       allowAnonymousRead
       hasUsers
+      proxyEnabled
     }
   }
 }
