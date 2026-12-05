@@ -14,19 +14,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
       - uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install web UI
         run: |
           BUN_BIN="$(dirname "$(which bun)")"
-          export BUN_BIN
-          nix develop --ignore-environment --keep HOME --keep BUN_BIN . --command bash -c 'export PATH="$BUN_BIN:$PATH"; task install-webui'
+          NODE_BIN="$(dirname "$(which node)")"
+          export BUN_BIN NODE_BIN
+          nix develop --ignore-environment --keep HOME --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$NODE_BIN:$BUN_BIN:$PATH"; task install-webui'
       - name: Run linters
         run: |
           BUN_BIN="$(dirname "$(which bun)")"
-          export BUN_BIN
-          nix develop --ignore-environment --keep HOME --keep BUN_BIN . --command bash -c 'export PATH="$BUN_BIN:$PATH"; task lint'
+          NODE_BIN="$(dirname "$(which node)")"
+          export BUN_BIN NODE_BIN
+          nix develop --ignore-environment --keep HOME --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$NODE_BIN:$BUN_BIN:$PATH"; task lint'
       # Adding golang-ci lint as a separate step as the Nix package is currently broken
       - uses: actions/setup-go@v7
         with:
@@ -46,20 +51,25 @@ jobs:
         with:
           go-version-file: go.mod
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
       - uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install web UI
         run: |
           BUN_BIN="$(dirname "$(which bun)")"
-          export BUN_BIN
-          nix develop --ignore-environment --keep HOME --keep BUN_BIN . --command bash -c 'export PATH="$BUN_BIN:$PATH"; task install-webui'
+          NODE_BIN="$(dirname "$(which node)")"
+          export BUN_BIN NODE_BIN
+          nix develop --ignore-environment --keep HOME --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$NODE_BIN:$BUN_BIN:$PATH"; task install-webui'
       - name: Run tests
         run: |
           GO_BIN="$(dirname "$(which go)")"
           BUN_BIN="$(dirname "$(which bun)")"
-          export GO_BIN BUN_BIN
-          nix develop --ignore-environment --keep HOME --keep GO_BIN --keep BUN_BIN . --command bash -c 'export PATH="$GO_BIN:$BUN_BIN:$PATH"; task test'
+          NODE_BIN="$(dirname "$(which node)")"
+          export GO_BIN BUN_BIN NODE_BIN
+          nix develop --ignore-environment --keep HOME --keep GO_BIN --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$GO_BIN:$NODE_BIN:$BUN_BIN:$PATH"; task test'
 
   # This job runs all code generations and builds the WebUI, to check that everything is correctly committed
   generated:
@@ -89,6 +99,9 @@ jobs:
         with:
           go-version-file: go.mod
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
       - uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -96,13 +109,14 @@ jobs:
         run: |
           GO_BIN="$(dirname "$(which go)")"
           BUN_BIN="$(dirname "$(which bun)")"
-          export GO_BIN BUN_BIN
-          nix develop --ignore-environment --keep HOME --keep BUN_BIN . --command bash -c 'export PATH="$BUN_BIN:$PATH"; task install-webui'
+          NODE_BIN="$(dirname "$(which node)")"
+          export GO_BIN BUN_BIN NODE_BIN
+          nix develop --ignore-environment --keep HOME --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$NODE_BIN:$BUN_BIN:$PATH"; task install-webui'
           nix develop --ignore-environment --keep HOME --keep GO_BIN --keep POSTGRES_PASSWORD . --command bash -c 'export PATH="$GO_BIN:$PATH"; task migrate'
-          nix develop --ignore-environment --keep HOME --keep GO_BIN --keep BUN_BIN --keep POSTGRES_PASSWORD . --command bash -c 'export PATH="$GO_BIN:$BUN_BIN:$PATH"; task gen'
+          nix develop --ignore-environment --keep HOME --keep GO_BIN --keep BUN_BIN --keep NODE_BIN --keep POSTGRES_PASSWORD . --command bash -c 'export PATH="$GO_BIN:$NODE_BIN:$BUN_BIN:$PATH"; task gen'
           nix develop --ignore-environment --keep HOME --keep GO_BIN . --command bash -c 'export PATH="$GO_BIN:$PATH"; go fmt ./...'
-          nix develop --ignore-environment --keep HOME --keep BUN_BIN . --command bash -c 'export PATH="$BUN_BIN:$PATH"; task i18n-extract'
-          nix develop --ignore-environment --keep HOME --keep BUN_BIN . --command bash -c 'export PATH="$BUN_BIN:$PATH"; task build-webui'
+          nix develop --ignore-environment --keep HOME --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$NODE_BIN:$BUN_BIN:$PATH"; task i18n-extract'
+          nix develop --ignore-environment --keep HOME --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$NODE_BIN:$BUN_BIN:$PATH"; task build-webui'
         env:
           POSTGRES_PASSWORD: postgres
       - name: Check nothing changed

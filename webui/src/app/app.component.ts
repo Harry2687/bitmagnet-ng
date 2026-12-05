@@ -23,7 +23,7 @@ import { initializeIcons } from "./app.icons";
   styleUrl: "./app.component.scss",
 })
 export class AppComponent implements OnInit {
-  title = "bitmagnet";
+  title = "bitmagnet-ng";
   auth = inject(AuthService);
 
   constructor(iconRegistry: MatIconRegistry, domSanitizer: DomSanitizer) {

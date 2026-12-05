@@ -5,45 +5,37 @@
   --mat-toolbar-title-text-size: 22px;
   --mat-toolbar-standard-height: 56px;
   --mat-icon-color: #fff;
+  --mat-button-text-container-height: 34px;
+  --mat-button-text-horizontal-padding: 14px;
+  --mat-button-text-with-icon-horizontal-padding: 14px;
+  --mat-button-text-label-text-size: 15px;
+  --mat-button-text-label-text-weight: 600;
   padding: 0 20px;
   h1 {
-    margin-top: -2px;
-    //margin-left: 20px;
-    margin-right: 20px;
+    display: inline-flex;
+    align-items: center;
+    margin: 0 24px 0 0;
+    white-space: nowrap;
+    flex-shrink: 0;
     a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       text-decoration: none;
-    }
-    mat-icon {
-      position: relative;
-      top: 4px;
-    }
-    .name {
-      margin-left: 10px;
-      margin-right: 16px;
     }
     app-version {
       font-size: 13px;
+      opacity: 0.85;
     }
   }
-  .mdc-button {
-    margin-left: 6px;
-    --mdc-text-button-label-text-weight: bold;
-    --mat-text-button-horizontal-padding: 12px;
-    --mdc-text-button-container-height: 30px;
-  }
-  --mdc-text-button-label-text-size: 15px;
   nav {
-    position: absolute;
-    left: 340px;
-    top: 0;
-    height: 56px;
-    padding-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
     a {
-      margin-right: 10px;
-    }
-    mat-icon[data-mat-icon-name="magnet"] {
-      margin-top: -5px;
-      overflow: visible;
+      display: inline-flex;
+      align-items: center;
     }
   }
 }

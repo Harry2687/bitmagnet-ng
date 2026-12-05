@@ -38,7 +38,7 @@
     "setup_admin_title": "Initial Admin Setup",
     "sign_in_btn": "Sign in",
     "sign_in_subtitle": "Sign in with your account credentials.",
-    "sign_in_title": "Sign in to bitmagnet",
+    "sign_in_title": "Sign in to bitmagnet-ng",
     "sign_out": "Sign out",
     "toggle_role": "Switch role",
     "update_password": "Update password",
@@ -164,7 +164,7 @@
     "status": "Status"
   },
   "health": {
-    "bitmagnet_is_status": "bitmagnet is {{status}}",
+    "bitmagnet_is_status": "bitmagnet-ng is {{status}}",
     "check_failed_with_error": "Check failed with error",
     "component": "Component",
     "components": {
@@ -257,12 +257,12 @@
     "zu": "Zulu"
   },
   "layout": {
-    "bitmagnet_on_service": "bitmagnet on {{service}}",
+    "bitmagnet_on_service": "bitmagnet-ng on {{service}}",
     "change_theme": "Change theme",
     "external_links": "External links",
-    "sponsor": "Sponsor",
-    "support_bitmagnet": "Support bitmagnet",
-    "translate": "Translate"
+    "report_issue": "Report an issue",
+    "translate": "Translate",
+    "upstream_on_github": "Upstream bitmagnet on GitHub"
   },
   "paginator": {
     "first_page": "First page",
@@ -424,7 +424,7 @@
     "votes_count_n": "{{count}} votes"
   },
   "version": {
-    "bitmagnet_version": "bitmagnet version {{version}}",
+    "bitmagnet_version": "bitmagnet-ng version {{version}}",
     "unknown": "unknown"
   }
 }

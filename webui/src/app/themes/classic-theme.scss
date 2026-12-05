@@ -208,12 +208,12 @@ $theme: map.merge(
   --mat-table-background-color: #{mat.get-theme-color($theme, neutral, 95)};
   --mdc-chip-container-shape-radius: 4px;
   --mdc-dialog-container-shape: 6px;
-  --mdc-elevated-card-container-color: #{mat.get-theme-color(
+  --mat-card-elevated-container-color: #{mat.get-theme-color(
       $theme,
       neutral,
       95
     )};
-  --mdc-elevated-card-container-shape: 6px;
+  --mat-card-elevated-container-shape: 6px;
   --mdc-fab-small-container-color: #{mat.get-theme-color($theme, neutral, 90)};
   --mdc-fab-small-container-elevation-shadow: none;
   --mdc-fab-small-container-shape: 4px;
@@ -233,8 +233,8 @@ $theme: map.merge(
       95
     )};
   --mdc-linear-progress-track-color: #{mat.get-theme-color($theme, neutral, 95)};
-  --mdc-outlined-button-container-shape: 6px;
-  --mdc-text-button-container-shape: 4px;
+  --mat-button-outlined-container-shape: 6px;
+  --mat-button-text-container-shape: 4px;
   .mat-toolbar.toolbar-header {
     --mat-toolbar-container-text-color: var(--mat-app-text-color);
     background-color: mat.get-theme-color($theme, neutral, 95);

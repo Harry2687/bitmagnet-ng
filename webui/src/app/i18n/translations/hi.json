@@ -258,9 +258,9 @@
     "bitmagnet_on_service": "{{service}} पर bitmagnet",
     "change_theme": "थीम बदलें",
     "external_links": "बाहरी लिंक",
-    "sponsor": "प्रायोजक",
-    "support_bitmagnet": "bitmagnet को समर्थन दें",
-    "translate": "अनुवाद करें"
+    "report_issue": "__missing__",
+    "translate": "अनुवाद करें",
+    "upstream_on_github": "__missing__"
   },
   "paginator": {
     "first_page": "पहला पृष्ठ",
