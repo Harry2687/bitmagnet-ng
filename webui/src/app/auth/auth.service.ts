@@ -19,9 +19,11 @@ export type AuthState = {
   enabled: boolean;
   allowAnonymousRead: boolean;
   hasUsers: boolean;
+  proxyEnabled: boolean;
   authenticated: boolean;
   authMethod: string;
   role: string;
+  username: string;
   user?: generated.AuthUserFieldsFragment;
 };
 
@@ -30,9 +32,11 @@ const defaultState: AuthState = {
   enabled: false,
   allowAnonymousRead: false,
   hasUsers: false,
+  proxyEnabled: false,
   authenticated: false,
   authMethod: "disabled",
   role: "admin",
+  username: "",
 };
 
 @Injectable({
@@ -64,6 +68,14 @@ export class AuthService {
       return true;
     }
     return s.authenticated && s.role === "admin";
+  }
+
+  get isProxyAuth(): boolean {
+    return this.state.authMethod === "proxy";
+  }
+
+  get displayName(): string {
+    return this.state.username || this.state.user?.username || "";
   }
 
   get canRead(): boolean {
@@ -127,9 +139,11 @@ export class AuthService {
           enabled: st.enabled,
           allowAnonymousRead: st.allowAnonymousRead,
           hasUsers: st.hasUsers,
+          proxyEnabled: st.proxyEnabled,
           authenticated: m.authenticated,
           authMethod: m.authMethod,
           role: m.role,
+          username: m.username,
           user: m.user ?? undefined,
         } satisfies AuthState;
       }),

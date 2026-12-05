@@ -56,7 +56,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 ### Authentication & Access Control
 
 - [x] Built-in authentication with users, API keys, and read-only vs. admin roles (adapting `upstream/next` `internal/auth`)
-- [ ] Reverse-proxy header authentication (e.g., `Remote-User`)
+- [x] Reverse-proxy header authentication (e.g., `Remote-User`)
 
 ### Search & Web UI Improvements (Angular)
 

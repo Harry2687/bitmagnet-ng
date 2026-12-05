@@ -26,11 +26,13 @@ func GinMiddleware(svc Service) gin.HandlerFunc {
 			return
 		}
 
+		// Use the direct socket peer address so clients cannot spoof trusted
+		// proxy CIDRs with X-Forwarded-For or X-Real-IP headers.
 		req := Request{
 			BearerToken: extractBearerToken(c),
 			APIKey:      extractAPIKey(c),
 			Headers:     c.Request.Header,
-			RemoteAddr:  c.ClientIP(),
+			RemoteAddr:  c.Request.RemoteAddr,
 		}
 
 		id, err := svc.Authenticate(c.Request.Context(), req)

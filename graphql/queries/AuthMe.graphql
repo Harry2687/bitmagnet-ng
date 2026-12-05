@@ -4,6 +4,7 @@ query AuthMe {
       authenticated
       authMethod
       role
+      username
       user {
         ...AuthUserFields
       }

@@ -20,6 +20,7 @@ type AuthStatus struct {
 	Enabled            bool
 	AllowAnonymousRead bool
 	HasUsers           bool
+	ProxyEnabled       bool
 }
 
 type AuthUser struct {
@@ -47,6 +48,7 @@ type AuthMe struct {
 	Authenticated bool
 	AuthMethod    string
 	Role          string
+	Username      string
 	User          *AuthUser
 }
 
@@ -129,6 +131,7 @@ func (q AuthQuery) Status(ctx context.Context) (AuthStatus, error) {
 		Enabled:            st.Enabled,
 		AllowAnonymousRead: st.AllowAnonymousRead,
 		HasUsers:           st.HasUsers,
+		ProxyEnabled:       st.ProxyEnabled,
 	}, nil
 }
 
@@ -142,6 +145,7 @@ func (q AuthQuery) Me(ctx context.Context) (AuthMe, error) {
 		Authenticated: id.Authenticated,
 		AuthMethod:    id.AuthMethod,
 		Role:          id.Role.String(),
+		Username:      id.Username,
 	}
 
 	if id.Authenticated && id.UserID != "" {
@@ -179,11 +183,10 @@ func (q AuthQuery) APIKeys(ctx context.Context, allUsers *bool) ([]AuthAPIKey, e
 		return nil, err
 	}
 
-	if !id.Authenticated || id.UserID == "" {
+	includeAll := allUsers != nil && *allUsers && id.IsAdmin()
+	if !id.Authenticated || (id.UserID == "" && !includeAll) {
 		return nil, auth.ErrUnauthorized
 	}
-
-	includeAll := allUsers != nil && *allUsers && id.IsAdmin()
 
 	rows, listErr := q.Auth.ListAPIKeys(ctx, id.UserID, includeAll)
 	if listErr != nil {
@@ -357,7 +360,7 @@ func (m AuthMutation) DeleteAPIKey(ctx context.Context, id string) (*string, err
 		return nil, err
 	}
 
-	if !actor.Authenticated || actor.UserID == "" {
+	if !actor.Authenticated || (actor.UserID == "" && !actor.IsAdmin()) {
 		return nil, auth.ErrUnauthorized
 	}
 

@@ -10,13 +10,14 @@ import (
 )
 
 type stubGQLAuthService struct {
-	cfg auth.Config
+	cfg    auth.Config
+	status auth.Status
 }
 
 func (s stubGQLAuthService) Config() auth.Config { return s.cfg }
 
-func (stubGQLAuthService) Status(context.Context) (auth.Status, error) {
-	return auth.Status{}, nil
+func (s stubGQLAuthService) Status(context.Context) (auth.Status, error) {
+	return s.status, nil
 }
 
 func (stubGQLAuthService) EnsureInitialAdmin(context.Context) error { return nil }
@@ -118,5 +119,38 @@ func TestRequireReadAndAdminGuards(t *testing.T) {
 		require.NoError(t, err)
 		assert.False(t, me.Authenticated)
 		assert.Equal(t, "read_only", me.Role)
+	})
+
+	t.Run("exposes proxy status and synthetic proxy username in AuthStatus and AuthMe", func(t *testing.T) {
+		t.Parallel()
+
+		svc := stubGQLAuthService{
+			cfg: auth.Config{Enabled: true, Proxy: auth.ProxyConfig{Enabled: true}},
+			status: auth.Status{
+				Enabled:      true,
+				ProxyEnabled: true,
+				HasUsers:     true,
+			},
+		}
+
+		st, statusErr := AuthQuery{Auth: svc}.Status(t.Context())
+		require.NoError(t, statusErr)
+		assert.True(t, st.Enabled)
+		assert.True(t, st.ProxyEnabled)
+
+		proxyCtx := auth.WithIdentity(t.Context(), auth.Identity{
+			Authenticated: true,
+			AuthMethod:    "proxy",
+			Username:      "alice",
+			Role:          auth.RoleAdmin,
+		})
+
+		me, meErr := AuthQuery{Auth: svc}.Me(proxyCtx)
+		require.NoError(t, meErr)
+		assert.True(t, me.Authenticated)
+		assert.Equal(t, "proxy", me.AuthMethod)
+		assert.Equal(t, "alice", me.Username)
+		assert.Equal(t, "admin", me.Role)
+		assert.Nil(t, me.User)
 	})
 }

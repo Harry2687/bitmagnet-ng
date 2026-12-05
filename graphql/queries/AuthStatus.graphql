@@ -4,6 +4,7 @@ query AuthStatus {
       enabled
       allowAnonymousRead
       hasUsers
+      proxyEnabled
     }
   }
 }

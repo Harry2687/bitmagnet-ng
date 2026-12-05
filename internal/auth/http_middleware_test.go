@@ -191,5 +191,17 @@ func TestGinMiddleware(t *testing.T) {
 		req.Header.Set("X-Api-Key", "admin-key")
 		g.ServeHTTP(rec, req)
 		assert.Equal(t, http.StatusOK, rec.Code)
+
+		// Spoofed forwarding headers must not override the TCP peer RemoteAddr.
+		rec = httptest.NewRecorder()
+		req, err = http.NewRequestWithContext(t.Context(), http.MethodGet, "/feeds/movies", nil)
+		require.NoError(t, err)
+
+		req.RemoteAddr = "203.0.113.50:12345"
+		req.Header.Set("X-Forwarded-For", "127.0.0.1")
+		req.Header.Set("Remote-User", "alice")
+		g.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusUnauthorized, rec.Code)
+		assert.Equal(t, "203.0.113.50:12345", gotReq.RemoteAddr)
 	})
 }

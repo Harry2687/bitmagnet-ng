@@ -89,6 +89,7 @@ type ComplexityRoot struct {
 		Authenticated func(childComplexity int) int
 		Role          func(childComplexity int) int
 		User          func(childComplexity int) int
+		Username      func(childComplexity int) int
 	}
 
 	AuthMutation struct {
@@ -113,6 +114,7 @@ type ComplexityRoot struct {
 		AllowAnonymousRead func(childComplexity int) int
 		Enabled            func(childComplexity int) int
 		HasUsers           func(childComplexity int) int
+		ProxyEnabled       func(childComplexity int) int
 	}
 
 	AuthUser struct {
@@ -772,6 +774,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.AuthMe.User(childComplexity), true
 
+	case "AuthMe.username":
+		if e.complexity.AuthMe.Username == nil {
+			break
+		}
+
+		return e.complexity.AuthMe.Username(childComplexity), true
+
 	case "AuthMutation.changePassword":
 		if e.complexity.AuthMutation.ChangePassword == nil {
 			break
@@ -921,6 +930,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.AuthStatus.HasUsers(childComplexity), true
+
+	case "AuthStatus.proxyEnabled":
+		if e.complexity.AuthStatus.ProxyEnabled == nil {
+			break
+		}
+
+		return e.complexity.AuthStatus.ProxyEnabled(childComplexity), true
 
 	case "AuthUser.createdAt":
 		if e.complexity.AuthUser.CreatedAt == nil {
@@ -3163,6 +3179,7 @@ type AuthStatus {
   enabled: Boolean!
   allowAnonymousRead: Boolean!
   hasUsers: Boolean!
+  proxyEnabled: Boolean!
 }
 
 type AuthUser {
@@ -3190,6 +3207,7 @@ type AuthMe {
   authenticated: Boolean!
   authMethod: String!
   role: String!
+  username: String!
   user: AuthUser
 }
 
@@ -6130,6 +6148,50 @@ func (ec *executionContext) fieldContext_AuthMe_role(_ context.Context, field gr
 	return fc, nil
 }
 
+func (ec *executionContext) _AuthMe_username(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.AuthMe) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AuthMe_username(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Username, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AuthMe_username(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AuthMe",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _AuthMe_user(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.AuthMe) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_AuthMe_user(ctx, field)
 	if err != nil {
@@ -6707,6 +6769,8 @@ func (ec *executionContext) fieldContext_AuthQuery_status(_ context.Context, fie
 				return ec.fieldContext_AuthStatus_allowAnonymousRead(ctx, field)
 			case "hasUsers":
 				return ec.fieldContext_AuthStatus_hasUsers(ctx, field)
+			case "proxyEnabled":
+				return ec.fieldContext_AuthStatus_proxyEnabled(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type AuthStatus", field.Name)
 		},
@@ -6759,6 +6823,8 @@ func (ec *executionContext) fieldContext_AuthQuery_me(_ context.Context, field g
 				return ec.fieldContext_AuthMe_authMethod(ctx, field)
 			case "role":
 				return ec.fieldContext_AuthMe_role(ctx, field)
+			case "username":
+				return ec.fieldContext_AuthMe_username(ctx, field)
 			case "user":
 				return ec.fieldContext_AuthMe_user(ctx, field)
 			}
@@ -7021,6 +7087,50 @@ func (ec *executionContext) _AuthStatus_hasUsers(ctx context.Context, field grap
 }
 
 func (ec *executionContext) fieldContext_AuthStatus_hasUsers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AuthStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AuthStatus_proxyEnabled(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.AuthStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AuthStatus_proxyEnabled(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProxyEnabled, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AuthStatus_proxyEnabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AuthStatus",
 		Field:      field,
@@ -24292,6 +24402,11 @@ func (ec *executionContext) _AuthMe(ctx context.Context, sel ast.SelectionSet, o
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "username":
+			out.Values[i] = ec._AuthMe_username(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "user":
 			out.Values[i] = ec._AuthMe_user(ctx, field, obj)
 		default:
@@ -24831,6 +24946,11 @@ func (ec *executionContext) _AuthStatus(ctx context.Context, sel ast.SelectionSe
 			}
 		case "hasUsers":
 			out.Values[i] = ec._AuthStatus_hasUsers(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "proxyEnabled":
+			out.Values[i] = ec._AuthStatus_proxyEnabled(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

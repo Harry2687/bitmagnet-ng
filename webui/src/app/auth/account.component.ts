@@ -82,7 +82,9 @@ export class AccountComponent implements OnInit, OnDestroy {
     this.auth.load();
     this.sub = this.auth.state$.subscribe((st) => {
       if (st.enabled && st.authenticated) {
-        this.loadAPIKeys();
+        if (st.user || st.role === "admin") {
+          this.loadAPIKeys();
+        }
         if (st.role === "admin") {
           this.loadUsers();
         }

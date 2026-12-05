@@ -53,12 +53,12 @@
         <app-health-widget />
       }
       @if (authState.enabled) {
-        @if (authState.authenticated && authState.user; as user) {
+        @if (authState.authenticated && auth.displayName) {
           <button
             mat-icon-button
             [matMenuTriggerFor]="accountMenu"
             [matTooltip]="
-              user.username + ' (' + t('auth.roles.' + user.role) + ')'
+              auth.displayName + ' (' + t('auth.roles.' + authState.role) + ')'
             "
           >
             <mat-icon>account_circle</mat-icon>
@@ -67,13 +67,17 @@
             <a mat-menu-item routerLink="/account">
               <mat-icon>manage_accounts</mat-icon>
               <span
-                >{{ user.username }} ({{ t("auth.roles." + user.role) }})</span
+                >{{ auth.displayName }} ({{
+                  t("auth.roles." + authState.role)
+                }})</span
               >
             </a>
-            <button type="button" mat-menu-item (click)="signOut()">
-              <mat-icon>logout</mat-icon>
-              <span>{{ t("auth.sign_out") }}</span>
-            </button>
+            @if (!auth.isProxyAuth) {
+              <button type="button" mat-menu-item (click)="signOut()">
+                <mat-icon>logout</mat-icon>
+                <span>{{ t("auth.sign_out") }}</span>
+              </button>
+            }
           </mat-menu>
         } @else if (auth.canRead) {
           <a

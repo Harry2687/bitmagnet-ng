@@ -19,6 +19,10 @@ func New() fx.Option {
 		fx.Provide(
 			func(cfg auth.Config, lazyDao lazy.Lazy[*dao.Query]) lazy.Lazy[auth.Service] {
 				return lazy.New[auth.Service](func() (auth.Service, error) {
+					if err := auth.ValidateConfig(cfg); err != nil {
+						return nil, err
+					}
+
 					q, err := lazyDao.Get()
 					if err != nil {
 						return nil, err
