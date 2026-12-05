@@ -84,7 +84,7 @@ type Service interface {
 	EnsureInitialAdmin(ctx context.Context) error
 	SetupInitialAdmin(ctx context.Context, username, password string) (User, string, error)
 	Login(ctx context.Context, username, password string) (User, string, error)
-	Authenticate(ctx context.Context, req AuthRequest) (Identity, error)
+	Authenticate(ctx context.Context, req Request) (Identity, error)
 
 	ListUsers(ctx context.Context) ([]User, error)
 	GetUser(ctx context.Context, id string) (User, error)
@@ -232,7 +232,7 @@ func (s *service) Login(ctx context.Context, username, password string) (User, s
 	return user, token, nil
 }
 
-func (s *service) Authenticate(ctx context.Context, req AuthRequest) (Identity, error) {
+func (s *service) Authenticate(ctx context.Context, req Request) (Identity, error) {
 	if !s.cfg.Enabled {
 		return Identity{
 			Authenticated: true,
@@ -286,7 +286,11 @@ func (s *service) authenticateJWT(ctx context.Context, token string) (Identity, 
 
 	claims, err := VerifyToken(secret, token, s.now().UTC())
 	if err != nil {
-		return Identity{}, false, nil
+		if errors.Is(err, errInvalidToken) || errors.Is(err, errExpiredToken) {
+			return Identity{}, false, nil
+		}
+
+		return Identity{}, false, err
 	}
 
 	row, err := s.dao.AuthUser.WithContext(ctx).
@@ -692,6 +696,7 @@ func (s *service) CreateAPIKey(
 	}
 
 	effectiveRole := EffectiveRole(actor.Role, parsedRole)
+
 	if parsedRole == RoleAdmin && !actor.IsAdmin() {
 		return CreateAPIKeyResult{}, ErrForbidden
 	}

@@ -14,42 +14,55 @@ import (
 
 type stubAuthService struct {
 	cfg    auth.Config
-	authFn func(ctx context.Context, req auth.AuthRequest) (auth.Identity, error)
+	authFn func(ctx context.Context, req auth.Request) (auth.Identity, error)
 }
 
 func (s *stubAuthService) Config() auth.Config { return s.cfg }
+
 func (*stubAuthService) Status(context.Context) (auth.Status, error) {
 	return auth.Status{}, nil
 }
+
 func (*stubAuthService) EnsureInitialAdmin(context.Context) error { return nil }
+
 func (*stubAuthService) SetupInitialAdmin(context.Context, string, string) (auth.User, string, error) {
 	return auth.User{}, "", nil
 }
+
 func (*stubAuthService) Login(context.Context, string, string) (auth.User, string, error) {
 	return auth.User{}, "", nil
 }
 
-func (s *stubAuthService) Authenticate(ctx context.Context, req auth.AuthRequest) (auth.Identity, error) {
+func (s *stubAuthService) Authenticate(ctx context.Context, req auth.Request) (auth.Identity, error) {
 	return s.authFn(ctx, req)
 }
 
-func (*stubAuthService) ListUsers(context.Context) ([]auth.User, error)     { return nil, nil }
+func (*stubAuthService) ListUsers(context.Context) ([]auth.User, error) { return nil, nil }
+
 func (*stubAuthService) GetUser(context.Context, string) (auth.User, error) { return auth.User{}, nil }
+
 func (*stubAuthService) GetUserByUsername(context.Context, string) (auth.User, error) {
 	return auth.User{}, nil
 }
+
 func (*stubAuthService) CreateUser(context.Context, auth.CreateUserInput) (auth.User, error) {
 	return auth.User{}, nil
 }
+
 func (*stubAuthService) UpdateUser(context.Context, auth.UpdateUserInput) (auth.User, error) {
 	return auth.User{}, nil
 }
-func (*stubAuthService) DeleteUser(context.Context, string) error                     { return nil }
+
+func (*stubAuthService) DeleteUser(context.Context, string) error { return nil }
+
 func (*stubAuthService) ChangePassword(context.Context, string, string, string) error { return nil }
-func (*stubAuthService) SetPasswordByUsername(context.Context, string, string) error  { return nil }
+
+func (*stubAuthService) SetPasswordByUsername(context.Context, string, string) error { return nil }
+
 func (*stubAuthService) ListAPIKeys(context.Context, string, bool) ([]auth.APIKey, error) {
 	return nil, nil
 }
+
 func (*stubAuthService) CreateAPIKey(
 	context.Context,
 	auth.Identity,
@@ -57,6 +70,7 @@ func (*stubAuthService) CreateAPIKey(
 ) (auth.CreateAPIKeyResult, error) {
 	return auth.CreateAPIKeyResult{}, nil
 }
+
 func (*stubAuthService) DeleteAPIKey(context.Context, auth.Identity, string) error { return nil }
 
 func setupRouter(svc auth.Service) *gin.Engine {
@@ -87,7 +101,7 @@ func TestGinMiddleware(t *testing.T) {
 
 		g := setupRouter(&stubAuthService{
 			cfg: auth.Config{Enabled: false},
-			authFn: func(context.Context, auth.AuthRequest) (auth.Identity, error) {
+			authFn: func(context.Context, auth.Request) (auth.Identity, error) {
 				return auth.Identity{Authenticated: true, Role: auth.RoleAdmin}, nil
 			},
 		})
@@ -105,11 +119,11 @@ func TestGinMiddleware(t *testing.T) {
 	t.Run("enforces unauthenticated, read_only, and admin boundaries when enabled", func(t *testing.T) {
 		t.Parallel()
 
-		var gotReq auth.AuthRequest
+		var gotReq auth.Request
 
 		g := setupRouter(&stubAuthService{
 			cfg: auth.Config{Enabled: true},
-			authFn: func(_ context.Context, req auth.AuthRequest) (auth.Identity, error) {
+			authFn: func(_ context.Context, req auth.Request) (auth.Identity, error) {
 				gotReq = req
 
 				switch req.APIKey {

@@ -14,38 +14,53 @@ type stubGQLAuthService struct {
 }
 
 func (s stubGQLAuthService) Config() auth.Config { return s.cfg }
+
 func (stubGQLAuthService) Status(context.Context) (auth.Status, error) {
 	return auth.Status{}, nil
 }
+
 func (stubGQLAuthService) EnsureInitialAdmin(context.Context) error { return nil }
+
 func (stubGQLAuthService) SetupInitialAdmin(context.Context, string, string) (auth.User, string, error) {
 	return auth.User{}, "", nil
 }
+
 func (stubGQLAuthService) Login(context.Context, string, string) (auth.User, string, error) {
 	return auth.User{}, "", nil
 }
-func (stubGQLAuthService) Authenticate(context.Context, auth.AuthRequest) (auth.Identity, error) {
+
+func (stubGQLAuthService) Authenticate(context.Context, auth.Request) (auth.Identity, error) {
 	return auth.Identity{}, nil
 }
+
 func (stubGQLAuthService) ListUsers(context.Context) ([]auth.User, error) { return nil, nil }
+
 func (stubGQLAuthService) GetUser(context.Context, string) (auth.User, error) {
 	return auth.User{}, nil
 }
+
 func (stubGQLAuthService) GetUserByUsername(context.Context, string) (auth.User, error) {
 	return auth.User{}, nil
 }
+
 func (stubGQLAuthService) CreateUser(context.Context, auth.CreateUserInput) (auth.User, error) {
 	return auth.User{}, nil
 }
+
 func (stubGQLAuthService) UpdateUser(context.Context, auth.UpdateUserInput) (auth.User, error) {
 	return auth.User{}, nil
 }
-func (stubGQLAuthService) DeleteUser(context.Context, string) error                     { return nil }
+
+func (stubGQLAuthService) DeleteUser(context.Context, string) error { return nil }
+
 func (stubGQLAuthService) ChangePassword(context.Context, string, string, string) error { return nil }
-func (stubGQLAuthService) SetPasswordByUsername(context.Context, string, string) error  { return nil }
+
+func (stubGQLAuthService) SetPasswordByUsername(context.Context, string, string) error { return nil }
+
 func (stubGQLAuthService) ListAPIKeys(context.Context, string, bool) ([]auth.APIKey, error) {
 	return nil, nil
 }
+
 func (stubGQLAuthService) CreateAPIKey(
 	context.Context,
 	auth.Identity,
@@ -53,6 +68,7 @@ func (stubGQLAuthService) CreateAPIKey(
 ) (auth.CreateAPIKeyResult, error) {
 	return auth.CreateAPIKeyResult{}, nil
 }
+
 func (stubGQLAuthService) DeleteAPIKey(context.Context, auth.Identity, string) error { return nil }
 
 func TestRequireReadAndAdminGuards(t *testing.T) {

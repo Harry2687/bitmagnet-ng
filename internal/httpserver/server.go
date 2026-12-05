@@ -45,8 +45,9 @@ func New(p Params) Result {
 					if optionsErr != nil {
 						return optionsErr
 					}
-					// Apply CORS before auth middleware so unauthorized responses keep CORS headers,
-					// then apply auth/request middlewares before registering route handlers.
+					// Apply CORS before auth middleware so unauthorized
+					// responses keep CORS headers, then apply auth
+					// middlewares before registering routes.
 					for _, o := range options {
 						if o.Key() == "cors" {
 							if buildErr := o.Apply(g); buildErr != nil {

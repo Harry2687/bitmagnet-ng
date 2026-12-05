@@ -26,7 +26,7 @@ func GinMiddleware(svc Service) gin.HandlerFunc {
 			return
 		}
 
-		req := AuthRequest{
+		req := Request{
 			BearerToken: extractBearerToken(c),
 			APIKey:      extractAPIKey(c),
 			Headers:     c.Request.Header,

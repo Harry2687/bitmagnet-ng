@@ -33,7 +33,7 @@ func (i Identity) IsAdmin() bool {
 	return i.Role.IsAdmin()
 }
 
-type AuthRequest struct {
+type Request struct {
 	BearerToken string
 	APIKey      string
 	Headers     http.Header
@@ -41,7 +41,7 @@ type AuthRequest struct {
 }
 
 type Authenticator interface {
-	Authenticate(ctx context.Context, req AuthRequest) (Identity, bool, error)
+	Authenticate(ctx context.Context, req Request) (Identity, bool, error)
 }
 
 type identityContextKey struct{}
