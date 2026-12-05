@@ -1,0 +1,937 @@
+package auth
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
+	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/jackc/pgx/v5/pgconn"
+	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+const (
+	jwtSecretKeyValueKey = "auth.jwt_secret"
+	minPasswordLength    = 8
+	maxUsernameLength    = 64
+	maxAPIKeyNameLength  = 100
+)
+
+var usernameRegexp = regexp.MustCompile(`^[a-zA-Z0-9._@-]+$`)
+
+type Status struct {
+	Enabled            bool
+	AllowAnonymousRead bool
+	HasUsers           bool
+}
+
+type User struct {
+	ID        string
+	Username  string
+	Role      Role
+	Enabled   bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type APIKey struct {
+	ID         string
+	UserID     string
+	Username   string
+	Name       string
+	KeyPrefix  string
+	Role       Role
+	LastUsedAt *time.Time
+	ExpiresAt  *time.Time
+	CreatedAt  time.Time
+}
+
+type CreateUserInput struct {
+	Username string
+	Password string
+	Role     Role
+}
+
+type UpdateUserInput struct {
+	ID      string
+	Role    *Role
+	Enabled *bool
+}
+
+type CreateAPIKeyInput struct {
+	Name      string
+	Role      Role
+	ExpiresAt *time.Time
+}
+
+type CreateAPIKeyResult struct {
+	APIKey APIKey
+	Token  string
+}
+
+type Service interface {
+	Config() Config
+	Status(ctx context.Context) (Status, error)
+	EnsureInitialAdmin(ctx context.Context) error
+	SetupInitialAdmin(ctx context.Context, username, password string) (User, string, error)
+	Login(ctx context.Context, username, password string) (User, string, error)
+	Authenticate(ctx context.Context, req Request) (Identity, error)
+
+	ListUsers(ctx context.Context) ([]User, error)
+	GetUser(ctx context.Context, id string) (User, error)
+	GetUserByUsername(ctx context.Context, username string) (User, error)
+	CreateUser(ctx context.Context, input CreateUserInput) (User, error)
+	UpdateUser(ctx context.Context, input UpdateUserInput) (User, error)
+	DeleteUser(ctx context.Context, id string) error
+	ChangePassword(ctx context.Context, userID, currentPassword, newPassword string) error
+	SetPasswordByUsername(ctx context.Context, username, newPassword string) error
+
+	ListAPIKeys(ctx context.Context, userID string, allUsers bool) ([]APIKey, error)
+	CreateAPIKey(ctx context.Context, actor Identity, input CreateAPIKeyInput) (CreateAPIKeyResult, error)
+	DeleteAPIKey(ctx context.Context, actor Identity, id string) error
+}
+
+type service struct {
+	cfg       Config
+	dao       *dao.Query
+	now       func() time.Time
+	secretMu  sync.Mutex
+	jwtSecret []byte
+}
+
+func NewService(cfg Config, q *dao.Query) Service {
+	return &service{
+		cfg: cfg,
+		dao: q,
+		now: time.Now,
+	}
+}
+
+func (s *service) Config() Config {
+	return s.cfg
+}
+
+func (s *service) Status(ctx context.Context) (Status, error) {
+	count, err := s.dao.AuthUser.WithContext(ctx).Count()
+	if err != nil {
+		return Status{}, err
+	}
+
+	return Status{
+		Enabled:            s.cfg.Enabled,
+		AllowAnonymousRead: s.cfg.AllowAnonymousRead,
+		HasUsers:           count > 0,
+	}, nil
+}
+
+func (s *service) EnsureInitialAdmin(ctx context.Context) error {
+	if !s.cfg.Enabled {
+		return nil
+	}
+
+	username := strings.TrimSpace(s.cfg.InitialAdminUsername)
+	password := s.cfg.InitialAdminPassword
+
+	if username == "" || password == "" {
+		return nil
+	}
+
+	count, err := s.dao.AuthUser.WithContext(ctx).Count()
+	if err != nil {
+		return err
+	}
+
+	if count > 0 {
+		return nil
+	}
+
+	_, createErr := s.CreateUser(ctx, CreateUserInput{
+		Username: username,
+		Password: password,
+		Role:     RoleAdmin,
+	})
+	if errors.Is(createErr, ErrConflict) {
+		return nil
+	}
+
+	return createErr
+}
+
+func (s *service) SetupInitialAdmin(ctx context.Context, username, password string) (User, string, error) {
+	if !s.cfg.Enabled {
+		return User{}, "", fmt.Errorf("%w: authentication is not enabled", ErrInvalidInput)
+	}
+
+	count, err := s.dao.AuthUser.WithContext(ctx).Count()
+	if err != nil {
+		return User{}, "", err
+	}
+
+	if count > 0 {
+		return User{}, "", fmt.Errorf("%w: initial admin user has already been configured", ErrConflict)
+	}
+
+	created, createErr := s.CreateUser(ctx, CreateUserInput{
+		Username: username,
+		Password: password,
+		Role:     RoleAdmin,
+	})
+	if createErr != nil {
+		return User{}, "", createErr
+	}
+
+	token, tokenErr := s.issueToken(ctx, created)
+	if tokenErr != nil {
+		return User{}, "", tokenErr
+	}
+
+	return created, token, nil
+}
+
+func (s *service) Login(ctx context.Context, username, password string) (User, string, error) {
+	trimmed := strings.TrimSpace(username)
+	if trimmed == "" || password == "" {
+		return User{}, "", ErrInvalidCredentials
+	}
+
+	row, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.Username.Lower().Eq(strings.ToLower(trimmed))).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return User{}, "", ErrInvalidCredentials
+		}
+
+		return User{}, "", err
+	}
+
+	if !row.Enabled {
+		return User{}, "", ErrInvalidCredentials
+	}
+
+	if !VerifySecret(row.PasswordHash, password) {
+		return User{}, "", ErrInvalidCredentials
+	}
+
+	user := userFromModel(*row)
+
+	token, tokenErr := s.issueToken(ctx, user)
+	if tokenErr != nil {
+		return User{}, "", tokenErr
+	}
+
+	return user, token, nil
+}
+
+func (s *service) Authenticate(ctx context.Context, req Request) (Identity, error) {
+	if !s.cfg.Enabled {
+		return Identity{
+			Authenticated: true,
+			AuthMethod:    "disabled",
+			Role:          RoleAdmin,
+		}, nil
+	}
+
+	if bearer := strings.TrimSpace(req.BearerToken); bearer != "" {
+		if strings.HasPrefix(bearer, apiKeyTokenPrefix) {
+			if id, ok, err := s.authenticateAPIKey(ctx, bearer); err != nil {
+				return Identity{}, err
+			} else if ok {
+				return id, nil
+			}
+		} else if id, ok, err := s.authenticateJWT(ctx, bearer); err != nil {
+			return Identity{}, err
+		} else if ok {
+			return id, nil
+		}
+	}
+
+	if apiKey := strings.TrimSpace(req.APIKey); apiKey != "" {
+		if id, ok, err := s.authenticateAPIKey(ctx, apiKey); err != nil {
+			return Identity{}, err
+		} else if ok {
+			return id, nil
+		}
+	}
+
+	if s.cfg.AllowAnonymousRead {
+		return Identity{
+			Authenticated: false,
+			AuthMethod:    "anonymous",
+			Role:          RoleReadOnly,
+		}, nil
+	}
+
+	return Identity{
+		Authenticated: false,
+		AuthMethod:    "anonymous",
+		Role:          RoleAnonymous,
+	}, nil
+}
+
+func (s *service) authenticateJWT(ctx context.Context, token string) (Identity, bool, error) {
+	secret, err := s.resolveJWTSecret(ctx)
+	if err != nil {
+		return Identity{}, false, err
+	}
+
+	claims, err := VerifyToken(secret, token, s.now().UTC())
+	if err != nil {
+		if errors.Is(err, errInvalidToken) || errors.Is(err, errExpiredToken) {
+			return Identity{}, false, nil
+		}
+
+		return Identity{}, false, err
+	}
+
+	row, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(claims.Sub)).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return Identity{}, false, nil
+		}
+
+		return Identity{}, false, err
+	}
+
+	if !row.Enabled {
+		return Identity{}, false, nil
+	}
+
+	return Identity{
+		Authenticated: true,
+		AuthMethod:    "jwt",
+		UserID:        row.ID,
+		Username:      row.Username,
+		Role:          Role(row.Role),
+	}, true, nil
+}
+
+func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Identity, bool, error) {
+	keyID, secret, ok := ParseAPIKeyToken(rawToken)
+	if !ok {
+		return Identity{}, false, nil
+	}
+
+	keyRow, err := s.dao.AuthAPIKey.WithContext(ctx).
+		Where(s.dao.AuthAPIKey.ID.Eq(keyID)).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return Identity{}, false, nil
+		}
+
+		return Identity{}, false, err
+	}
+
+	now := s.now().UTC()
+	if keyRow.ExpiresAt.Valid && !keyRow.ExpiresAt.Time.After(now) {
+		return Identity{}, false, nil
+	}
+
+	if !VerifySecret(keyRow.SecretHash, secret) {
+		return Identity{}, false, nil
+	}
+
+	userRow, userErr := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(keyRow.UserID)).
+		First()
+	if userErr != nil {
+		if errors.Is(userErr, gorm.ErrRecordNotFound) {
+			return Identity{}, false, nil
+		}
+
+		return Identity{}, false, userErr
+	}
+
+	if !userRow.Enabled {
+		return Identity{}, false, nil
+	}
+
+	_, _ = s.dao.AuthAPIKey.WithContext(ctx).
+		Where(s.dao.AuthAPIKey.ID.Eq(keyRow.ID)).
+		UpdateColumns(map[string]any{
+			"last_used_at": now,
+		})
+
+	effective := EffectiveRole(Role(userRow.Role), Role(keyRow.Role))
+
+	return Identity{
+		Authenticated: true,
+		AuthMethod:    "api_key",
+		UserID:        userRow.ID,
+		Username:      userRow.Username,
+		Role:          effective,
+		APIKeyID:      keyRow.ID,
+	}, true, nil
+}
+
+func (s *service) ListUsers(ctx context.Context) ([]User, error) {
+	rows, err := s.dao.AuthUser.WithContext(ctx).
+		Order(s.dao.AuthUser.CreatedAt.Asc(), s.dao.AuthUser.Username.Asc()).
+		Find()
+	if err != nil {
+		return nil, err
+	}
+
+	users := make([]User, 0, len(rows))
+	for _, row := range rows {
+		users = append(users, userFromModel(*row))
+	}
+
+	return users, nil
+}
+
+func (s *service) GetUser(ctx context.Context, id string) (User, error) {
+	row, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(id)).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return User{}, ErrNotFound
+		}
+
+		return User{}, err
+	}
+
+	return userFromModel(*row), nil
+}
+
+func (s *service) GetUserByUsername(ctx context.Context, username string) (User, error) {
+	trimmed := strings.TrimSpace(username)
+	if trimmed == "" {
+		return User{}, ErrNotFound
+	}
+
+	row, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.Username.Lower().Eq(strings.ToLower(trimmed))).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return User{}, ErrNotFound
+		}
+
+		return User{}, err
+	}
+
+	return userFromModel(*row), nil
+}
+
+func (s *service) CreateUser(ctx context.Context, input CreateUserInput) (User, error) {
+	username, err := validateUsername(input.Username)
+	if err != nil {
+		return User{}, err
+	}
+
+	passwordHash, err := hashPassword(input.Password)
+	if err != nil {
+		return User{}, err
+	}
+
+	role := input.Role
+	if role == "" {
+		role = RoleReadOnly
+	}
+
+	parsedRole, err := ParseRole(role.String())
+	if err != nil {
+		return User{}, err
+	}
+
+	now := s.now().UTC()
+	record := model.AuthUser{
+		Username:     username,
+		PasswordHash: passwordHash,
+		Role:         parsedRole.String(),
+		Enabled:      true,
+		CreatedAt:    now,
+		UpdatedAt:    now,
+	}
+
+	if createErr := s.dao.AuthUser.WithContext(ctx).Create(&record); createErr != nil {
+		if isUniqueViolation(createErr) {
+			return User{}, fmt.Errorf("%w: username %q is already taken", ErrConflict, username)
+		}
+
+		return User{}, createErr
+	}
+
+	return userFromModel(record), nil
+}
+
+func (s *service) UpdateUser(ctx context.Context, input UpdateUserInput) (User, error) {
+	if strings.TrimSpace(input.ID) == "" {
+		return User{}, fmt.Errorf("%w: id is required", ErrInvalidInput)
+	}
+
+	existing, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(input.ID)).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return User{}, ErrNotFound
+		}
+
+		return User{}, err
+	}
+
+	nextRole := Role(existing.Role)
+	nextEnabled := existing.Enabled
+
+	if input.Role != nil {
+		parsedRole, roleErr := ParseRole(input.Role.String())
+		if roleErr != nil {
+			return User{}, roleErr
+		}
+
+		nextRole = parsedRole
+	}
+
+	if input.Enabled != nil {
+		nextEnabled = *input.Enabled
+	}
+
+	wasEnabledAdmin := existing.Enabled && existing.Role == RoleAdmin.String()
+	willBeEnabledAdmin := nextEnabled && nextRole == RoleAdmin
+
+	if wasEnabledAdmin && !willBeEnabledAdmin {
+		otherAdmins, countErr := s.dao.AuthUser.WithContext(ctx).
+			Where(
+				s.dao.AuthUser.ID.Neq(existing.ID),
+				s.dao.AuthUser.Role.Eq(RoleAdmin.String()),
+				s.dao.AuthUser.Enabled.Is(true),
+			).
+			Count()
+		if countErr != nil {
+			return User{}, countErr
+		}
+
+		if otherAdmins == 0 {
+			return User{}, ErrLastAdmin
+		}
+	}
+
+	now := s.now().UTC()
+	updates := map[string]any{
+		"role":       nextRole.String(),
+		"enabled":    nextEnabled,
+		"updated_at": now,
+	}
+
+	if _, updateErr := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(existing.ID)).
+		UpdateColumns(updates); updateErr != nil {
+		return User{}, updateErr
+	}
+
+	existing.Role = nextRole.String()
+	existing.Enabled = nextEnabled
+	existing.UpdatedAt = now
+
+	return userFromModel(*existing), nil
+}
+
+func (s *service) DeleteUser(ctx context.Context, id string) error {
+	existing, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(id)).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrNotFound
+		}
+
+		return err
+	}
+
+	if existing.Enabled && existing.Role == RoleAdmin.String() {
+		otherAdmins, countErr := s.dao.AuthUser.WithContext(ctx).
+			Where(
+				s.dao.AuthUser.ID.Neq(existing.ID),
+				s.dao.AuthUser.Role.Eq(RoleAdmin.String()),
+				s.dao.AuthUser.Enabled.Is(true),
+			).
+			Count()
+		if countErr != nil {
+			return countErr
+		}
+
+		if otherAdmins == 0 {
+			return ErrLastAdmin
+		}
+	}
+
+	info, delErr := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(id)).
+		Delete()
+	if delErr != nil {
+		return delErr
+	}
+
+	if info.RowsAffected == 0 {
+		return ErrNotFound
+	}
+
+	return nil
+}
+
+func (s *service) ChangePassword(ctx context.Context, userID, currentPassword, newPassword string) error {
+	row, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(userID)).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrNotFound
+		}
+
+		return err
+	}
+
+	if !VerifySecret(row.PasswordHash, currentPassword) {
+		return ErrInvalidCredentials
+	}
+
+	return s.updatePasswordHash(ctx, row.ID, newPassword)
+}
+
+func (s *service) SetPasswordByUsername(ctx context.Context, username, newPassword string) error {
+	trimmed := strings.TrimSpace(username)
+	if trimmed == "" {
+		return ErrNotFound
+	}
+
+	row, err := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.Username.Lower().Eq(strings.ToLower(trimmed))).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrNotFound
+		}
+
+		return err
+	}
+
+	return s.updatePasswordHash(ctx, row.ID, newPassword)
+}
+
+func (s *service) updatePasswordHash(ctx context.Context, userID, newPassword string) error {
+	passwordHash, err := hashPassword(newPassword)
+	if err != nil {
+		return err
+	}
+
+	_, updateErr := s.dao.AuthUser.WithContext(ctx).
+		Where(s.dao.AuthUser.ID.Eq(userID)).
+		UpdateColumns(map[string]any{
+			"password_hash": passwordHash,
+			"updated_at":    s.now().UTC(),
+		})
+
+	return updateErr
+}
+
+func (s *service) ListAPIKeys(ctx context.Context, userID string, allUsers bool) ([]APIKey, error) {
+	q := s.dao.AuthAPIKey.WithContext(ctx)
+	if !allUsers {
+		q = q.Where(s.dao.AuthAPIKey.UserID.Eq(userID))
+	}
+
+	rows, err := q.Order(s.dao.AuthAPIKey.CreatedAt.Desc()).Find()
+	if err != nil {
+		return nil, err
+	}
+
+	usernames, err := s.userNameMap(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	keys := make([]APIKey, 0, len(rows))
+	for _, row := range rows {
+		keys = append(keys, apiKeyFromModel(*row, usernames[row.UserID]))
+	}
+
+	return keys, nil
+}
+
+func (s *service) CreateAPIKey(
+	ctx context.Context,
+	actor Identity,
+	input CreateAPIKeyInput,
+) (CreateAPIKeyResult, error) {
+	if actor.UserID == "" {
+		return CreateAPIKeyResult{}, ErrUnauthorized
+	}
+
+	name := strings.TrimSpace(input.Name)
+	if name == "" {
+		return CreateAPIKeyResult{}, fmt.Errorf("%w: api key name is required", ErrInvalidInput)
+	}
+
+	if len(name) > maxAPIKeyNameLength {
+		return CreateAPIKeyResult{}, fmt.Errorf(
+			"%w: api key name must be at most %d characters",
+			ErrInvalidInput,
+			maxAPIKeyNameLength,
+		)
+	}
+
+	requestedRole := input.Role
+	if requestedRole == "" {
+		requestedRole = RoleReadOnly
+	}
+
+	parsedRole, err := ParseRole(requestedRole.String())
+	if err != nil {
+		return CreateAPIKeyResult{}, err
+	}
+
+	effectiveRole := EffectiveRole(actor.Role, parsedRole)
+
+	if parsedRole == RoleAdmin && !actor.IsAdmin() {
+		return CreateAPIKeyResult{}, ErrForbidden
+	}
+
+	secret, keyPrefix, secretHash, err := GenerateAPIKeySecret()
+	if err != nil {
+		return CreateAPIKeyResult{}, err
+	}
+
+	now := s.now().UTC()
+	record := model.AuthAPIKey{
+		UserID:     actor.UserID,
+		Name:       name,
+		KeyPrefix:  keyPrefix,
+		SecretHash: secretHash,
+		Role:       effectiveRole.String(),
+		CreatedAt:  now,
+	}
+
+	if input.ExpiresAt != nil {
+		if !input.ExpiresAt.After(now) {
+			return CreateAPIKeyResult{}, fmt.Errorf("%w: expiresAt must be in the future", ErrInvalidInput)
+		}
+
+		record.ExpiresAt.Valid = true
+		record.ExpiresAt.Time = input.ExpiresAt.UTC()
+	}
+
+	if createErr := s.dao.AuthAPIKey.WithContext(ctx).Create(&record); createErr != nil {
+		return CreateAPIKeyResult{}, createErr
+	}
+
+	return CreateAPIKeyResult{
+		APIKey: apiKeyFromModel(record, actor.Username),
+		Token:  FormatAPIKeyToken(record.ID, secret),
+	}, nil
+}
+
+func (s *service) DeleteAPIKey(ctx context.Context, actor Identity, id string) error {
+	row, err := s.dao.AuthAPIKey.WithContext(ctx).
+		Where(s.dao.AuthAPIKey.ID.Eq(id)).
+		First()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrNotFound
+		}
+
+		return err
+	}
+
+	if !actor.IsAdmin() && row.UserID != actor.UserID {
+		return ErrForbidden
+	}
+
+	info, delErr := s.dao.AuthAPIKey.WithContext(ctx).
+		Where(s.dao.AuthAPIKey.ID.Eq(id)).
+		Delete()
+	if delErr != nil {
+		return delErr
+	}
+
+	if info.RowsAffected == 0 {
+		return ErrNotFound
+	}
+
+	return nil
+}
+
+func (s *service) issueToken(ctx context.Context, user User) (string, error) {
+	secret, err := s.resolveJWTSecret(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	duration := s.cfg.TokenDuration
+	if duration <= 0 {
+		duration = 7 * 24 * time.Hour
+	}
+
+	now := s.now().UTC()
+
+	return SignToken(secret, Claims{
+		Sub:      user.ID,
+		Username: user.Username,
+		Role:     user.Role,
+		Iss:      jwtIssuer,
+		Iat:      now.Unix(),
+		Exp:      now.Add(duration).Unix(),
+	})
+}
+
+func (s *service) resolveJWTSecret(ctx context.Context) ([]byte, error) {
+	if s.cfg.JWTSecret != "" {
+		return []byte(s.cfg.JWTSecret), nil
+	}
+
+	s.secretMu.Lock()
+	defer s.secretMu.Unlock()
+
+	if len(s.jwtSecret) > 0 {
+		return s.jwtSecret, nil
+	}
+
+	row, err := s.dao.KeyValue.WithContext(ctx).
+		Where(s.dao.KeyValue.Key.Eq(jwtSecretKeyValueKey)).
+		First()
+	if err == nil && row.Value != "" {
+		s.jwtSecret = []byte(row.Value)
+		return s.jwtSecret, nil
+	}
+
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, err
+	}
+
+	buf := make([]byte, 32)
+	if _, randErr := rand.Read(buf); randErr != nil {
+		return nil, fmt.Errorf("failed to generate jwt secret: %w", randErr)
+	}
+
+	generated := hex.EncodeToString(buf)
+	now := s.now().UTC()
+
+	kv := model.KeyValue{
+		Key:       jwtSecretKeyValueKey,
+		Value:     generated,
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+
+	_ = s.dao.KeyValue.WithContext(ctx).
+		Clauses(clause.OnConflict{DoNothing: true}).
+		Create(&kv)
+
+	row, err = s.dao.KeyValue.WithContext(ctx).
+		Where(s.dao.KeyValue.Key.Eq(jwtSecretKeyValueKey)).
+		First()
+	if err != nil {
+		return nil, err
+	}
+
+	s.jwtSecret = []byte(row.Value)
+
+	return s.jwtSecret, nil
+}
+
+func (s *service) userNameMap(ctx context.Context) (map[string]string, error) {
+	rows, err := s.dao.AuthUser.WithContext(ctx).
+		Select(s.dao.AuthUser.ID, s.dao.AuthUser.Username).
+		Find()
+	if err != nil {
+		return nil, err
+	}
+
+	names := make(map[string]string, len(rows))
+	for _, row := range rows {
+		names[row.ID] = row.Username
+	}
+
+	return names, nil
+}
+
+func validateUsername(raw string) (string, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return "", fmt.Errorf("%w: username is required", ErrInvalidInput)
+	}
+
+	if len(trimmed) > maxUsernameLength {
+		return "", fmt.Errorf("%w: username must be at most %d characters", ErrInvalidInput, maxUsernameLength)
+	}
+
+	if !usernameRegexp.MatchString(trimmed) {
+		return "", fmt.Errorf(
+			"%w: username may only contain letters, numbers, '.', '_', '@', and '-'",
+			ErrInvalidInput,
+		)
+	}
+
+	return trimmed, nil
+}
+
+func hashPassword(password string) (string, error) {
+	if len(password) < minPasswordLength {
+		return "", fmt.Errorf("%w: password must be at least %d characters", ErrInvalidInput, minPasswordLength)
+	}
+
+	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return "", fmt.Errorf("failed to hash password: %w", err)
+	}
+
+	return string(hashed), nil
+}
+
+func userFromModel(row model.AuthUser) User {
+	return User{
+		ID:        row.ID,
+		Username:  row.Username,
+		Role:      Role(row.Role),
+		Enabled:   row.Enabled,
+		CreatedAt: row.CreatedAt,
+		UpdatedAt: row.UpdatedAt,
+	}
+}
+
+func apiKeyFromModel(row model.AuthAPIKey, username string) APIKey {
+	out := APIKey{
+		ID:        row.ID,
+		UserID:    row.UserID,
+		Username:  username,
+		Name:      row.Name,
+		KeyPrefix: row.KeyPrefix,
+		Role:      Role(row.Role),
+		CreatedAt: row.CreatedAt,
+	}
+
+	if row.LastUsedAt.Valid {
+		t := row.LastUsedAt.Time
+		out.LastUsedAt = &t
+	}
+
+	if row.ExpiresAt.Valid {
+		t := row.ExpiresAt.Time
+		out.ExpiresAt = &t
+	}
+
+	return out
+}
+
+func isUniqueViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return true
+	}
+
+	return strings.Contains(err.Error(), "duplicate key value")
+}

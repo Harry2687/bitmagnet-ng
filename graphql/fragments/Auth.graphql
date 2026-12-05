@@ -1,0 +1,20 @@
+fragment AuthUserFields on AuthUser {
+  id
+  username
+  role
+  enabled
+  createdAt
+  updatedAt
+}
+
+fragment AuthAPIKeyFields on AuthAPIKey {
+  id
+  userId
+  username
+  name
+  keyPrefix
+  role
+  lastUsedAt
+  expiresAt
+  createdAt
+}

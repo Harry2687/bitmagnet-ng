@@ -396,6 +396,24 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 		gen.FieldType("feed_limit", "uint"),
 		createdAtReadOnly,
 	)
+	authUsers := g.GenerateModel(
+		"auth_users",
+		gen.FieldGORMTag("id", func(tag field.GormTag) field.GormTag {
+			tag.Set("<-", "false")
+			return tag
+		}),
+		createdAtReadOnly,
+	)
+	authAPIKeys := g.GenerateModel(
+		"auth_api_keys",
+		gen.FieldGORMTag("id", func(tag field.GormTag) field.GormTag {
+			tag.Set("<-", "false")
+			return tag
+		}),
+		gen.FieldType("last_used_at", "sql.NullTime"),
+		gen.FieldType("expires_at", "sql.NullTime"),
+		createdAtReadOnly,
+	)
 	queueJobs := g.GenerateModel(
 		"queue_jobs",
 		gen.FieldGORMTag("id", func(tag field.GormTag) field.GormTag {
@@ -455,6 +473,8 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 		contentAttributes,
 		keyValues,
 		savedSearches,
+		authUsers,
+		authAPIKeys,
 		queueJobs,
 	)
 

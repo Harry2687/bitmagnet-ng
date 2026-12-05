@@ -1,0 +1,7 @@
+mutation AuthCreateUser($input: AuthCreateUserInput!) {
+  auth {
+    createUser(input: $input) {
+      ...AuthUserFields
+    }
+  }
+}

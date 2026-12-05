@@ -23,6 +23,7 @@ import { Clipboard } from "@angular/cdk/clipboard";
 import { SelectionModel } from "@angular/cdk/collections";
 import { MatDialog } from "@angular/material/dialog";
 import { Apollo } from "apollo-angular";
+import { AuthService } from "../auth/auth.service";
 import { ErrorsService } from "../errors/errors.service";
 import { GraphQLModule } from "../graphql/graphql.module";
 import { GraphQLService } from "../graphql/graphql.service";
@@ -42,6 +43,7 @@ import { buildFeedUrl, savedSearchToControls } from "./saved-search.utils";
 import { contentTypeList, contentTypeMap } from "./content-types";
 import {
   allColumns,
+  Column,
   compactColumns,
   TorrentsTableComponent,
 } from "./torrents-table.component";
@@ -126,6 +128,7 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
   private errorsService = inject(ErrorsService);
   private transloco = inject(TranslocoService);
   private orderPreference = inject(TorrentsOrderPreferenceService);
+  auth = inject(AuthService);
   breakpoints = inject(BreakpointsService);
 
   savedSearches: generated.SavedSearchFieldsFragment[] = [];
@@ -154,6 +157,15 @@ export class TorrentsSearchComponent implements OnInit, OnDestroy {
 
   allColumns = allColumns;
   compactColumns = compactColumns;
+
+  get displayedColumns(): Column[] {
+    const base = this.breakpoints.sizeAtLeast("Medium")
+      ? this.allColumns
+      : this.compactColumns;
+    return this.auth.isAdmin
+      ? [...base]
+      : base.filter((col) => col !== "select");
+  }
 
   queryString = new FormControl("");
   sizeMinControl = new FormControl<string>("");

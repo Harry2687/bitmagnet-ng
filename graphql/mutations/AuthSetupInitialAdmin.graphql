@@ -1,0 +1,10 @@
+mutation AuthSetupInitialAdmin($username: String!, $password: String!) {
+  auth {
+    setupInitialAdmin(username: $username, password: $password) {
+      token
+      user {
+        ...AuthUserFields
+      }
+    }
+  }
+}

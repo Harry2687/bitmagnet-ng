@@ -25,6 +25,146 @@ export type Scalars = {
   Year: { input: number; output: number; }
 };
 
+export type AuthApiKey = {
+  __typename?: 'AuthAPIKey';
+  createdAt: Scalars['DateTime']['output'];
+  expiresAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  keyPrefix: Scalars['String']['output'];
+  lastUsedAt?: Maybe<Scalars['DateTime']['output']>;
+  name: Scalars['String']['output'];
+  role: AuthRole;
+  userId: Scalars['ID']['output'];
+  username: Scalars['String']['output'];
+};
+
+export type AuthCreateApiKeyInput = {
+  expiresAt?: InputMaybe<Scalars['DateTime']['input']>;
+  name: Scalars['String']['input'];
+  role: AuthRole;
+};
+
+export type AuthCreateApiKeyResult = {
+  __typename?: 'AuthCreateAPIKeyResult';
+  apiKey: AuthApiKey;
+  token: Scalars['String']['output'];
+};
+
+export type AuthCreateUserInput = {
+  password: Scalars['String']['input'];
+  role: AuthRole;
+  username: Scalars['String']['input'];
+};
+
+export type AuthLoginResult = {
+  __typename?: 'AuthLoginResult';
+  token: Scalars['String']['output'];
+  user: AuthUser;
+};
+
+export type AuthMe = {
+  __typename?: 'AuthMe';
+  authMethod: Scalars['String']['output'];
+  authenticated: Scalars['Boolean']['output'];
+  role: Scalars['String']['output'];
+  user?: Maybe<AuthUser>;
+};
+
+export type AuthMutation = {
+  __typename?: 'AuthMutation';
+  changePassword?: Maybe<Scalars['Void']['output']>;
+  createAPIKey: AuthCreateApiKeyResult;
+  createUser: AuthUser;
+  deleteAPIKey?: Maybe<Scalars['Void']['output']>;
+  deleteUser?: Maybe<Scalars['Void']['output']>;
+  login: AuthLoginResult;
+  setupInitialAdmin: AuthLoginResult;
+  updateUser: AuthUser;
+};
+
+
+export type AuthMutationChangePasswordArgs = {
+  currentPassword: Scalars['String']['input'];
+  newPassword: Scalars['String']['input'];
+};
+
+
+export type AuthMutationCreateApiKeyArgs = {
+  input: AuthCreateApiKeyInput;
+};
+
+
+export type AuthMutationCreateUserArgs = {
+  input: AuthCreateUserInput;
+};
+
+
+export type AuthMutationDeleteApiKeyArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type AuthMutationDeleteUserArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type AuthMutationLoginArgs = {
+  password: Scalars['String']['input'];
+  username: Scalars['String']['input'];
+};
+
+
+export type AuthMutationSetupInitialAdminArgs = {
+  password: Scalars['String']['input'];
+  username: Scalars['String']['input'];
+};
+
+
+export type AuthMutationUpdateUserArgs = {
+  input: AuthUpdateUserInput;
+};
+
+export type AuthQuery = {
+  __typename?: 'AuthQuery';
+  apiKeys: Array<AuthApiKey>;
+  me: AuthMe;
+  status: AuthStatus;
+  users: Array<AuthUser>;
+};
+
+
+export type AuthQueryApiKeysArgs = {
+  allUsers?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type AuthRole =
+  | 'admin'
+  | 'read_only';
+
+export type AuthStatus = {
+  __typename?: 'AuthStatus';
+  allowAnonymousRead: Scalars['Boolean']['output'];
+  enabled: Scalars['Boolean']['output'];
+  hasUsers: Scalars['Boolean']['output'];
+};
+
+export type AuthUpdateUserInput = {
+  enabled?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['ID']['input'];
+  role?: InputMaybe<AuthRole>;
+};
+
+export type AuthUser = {
+  __typename?: 'AuthUser';
+  createdAt: Scalars['DateTime']['output'];
+  enabled: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  role: AuthRole;
+  updatedAt: Scalars['DateTime']['output'];
+  username: Scalars['String']['output'];
+};
+
 export type Content = {
   __typename?: 'Content';
   adult?: Maybe<Scalars['Boolean']['output']>;
@@ -266,6 +406,7 @@ export type MetricsBucketDuration =
 
 export type Mutation = {
   __typename?: 'Mutation';
+  auth: AuthMutation;
   queue: QueueMutation;
   savedSearch: SavedSearchMutation;
   torrent: TorrentMutation;
@@ -273,6 +414,7 @@ export type Mutation = {
 
 export type Query = {
   __typename?: 'Query';
+  auth: AuthQuery;
   health: HealthQuery;
   queue: QueueQuery;
   savedSearch: SavedSearchQuery;
@@ -1086,6 +1228,10 @@ export type WorkersQuery = {
   listAll: WorkersListAllQueryResult;
 };
 
+export type AuthUserFieldsFragment = { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string };
+
+export type AuthApiKeyFieldsFragment = { __typename?: 'AuthAPIKey', id: string, userId: string, username: string, name: string, keyPrefix: string, role: AuthRole, lastUsedAt?: string | null, expiresAt?: string | null, createdAt: string };
+
 export type ContentFragment = { __typename?: 'Content', type: ContentType, source: string, id: string, title: string, releaseDate?: string | null, releaseYear?: number | null, overview?: string | null, runtime?: number | null, voteAverage?: number | null, voteCount?: number | null, createdAt: string, updatedAt: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string }, originalLanguage?: { __typename?: 'LanguageInfo', id: string, name: string } | null, attributes: Array<{ __typename?: 'ContentAttribute', source: string, key: string, value: string, createdAt: string, updatedAt: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string } }>, collections: Array<{ __typename?: 'ContentCollection', type: string, source: string, id: string, name: string, createdAt: string, updatedAt: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string } }>, externalLinks: Array<{ __typename?: 'ExternalLink', url: string, metadataSource: { __typename?: 'MetadataSource', key: string, name: string } }> };
 
 export type QueueJobFragment = { __typename?: 'QueueJob', id: string, queue: string, status: QueueJobStatus, payload: string, priority: number, retries: number, maxRetries: number, runAfter: string, ranAt?: string | null, error?: string | null, createdAt: string };
@@ -1103,6 +1249,65 @@ export type TorrentContentSearchResultFragment = { __typename?: 'TorrentContentS
 export type TorrentFileFragment = { __typename?: 'TorrentFile', infoHash: string, index: number, path: string, size: number, fileType?: FileType | null, createdAt: string, updatedAt: string };
 
 export type TorrentFilesQueryResultFragment = { __typename?: 'TorrentFilesQueryResult', totalCount: number, hasNextPage?: boolean | null, items: Array<{ __typename?: 'TorrentFile', infoHash: string, index: number, path: string, size: number, fileType?: FileType | null, createdAt: string, updatedAt: string }> };
+
+export type AuthChangePasswordMutationVariables = Exact<{
+  currentPassword: Scalars['String']['input'];
+  newPassword: Scalars['String']['input'];
+}>;
+
+
+export type AuthChangePasswordMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', changePassword?: void | null } };
+
+export type AuthCreateApiKeyMutationVariables = Exact<{
+  input: AuthCreateApiKeyInput;
+}>;
+
+
+export type AuthCreateApiKeyMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', createAPIKey: { __typename?: 'AuthCreateAPIKeyResult', token: string, apiKey: { __typename?: 'AuthAPIKey', id: string, userId: string, username: string, name: string, keyPrefix: string, role: AuthRole, lastUsedAt?: string | null, expiresAt?: string | null, createdAt: string } } } };
+
+export type AuthCreateUserMutationVariables = Exact<{
+  input: AuthCreateUserInput;
+}>;
+
+
+export type AuthCreateUserMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', createUser: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } } };
+
+export type AuthDeleteApiKeyMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type AuthDeleteApiKeyMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', deleteAPIKey?: void | null } };
+
+export type AuthDeleteUserMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type AuthDeleteUserMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', deleteUser?: void | null } };
+
+export type AuthLoginMutationVariables = Exact<{
+  username: Scalars['String']['input'];
+  password: Scalars['String']['input'];
+}>;
+
+
+export type AuthLoginMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', login: { __typename?: 'AuthLoginResult', token: string, user: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } } } };
+
+export type AuthSetupInitialAdminMutationVariables = Exact<{
+  username: Scalars['String']['input'];
+  password: Scalars['String']['input'];
+}>;
+
+
+export type AuthSetupInitialAdminMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', setupInitialAdmin: { __typename?: 'AuthLoginResult', token: string, user: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } } } };
+
+export type AuthUpdateUserMutationVariables = Exact<{
+  input: AuthUpdateUserInput;
+}>;
+
+
+export type AuthUpdateUserMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', updateUser: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } } };
 
 export type QueueEnqueueReprocessTorrentsBatchMutationVariables = Exact<{
   input: QueueEnqueueReprocessTorrentsBatchInput;
@@ -1222,6 +1427,28 @@ export type TorrentSetTagsBySearchMutationVariables = Exact<{
 
 export type TorrentSetTagsBySearchMutation = { __typename?: 'Mutation', torrent: { __typename?: 'TorrentMutation', setTagsBySearch: { __typename?: 'TorrentBulkActionResult', affectedCount: number } } };
 
+export type AuthApiKeysQueryVariables = Exact<{
+  allUsers?: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+export type AuthApiKeysQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', apiKeys: Array<{ __typename?: 'AuthAPIKey', id: string, userId: string, username: string, name: string, keyPrefix: string, role: AuthRole, lastUsedAt?: string | null, expiresAt?: string | null, createdAt: string }> } };
+
+export type AuthMeQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AuthMeQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', me: { __typename?: 'AuthMe', authenticated: boolean, authMethod: string, role: string, user?: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } | null } } };
+
+export type AuthStatusQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AuthStatusQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', status: { __typename?: 'AuthStatus', enabled: boolean, allowAnonymousRead: boolean, hasUsers: boolean } } };
+
+export type AuthUsersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AuthUsersQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', users: Array<{ __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string }> } };
+
 export type HealthCheckQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1279,6 +1506,29 @@ export type VersionQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type VersionQuery = { __typename?: 'Query', version: string };
 
+export const AuthUserFieldsFragmentDoc = gql`
+    fragment AuthUserFields on AuthUser {
+  id
+  username
+  role
+  enabled
+  createdAt
+  updatedAt
+}
+    `;
+export const AuthApiKeyFieldsFragmentDoc = gql`
+    fragment AuthAPIKeyFields on AuthAPIKey {
+  id
+  userId
+  username
+  name
+  keyPrefix
+  role
+  lastUsedAt
+  expiresAt
+  createdAt
+}
+    `;
 export const QueueJobFragmentDoc = gql`
     fragment QueueJob on QueueJob {
   id
@@ -1562,6 +1812,169 @@ export const TorrentFilesQueryResultFragmentDoc = gql`
   hasNextPage
 }
     ${TorrentFileFragmentDoc}`;
+export const AuthChangePasswordDocument = gql`
+    mutation AuthChangePassword($currentPassword: String!, $newPassword: String!) {
+  auth {
+    changePassword(currentPassword: $currentPassword, newPassword: $newPassword)
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthChangePasswordGQL extends Apollo.Mutation<AuthChangePasswordMutation, AuthChangePasswordMutationVariables> {
+    override document = AuthChangePasswordDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthCreateApiKeyDocument = gql`
+    mutation AuthCreateAPIKey($input: AuthCreateAPIKeyInput!) {
+  auth {
+    createAPIKey(input: $input) {
+      apiKey {
+        ...AuthAPIKeyFields
+      }
+      token
+    }
+  }
+}
+    ${AuthApiKeyFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthCreateApiKeyGQL extends Apollo.Mutation<AuthCreateApiKeyMutation, AuthCreateApiKeyMutationVariables> {
+    override document = AuthCreateApiKeyDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthCreateUserDocument = gql`
+    mutation AuthCreateUser($input: AuthCreateUserInput!) {
+  auth {
+    createUser(input: $input) {
+      ...AuthUserFields
+    }
+  }
+}
+    ${AuthUserFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthCreateUserGQL extends Apollo.Mutation<AuthCreateUserMutation, AuthCreateUserMutationVariables> {
+    override document = AuthCreateUserDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthDeleteApiKeyDocument = gql`
+    mutation AuthDeleteAPIKey($id: ID!) {
+  auth {
+    deleteAPIKey(id: $id)
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthDeleteApiKeyGQL extends Apollo.Mutation<AuthDeleteApiKeyMutation, AuthDeleteApiKeyMutationVariables> {
+    override document = AuthDeleteApiKeyDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthDeleteUserDocument = gql`
+    mutation AuthDeleteUser($id: ID!) {
+  auth {
+    deleteUser(id: $id)
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthDeleteUserGQL extends Apollo.Mutation<AuthDeleteUserMutation, AuthDeleteUserMutationVariables> {
+    override document = AuthDeleteUserDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthLoginDocument = gql`
+    mutation AuthLogin($username: String!, $password: String!) {
+  auth {
+    login(username: $username, password: $password) {
+      token
+      user {
+        ...AuthUserFields
+      }
+    }
+  }
+}
+    ${AuthUserFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthLoginGQL extends Apollo.Mutation<AuthLoginMutation, AuthLoginMutationVariables> {
+    override document = AuthLoginDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthSetupInitialAdminDocument = gql`
+    mutation AuthSetupInitialAdmin($username: String!, $password: String!) {
+  auth {
+    setupInitialAdmin(username: $username, password: $password) {
+      token
+      user {
+        ...AuthUserFields
+      }
+    }
+  }
+}
+    ${AuthUserFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthSetupInitialAdminGQL extends Apollo.Mutation<AuthSetupInitialAdminMutation, AuthSetupInitialAdminMutationVariables> {
+    override document = AuthSetupInitialAdminDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthUpdateUserDocument = gql`
+    mutation AuthUpdateUser($input: AuthUpdateUserInput!) {
+  auth {
+    updateUser(input: $input) {
+      ...AuthUserFields
+    }
+  }
+}
+    ${AuthUserFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthUpdateUserGQL extends Apollo.Mutation<AuthUpdateUserMutation, AuthUpdateUserMutationVariables> {
+    override document = AuthUpdateUserDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
 export const QueueEnqueueReprocessTorrentsBatchDocument = gql`
     mutation QueueEnqueueReprocessTorrentsBatch($input: QueueEnqueueReprocessTorrentsBatchInput!) {
   queue {
@@ -1867,6 +2280,93 @@ export const TorrentSetTagsBySearchDocument = gql`
   })
   export class TorrentSetTagsBySearchGQL extends Apollo.Mutation<TorrentSetTagsBySearchMutation, TorrentSetTagsBySearchMutationVariables> {
     override document = TorrentSetTagsBySearchDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthApiKeysDocument = gql`
+    query AuthAPIKeys($allUsers: Boolean) {
+  auth {
+    apiKeys(allUsers: $allUsers) {
+      ...AuthAPIKeyFields
+    }
+  }
+}
+    ${AuthApiKeyFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthApiKeysGQL extends Apollo.Query<AuthApiKeysQuery, AuthApiKeysQueryVariables> {
+    override document = AuthApiKeysDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthMeDocument = gql`
+    query AuthMe {
+  auth {
+    me {
+      authenticated
+      authMethod
+      role
+      user {
+        ...AuthUserFields
+      }
+    }
+  }
+}
+    ${AuthUserFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthMeGQL extends Apollo.Query<AuthMeQuery, AuthMeQueryVariables> {
+    override document = AuthMeDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthStatusDocument = gql`
+    query AuthStatus {
+  auth {
+    status {
+      enabled
+      allowAnonymousRead
+      hasUsers
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthStatusGQL extends Apollo.Query<AuthStatusQuery, AuthStatusQueryVariables> {
+    override document = AuthStatusDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const AuthUsersDocument = gql`
+    query AuthUsers {
+  auth {
+    users {
+      ...AuthUserFields
+    }
+  }
+}
+    ${AuthUserFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class AuthUsersGQL extends Apollo.Query<AuthUsersQuery, AuthUsersQueryVariables> {
+    override document = AuthUsersDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);

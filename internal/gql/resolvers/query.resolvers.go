@@ -24,6 +24,10 @@ func (r *queryResolver) Version(ctx context.Context) (string, error) {
 
 // Workers is the resolver for the workers field.
 func (r *queryResolver) Workers(ctx context.Context) (gen.WorkersQuery, error) {
+	if err := gqlmodel.RequireRead(ctx, r.Resolver.Auth); err != nil {
+		return gen.WorkersQuery{}, err
+	}
+
 	var workers []gen.Worker
 	for _, w := range r.Resolver.Workers.Workers() {
 		workers = append(workers, gen.Worker{
@@ -41,6 +45,10 @@ func (r *queryResolver) Workers(ctx context.Context) (gen.WorkersQuery, error) {
 
 // Health is the resolver for the health field.
 func (r *queryResolver) Health(ctx context.Context) (gen.HealthQuery, error) {
+	if err := gqlmodel.RequireRead(ctx, r.Resolver.Auth); err != nil {
+		return gen.HealthQuery{}, err
+	}
+
 	transformHealthCheckStatus := func(s health.AvailabilityStatus) gen.HealthStatus {
 		switch s {
 		case health.StatusInactive:
@@ -86,11 +94,19 @@ func (r *queryResolver) Health(ctx context.Context) (gen.HealthQuery, error) {
 
 // Queue is the resolver for the queue field.
 func (r *queryResolver) Queue(ctx context.Context) (gqlmodel.QueueQuery, error) {
+	if err := gqlmodel.RequireRead(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.QueueQuery{}, err
+	}
+
 	return gqlmodel.QueueQuery{QueueMetricsClient: r.QueueMetricsClient}, nil
 }
 
 // Torrent is the resolver for the torrent field.
 func (r *queryResolver) Torrent(ctx context.Context) (gqlmodel.TorrentQuery, error) {
+	if err := gqlmodel.RequireRead(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.TorrentQuery{}, err
+	}
+
 	return gqlmodel.TorrentQuery{
 		Dao:                  r.Dao,
 		Search:               r.Search,
@@ -100,6 +116,10 @@ func (r *queryResolver) Torrent(ctx context.Context) (gqlmodel.TorrentQuery, err
 
 // TorrentContent is the resolver for the torrentContent field.
 func (r *queryResolver) TorrentContent(ctx context.Context) (gqlmodel.TorrentContentQuery, error) {
+	if err := gqlmodel.RequireRead(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.TorrentContentQuery{}, err
+	}
+
 	return gqlmodel.TorrentContentQuery{
 		TorrentContentSearch: r.Search,
 	}, nil
@@ -107,7 +127,16 @@ func (r *queryResolver) TorrentContent(ctx context.Context) (gqlmodel.TorrentCon
 
 // SavedSearch is the resolver for the savedSearch field.
 func (r *queryResolver) SavedSearch(ctx context.Context) (gqlmodel.SavedSearchQuery, error) {
+	if err := gqlmodel.RequireRead(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.SavedSearchQuery{}, err
+	}
+
 	return gqlmodel.SavedSearchQuery{SavedSearch: r.Resolver.SavedSearch}, nil
+}
+
+// Auth is the resolver for the auth field.
+func (r *queryResolver) Auth(ctx context.Context) (gqlmodel.AuthQuery, error) {
+	return gqlmodel.AuthQuery{Auth: r.Resolver.Auth}, nil
 }
 
 // Files is the resolver for the files field.

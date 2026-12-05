@@ -2,6 +2,7 @@ package gqlfx
 
 import (
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/bitmagnet-io/bitmagnet/internal/auth"
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
@@ -80,6 +81,10 @@ func New() fx.Option {
 						if err != nil {
 							return nil, err
 						}
+						au, err := p.Auth.Get()
+						if err != nil {
+							return nil, err
+						}
 						return &resolvers.Resolver{
 							Dao:                  d,
 							Search:               s,
@@ -91,6 +96,7 @@ func New() fx.Option {
 							BlockingManager:      bm,
 							PeerRefresher:        p.PeerRefresher,
 							SavedSearch:          ss,
+							Auth:                 au,
 						}, nil
 					}),
 				}
@@ -121,6 +127,7 @@ type Params struct {
 	BlockingManager      lazy.Lazy[blocking.Manager]
 	PeerRefresher        dhtcrawler.PeerRefresher
 	SavedSearch          lazy.Lazy[savedsearch.Service]
+	Auth                 lazy.Lazy[auth.Service]
 }
 
 type Result struct {

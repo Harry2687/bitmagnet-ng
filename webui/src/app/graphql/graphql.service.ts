@@ -223,6 +223,166 @@ export class GraphQLService {
       })
       .pipe(map(() => void 0));
   }
+
+  authStatus(): Observable<generated.AuthStatus> {
+    return this.apollo
+      .query<generated.AuthStatusQuery>({
+        query: generated.AuthStatusDocument,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data.auth.status));
+  }
+
+  authMe(): Observable<generated.AuthMeQuery["auth"]["me"]> {
+    return this.apollo
+      .query<generated.AuthMeQuery>({
+        query: generated.AuthMeDocument,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data.auth.me));
+  }
+
+  authUsers(): Observable<generated.AuthUserFieldsFragment[]> {
+    return this.apollo
+      .query<generated.AuthUsersQuery>({
+        query: generated.AuthUsersDocument,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data.auth.users));
+  }
+
+  authAPIKeys(
+    allUsers?: boolean,
+  ): Observable<generated.AuthApiKeyFieldsFragment[]> {
+    return this.apollo
+      .query<generated.AuthApiKeysQuery, generated.AuthApiKeysQueryVariables>({
+        query: generated.AuthApiKeysDocument,
+        variables: { allUsers },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data.auth.apiKeys));
+  }
+
+  authSetupInitialAdmin(
+    username: string,
+    password: string,
+  ): Observable<
+    generated.AuthSetupInitialAdminMutation["auth"]["setupInitialAdmin"]
+  > {
+    return this.apollo
+      .mutate<
+        generated.AuthSetupInitialAdminMutation,
+        generated.AuthSetupInitialAdminMutationVariables
+      >({
+        mutation: generated.AuthSetupInitialAdminDocument,
+        variables: { username, password },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.auth.setupInitialAdmin));
+  }
+
+  authLogin(
+    username: string,
+    password: string,
+  ): Observable<generated.AuthLoginMutation["auth"]["login"]> {
+    return this.apollo
+      .mutate<
+        generated.AuthLoginMutation,
+        generated.AuthLoginMutationVariables
+      >({
+        mutation: generated.AuthLoginDocument,
+        variables: { username, password },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.auth.login));
+  }
+
+  authCreateUser(
+    input: generated.AuthCreateUserInput,
+  ): Observable<generated.AuthUserFieldsFragment> {
+    return this.apollo
+      .mutate<
+        generated.AuthCreateUserMutation,
+        generated.AuthCreateUserMutationVariables
+      >({
+        mutation: generated.AuthCreateUserDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.auth.createUser));
+  }
+
+  authUpdateUser(
+    input: generated.AuthUpdateUserInput,
+  ): Observable<generated.AuthUserFieldsFragment> {
+    return this.apollo
+      .mutate<
+        generated.AuthUpdateUserMutation,
+        generated.AuthUpdateUserMutationVariables
+      >({
+        mutation: generated.AuthUpdateUserDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.auth.updateUser));
+  }
+
+  authDeleteUser(id: string): Observable<void> {
+    return this.apollo
+      .mutate<
+        generated.AuthDeleteUserMutation,
+        generated.AuthDeleteUserMutationVariables
+      >({
+        mutation: generated.AuthDeleteUserDocument,
+        variables: { id },
+        fetchPolicy,
+      })
+      .pipe(map(() => void 0));
+  }
+
+  authChangePassword(
+    currentPassword: string,
+    newPassword: string,
+  ): Observable<void> {
+    return this.apollo
+      .mutate<
+        generated.AuthChangePasswordMutation,
+        generated.AuthChangePasswordMutationVariables
+      >({
+        mutation: generated.AuthChangePasswordDocument,
+        variables: { currentPassword, newPassword },
+        fetchPolicy,
+      })
+      .pipe(map(() => void 0));
+  }
+
+  authCreateAPIKey(
+    input: generated.AuthCreateApiKeyInput,
+  ): Observable<generated.AuthCreateApiKeyMutation["auth"]["createAPIKey"]> {
+    return this.apollo
+      .mutate<
+        generated.AuthCreateApiKeyMutation,
+        generated.AuthCreateApiKeyMutationVariables
+      >({
+        mutation: generated.AuthCreateApiKeyDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.auth.createAPIKey));
+  }
+
+  authDeleteAPIKey(id: string): Observable<void> {
+    return this.apollo
+      .mutate<
+        generated.AuthDeleteApiKeyMutation,
+        generated.AuthDeleteApiKeyMutationVariables
+      >({
+        mutation: generated.AuthDeleteApiKeyDocument,
+        variables: { id },
+        fetchPolicy,
+      })
+      .pipe(map(() => void 0));
+  }
 }
 
 const fetchPolicy = "no-cache";

@@ -1,0 +1,9 @@
+query AuthStatus {
+  auth {
+    status {
+      enabled
+      allowAnonymousRead
+      hasUsers
+    }
+  }
+}

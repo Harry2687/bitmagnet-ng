@@ -1,0 +1,5 @@
+mutation AuthDeleteAPIKey($id: ID!) {
+  auth {
+    deleteAPIKey(id: $id)
+  }
+}

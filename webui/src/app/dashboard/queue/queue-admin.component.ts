@@ -1,6 +1,7 @@
 import { Component, inject } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { AppModule } from "../../app.module";
+import { AuthService } from "../../auth/auth.service";
 import { DocumentTitleComponent } from "../../layout/document-title.component";
 import { QueueEnqueueReprocessTorrentsBatchDialogComponent } from "./queue-enqueue-reprocess-torrents-batch-dialog.component";
 import { QueuePurgeJobsDialogComponent } from "./queue-purge-jobs-dialog.component";
@@ -14,6 +15,7 @@ import { QueuePurgeJobsDialogComponent } from "./queue-purge-jobs-dialog.compone
 })
 export class QueueAdminComponent {
   readonly dialog = inject(MatDialog);
+  auth = inject(AuthService);
 
   openDialogPurgeJobs() {
     this.dialog.open(QueuePurgeJobsDialogComponent);

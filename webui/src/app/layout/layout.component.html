@@ -48,7 +48,44 @@
       </button>
     }
     <span class="spacer"></span>
-    <app-health-widget />
+    @if (auth.state$ | async; as authState) {
+      @if (authState.loaded && auth.canRead) {
+        <app-health-widget />
+      }
+      @if (authState.enabled) {
+        @if (authState.authenticated && authState.user; as user) {
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="accountMenu"
+            [matTooltip]="
+              user.username + ' (' + t('auth.roles.' + user.role) + ')'
+            "
+          >
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #accountMenu="matMenu" class="layout-header-menu">
+            <a mat-menu-item routerLink="/account">
+              <mat-icon>manage_accounts</mat-icon>
+              <span
+                >{{ user.username }} ({{ t("auth.roles." + user.role) }})</span
+              >
+            </a>
+            <button type="button" mat-menu-item (click)="signOut()">
+              <mat-icon>logout</mat-icon>
+              <span>{{ t("auth.sign_out") }}</span>
+            </button>
+          </mat-menu>
+        } @else if (auth.canRead) {
+          <a
+            mat-icon-button
+            routerLink="/login"
+            [matTooltip]="t('auth.sign_in_btn')"
+          >
+            <mat-icon>login</mat-icon>
+          </a>
+        }
+      }
+    }
     <button
       mat-icon-button
       aria-label="Theme"

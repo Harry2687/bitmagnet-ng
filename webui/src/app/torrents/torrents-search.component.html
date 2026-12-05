@@ -45,16 +45,18 @@
                   <span class="saved-search-name" [matTooltip]="saved.name">{{
                     saved.name
                   }}</span>
-                  <button
-                    type="button"
-                    mat-icon-button
-                    class="saved-search-menu-btn"
-                    [matMenuTriggerFor]="savedSearchMenu"
-                    (click)="$event.stopPropagation()"
-                    [matTooltip]="t('torrents.saved_searches.actions')"
-                  >
-                    <mat-icon>more_vert</mat-icon>
-                  </button>
+                  @if (saved.feedEnabled || auth.isAdmin) {
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="saved-search-menu-btn"
+                      [matMenuTriggerFor]="savedSearchMenu"
+                      (click)="$event.stopPropagation()"
+                      [matTooltip]="t('torrents.saved_searches.actions')"
+                    >
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                  }
                   <mat-menu #savedSearchMenu="matMenu">
                     @if (saved.feedEnabled) {
                       <button
@@ -84,22 +86,24 @@
                         }}</span>
                       </a>
                     }
-                    <button
-                      type="button"
-                      mat-menu-item
-                      (click)="openEditSavedSearchDialog(saved, $event)"
-                    >
-                      <mat-icon>edit</mat-icon>
-                      <span>{{ t("torrents.saved_searches.edit") }}</span>
-                    </button>
-                    <button
-                      type="button"
-                      mat-menu-item
-                      (click)="deleteSavedSearch(saved, $event)"
-                    >
-                      <mat-icon>delete</mat-icon>
-                      <span>{{ t("torrents.saved_searches.delete") }}</span>
-                    </button>
+                    @if (auth.isAdmin) {
+                      <button
+                        type="button"
+                        mat-menu-item
+                        (click)="openEditSavedSearchDialog(saved, $event)"
+                      >
+                        <mat-icon>edit</mat-icon>
+                        <span>{{ t("torrents.saved_searches.edit") }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        mat-menu-item
+                        (click)="deleteSavedSearch(saved, $event)"
+                      >
+                        <mat-icon>delete</mat-icon>
+                        <span>{{ t("torrents.saved_searches.delete") }}</span>
+                      </button>
+                    }
                   </mat-menu>
                 </li>
               }
@@ -109,16 +113,18 @@
               {{ t("torrents.saved_searches.empty") }}
             </p>
           }
-          <button
-            type="button"
-            mat-stroked-button
-            color="primary"
-            class="save-current-btn"
-            (click)="openSaveSearchDialog()"
-          >
-            <mat-icon>bookmark_add</mat-icon>
-            {{ t("torrents.saved_searches.save_current") }}
-          </button>
+          @if (auth.isAdmin) {
+            <button
+              type="button"
+              mat-stroked-button
+              color="primary"
+              class="save-current-btn"
+              (click)="openSaveSearchDialog()"
+            >
+              <mat-icon>bookmark_add</mat-icon>
+              {{ t("torrents.saved_searches.save_current") }}
+            </button>
+          }
         </section>
       </mat-expansion-panel>
       <mat-expansion-panel
@@ -516,18 +522,20 @@
             }}</mat-icon>
           </button>
         </div>
-        <div
-          class="form-field-container button-container button-container-save-search"
-        >
-          <button
-            type="button"
-            mat-icon-button
-            [matTooltip]="t('torrents.saved_searches.save_current')"
-            (click)="openSaveSearchDialog()"
+        @if (auth.isAdmin) {
+          <div
+            class="form-field-container button-container button-container-save-search"
           >
-            <mat-icon>bookmark_add</mat-icon>
-          </button>
-        </div>
+            <button
+              type="button"
+              mat-icon-button
+              [matTooltip]="t('torrents.saved_searches.save_current')"
+              (click)="openSaveSearchDialog()"
+            >
+              <mat-icon>bookmark_add</mat-icon>
+            </button>
+          </div>
+        }
         <div
           class="form-field-container button-container button-container-refresh"
         >
@@ -542,24 +550,24 @@
         </div>
       </div>
       <mat-divider />
-      <app-torrents-bulk-actions
-        [selectedItems$]="selectedItems$"
-        [searchInput$]="bulkSearchInput$"
-        [totalCount]="dataSource.result.totalCount"
-        [totalCountIsEstimate]="dataSource.result.totalCountIsEstimate"
-        [hasNextPage]="!!dataSource.result.hasNextPage"
-        [pageItemCount]="dataSource.result.items.length"
-        (clearSelection)="multiSelection.clear()"
-        (updated)="dataSource.refresh()"
-      />
-      <mat-divider />
+      @if (auth.isAdmin) {
+        <app-torrents-bulk-actions
+          [selectedItems$]="selectedItems$"
+          [searchInput$]="bulkSearchInput$"
+          [totalCount]="dataSource.result.totalCount"
+          [totalCountIsEstimate]="dataSource.result.totalCountIsEstimate"
+          [hasNextPage]="!!dataSource.result.hasNextPage"
+          [pageItemCount]="dataSource.result.items.length"
+          (clearSelection)="multiSelection.clear()"
+          (updated)="dataSource.refresh()"
+        />
+        <mat-divider />
+      }
       <app-torrents-table
         [dataSource]="dataSource"
         [controller]="controller"
         [queryString]="controls.queryString"
-        [displayedColumns]="
-          breakpoints.sizeAtLeast('Medium') ? allColumns : compactColumns
-        "
+        [displayedColumns]="displayedColumns"
         [multiSelection]="multiSelection"
         (updated)="dataSource.refresh()"
       />

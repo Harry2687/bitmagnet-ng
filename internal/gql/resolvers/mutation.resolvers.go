@@ -17,17 +17,34 @@ import (
 
 // Torrent is the resolver for the torrent field.
 func (r *mutationResolver) Torrent(ctx context.Context) (gqlmodel.TorrentMutation, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.TorrentMutation{}, err
+	}
+
 	return gqlmodel.TorrentMutation{}, nil
 }
 
 // Queue is the resolver for the queue field.
 func (r *mutationResolver) Queue(ctx context.Context) (gqlmodel.QueueMutation, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.QueueMutation{}, err
+	}
+
 	return gqlmodel.QueueMutation{QueueManager: r.QueueManager}, nil
 }
 
 // SavedSearch is the resolver for the savedSearch field.
 func (r *mutationResolver) SavedSearch(ctx context.Context) (gqlmodel.SavedSearchMutation, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.SavedSearchMutation{}, err
+	}
+
 	return gqlmodel.SavedSearchMutation{SavedSearch: r.Resolver.SavedSearch}, nil
+}
+
+// Auth is the resolver for the auth field.
+func (r *mutationResolver) Auth(ctx context.Context) (gqlmodel.AuthMutation, error) {
+	return gqlmodel.AuthMutation{Auth: r.Resolver.Auth}, nil
 }
 
 // Delete is the resolver for the delete field.

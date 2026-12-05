@@ -14,8 +14,10 @@ import { provideTransloco } from "@jsverse/transloco";
 import { provideCharts, withDefaultRegisterables } from "ng2-charts";
 import { provideApollo } from "apollo-angular";
 import { HttpLink } from "apollo-angular/http";
-import { InMemoryCache } from "@apollo/client/core";
+import { ApolloLink, InMemoryCache } from "@apollo/client/core";
+import { setContext } from "@apollo/client/link/context";
 import { graphqlEndpoint } from "../environments/environment";
+import { authTokenStorageKey } from "./auth/auth.service";
 import { TranslocoImportLoader } from "./i18n/transloco.loader";
 import { routes } from "./app.routes";
 
@@ -28,8 +30,28 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideApollo(() => {
       const httpLink = inject(HttpLink);
+      const authLink = setContext((_, prevContext) => {
+        const token =
+          typeof localStorage !== "undefined"
+            ? localStorage.getItem(authTokenStorageKey)
+            : null;
+        if (!token) {
+          return {};
+        }
+        const headers =
+          (prevContext as { headers?: Record<string, string> }).headers ?? {};
+        return {
+          headers: {
+            ...headers,
+            Authorization: `Bearer ${token}`,
+          },
+        };
+      });
       return {
-        link: httpLink.create({ uri: graphqlEndpoint }),
+        link: ApolloLink.from([
+          authLink,
+          httpLink.create({ uri: graphqlEndpoint }),
+        ]),
         cache: new InMemoryCache({
           typePolicies: {
             Query: {

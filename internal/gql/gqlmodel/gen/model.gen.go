@@ -15,6 +15,24 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 )
 
+type AuthCreateAPIKeyInput struct {
+	Name      string                        `json:"name"`
+	Role      AuthRole                      `json:"role"`
+	ExpiresAt graphql.Omittable[*time.Time] `json:"expiresAt,omitempty"`
+}
+
+type AuthCreateUserInput struct {
+	Username string   `json:"username"`
+	Password string   `json:"password"`
+	Role     AuthRole `json:"role"`
+}
+
+type AuthUpdateUserInput struct {
+	ID      string                       `json:"id"`
+	Role    graphql.Omittable[*AuthRole] `json:"role,omitempty"`
+	Enabled graphql.Omittable[*bool]     `json:"enabled,omitempty"`
+}
+
 type ContentTypeAgg struct {
 	Value      *model.ContentType `json:"value,omitempty"`
 	Label      string             `json:"label"`
@@ -360,6 +378,47 @@ type WorkersListAllQueryResult struct {
 
 type WorkersQuery struct {
 	ListAll WorkersListAllQueryResult `json:"listAll"`
+}
+
+type AuthRole string
+
+const (
+	AuthRoleReadOnly AuthRole = "read_only"
+	AuthRoleAdmin    AuthRole = "admin"
+)
+
+var AllAuthRole = []AuthRole{
+	AuthRoleReadOnly,
+	AuthRoleAdmin,
+}
+
+func (e AuthRole) IsValid() bool {
+	switch e {
+	case AuthRoleReadOnly, AuthRoleAdmin:
+		return true
+	}
+	return false
+}
+
+func (e AuthRole) String() string {
+	return string(e)
+}
+
+func (e *AuthRole) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = AuthRole(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid AuthRole", str)
+	}
+	return nil
+}
+
+func (e AuthRole) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 type HealthStatus string
