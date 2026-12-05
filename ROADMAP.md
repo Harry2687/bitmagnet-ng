@@ -67,7 +67,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Persist "Order by" sort preference in Web UI (upstream #501)
 - [x] Reverse-proxy URL prefix support (upstream #453)
 - [x] Show matched file names in search results and support field-scoped / partial-match search (upstream #222, #223, #442, #478)
-- [ ] Update Web UI branding/links for `bitmagnet-ng` and upgrade Angular toolchain
+- [x] Update Web UI branding/links for `bitmagnet-ng` and upgrade Angular toolchain
 
 ---
 
