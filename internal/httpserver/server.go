@@ -19,9 +19,10 @@ import (
 
 type Params struct {
 	fx.In
-	Config  Config
-	Options []Option `group:"http_server_options"`
-	Logger  *zap.Logger
+	Config      Config
+	Options     []Option     `group:"http_server_options"`
+	Middlewares []Middleware `group:"http_server_middleware"`
+	Logger      *zap.Logger
 }
 
 type Result struct {
@@ -44,7 +45,24 @@ func New(p Params) Result {
 					if optionsErr != nil {
 						return optionsErr
 					}
+					// Apply CORS before auth middleware so unauthorized responses keep CORS headers,
+					// then apply auth/request middlewares before registering route handlers.
 					for _, o := range options {
+						if o.Key() == "cors" {
+							if buildErr := o.Apply(g); buildErr != nil {
+								return buildErr
+							}
+						}
+					}
+					for _, m := range p.Middlewares {
+						if mwErr := m.Apply(g); mwErr != nil {
+							return mwErr
+						}
+					}
+					for _, o := range options {
+						if o.Key() == "cors" {
+							continue
+						}
 						if buildErr := o.Apply(g); buildErr != nil {
 							return buildErr
 						}
@@ -119,6 +137,10 @@ func resolveOptions(param []string, options []Option) ([]Option, error) {
 
 type Option interface {
 	Key() string
+	Apply(engine *gin.Engine) error
+}
+
+type Middleware interface {
 	Apply(engine *gin.Engine) error
 }
 

@@ -1,0 +1,39 @@
+package auth
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestAPIKeyTokenRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	t.Run("generates, formats, parses, and verifies secret hash", func(t *testing.T) {
+		t.Parallel()
+
+		secret, prefix, hash, err := GenerateAPIKeySecret()
+		require.NoError(t, err)
+		assert.True(t, strings.HasPrefix(prefix, apiKeyTokenPrefix))
+		assert.NotEmpty(t, secret)
+		assert.True(t, VerifySecret(hash, secret))
+		assert.False(t, VerifySecret(hash, secret+"x"))
+
+		token := FormatAPIKeyToken("key-123", secret)
+		keyID, parsedSecret, ok := ParseAPIKeyToken(token)
+		assert.True(t, ok)
+		assert.Equal(t, "key-123", keyID)
+		assert.Equal(t, secret, parsedSecret)
+	})
+
+	t.Run("rejects malformed tokens", func(t *testing.T) {
+		t.Parallel()
+
+		for _, raw := range []string{"", "not-bm", "bm_", "bm_onlyid", "bm__secret", "bm_id_"} {
+			_, _, ok := ParseAPIKeyToken(raw)
+			assert.False(t, ok)
+		}
+	})
+}
