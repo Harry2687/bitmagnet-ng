@@ -16,6 +16,7 @@ import (
 	ktable_mocks "github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable/mocks"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainforequester"
+	bbloom "github.com/bits-and-blooms/bloom/v3"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -24,6 +25,8 @@ import (
 type stubDHTClient struct {
 	pingErr             error
 	sampleInfoHashesErr error
+	scrapeRes           client.GetPeersScrapeResult
+	scrapeErr           error
 }
 
 func (s stubDHTClient) Ping(context.Context, netip.AddrPort) (client.PingResult, error) {
@@ -38,12 +41,12 @@ func (stubDHTClient) GetPeers(context.Context, netip.AddrPort, protocol.ID) (cli
 	return client.GetPeersResult{}, nil
 }
 
-func (stubDHTClient) GetPeersScrape(
+func (s stubDHTClient) GetPeersScrape(
 	context.Context,
 	netip.AddrPort,
 	protocol.ID,
 ) (client.GetPeersScrapeResult, error) {
-	return client.GetPeersScrapeResult{}, nil
+	return s.scrapeRes, s.scrapeErr
 }
 
 func (s stubDHTClient) SampleInfoHashes(
@@ -315,4 +318,76 @@ func TestDoRequestMetaInfo_FailedPeerCacheAndBudget(t *testing.T) {
 		require.ErrorIs(t, err, context.DeadlineExceeded)
 		assert.Less(t, time.Since(start), time.Second)
 	})
+}
+
+func TestRunRequestMetaInfo_AttachesOpportunisticScrapeWithoutDirectPersistSources(t *testing.T) {
+	t.Parallel()
+
+	table := ktable_mocks.NewTable(t)
+	table.On("BatchCommand", mock.Anything).Return()
+
+	peer := netip.MustParseAddrPort("192.0.2.80:6881")
+	dhtNode := netip.MustParseAddrPort("192.0.2.81:6881")
+	hash := protocol.RandomNodeID()
+
+	bfsd := bbloom.New(2048, 2)
+	bfsd.Add([]byte("seeder-1"))
+
+	bfpe := bbloom.New(2048, 2)
+	bfpe.Add([]byte("peer-1"))
+	bfpe.Add([]byte("peer-2"))
+
+	reqCh := concurrency.NewBufferedConcurrentChannel[infoHashWithPeers](1, 1)
+	persistTorrentsCh := concurrency.NewBatchingChannel[infoHashWithMetaInfo](10, 1, time.Millisecond)
+	persistSourcesCh := concurrency.NewBatchingChannel[infoHashWithScrape](10, 1, time.Millisecond)
+
+	c := &crawler{
+		kTable: table,
+		client: stubDHTClient{
+			scrapeRes: client.GetPeersScrapeResult{
+				ID:        protocol.RandomNodeID(),
+				BfSeeders: *bfsd,
+				BfPeers:   *bfpe,
+			},
+		},
+		metainfoRequester: &stubMetaInfoRequester{fastPeer: peer},
+		discoveredNodes:   concurrency.NewBatchingChannel[ktable.Node](1, 1, time.Millisecond),
+		requestMetaInfo:   reqCh,
+		persistTorrents:   persistTorrentsCh,
+		persistSources:    persistSourcesCh,
+		metaInfoTimeout:   time.Second,
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	go c.runRequestMetaInfo(ctx)
+
+	reqCh.In() <- infoHashWithPeers{
+		nodeHasPeersForHash: nodeHasPeersForHash{
+			infoHash: hash,
+			node:     dhtNode,
+		},
+		peers: []netip.AddrPort{peer},
+	}
+
+	var batch []infoHashWithMetaInfo
+	select {
+	case batch = <-persistTorrentsCh.Out():
+	case <-time.After(time.Second):
+		t.Fatal("expected persisted torrent payload")
+	}
+
+	require.Len(t, batch, 1)
+	assert.Equal(t, hash, batch[0].infoHash)
+	assert.Equal(t, "fast-torrent", batch[0].metaInfo.Name)
+	require.NotNil(t, batch[0].scrape)
+	assert.Equal(t, uint32(1), batch[0].scrape.bfsd.ApproximatedSize())
+	assert.Equal(t, uint32(2), batch[0].scrape.bfpe.ApproximatedSize())
+
+	select {
+	case extra := <-persistSourcesCh.Out():
+		t.Fatalf("did not expect direct persistSources send before torrent persistence: %+v", extra)
+	case <-time.After(50 * time.Millisecond):
+	}
 }

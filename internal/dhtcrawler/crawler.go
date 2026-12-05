@@ -104,6 +104,7 @@ type nodeHasPeersForHash struct {
 type infoHashWithMetaInfo struct {
 	nodeHasPeersForHash
 	metaInfo metainfo.Info
+	scrape   *infoHashWithScrape
 }
 
 type infoHashWithPeers struct {

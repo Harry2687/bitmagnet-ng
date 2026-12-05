@@ -34,15 +34,13 @@ func (c *crawler) runRequestMetaInfo(ctx context.Context) {
 		}
 
 		// Opportunistically scrape within the same unified per-torrent timeout budget
-		// if we have a DHT node address and remaining time.
+		// if we have a DHT node address and remaining time. Attach the result to the
+		// torrent persistence payload so it is persisted atomically with the parent row.
+		var scrape *infoHashWithScrape
+
 		if req.node.IsValid() && req.node.Port() > 0 && torrentCtx.Err() == nil && c.client != nil {
-			if pfh, scrapeErr := c.requestScrape(torrentCtx, req.nodeHasPeersForHash); scrapeErr == nil &&
-				c.persistSources != nil {
-				select {
-				case <-ctx.Done():
-				case c.persistSources.In() <- pfh:
-				default:
-				}
+			if pfh, scrapeErr := c.requestScrape(torrentCtx, req.nodeHasPeersForHash); scrapeErr == nil {
+				scrape = &pfh
 			}
 		}
 
@@ -51,6 +49,7 @@ func (c *crawler) runRequestMetaInfo(ctx context.Context) {
 		case c.persistTorrents.In() <- infoHashWithMetaInfo{
 			nodeHasPeersForHash: req.nodeHasPeersForHash,
 			metaInfo:            mi.Info,
+			scrape:              scrape,
 		}:
 		}
 	})
