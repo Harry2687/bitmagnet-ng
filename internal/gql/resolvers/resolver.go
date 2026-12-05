@@ -1,6 +1,7 @@
 package resolvers
 
 import (
+	"github.com/bitmagnet-io/bitmagnet/internal/auth"
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
@@ -30,4 +31,5 @@ type Resolver struct {
 	BlockingManager      blocking.Manager
 	PeerRefresher        dhtcrawler.PeerRefresher
 	SavedSearch          savedsearch.Service
+	Auth                 auth.Service
 }
