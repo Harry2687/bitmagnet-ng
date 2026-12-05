@@ -1,14 +1,40 @@
 package dhtcrawler
 
 import (
+	"context"
+	"database/sql"
+	"errors"
 	"testing"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
+
+var errNoopConnPool = errors.New("noop conn pool")
+
+type noopConnPool struct{}
+
+func (noopConnPool) PrepareContext(context.Context, string) (*sql.Stmt, error) {
+	return nil, errNoopConnPool
+}
+
+func (noopConnPool) ExecContext(context.Context, string, ...any) (sql.Result, error) {
+	return nil, errNoopConnPool
+}
+
+func (noopConnPool) QueryContext(context.Context, string, ...any) (*sql.Rows, error) {
+	return nil, errNoopConnPool
+}
+
+func (noopConnPool) QueryRowContext(context.Context, string, ...any) *sql.Row {
+	return nil
+}
 
 func TestCreateTorrentModelSkipsPaddingFiles(t *testing.T) {
 	t.Parallel()
@@ -115,4 +141,49 @@ func TestCreateTorrentModelSkipsDuplicateFilePaths(t *testing.T) {
 	assert.Equal(t, uint(3), torrent.Files[1].Size)
 	require.True(t, torrent.FilesCount.Valid)
 	assert.Equal(t, uint(2), torrent.FilesCount.Uint)
+}
+
+func TestExistingTorrentLockQuerySQL(t *testing.T) {
+	t.Parallel()
+
+	db, err := gorm.Open(postgres.New(postgres.Config{
+		Conn: noopConnPool{},
+	}), &gorm.Config{
+		DryRun: true,
+	})
+	require.NoError(t, err)
+
+	h1 := protocol.MustParseID("0123456789abcdef0123456789abcdef01234567")
+	h2 := protocol.MustParseID("fedcba9876543210fedcba9876543210fedcba98")
+
+	sqlStr := db.ToSQL(func(tx *gorm.DB) *gorm.DB {
+		var rows []model.Torrent
+
+		res := existingTorrentLockQuery(t.Context(), dao.Use(tx), h1, h2).
+			UnderlyingDB().
+			Find(&rows)
+		require.NoError(t, res.Error)
+
+		return res
+	})
+
+	assert.Contains(t, sqlStr, `SELECT "torrents"."info_hash" FROM "torrents"`)
+	assert.Contains(t, sqlStr, `ORDER BY "torrents"."info_hash"`)
+	assert.Contains(t, sqlStr, `FOR SHARE SKIP LOCKED`)
+}
+
+func TestFilterExistingTorrentSources(t *testing.T) {
+	t.Parallel()
+
+	h1 := protocol.MustParseID("0123456789abcdef0123456789abcdef01234567")
+	h2 := protocol.MustParseID("fedcba9876543210fedcba9876543210fedcba98")
+
+	s1 := &model.TorrentsTorrentSource{Source: "dht", InfoHash: h1}
+	s2 := &model.TorrentsTorrentSource{Source: "dht", InfoHash: h2}
+
+	assert.Equal(t, []*model.TorrentsTorrentSource{s2}, retainExistingTorrentSources(
+		[]*model.Torrent{{InfoHash: h2}},
+		[]*model.TorrentsTorrentSource{s1, s2},
+	))
+	assert.Nil(t, retainExistingTorrentSources(nil, []*model.TorrentsTorrentSource{s1, s2}))
 }

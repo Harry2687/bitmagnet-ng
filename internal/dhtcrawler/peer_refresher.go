@@ -18,7 +18,6 @@ import (
 	"github.com/bits-and-blooms/bloom/v3"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
-	"gorm.io/gen"
 	"gorm.io/gorm/clause"
 )
 
@@ -353,6 +352,15 @@ func (p *peerRefresher) persistCounts(
 	}
 
 	return d.Transaction(func(tx *dao.Query) error {
+		existing, findErr := existingTorrentLockQuery(ctx, tx, infoHash).Find()
+		if findErr != nil {
+			return findErr
+		}
+
+		if len(existing) == 0 {
+			return nil
+		}
+
 		src := model.TorrentsTorrentSource{
 			Source:    "dht",
 			InfoHash:  infoHash,
@@ -374,10 +382,6 @@ func (p *peerRefresher) persistCounts(
 					string(tx.TorrentsTorrentSource.UpdatedAt.ColumnName()): updatedAt,
 				}),
 			},
-		).Where(
-			gen.Exists(tx.Torrent.WithContext(ctx).Where(
-				tx.Torrent.InfoHash.EqCol(tx.TorrentsTorrentSource.InfoHash),
-			)),
 		).Create(&src); upsertErr != nil {
 			return upsertErr
 		}

@@ -1,7 +1,10 @@
 package dhtcrawler
 
 import (
+	"bytes"
 	"context"
+	"database/sql/driver"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -12,7 +15,6 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
 	"github.com/prometheus/client_golang/prometheus"
-	"gorm.io/gen"
 	"gorm.io/gorm/clause"
 )
 
@@ -34,6 +36,8 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 			var torrentFilesToPersist []*model.TorrentFile
 
 			var torrentSourcesToPersist []*model.TorrentsTorrentSource
+
+			var scrapedSourcesToPersist []*model.TorrentsTorrentSource
 
 			var torrentPiecesToPersist []*model.TorrentPieces
 
@@ -79,6 +83,16 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 					}
 
 					t.Files = nil
+
+					if i.scrape != nil {
+						if src, srcErr := createTorrentSourceModel(*i.scrape); srcErr != nil {
+							c.logger.Errorf("error creating torrent source model: %s", srcErr.Error())
+						} else {
+							scrapedSourcesToPersist = append(scrapedSourcesToPersist, &src)
+							t.Sources = nil
+						}
+					}
+
 					for _, s := range t.Sources {
 						sc := s
 						torrentSourcesToPersist = append(torrentSourcesToPersist, &sc)
@@ -102,6 +116,10 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 
 			flushHashesToClassify()
 
+			if len(torrentsToPersist) == 0 {
+				continue
+			}
+
 			if persistErr := c.dao.Transaction(func(tx *dao.Query) error {
 				if err := tx.WithContext(ctx).Torrent.Clauses(clause.OnConflict{
 					Columns: []clause.Column{{Name: string(c.dao.Torrent.InfoHash.ColumnName())}},
@@ -121,10 +139,17 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 						return err
 					}
 				}
-				if err := tx.WithContext(ctx).TorrentsTorrentSource.Clauses(clause.OnConflict{
-					DoNothing: true,
-				}).CreateInBatches(torrentSourcesToPersist, 100); err != nil {
-					return err
+				if len(torrentSourcesToPersist) > 0 {
+					if err := tx.WithContext(ctx).TorrentsTorrentSource.Clauses(clause.OnConflict{
+						DoNothing: true,
+					}).CreateInBatches(torrentSourcesToPersist, 100); err != nil {
+						return err
+					}
+				}
+				if len(scrapedSourcesToPersist) > 0 {
+					if err := upsertDHTTorrentSources(ctx, tx, scrapedSourcesToPersist); err != nil {
+						return err
+					}
 				}
 				if c.savePieces {
 					if err := tx.WithContext(ctx).TorrentPieces.Clauses(clause.OnConflict{
@@ -133,14 +158,27 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 						return err
 					}
 				}
-				return tx.WithContext(ctx).QueueJob.CreateInBatches(queueJobsToPersist, 10)
+				if len(queueJobsToPersist) > 0 {
+					return tx.WithContext(ctx).QueueJob.CreateInBatches(queueJobsToPersist, 10)
+				}
+				return nil
 			}); persistErr != nil {
 				c.logger.Errorf("error persisting torrents: %s", persistErr)
 			} else {
 				c.persistedTotal.With(prometheus.Labels{"entity": "Torrent"}).Add(float64(len(torrentsToPersist)))
+
+				if len(scrapedSourcesToPersist) > 0 {
+					c.persistedTotal.With(prometheus.Labels{"entity": "TorrentsTorrentSource"}).
+						Add(float64(len(scrapedSourcesToPersist)))
+				}
+
 				c.logger.Debugw("persisted torrents", "count", len(torrentsToPersist))
 
 				for _, i := range hashMap {
+					if i.scrape != nil || c.scrape == nil {
+						continue
+					}
+
 					select {
 					case <-ctx.Done():
 						return
@@ -296,34 +334,146 @@ func (c *crawler) runPersistSources(ctx context.Context) {
 				}
 			}
 
-			if persistErr := c.dao.WithContext(ctx).TorrentsTorrentSource.Clauses(
-				clause.OnConflict{
-					Columns: []clause.Column{
-						{Name: string(c.dao.TorrentsTorrentSource.InfoHash.ColumnName())},
-						{Name: string(c.dao.TorrentsTorrentSource.Source.ColumnName())},
-					},
-					DoUpdates: clause.AssignmentColumns([]string{
-						string(c.dao.TorrentsTorrentSource.Seeders.ColumnName()),
-						string(c.dao.TorrentsTorrentSource.Leechers.ColumnName()),
-						// sets to null, fixes torrents indexed before 0.8.0 with published_at
-						// 0001-01-01 00:00:00+00:
-						string(c.dao.TorrentsTorrentSource.PublishedAt.ColumnName()),
-						string(c.dao.TorrentsTorrentSource.UpdatedAt.ColumnName()),
-					}),
-				},
-			).Where(
-				// check that the torrent record hasn't been deleted:
-				gen.Exists(c.dao.WithContext(ctx).Torrent.Where(
-					c.dao.Torrent.InfoHash.EqCol(c.dao.TorrentsTorrentSource.InfoHash),
-				)),
-			).CreateInBatches(srcs, 100); persistErr != nil {
+			if len(srcs) == 0 {
+				continue
+			}
+
+			persistedCount, persistErr := c.persistTorrentSourcesBatch(ctx, srcs)
+			if persistErr != nil {
 				c.logger.Errorf("error persisting torrent sources: %s", persistErr.Error())
 			} else {
-				c.persistedTotal.With(prometheus.Labels{"entity": "TorrentsTorrentSource"}).Add(float64(len(srcs)))
-				c.logger.Debugw("persisted torrent sources", "count", len(srcs))
+				c.persistedTotal.With(prometheus.Labels{"entity": "TorrentsTorrentSource"}).Add(float64(persistedCount))
+				c.logger.Debugw("persisted torrent sources", "count", persistedCount)
 			}
 		}
 	}
+}
+
+func (c *crawler) persistTorrentSourcesBatch(
+	ctx context.Context,
+	srcs []*model.TorrentsTorrentSource,
+) (int, error) {
+	var persistedCount int
+
+	err := c.dao.Transaction(func(tx *dao.Query) error {
+		validSrcs, filterErr := filterExistingTorrentSources(ctx, tx, srcs)
+		if filterErr != nil {
+			return filterErr
+		}
+
+		if len(validSrcs) == 0 {
+			return nil
+		}
+
+		if upsertErr := upsertDHTTorrentSources(ctx, tx, validSrcs); upsertErr != nil {
+			return upsertErr
+		}
+
+		persistedCount = len(validSrcs)
+
+		return nil
+	})
+
+	return persistedCount, err
+}
+
+func dhtSourceOnConflictClause(q *dao.Query) clause.OnConflict {
+	return clause.OnConflict{
+		Columns: []clause.Column{
+			{Name: string(q.TorrentsTorrentSource.InfoHash.ColumnName())},
+			{Name: string(q.TorrentsTorrentSource.Source.ColumnName())},
+		},
+		DoUpdates: clause.AssignmentColumns([]string{
+			string(q.TorrentsTorrentSource.Seeders.ColumnName()),
+			string(q.TorrentsTorrentSource.Leechers.ColumnName()),
+			// sets to null, fixes torrents indexed before 0.8.0 with published_at
+			// 0001-01-01 00:00:00+00:
+			string(q.TorrentsTorrentSource.PublishedAt.ColumnName()),
+			string(q.TorrentsTorrentSource.UpdatedAt.ColumnName()),
+		}),
+	}
+}
+
+func upsertDHTTorrentSources(
+	ctx context.Context,
+	q *dao.Query,
+	srcs []*model.TorrentsTorrentSource,
+) error {
+	if len(srcs) == 0 {
+		return nil
+	}
+
+	return q.TorrentsTorrentSource.WithContext(ctx).
+		Clauses(dhtSourceOnConflictClause(q)).
+		CreateInBatches(srcs, 100)
+}
+
+// existingTorrentLockQuery locks surviving parent torrent rows in share mode so
+// concurrent deletes skip locked or already-deleted hashes instead of tripping the
+// torrents_torrent_sources_info_hash_fkey constraint.
+func existingTorrentLockQuery(
+	ctx context.Context,
+	tx *dao.Query,
+	valuers ...driver.Valuer,
+) dao.ITorrentDo {
+	return tx.Torrent.WithContext(ctx).
+		Select(tx.Torrent.InfoHash).
+		Where(tx.Torrent.InfoHash.In(valuers...)).
+		Order(tx.Torrent.InfoHash).
+		Clauses(clause.Locking{
+			Strength: clause.LockingStrengthShare,
+			Options:  clause.LockingOptionsSkipLocked,
+		})
+}
+
+func filterExistingTorrentSources(
+	ctx context.Context,
+	tx *dao.Query,
+	srcs []*model.TorrentsTorrentSource,
+) ([]*model.TorrentsTorrentSource, error) {
+	if len(srcs) == 0 {
+		return nil, nil
+	}
+
+	valuers := make([]driver.Valuer, 0, len(srcs))
+	for _, s := range srcs {
+		valuers = append(valuers, s.InfoHash)
+	}
+
+	existingTorrents, err := existingTorrentLockQuery(ctx, tx, valuers...).Find()
+	if err != nil {
+		return nil, err
+	}
+
+	return retainExistingTorrentSources(existingTorrents, srcs), nil
+}
+
+func retainExistingTorrentSources(
+	existingTorrents []*model.Torrent,
+	srcs []*model.TorrentsTorrentSource,
+) []*model.TorrentsTorrentSource {
+	if len(existingTorrents) == 0 {
+		return nil
+	}
+
+	existing := make(map[protocol.ID]struct{}, len(existingTorrents))
+	for _, t := range existingTorrents {
+		existing[t.InfoHash] = struct{}{}
+	}
+
+	valid := make([]*model.TorrentsTorrentSource, 0, len(existingTorrents))
+
+	for _, s := range srcs {
+		if _, ok := existing[s.InfoHash]; ok {
+			valid = append(valid, s)
+		}
+	}
+
+	sort.Slice(valid, func(i, j int) bool {
+		return bytes.Compare(valid[i].InfoHash[:], valid[j].InfoHash[:]) < 0
+	})
+
+	return valid
 }
 
 func createTorrentSourceModel(
