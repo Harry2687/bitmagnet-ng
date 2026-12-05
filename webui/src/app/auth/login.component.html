@@ -1,0 +1,85 @@
+<ng-container *transloco="let t">
+  <div class="auth-login-container">
+    <mat-card class="auth-login-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar svgIcon="magnet" />
+        <mat-card-title>
+          {{
+            isInitialSetup
+              ? t("auth.setup_admin_title")
+              : t("auth.sign_in_title")
+          }}
+        </mat-card-title>
+        <mat-card-subtitle>
+          {{
+            isInitialSetup
+              ? t("auth.setup_admin_subtitle")
+              : t("auth.sign_in_subtitle")
+          }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t("auth.username") }}</mat-label>
+            <input
+              matInput
+              [formControl]="usernameControl"
+              autocomplete="username"
+              autocapitalize="none"
+              required
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t("auth.password") }}</mat-label>
+            <input
+              matInput
+              type="password"
+              [formControl]="passwordControl"
+              [autocomplete]="
+                isInitialSetup ? 'new-password' : 'current-password'
+              "
+              required
+            />
+            @if (isInitialSetup) {
+              <mat-hint>{{ t("auth.password_min_hint") }}</mat-hint>
+            }
+          </mat-form-field>
+
+          @if (isInitialSetup) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t("auth.confirm_password") }}</mat-label>
+              <input
+                matInput
+                type="password"
+                [formControl]="confirmPasswordControl"
+                autocomplete="new-password"
+                required
+              />
+            </mat-form-field>
+          }
+
+          @if (errorMessage) {
+            <div class="auth-error">{{ errorMessage }}</div>
+          }
+
+          <button
+            type="submit"
+            mat-flat-button
+            color="primary"
+            class="auth-submit-btn"
+            [disabled]="!canSubmit"
+          >
+            <mat-icon>{{ isInitialSetup ? "person_add" : "login" }}</mat-icon>
+            {{
+              isInitialSetup
+                ? t("auth.create_admin_btn")
+                : t("auth.sign_in_btn")
+            }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</ng-container>

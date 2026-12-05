@@ -1,0 +1,5 @@
+mutation AuthDeleteUser($id: ID!) {
+  auth {
+    deleteUser(id: $id)
+  }
+}

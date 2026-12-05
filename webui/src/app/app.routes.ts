@@ -7,6 +7,16 @@ export const routes: Routes = [
     redirectTo: "torrents",
   },
   {
+    path: "login",
+    loadComponent: () =>
+      import("./auth/login.component").then((c) => c.LoginComponent),
+  },
+  {
+    path: "account",
+    loadComponent: () =>
+      import("./auth/account.component").then((c) => c.AccountComponent),
+  },
+  {
     path: "torrents",
     loadComponent: () =>
       import("./torrents/torrents.component").then((c) => c.TorrentsComponent),

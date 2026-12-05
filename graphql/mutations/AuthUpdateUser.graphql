@@ -1,0 +1,7 @@
+mutation AuthUpdateUser($input: AuthUpdateUserInput!) {
+  auth {
+    updateUser(input: $input) {
+      ...AuthUserFields
+    }
+  }
+}

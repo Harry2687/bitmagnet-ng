@@ -1,0 +1,310 @@
+<ng-container *transloco="let t">
+  @if (!auth.enabled) {
+    <div class="account-page">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t("auth.account_title") }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ t("auth.disabled_notice") }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  } @else if (!auth.authenticated) {
+    <app-login />
+  } @else {
+    <div class="account-page">
+      <mat-card>
+        <mat-card-header>
+          <mat-icon mat-card-avatar>account_circle</mat-icon>
+          <mat-card-title>{{ auth.state.user?.username }}</mat-card-title>
+          <mat-card-subtitle>
+            {{ t("auth.roles." + auth.state.role) }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="account-section">
+          <div class="password-form">
+            <h3>{{ t("auth.change_password") }}</h3>
+            <div class="inline-fields">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ t("auth.current_password") }}</mat-label>
+                <input
+                  matInput
+                  type="password"
+                  [formControl]="currentPassword"
+                  autocomplete="current-password"
+                />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ t("auth.new_password") }}</mat-label>
+                <input
+                  matInput
+                  type="password"
+                  [formControl]="newPassword"
+                  autocomplete="new-password"
+                />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ t("auth.confirm_password") }}</mat-label>
+                <input
+                  matInput
+                  type="password"
+                  [formControl]="confirmNewPassword"
+                  autocomplete="new-password"
+                />
+              </mat-form-field>
+            </div>
+            <div class="actions-row">
+              <button
+                type="button"
+                mat-flat-button
+                color="primary"
+                [disabled]="!canChangePassword"
+                (click)="changePassword()"
+              >
+                {{ t("auth.update_password") }}
+              </button>
+              <button type="button" mat-stroked-button (click)="signOut()">
+                <mat-icon>logout</mat-icon>
+                {{ t("auth.sign_out") }}
+              </button>
+            </div>
+            @if (passwordMessage) {
+              <div class="success-banner">
+                {{ t("auth.password_updated") }}
+              </div>
+            }
+            @if (passwordError) {
+              <div class="error-banner">{{ passwordError }}</div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-icon mat-card-avatar>vpn_key</mat-icon>
+          <mat-card-title>{{ t("auth.api_keys_title") }}</mat-card-title>
+          <mat-card-subtitle>{{
+            t("auth.api_keys_subtitle")
+          }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="account-section">
+          <div class="inline-fields">
+            <mat-form-field appearance="outline" class="grow-field">
+              <mat-label>{{ t("auth.api_key_name") }}</mat-label>
+              <input
+                matInput
+                [formControl]="newKeyName"
+                [placeholder]="t('auth.api_key_name_placeholder')"
+                maxlength="100"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="role-field">
+              <mat-label>{{ t("auth.role") }}</mat-label>
+              <mat-select [formControl]="newKeyRole">
+                @for (r of availableKeyRoles; track r) {
+                  <mat-option [value]="r">{{
+                    t("auth.roles." + r)
+                  }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <button
+              type="button"
+              mat-flat-button
+              color="primary"
+              [disabled]="newKeyName.invalid"
+              (click)="createAPIKey()"
+            >
+              {{ t("auth.create_api_key") }}
+            </button>
+          </div>
+
+          @if (newlyCreatedToken) {
+            <div class="token-reveal">
+              <p>{{ t("auth.copy_key_warning") }}</p>
+              <div class="token-row">
+                <code>{{ newlyCreatedToken }}</code>
+                <button
+                  type="button"
+                  mat-icon-button
+                  (click)="copyToken()"
+                  [matTooltip]="t('auth.copy_token')"
+                >
+                  <mat-icon>{{
+                    copiedToken ? "check" : "content_copy"
+                  }}</mat-icon>
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (apiKeyError) {
+            <div class="error-banner">{{ apiKeyError }}</div>
+          }
+
+          @if (apiKeys.length) {
+            <table class="auth-table">
+              <thead>
+                <tr>
+                  <th>{{ t("auth.api_key_name") }}</th>
+                  <th>{{ t("auth.key_prefix") }}</th>
+                  @if (auth.isAdmin) {
+                    <th>{{ t("auth.username") }}</th>
+                  }
+                  <th>{{ t("auth.role") }}</th>
+                  <th>{{ t("auth.last_used") }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (k of apiKeys; track k.id) {
+                  <tr>
+                    <td>{{ k.name }}</td>
+                    <td>
+                      <code>{{ k.keyPrefix }}...</code>
+                    </td>
+                    @if (auth.isAdmin) {
+                      <td>{{ k.username }}</td>
+                    }
+                    <td>{{ t("auth.roles." + k.role) }}</td>
+                    <td>
+                      {{ k.lastUsedAt ? (k.lastUsedAt | timeAgo) : "—" }}
+                    </td>
+                    <td class="row-actions">
+                      <button
+                        type="button"
+                        mat-icon-button
+                        (click)="deleteAPIKey(k.id)"
+                        [matTooltip]="t('auth.delete_api_key')"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty-note">{{ t("auth.no_api_keys") }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      @if (auth.isAdmin) {
+        <mat-card>
+          <mat-card-header>
+            <mat-icon mat-card-avatar>group</mat-icon>
+            <mat-card-title>{{ t("auth.users_title") }}</mat-card-title>
+            <mat-card-subtitle>{{
+              t("auth.users_subtitle")
+            }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content class="account-section">
+            <div class="inline-fields">
+              <mat-form-field appearance="outline" class="grow-field">
+                <mat-label>{{ t("auth.username") }}</mat-label>
+                <input
+                  matInput
+                  [formControl]="newUsername"
+                  autocapitalize="none"
+                  maxlength="64"
+                />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="grow-field">
+                <mat-label>{{ t("auth.password") }}</mat-label>
+                <input
+                  matInput
+                  type="password"
+                  [formControl]="newUserPassword"
+                  autocomplete="new-password"
+                />
+                <mat-hint>{{ t("auth.password_min_hint") }}</mat-hint>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="role-field">
+                <mat-label>{{ t("auth.role") }}</mat-label>
+                <mat-select [formControl]="newUserRole">
+                  @for (r of availableUserRoles; track r) {
+                    <mat-option [value]="r">{{
+                      t("auth.roles." + r)
+                    }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button
+                type="button"
+                mat-flat-button
+                color="primary"
+                [disabled]="newUsername.invalid || newUserPassword.invalid"
+                (click)="createUser()"
+              >
+                {{ t("auth.create_user") }}
+              </button>
+            </div>
+
+            @if (userError) {
+              <div class="error-banner">{{ userError }}</div>
+            }
+
+            <table class="auth-table">
+              <thead>
+                <tr>
+                  <th>{{ t("auth.username") }}</th>
+                  <th>{{ t("auth.role") }}</th>
+                  <th>{{ t("general.status") }}</th>
+                  <th>{{ t("torrents.published") }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of users; track u.id) {
+                  <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ t("auth.roles." + u.role) }}</td>
+                    <td>
+                      {{
+                        u.enabled
+                          ? t("auth.user_enabled")
+                          : t("auth.user_disabled")
+                      }}
+                    </td>
+                    <td>{{ u.createdAt | timeAgo }}</td>
+                    <td class="row-actions">
+                      <button
+                        type="button"
+                        mat-button
+                        (click)="toggleUserRole(u)"
+                      >
+                        {{ t("auth.toggle_role") }}
+                      </button>
+                      <button
+                        type="button"
+                        mat-button
+                        (click)="toggleUserEnabled(u)"
+                      >
+                        {{
+                          u.enabled
+                            ? t("auth.disable_user")
+                            : t("auth.enable_user")
+                        }}
+                      </button>
+                      <button
+                        type="button"
+                        mat-icon-button
+                        (click)="deleteUser(u)"
+                        [matTooltip]="t('auth.delete_user')"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</ng-container>

@@ -1,0 +1,7 @@
+query AuthAPIKeys($allUsers: Boolean) {
+  auth {
+    apiKeys(allUsers: $allUsers) {
+      ...AuthAPIKeyFields
+    }
+  }
+}

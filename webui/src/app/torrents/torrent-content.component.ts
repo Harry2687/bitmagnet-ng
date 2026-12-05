@@ -7,6 +7,7 @@ import * as generated from "../graphql/generated";
 import { GraphQLService } from "../graphql/graphql.service";
 import { ErrorsService } from "../errors/errors.service";
 import { BreakpointsService } from "../layout/breakpoints.service";
+import { AuthService } from "../auth/auth.service";
 import { TimeAgoPipe } from "../pipes/time-ago.pipe";
 import { AppModule } from "../app.module";
 import { TorrentFilesTableComponent } from "./torrent-files-table.component";
@@ -50,14 +51,19 @@ export class TorrentContentComponent {
   transloco = inject(TranslocoService);
   grapql = inject(GraphQLService);
   errors = inject(ErrorsService);
+  auth = inject(AuthService);
   refreshingPeers = false;
 
+  get visibleTabs(): TorrentTab[] {
+    return this.auth.isAdmin ? [...torrentTabNames] : ["files"];
+  }
+
   get selectedTabIndex(): number {
-    return torrentTabNames.indexOf(this.selectedTab as TorrentTab) + 1;
+    return this.visibleTabs.indexOf(this.selectedTab as TorrentTab) + 1;
   }
 
   selectTabIndex(index: number): void {
-    this.selectedTab = torrentTabNames[index - 1];
+    this.selectedTab = this.visibleTabs[index - 1];
     this.tabSelected.emit(this.selectedTab);
   }
 

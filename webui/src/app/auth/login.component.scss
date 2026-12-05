@@ -1,0 +1,28 @@
+.auth-login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 120px);
+  padding: 24px;
+}
+
+.auth-login-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.auth-submit-btn {
+  height: 44px;
+}
+
+.auth-error {
+  color: #f44336;
+  font-size: 0.9rem;
+}

@@ -1,0 +1,12 @@
+query AuthMe {
+  auth {
+    me {
+      authenticated
+      authMethod
+      role
+      user {
+        ...AuthUserFields
+      }
+    }
+  }
+}

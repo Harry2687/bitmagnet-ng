@@ -1,0 +1,98 @@
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 0 16px 32px;
+}
+
+.account-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.inline-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  .grow-field {
+    flex: 1 1 200px;
+  }
+  .role-field {
+    width: 150px;
+  }
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.token-reveal {
+  padding: 12px;
+  border-radius: 6px;
+  background: rgba(76, 175, 80, 0.12);
+  p {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+  }
+  .token-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    code {
+      flex: 1 1 auto;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: rgba(128, 128, 128, 0.15);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+  }
+}
+
+.auth-table {
+  width: 100%;
+  border-collapse: collapse;
+  th,
+  td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  }
+  .row-actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.empty-note {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.error-banner {
+  color: #f44336;
+  font-size: 0.9rem;
+}
+
+.success-banner {
+  color: #4caf50;
+  font-size: 0.9rem;
+}

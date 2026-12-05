@@ -1,0 +1,10 @@
+mutation AuthCreateAPIKey($input: AuthCreateAPIKeyInput!) {
+  auth {
+    createAPIKey(input: $input) {
+      apiKey {
+        ...AuthAPIKeyFields
+      }
+      token
+    }
+  }
+}
