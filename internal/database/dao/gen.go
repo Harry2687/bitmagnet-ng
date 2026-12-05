@@ -17,6 +17,8 @@ import (
 
 var (
 	Q                        = new(Query)
+	AuthAPIKey               *authAPIKey
+	AuthUser                 *authUser
 	Content                  *content
 	ContentAttribute         *contentAttribute
 	ContentCollection        *contentCollection
@@ -37,6 +39,8 @@ var (
 
 func SetDefault(db *gorm.DB, opts ...gen.DOOption) {
 	*Q = *Use(db, opts...)
+	AuthAPIKey = &Q.AuthAPIKey
+	AuthUser = &Q.AuthUser
 	Content = &Q.Content
 	ContentAttribute = &Q.ContentAttribute
 	ContentCollection = &Q.ContentCollection
@@ -58,6 +62,8 @@ func SetDefault(db *gorm.DB, opts ...gen.DOOption) {
 func Use(db *gorm.DB, opts ...gen.DOOption) *Query {
 	return &Query{
 		db:                       db,
+		AuthAPIKey:               newAuthAPIKey(db, opts...),
+		AuthUser:                 newAuthUser(db, opts...),
 		Content:                  newContent(db, opts...),
 		ContentAttribute:         newContentAttribute(db, opts...),
 		ContentCollection:        newContentCollection(db, opts...),
@@ -80,6 +86,8 @@ func Use(db *gorm.DB, opts ...gen.DOOption) *Query {
 type Query struct {
 	db *gorm.DB
 
+	AuthAPIKey               authAPIKey
+	AuthUser                 authUser
 	Content                  content
 	ContentAttribute         contentAttribute
 	ContentCollection        contentCollection
@@ -103,6 +111,8 @@ func (q *Query) Available() bool { return q.db != nil }
 func (q *Query) clone(db *gorm.DB) *Query {
 	return &Query{
 		db:                       db,
+		AuthAPIKey:               q.AuthAPIKey.clone(db),
+		AuthUser:                 q.AuthUser.clone(db),
 		Content:                  q.Content.clone(db),
 		ContentAttribute:         q.ContentAttribute.clone(db),
 		ContentCollection:        q.ContentCollection.clone(db),
@@ -133,6 +143,8 @@ func (q *Query) WriteDB() *Query {
 func (q *Query) ReplaceDB(db *gorm.DB) *Query {
 	return &Query{
 		db:                       db,
+		AuthAPIKey:               q.AuthAPIKey.replaceDB(db),
+		AuthUser:                 q.AuthUser.replaceDB(db),
 		Content:                  q.Content.replaceDB(db),
 		ContentAttribute:         q.ContentAttribute.replaceDB(db),
 		ContentCollection:        q.ContentCollection.replaceDB(db),
@@ -153,6 +165,8 @@ func (q *Query) ReplaceDB(db *gorm.DB) *Query {
 }
 
 type queryCtx struct {
+	AuthAPIKey               IAuthAPIKeyDo
+	AuthUser                 IAuthUserDo
 	Content                  IContentDo
 	ContentAttribute         IContentAttributeDo
 	ContentCollection        IContentCollectionDo
@@ -173,6 +187,8 @@ type queryCtx struct {
 
 func (q *Query) WithContext(ctx context.Context) *queryCtx {
 	return &queryCtx{
+		AuthAPIKey:               q.AuthAPIKey.WithContext(ctx),
+		AuthUser:                 q.AuthUser.WithContext(ctx),
 		Content:                  q.Content.WithContext(ctx),
 		ContentAttribute:         q.ContentAttribute.WithContext(ctx),
 		ContentCollection:        q.ContentCollection.WithContext(ctx),
