@@ -258,9 +258,9 @@
     "bitmagnet_on_service": "bitmagnet en {{service}}",
     "change_theme": "Cambiar tema",
     "external_links": "Enlaces externos",
-    "sponsor": "Patrocinador",
-    "support_bitmagnet": "Apoyar bitmagnet",
-    "translate": "Traducir"
+    "report_issue": "__missing__",
+    "translate": "Traducir",
+    "upstream_on_github": "__missing__"
   },
   "paginator": {
     "first_page": "Primera página",

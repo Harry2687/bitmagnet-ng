@@ -17,9 +17,9 @@ describe("AppComponent", () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'bitmagnet' title`, () => {
+  it(`should have the 'bitmagnet-ng' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual("bitmagnet");
+    expect(app.title).toEqual("bitmagnet-ng");
   });
 });

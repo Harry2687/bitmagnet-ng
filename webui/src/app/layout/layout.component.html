@@ -4,48 +4,52 @@
       <h1>
         <a routerLink="torrents">
           <mat-icon svgIcon="magnet"></mat-icon>
-          <span class="name">bitmagnet</span>
+          <span class="name">bitmagnet-ng</span>
           <app-version />
         </a>
       </h1>
-      <nav>
-        <a
-          mat-button
-          routerLink="torrents"
-          #linkTorrents="routerLinkActive"
-          routerLinkActive
-          [class]="linkTorrents.isActive ? 'active' : ''"
-        >
-          <mat-icon svgIcon="magnet" />
-          {{ t("routes.torrents") }}
-        </a>
-        <a
-          mat-button
-          routerLink="dashboard"
-          #linkDashboard="routerLinkActive"
-          routerLinkActive
-          [class]="linkDashboard.isActive ? 'active' : ''"
-        >
-          <mat-icon>dashboard</mat-icon>
-          {{ t("routes.dashboard") }}
-        </a>
-      </nav>
+      @if (auth.canRead) {
+        <nav>
+          <a
+            mat-button
+            routerLink="torrents"
+            #linkTorrents="routerLinkActive"
+            routerLinkActive
+            [class]="linkTorrents.isActive ? 'active' : ''"
+          >
+            <mat-icon svgIcon="magnet" />
+            {{ t("routes.torrents") }}
+          </a>
+          <a
+            mat-button
+            routerLink="dashboard"
+            #linkDashboard="routerLinkActive"
+            routerLinkActive
+            [class]="linkDashboard.isActive ? 'active' : ''"
+          >
+            <mat-icon>dashboard</mat-icon>
+            {{ t("routes.dashboard") }}
+          </a>
+        </nav>
+      }
     } @else {
       <h1>
         <a routerLink="/torrents">
           <mat-icon svgIcon="magnet"></mat-icon>
         </a>
       </h1>
-      <button
-        mat-icon-button
-        routerLink="dashboard"
-        #linkDashboard="routerLinkActive"
-        routerLinkActive
-        [class]="linkDashboard.isActive ? 'active' : ''"
-        [matTooltip]="t('routes.dashboard')"
-      >
-        <mat-icon>dashboard</mat-icon>
-      </button>
+      @if (auth.canRead) {
+        <button
+          mat-icon-button
+          routerLink="dashboard"
+          #linkDashboard="routerLinkActive"
+          routerLinkActive
+          [class]="linkDashboard.isActive ? 'active' : ''"
+          [matTooltip]="t('routes.dashboard')"
+        >
+          <mat-icon>dashboard</mat-icon>
+        </button>
+      }
     }
     <span class="spacer"></span>
     @if (auth.state$ | async; as authState) {
@@ -143,46 +147,28 @@
       <mat-icon svgIcon="external-link" />
     </button>
     <mat-menu #externalLinksMenu="matMenu" class="layout-header-menu">
-      <a mat-menu-item href="https://bitmagnet.io" target="_blank"
-        >bitmagnet.io</a
-      >
-      <a mat-menu-item href="https://discord.gg/6mFNszX8qM" target="_blank">{{
-        t("layout.bitmagnet_on_service", { service: "Discord" })
-      }}</a>
       <a
         mat-menu-item
-        href="https://github.com/bitmagnet-io/bitmagnet"
+        href="https://github.com/Harry2687/bitmagnet-ng"
         target="_blank"
         >{{ t("layout.bitmagnet_on_service", { service: "GitHub" }) }}</a
       >
       <a
         mat-menu-item
-        href="https://opencollective.com/bitmagnet"
+        href="https://github.com/Harry2687/bitmagnet-ng/issues"
         target="_blank"
-        >{{
-          t("layout.bitmagnet_on_service", { service: "OpenCollective" })
-        }}</a
+        >{{ t("layout.report_issue") }}</a
+      >
+      <a mat-menu-item href="https://bitmagnet.io" target="_blank"
+        >bitmagnet.io</a
+      >
+      <a
+        mat-menu-item
+        href="https://github.com/bitmagnet-io/bitmagnet"
+        target="_blank"
+        >{{ t("layout.upstream_on_github") }}</a
       >
     </mat-menu>
-    @if (!breakpoints.sizeAtLeast("Medium")) {
-      <a
-        mat-icon-button
-        class="button-sponsor"
-        href="https://opencollective.com/bitmagnet"
-        target="_blank"
-        [matTooltip]="t('layout.sponsor')"
-        ><mat-icon>favorite</mat-icon></a
-      >
-    } @else {
-      <a
-        mat-button
-        class="button-sponsor"
-        href="https://opencollective.com/bitmagnet"
-        target="_blank"
-        [matTooltip]="t('layout.support_bitmagnet')"
-        ><mat-icon>favorite</mat-icon>{{ t("layout.sponsor") }}</a
-      >
-    }
   </mat-toolbar>
   <div class="app-content">
     <ng-content></ng-content>
