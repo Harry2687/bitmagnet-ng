@@ -78,7 +78,7 @@ func New(p Params) Result {
 					lastResponses: lastResponses,
 				},
 			},
-			queryLimiter: concurrency.NewKeyedLimiter(
+			queryLimiter: concurrency.NewAddrKeyedLimiter(
 				rate.Every(rl.WindowSize),
 				rl.Burst,
 				rl.Size,

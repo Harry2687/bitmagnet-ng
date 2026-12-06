@@ -10,12 +10,12 @@ import (
 
 type requestLimiter struct {
 	requester Requester
-	limiter   concurrency.KeyedLimiter
+	limiter   concurrency.TypedKeyedLimiter[netip.Addr]
 	sem       chan struct{}
 }
 
 func (r requestLimiter) Request(ctx context.Context, infoHash protocol.ID, node netip.AddrPort) (Response, error) {
-	if limitErr := r.limiter.Wait(ctx, node.Addr().String()); limitErr != nil {
+	if limitErr := r.limiter.Wait(ctx, node.Addr().Unmap()); limitErr != nil {
 		return Response{}, limitErr
 	}
 
