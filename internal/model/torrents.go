@@ -205,38 +205,49 @@ func (t Torrent) TagNames() []string {
 }
 
 // fileSearchStrings returns a list of strings extracted from file paths, for inclusion in the text search vector.
-// To reduce duplication, common prefixes and suffixes are deduplicated.
+// To reduce duplication, common prefixes and suffixes are deduplicated on rune boundaries.
 func (t Torrent) fileSearchStrings() []string {
-	firstPass := make([]string, 0, len(t.Files))
+	firstPass := make([][]rune, 0, len(t.Files))
 
-	var prevPath string
+	var prevRunes []rune
+
 outer:
 	for _, f := range t.Files {
+		runes := []rune(f.Path)
 		i := 0
+
 		for {
-			if i >= len(f.Path) {
+			if i >= len(runes) {
 				continue outer
 			}
-			if i >= len(prevPath) || prevPath[i] != f.Path[i] {
+
+			if i >= len(prevRunes) || prevRunes[i] != runes[i] {
 				break
 			}
+
 			i++
 		}
-		for i != 0 && lexer.IsWordChar(rune(f.Path[i])) {
+
+		for i != 0 && lexer.IsWordChar(runes[i]) {
 			i--
 		}
-		firstPass = append(firstPass, f.Path[i:])
-		prevPath = f.Path
+
+		firstPass = append(firstPass, runes[i:])
+		prevRunes = runes
 	}
 
 	searchStrings := make([]string, 0, len(firstPass))
+	seen := make(map[string]struct{}, len(firstPass))
 
 	for i := range firstPass {
 		longestSuffixLength := 0
 
-		for j := range i {
-			l := 0
+		for j := max(0, i-1); j <= i; j++ {
+			if j == i {
+				continue
+			}
 
+			l := 0
 			for l < len(firstPass[i]) &&
 				l < len(firstPass[j]) &&
 				firstPass[i][len(firstPass[i])-l-1] == firstPass[j][len(firstPass[j])-l-1] {
@@ -249,13 +260,16 @@ outer:
 		}
 
 		for longestSuffixLength != 0 &&
-			lexer.IsWordChar(rune(firstPass[i][len(firstPass[i])-longestSuffixLength])) {
+			lexer.IsWordChar(firstPass[i][len(firstPass[i])-longestSuffixLength]) {
 			longestSuffixLength--
 		}
 
-		str := strings.TrimSpace(firstPass[i][:len(firstPass[i])-longestSuffixLength])
+		str := strings.TrimSpace(string(firstPass[i][:len(firstPass[i])-longestSuffixLength]))
 		if str != "" {
-			searchStrings = append(searchStrings, str)
+			if _, ok := seen[str]; !ok {
+				seen[str] = struct{}{}
+				searchStrings = append(searchStrings, str)
+			}
 		}
 	}
 

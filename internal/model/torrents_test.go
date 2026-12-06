@@ -3,6 +3,7 @@ package model_test
 import (
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/stretchr/testify/assert"
@@ -43,4 +44,26 @@ func TestTorrentPeersUpdatedAt(t *testing.T) {
 		require.NotNil(t, got)
 		assert.Equal(t, t2, *got)
 	})
+}
+
+func TestTorrentFileSearchStringsUTF8(t *testing.T) {
+	t.Parallel()
+
+	torrent := model.Torrent{
+		Name: "Sample Release",
+		Files: []model.TorrentFile{
+			{Path: "Season 1/日本語エピソード01.mkv"},
+			{Path: "Season 1/日本語エピソード02.mkv"},
+		},
+	}
+
+	tc := model.TorrentContent{
+		Torrent: torrent,
+	}
+	tc.UpdateTsv()
+	require.NotEmpty(t, tc.Tsv)
+
+	for token := range tc.Tsv {
+		assert.True(t, utf8.ValidString(token), "invalid UTF-8 token produced: %q", token)
+	}
 }

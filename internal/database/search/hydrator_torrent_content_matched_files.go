@@ -77,7 +77,7 @@ func hydrateMatchedFiles(
 
 	if err := cbCtx.Query().TorrentFile.WithContext(ctx).ReadDB().UnderlyingDB().
 		Raw(sqlQuery, args...).
-		Scan(&rows).Error; err != nil {
+		Find(&rows).Error; err != nil {
 		return err
 	}
 

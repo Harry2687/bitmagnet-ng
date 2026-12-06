@@ -3,6 +3,7 @@ package postgres
 import (
 	"fmt"
 	"strings"
+	"time"
 )
 
 type Config struct {
@@ -17,14 +18,23 @@ type Config struct {
 	SSLCertPath       string
 	SSLKeyPath        string
 	SSLRootCertPath   string
+	MaxConns          int32
+	MinConns          int32
+	MaxConnLifetime   time.Duration
+	MaxConnIdleTime   time.Duration
+	StatementTimeout  time.Duration
 }
 
 func NewDefaultConfig() Config {
 	return Config{
-		Host: "localhost",
-		User: "postgres",
-		Port: 5432,
-		Name: "bitmagnet",
+		Host:            "localhost",
+		User:            "postgres",
+		Port:            5432,
+		Name:            "bitmagnet",
+		MaxConns:        25,
+		MinConns:        2,
+		MaxConnLifetime: time.Hour,
+		MaxConnIdleTime: 15 * time.Minute,
 	}
 }
 

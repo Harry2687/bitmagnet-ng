@@ -238,11 +238,14 @@ func withCurrentFacet(facetKey string) Option {
 	}
 }
 
+const maxConcurrentFacetQueries = 8
+
 func (b optionBuilder) calculateAggregations(ctx context.Context) (Aggregations, error) {
 	aggregations := make(Aggregations, len(b.facets))
 	wgOuter := sync.WaitGroup{}
 	wgOuter.Add(len(b.facets))
 
+	sem := make(chan struct{}, maxConcurrentFacetQueries)
 	mtx := sync.Mutex{}
 
 	var errs []error
@@ -288,6 +291,15 @@ func (b optionBuilder) calculateAggregations(ctx context.Context) (Aggregations,
 			for key, label := range values {
 				go func(key, label string) {
 					defer wgInner.Done()
+
+					select {
+					case sem <- struct{}{}:
+						defer func() { <-sem }()
+					case <-ctx.Done():
+						addErr(ctx.Err())
+						return
+					}
+
 					criterias := facet.Criteria(FacetFilter{key: struct{}{}})
 					var criteria Criteria
 					switch facet.Logic() {

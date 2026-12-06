@@ -58,21 +58,27 @@ func (s search) TorrentsWithMissingInfoHashes(
 	}
 
 	torrents := make([]model.Torrent, 0, len(searchResult.Items))
-	missingInfoHashes := make([]protocol.ID, 0, len(infoHashes)-len(searchResult.Items))
-	foundInfoHashes := make(map[protocol.ID]struct{}, len(searchResult.Items))
-nextInfoHash:
+	missingInfoHashes := make([]protocol.ID, 0, max(0, len(infoHashes)-len(searchResult.Items)))
+	foundByHash := make(map[protocol.ID]model.Torrent, len(searchResult.Items))
+
+	for _, t := range searchResult.Items {
+		foundByHash[t.InfoHash] = t
+	}
+
+	seen := make(map[protocol.ID]struct{}, len(infoHashes))
+
 	for _, h := range infoHashes {
-		for _, t := range searchResult.Items {
-			if t.InfoHash == h {
-				if _, ok := foundInfoHashes[h]; ok {
-					continue nextInfoHash
-				}
-				foundInfoHashes[h] = struct{}{}
-				torrents = append(torrents, t)
-				continue nextInfoHash
-			}
+		if _, dup := seen[h]; dup {
+			continue
 		}
-		missingInfoHashes = append(missingInfoHashes, h)
+
+		seen[h] = struct{}{}
+
+		if t, ok := foundByHash[h]; ok {
+			torrents = append(torrents, t)
+		} else {
+			missingInfoHashes = append(missingInfoHashes, h)
+		}
 	}
 
 	return TorrentsWithMissingInfoHashesResult{
@@ -87,8 +93,8 @@ type SuggestTagsQuery struct {
 }
 
 type SuggestedTag struct {
-	Name  string
-	Count int
+	Name  string `gorm:"column:name"`
+	Count int    `gorm:"column:total_count"`
 }
 
 type TorrentSuggestTagsResult struct {
@@ -145,6 +151,7 @@ func (s search) TorrentSuggestTags(
 						Column: clause.Column{
 							Alias: "total_count",
 						},
+						Desc: true,
 					},
 				},
 				query.OrderByColumn{
