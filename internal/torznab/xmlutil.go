@@ -11,6 +11,7 @@ type XMLer interface {
 
 func objToXML(obj any) ([]byte, error) {
 	var buf bytes.Buffer
+
 	buf.WriteString(xml.Header)
 
 	enc := xml.NewEncoder(&buf)

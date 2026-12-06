@@ -50,7 +50,10 @@ func New(p Params) (Result, error) {
 					return nil
 				},
 				After: func(ctx *cli.Context) error {
-					stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx.Context), 25*time.Second)
+					stopCtx, cancel := context.WithTimeout(
+						context.WithoutCancel(ctx.Context),
+						25*time.Second,
+					)
 					defer cancel()
 
 					return p.Workers.Stop(stopCtx)

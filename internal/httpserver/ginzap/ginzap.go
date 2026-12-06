@@ -193,6 +193,7 @@ func redactQuery(rawQuery string) string {
 		switch strings.ToLower(k) {
 		case "apikey", "api_key", "token":
 			values.Set(k, "REDACTED")
+
 			changed = true
 		}
 	}

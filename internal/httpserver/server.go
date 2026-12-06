@@ -20,10 +20,11 @@ import (
 type Params struct {
 	fx.In
 	Config      Config
-	Options     []Option      `group:"http_server_options"`
-	Middlewares []Middleware  `group:"http_server_middleware"`
-	Shutdowner  fx.Shutdowner `optional:"true"`
+	Options     []Option     `group:"http_server_options"`
+	Middlewares []Middleware `group:"http_server_middleware"`
 	Logger      *zap.Logger
+
+	Shutdowner fx.Shutdowner `optional:"true"`
 }
 
 type Result struct {
@@ -78,9 +79,13 @@ func New(p Params) Result {
 							return buildErr
 						}
 					}
+					handler := wrapWithBasePath(
+						p.Config.NormalizedBasePath(),
+						g.Handler(),
+					)
 					s = &http.Server{
 						Addr:              p.Config.LocalAddress,
-						Handler:           wrapWithBasePath(p.Config.NormalizedBasePath(), g.Handler()),
+						Handler:           handler,
 						ReadHeaderTimeout: 10 * time.Second,
 						IdleTimeout:       120 * time.Second,
 						MaxHeaderBytes:    1 << 20,
@@ -92,7 +97,10 @@ func New(p Params) Result {
 					go (func() {
 						serveErr := s.Serve(ln)
 						if serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
-							p.Logger.Error("http server stopped with error", zap.Error(serveErr))
+							p.Logger.Error(
+								"http server stopped with error",
+								zap.Error(serveErr),
+							)
 							if p.Shutdowner != nil {
 								_ = p.Shutdowner.Shutdown(fx.ExitCode(1))
 							}

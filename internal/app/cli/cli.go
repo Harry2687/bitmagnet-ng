@@ -60,12 +60,12 @@ func New(p Params) (Result, error) {
 	)
 
 	p.Lifecycle.Append(fx.Hook{
+		//nolint:contextcheck
 		OnStart: func(context.Context) error {
 			var runCtx context.Context
 			runCtx, runCancel = context.WithCancel(context.Background())
 			done = make(chan struct{})
 
-			//nolint:contextcheck
 			go (func() {
 				defer close(done)
 
@@ -76,7 +76,8 @@ func New(p Params) (Result, error) {
 					args = []string{args[0]}
 				}
 
-				if err := app.RunContext(runCtx, args); err != nil && !errors.Is(err, context.Canceled) {
+				err := app.RunContext(runCtx, args)
+				if err != nil && !errors.Is(err, context.Canceled) {
 					p.Logger.Errorw("cli exited with error", "error", err)
 					_ = p.Shutdowner.Shutdown(fx.ExitCode(1))
 				}

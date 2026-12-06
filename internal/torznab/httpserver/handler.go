@@ -95,6 +95,7 @@ func (h handler) handleSearch(ctx *gin.Context, profile torznab.Profile, tp stri
 	}
 
 	offset := model.NullUint{}
+
 	if intOffset, offsetErr := strconv.Atoi(ctx.Query(torznab.ParamOffset)); offsetErr == nil && intOffset >= 0 {
 		if intOffset > maxTorznabOffset {
 			intOffset = maxTorznabOffset
