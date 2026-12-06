@@ -14,6 +14,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/handler"
 	"go.uber.org/fx"
 	"gorm.io/gen"
+	"gorm.io/gorm/clause"
 )
 
 type Params struct {
@@ -42,24 +43,7 @@ func New(p Params) Result {
 					}
 					var scopes []func(gen.Dao) gen.Dao
 					if len(msg.ContentTypes) > 0 {
-						var contentTypes []string
-						var unknownContentType bool
-						for _, ct := range msg.ContentTypes {
-							if !ct.Valid {
-								unknownContentType = true
-							} else {
-								contentTypes = append(contentTypes, ct.ContentType.String())
-							}
-						}
-						scopes = append(scopes, func(tx gen.Dao) gen.Dao {
-							sq := d.TorrentContent.Where(
-								d.TorrentContent.InfoHash.EqCol(d.Torrent.InfoHash),
-							).Where(d.TorrentContent.ContentType.In(contentTypes...))
-							if unknownContentType {
-								sq = sq.Or(d.TorrentContent.ContentType.IsNull())
-							}
-							return tx.Where(gen.Exists(sq))
-						})
+						scopes = append(scopes, contentTypeFilterScope(d, msg.ContentTypes))
 					}
 					if msg.Orphans {
 						scopes = append(scopes, func(tx gen.Dao) gen.Dao {
@@ -145,6 +129,7 @@ func New(p Params) Result {
 					if len(queueJobs) > 0 {
 						if createErr := d.QueueJob.
 							WithContext(ctx).
+							Clauses(clause.OnConflict{DoNothing: true}).
 							Create(queueJobs...); createErr != nil {
 							return createErr
 						}
@@ -155,5 +140,38 @@ func New(p Params) Result {
 				handler.Concurrency(1),
 			), nil
 		}),
+	}
+}
+
+func contentTypeFilterScope(d *dao.Query, requested []model.NullContentType) func(gen.Dao) gen.Dao {
+	var (
+		contentTypes       []string
+		unknownContentType bool
+	)
+
+	for _, ct := range requested {
+		if !ct.Valid {
+			unknownContentType = true
+		} else {
+			contentTypes = append(contentTypes, ct.ContentType.String())
+		}
+	}
+
+	return func(tx gen.Dao) gen.Dao {
+		sq := d.TorrentContent.Where(d.TorrentContent.InfoHash.EqCol(d.Torrent.InfoHash))
+
+		switch {
+		case len(contentTypes) > 0 && unknownContentType:
+			sq = sq.Where(
+				d.TorrentContent.Where(d.TorrentContent.ContentType.In(contentTypes...)).
+					Or(d.TorrentContent.ContentType.IsNull()),
+			)
+		case len(contentTypes) > 0:
+			sq = sq.Where(d.TorrentContent.ContentType.In(contentTypes...))
+		case unknownContentType:
+			sq = sq.Where(d.TorrentContent.ContentType.IsNull())
+		}
+
+		return tx.Where(gen.Exists(sq))
 	}
 }

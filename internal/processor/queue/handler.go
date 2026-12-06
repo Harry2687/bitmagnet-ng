@@ -14,6 +14,7 @@ import (
 
 type Params struct {
 	fx.In
+	Config    processor.Config `optional:"true"`
 	Processor lazy.Lazy[processor.Processor]
 }
 
@@ -23,6 +24,11 @@ type Result struct {
 }
 
 func New(p Params) Result {
+	concurrency := int(p.Config.Concurrency)
+	if concurrency <= 0 {
+		concurrency = int(processor.NewDefaultConfig().Concurrency)
+	}
+
 	return Result{
 		Handler: lazy.New(func() (handler.Handler, error) {
 			pr, err := p.Processor.Get()
@@ -40,7 +46,7 @@ func New(p Params) Result {
 					return pr.Process(ctx, *msg)
 				},
 				handler.JobTimeout(time.Second*60*10),
-				handler.Concurrency(1),
+				handler.Concurrency(concurrency),
 			), nil
 		}),
 	}
