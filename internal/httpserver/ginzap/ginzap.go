@@ -3,9 +3,10 @@
 package ginzap
 
 import (
+	"fmt"
 	"net"
 	"net/http"
-	"net/http/httputil"
+	"net/url"
 	"os"
 	"runtime/debug"
 	"strings"
@@ -56,7 +57,7 @@ func WithConfig(logger ZapLogger, conf *Config) gin.HandlerFunc {
 		start := time.Now()
 		// some evil middlewares modify this values
 		path := c.Request.URL.Path
-		query := c.Request.URL.RawQuery
+		query := redactQuery(c.Request.URL.RawQuery)
 		c.Next()
 
 		if _, ok := skipPaths[path]; !ok {
@@ -136,11 +137,16 @@ func CustomRecoveryWithZap(logger ZapLogger, stack bool, recovery gin.RecoveryFu
 					}
 				}
 
-				httpRequest, _ := httputil.DumpRequest(c.Request, false)
+				httpRequest := fmt.Sprintf(
+					"%s %s?%s",
+					c.Request.Method,
+					c.Request.URL.Path,
+					redactQuery(c.Request.URL.RawQuery),
+				)
 				if brokenPipe {
 					logger.Error(c.Request.URL.Path,
 						zap.Any("error", err),
-						zap.String("request", string(httpRequest)),
+						zap.String("request", httpRequest),
 					)
 					// If the connection is dead, we can't write a status to it.
 					_ = c.Error(err.(error))
@@ -153,14 +159,14 @@ func CustomRecoveryWithZap(logger ZapLogger, stack bool, recovery gin.RecoveryFu
 					logger.Error("[Recovery from panic]",
 						zap.Time("time", time.Now()),
 						zap.Any("error", err),
-						zap.String("request", string(httpRequest)),
+						zap.String("request", httpRequest),
 						zap.String("stack", string(debug.Stack())),
 					)
 				} else {
 					logger.Error("[Recovery from panic]",
 						zap.Time("time", time.Now()),
 						zap.Any("error", err),
-						zap.String("request", string(httpRequest)),
+						zap.String("request", httpRequest),
 					)
 				}
 
@@ -169,4 +175,31 @@ func CustomRecoveryWithZap(logger ZapLogger, stack bool, recovery gin.RecoveryFu
 		}()
 		c.Next()
 	}
+}
+
+func redactQuery(rawQuery string) string {
+	if rawQuery == "" {
+		return ""
+	}
+
+	values, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return "REDACTED"
+	}
+
+	changed := false
+
+	for k := range values {
+		switch strings.ToLower(k) {
+		case "apikey", "api_key", "token":
+			values.Set(k, "REDACTED")
+			changed = true
+		}
+	}
+
+	if !changed {
+		return rawQuery
+	}
+
+	return values.Encode()
 }

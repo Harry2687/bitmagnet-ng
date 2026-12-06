@@ -20,8 +20,9 @@ import (
 type Params struct {
 	fx.In
 	Config      Config
-	Options     []Option     `group:"http_server_options"`
-	Middlewares []Middleware `group:"http_server_middleware"`
+	Options     []Option      `group:"http_server_options"`
+	Middlewares []Middleware  `group:"http_server_middleware"`
+	Shutdowner  fx.Shutdowner `optional:"true"`
 	Logger      *zap.Logger
 }
 
@@ -40,7 +41,16 @@ func New(p Params) Result {
 				OnStart: func(ctx context.Context) error {
 					gin.SetMode(p.Config.GinMode)
 					g := gin.New()
-					g.Use(ginzap.Ginzap(p.Logger.Named("gin"), time.RFC3339, true), gin.Recovery())
+					g.ContextWithFallback = true
+					if proxyErr := g.SetTrustedProxies(nil); proxyErr != nil {
+						return proxyErr
+					}
+
+					ginLogger := p.Logger.Named("gin")
+					g.Use(
+						ginzap.Ginzap(ginLogger, time.RFC3339, true),
+						ginzap.RecoveryWithZap(ginLogger, true),
+					)
 					options, optionsErr := resolveOptions(p.Config.Options, p.Options)
 					if optionsErr != nil {
 						return optionsErr
@@ -69,8 +79,11 @@ func New(p Params) Result {
 						}
 					}
 					s = &http.Server{
-						Addr:    p.Config.LocalAddress,
-						Handler: wrapWithBasePath(p.Config.NormalizedBasePath(), g.Handler()),
+						Addr:              p.Config.LocalAddress,
+						Handler:           wrapWithBasePath(p.Config.NormalizedBasePath(), g.Handler()),
+						ReadHeaderTimeout: 10 * time.Second,
+						IdleTimeout:       120 * time.Second,
+						MaxHeaderBytes:    1 << 20,
 					}
 					ln, listenErr := (&net.ListenConfig{}).Listen(ctx, "tcp", s.Addr)
 					if listenErr != nil {
@@ -78,8 +91,11 @@ func New(p Params) Result {
 					}
 					go (func() {
 						serveErr := s.Serve(ln)
-						if !errors.Is(serveErr, http.ErrServerClosed) {
-							panic(serveErr)
+						if serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
+							p.Logger.Error("http server stopped with error", zap.Error(serveErr))
+							if p.Shutdowner != nil {
+								_ = p.Shutdowner.Shutdown(fx.ExitCode(1))
+							}
 						}
 					})()
 					return nil
@@ -175,8 +191,12 @@ func wrapWithBasePath(basePath string, next http.Handler) http.Handler {
 			r2 := r.Clone(r.Context())
 			r2.URL.Path = stripped
 
-			if r2.URL.RawPath != "" && strings.HasPrefix(r2.URL.RawPath, prefixWithSlash) {
-				r2.URL.RawPath = strings.TrimPrefix(r2.URL.RawPath, basePath)
+			if r2.URL.RawPath != "" {
+				if strings.HasPrefix(r2.URL.RawPath, prefixWithSlash) {
+					r2.URL.RawPath = strings.TrimPrefix(r2.URL.RawPath, basePath)
+				} else {
+					r2.URL.RawPath = ""
+				}
 			}
 
 			next.ServeHTTP(w, r2)
