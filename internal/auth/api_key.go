@@ -57,13 +57,19 @@ func ParseAPIKeyToken(raw string) (keyID, secret string, ok bool) {
 }
 
 func VerifySecret(hash, secret string) bool {
+	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(secret)) == nil
+}
+
+// VerifyAPIKeySecret validates high-entropy generated API key tokens using SHA-256,
+// falling back to bcrypt for legacy keys hashed before the sha256$ prefix was introduced.
+func VerifyAPIKeySecret(hash, apiKeySecret string) bool {
 	if strings.HasPrefix(hash, apiKeySHA256Prefix) {
 		expectedHex := strings.TrimPrefix(hash, apiKeySHA256Prefix)
-		sum := sha256.Sum256([]byte(secret))
+		sum := sha256.Sum256([]byte(apiKeySecret))
 		actualHex := hex.EncodeToString(sum[:])
 
 		return subtle.ConstantTimeCompare([]byte(expectedHex), []byte(actualHex)) == 1
 	}
 
-	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(secret)) == nil
+	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(apiKeySecret)) == nil
 }

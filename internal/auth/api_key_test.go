@@ -19,8 +19,9 @@ func TestAPIKeyTokenRoundTrip(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, strings.HasPrefix(prefix, apiKeyTokenPrefix))
 		assert.NotEmpty(t, secret)
-		assert.True(t, VerifySecret(hash, secret))
-		assert.False(t, VerifySecret(hash, secret+"x"))
+		assert.True(t, VerifyAPIKeySecret(hash, secret))
+		assert.False(t, VerifyAPIKeySecret(hash, secret+"x"))
+		assert.False(t, VerifySecret(hash, secret))
 
 		token := FormatAPIKeyToken("key-123", secret)
 		keyID, parsedSecret, ok := ParseAPIKeyToken(token)
@@ -43,7 +44,8 @@ func TestAPIKeyTokenRoundTrip(t *testing.T) {
 
 		legacyHash, err := bcrypt.GenerateFromPassword([]byte("legacy-secret"), bcrypt.MinCost)
 		require.NoError(t, err)
+		assert.True(t, VerifyAPIKeySecret(string(legacyHash), "legacy-secret"))
+		assert.False(t, VerifyAPIKeySecret(string(legacyHash), "wrong"))
 		assert.True(t, VerifySecret(string(legacyHash), "legacy-secret"))
-		assert.False(t, VerifySecret(string(legacyHash), "wrong"))
 	})
 }

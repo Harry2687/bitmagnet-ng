@@ -399,7 +399,7 @@ func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Iden
 		return Identity{}, false, nil
 	}
 
-	if !VerifySecret(keyRow.SecretHash, secret) {
+	if !VerifyAPIKeySecret(keyRow.SecretHash, secret) {
 		return Identity{}, false, nil
 	}
 
