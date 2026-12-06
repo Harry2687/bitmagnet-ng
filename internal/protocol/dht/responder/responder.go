@@ -2,7 +2,8 @@ package responder
 
 import (
 	"context"
-	"crypto/md5"
+	"crypto/hmac"
+	"crypto/sha256"
 	"encoding/hex"
 	"net/netip"
 	"slices"
@@ -95,7 +96,8 @@ func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, 
 			return
 		}
 
-		if args.Token != r.announceToken(args.InfoHash, args.ID, msg.From.Addr()) {
+		expectedToken := r.announceToken(args.InfoHash, args.ID, msg.From.Addr())
+		if !hmac.Equal([]byte(args.Token), []byte(expectedToken)) {
 			err = ErrInvalidToken
 			return
 		}
@@ -133,14 +135,13 @@ func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, 
 // under the infohash in its store of peer contact information.
 // https://www.bittorrent.org/beps/bep_0005.html
 func (r responder) announceToken(infoHash protocol.ID, nodeID protocol.ID, nodeAddr netip.Addr) string {
-	bytes := r.tokenSecret
-	bytes = append(bytes, r.nodeID[:]...)
-	bytes = append(bytes, infoHash[:]...)
-	bytes = append(bytes, nodeID[:]...)
-	bytes = append(bytes, []byte(nodeAddr.String())...)
-	tokenHash := md5.Sum(bytes)
+	mac := hmac.New(sha256.New, r.tokenSecret)
+	mac.Write(r.nodeID[:])
+	mac.Write(infoHash[:])
+	mac.Write(nodeID[:])
+	mac.Write([]byte(nodeAddr.String()))
 
-	return hex.EncodeToString(tokenHash[:])
+	return hex.EncodeToString(mac.Sum(nil)[:16])
 }
 
 func nodeInfosFromNodes(want []dht.Want, ns ...ktable.Node) (dht.CompactIPv4NodeInfo, dht.CompactIPv6NodeInfo) {
