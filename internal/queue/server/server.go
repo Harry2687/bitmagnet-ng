@@ -8,6 +8,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"sync"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
@@ -22,13 +23,17 @@ import (
 	"gorm.io/gorm/clause"
 )
 
+const gcBatchSize = 5000
+
 type server struct {
-	stopped chan struct{}
-	query   *dao.Query
-	// pool       *pgxpool.Pool
-	handlers   []handler.Handler
-	gcInterval time.Duration
-	logger     *zap.SugaredLogger
+	stopped     chan struct{}
+	stopOnce    sync.Once
+	wg          sync.WaitGroup
+	pgxPoolWait *sync.WaitGroup
+	query       *dao.Query
+	handlers    []handler.Handler
+	gcInterval  time.Duration
+	logger      *zap.SugaredLogger
 }
 
 func (s *server) Start(ctx context.Context) (err error) {
@@ -39,103 +44,74 @@ func (s *server) Start(ctx context.Context) (err error) {
 			cancel()
 		}
 	}()
-	// pListenerConn, listenerConnErr := s.newListenerConn(ctx)
-	// if listenerConnErr != nil {
-	// 	err = listenerConnErr
-	// 	return
-	// }
-	// listenerConn := pListenerConn.Conn()
-	handlers := make([]serverHandler, len(s.handlers))
-	listenerChans := make(map[string]chan pgconn.Notification)
 
-	for i, h := range s.handlers {
+	for _, h := range s.handlers {
 		listenerChan := make(chan pgconn.Notification)
-		sh := serverHandler{
-			Handler: h,
-			sem:     semaphore.NewWeighted(int64(h.Concurrency)),
-			query:   s.query,
-			// listenerConn: listenerConn,
+		sh := &serverHandler{
+			Handler:      h,
+			sem:          semaphore.NewWeighted(int64(h.Concurrency)),
+			query:        s.query,
 			listenerChan: listenerChan,
+			wg:           &s.wg,
 			logger:       s.logger.With("queue", h.Queue),
 		}
-		handlers[i] = sh
-		listenerChans[h.Queue] = listenerChan
-		// if _, listenErr := listenerConn.Exec(ctx, fmt.Sprintf(`LISTEN %q`, h.Queue)); listenErr != nil {
-		//	err = listenErr
-		//	return
-		//}
-		go sh.start(ctx)
+
+		s.wg.Add(1)
+
+		go func() {
+			defer s.wg.Done()
+			sh.start(ctx)
+		}()
 	}
 
 	go func() {
-		for {
-			select {
-			case <-s.stopped:
-				cancel()
-			case <-ctx.Done():
-				// pListenerConn.Release()
-				return
-			}
-		}
+		<-s.stopped
+		cancel()
 	}()
-	// go func() {
-	// 	for {
-	// 		select {
-	// 		case <-ctx.Done():
-	// 			return
-	// 		default:
-	// 			notification, waitErr := listenerConn.WaitForNotification(ctx)
-	// 			if waitErr != nil {
-	// 				if !errors.Is(waitErr, context.Canceled) {
-	// 					s.logger.Errorf("Error waiting for notification: %s", waitErr)
-	// 				}
-	// 				continue
-	// 			}
-	// 			ch, ok := listenerChans[notification.Channel]
-	// 			if !ok {
-	// 				s.logger.Errorf("Received notification for unknown channel: %s", notification.Channel)
-	// 				continue
-	// 			}
-	// 			select {
-	// 			case <-ctx.Done():
-	// 				return
-	// 			case ch <- *notification:
-	// 				continue
-	// 			}
-	// 		}
-	// 	}
-	// }()
-	go s.runGarbageCollection(ctx)
 
-	return
+	s.wg.Add(1)
+
+	go func() {
+		defer s.wg.Done()
+		s.runGarbageCollection(ctx)
+	}()
+
+	return nil
 }
 
-// func (s *server) newListenerConn(ctx context.Context) (*pgxpool.Conn, error) {
-//	conn, err := s.pool.Acquire(ctx)
-//	if err != nil {
-//		return nil, err
-//	}
-//	_, err = conn.Exec(ctx, "SET idle_in_transaction_session_timeout = 0")
-//	if err != nil {
-//		return nil, err
-//	}
-//	return conn, nil
-//}
+func (s *server) Stop(ctx context.Context) error {
+	s.stopOnce.Do(func() {
+		if s.stopped != nil {
+			close(s.stopped)
+		}
+	})
+
+	done := make(chan struct{})
+
+	go func() {
+		defer close(done)
+		s.wg.Wait()
+	}()
+
+	var stopErr error
+
+	select {
+	case <-done:
+	case <-ctx.Done():
+		stopErr = ctx.Err()
+	}
+
+	if s.pgxPoolWait != nil {
+		s.pgxPoolWait.Done()
+	}
+
+	return stopErr
+}
 
 func (s *server) runGarbageCollection(ctx context.Context) {
 	for {
-		tx := s.query.QueueJob.WithContext(ctx).Where(
-			s.query.QueueJob.Status.In(string(model.QueueJobStatusProcessed), string(model.QueueJobStatusFailed)),
-		).
-			UnderlyingDB().Where(
-			"queue_jobs.ran_at + queue_jobs.archival_duration < ?::timestamptz",
-			time.Now(),
-		).Delete(&model.QueueJob{})
-		if tx.Error != nil {
-			s.logger.Errorw("error deleting old queue jobs", "error", tx.Error)
-		} else if tx.RowsAffected > 0 {
-			s.logger.Debugw("deleted old queue jobs", "count", tx.RowsAffected)
-		}
+		s.deleteExpiredJobsBatched(ctx)
+
 		select {
 		case <-ctx.Done():
 			return
@@ -145,12 +121,52 @@ func (s *server) runGarbageCollection(ctx context.Context) {
 	}
 }
 
+func (s *server) deleteExpiredJobsBatched(ctx context.Context) {
+	now := time.Now()
+	totalDeleted := int64(0)
+
+	for {
+		if ctx.Err() != nil {
+			return
+		}
+
+		res := s.query.QueueJob.WithContext(ctx).UnderlyingDB().Exec(
+			`DELETE FROM queue_jobs
+WHERE id IN (
+	SELECT id
+	FROM queue_jobs
+	WHERE status IN (?, ?)
+		AND ran_at + archival_duration < ?::timestamptz
+	LIMIT ?
+)`,
+			string(model.QueueJobStatusProcessed),
+			string(model.QueueJobStatusFailed),
+			now,
+			gcBatchSize,
+		)
+		if res.Error != nil {
+			s.logger.Errorw("error deleting old queue jobs", "error", res.Error)
+			return
+		}
+
+		totalDeleted += res.RowsAffected
+
+		if res.RowsAffected < gcBatchSize {
+			break
+		}
+	}
+
+	if totalDeleted > 0 {
+		s.logger.Debugw("deleted old queue jobs", "count", totalDeleted)
+	}
+}
+
 type serverHandler struct {
 	handler.Handler
-	sem   *semaphore.Weighted
-	query *dao.Query
-	// listenerConn *pgx.Conn
+	sem          *semaphore.Weighted
+	query        *dao.Query
 	listenerChan chan pgconn.Notification
+	wg           *sync.WaitGroup
 	logger       *zap.SugaredLogger
 }
 
@@ -183,10 +199,18 @@ func (h *serverHandler) start(ctx context.Context) {
 				return
 			}
 
-			go func() {
-				defer h.sem.Release(1)
-				_, _, _ = h.handleJob(ctx, h.query.QueueJob.ID.Eq(notification.Payload))
-			}()
+			job, leaseUntil, claimErr := h.claimJob(ctx, h.query.QueueJob.ID.Eq(notification.Payload))
+			if claimErr != nil || job == nil {
+				h.sem.Release(1)
+
+				if claimErr != nil {
+					h.logger.Errorw("error claiming job", "error", claimErr)
+				}
+
+				continue
+			}
+
+			h.launchClaimedJob(ctx, job, leaseUntil)
 		case <-wakeup:
 			checkTicker.Reset(1)
 		case <-checkTicker.C:
@@ -194,22 +218,52 @@ func (h *serverHandler) start(ctx context.Context) {
 				return
 			}
 
-			checkTicker.Reset(h.CheckInterval)
+			job, leaseUntil, claimErr := h.claimJob(ctx)
+			if claimErr != nil {
+				h.sem.Release(1)
+				h.logger.Errorw("error claiming job", "error", claimErr)
+				checkTicker.Reset(h.CheckInterval)
 
-			go func() {
-				defer h.sem.Release(1)
-				jobID, _, err := h.handleJob(ctx)
-				// if a job was found, signal the main loop to check straight away for another job,
-				// otherwise wait for the check interval
-				if err == nil && jobID != "" {
-					select {
-					case wakeup <- struct{}{}:
-					default:
-					}
-				}
-			}()
+				continue
+			}
+
+			if job == nil {
+				h.sem.Release(1)
+				checkTicker.Reset(h.CheckInterval)
+
+				continue
+			}
+
+			// A job was claimed: trigger an immediate check for the next slot so up to
+			// h.Concurrency jobs run concurrently whenever a backlog exists.
+			select {
+			case wakeup <- struct{}{}:
+			default:
+			}
+
+			checkTicker.Reset(h.CheckInterval)
+			h.launchClaimedJob(ctx, job, leaseUntil)
 		}
 	}
+}
+
+func (h *serverHandler) launchClaimedJob(
+	ctx context.Context,
+	job *model.QueueJob,
+	leaseUntil time.Time,
+) {
+	if h.wg != nil {
+		h.wg.Add(1)
+	}
+
+	go func() {
+		if h.wg != nil {
+			defer h.wg.Done()
+		}
+
+		defer h.sem.Release(1)
+		_, _ = h.executeClaimedJob(ctx, job, leaseUntil)
+	}()
 }
 
 func (h *serverHandler) claimJobQuery(
@@ -239,8 +293,14 @@ func (h *serverHandler) claimJobQuery(
 	})
 }
 
-func (h *serverHandler) claimJob(ctx context.Context, conds ...gen.Condition) (*model.QueueJob, error) {
-	var claimed *model.QueueJob
+func (h *serverHandler) claimJob(
+	ctx context.Context,
+	conds ...gen.Condition,
+) (*model.QueueJob, time.Time, error) {
+	var (
+		claimed    *model.QueueJob
+		leaseUntil time.Time
+	)
 
 	err := h.query.Transaction(func(tx *dao.Query) error {
 		now := time.Now()
@@ -254,14 +314,47 @@ func (h *serverHandler) claimJob(ctx context.Context, conds ...gen.Condition) (*
 			return findErr
 		}
 
+		if job.Status == model.QueueJobStatusPending {
+			// Transition to retry on claim so a worker crash before completion counts
+			// toward MaxRetries when the lease expires.
+			job.Status = model.QueueJobStatusRetry
+		} else {
+			if job.Retries >= job.MaxRetries {
+				job.Status = model.QueueJobStatusFailed
+				job.RanAt = sql.NullTime{Time: now, Valid: true}
+				job.Error = model.NewNullString("job exceeded maximum retries after lease expiration")
+
+				if _, failErr := tx.QueueJob.WithContext(ctx).
+					Where(tx.QueueJob.ID.Eq(job.ID)).
+					Select(
+						tx.QueueJob.Status,
+						tx.QueueJob.Retries,
+						tx.QueueJob.RanAt,
+						tx.QueueJob.Error,
+					).
+					Updates(job); failErr != nil {
+					return failErr
+				}
+
+				return nil
+			}
+
+			job.Retries++
+		}
+
 		// Lease the job by pushing run_after ahead of the job timeout so no other worker claims it,
 		// while ensuring crashed workers' jobs are automatically reclaimed once the lease expires.
-		leaseUntil := now.Add(h.leaseDuration())
+		leaseUntil = now.Add(h.leaseDuration())
 		job.RunAfter = leaseUntil
 
 		if _, updateErr := tx.QueueJob.WithContext(ctx).
 			Where(tx.QueueJob.ID.Eq(job.ID)).
-			UpdateSimple(tx.QueueJob.RunAfter.Value(leaseUntil)); updateErr != nil {
+			Select(
+				tx.QueueJob.Status,
+				tx.QueueJob.Retries,
+				tx.QueueJob.RunAfter,
+			).
+			Updates(job); updateErr != nil {
 			return updateErr
 		}
 
@@ -270,16 +363,16 @@ func (h *serverHandler) claimJob(ctx context.Context, conds ...gen.Condition) (*
 		return nil
 	})
 
-	return claimed, err
+	return claimed, leaseUntil, err
 }
 
 func (h *serverHandler) handleJob(
 	ctx context.Context,
 	conds ...gen.Condition,
 ) (jobID string, processed bool, err error) {
-	job, claimErr := h.claimJob(ctx, conds...)
+	job, leaseUntil, claimErr := h.claimJob(ctx, conds...)
 	if claimErr != nil {
-		h.logger.Error("error claiming job", "error", claimErr)
+		h.logger.Errorw("error claiming job", "error", claimErr)
 		return "", false, claimErr
 	}
 
@@ -287,18 +380,22 @@ func (h *serverHandler) handleJob(
 		return "", false, nil
 	}
 
-	jobID = job.ID
+	processed, err = h.executeClaimedJob(ctx, job, leaseUntil)
 
+	return job.ID, processed, err
+}
+
+func (h *serverHandler) executeClaimedJob(
+	ctx context.Context,
+	job *model.QueueJob,
+	leaseUntil time.Time,
+) (processed bool, err error) {
 	var jobErr error
 	if job.Deadline.Valid && job.Deadline.Time.Before(time.Now()) {
 		jobErr = ErrJobExceededDeadline
 
 		h.logger.Debugw("job deadline is in the past, skipping", "job_id", job.ID)
 	} else {
-		// check if the job is being retried and increment retry count accordingly
-		if job.Status != model.QueueJobStatusPending {
-			job.Retries++
-		}
 		// execute the queue handler outside of any database transaction
 		jobErr = handler.Exec(ctx, h.Handler, *job)
 	}
@@ -322,12 +419,16 @@ func (h *serverHandler) handleJob(
 	}
 
 	// Persist final status using a fresh background-derived context if the parent context was canceled
-	// during shutdown, so completed work is recorded cleanly.
+	// during shutdown, so completed work is recorded cleanly. Guard on the lease timestamp so a
+	// slow worker whose lease expired cannot overwrite a newer worker's result.
 	updateCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 
-	_, err = h.query.QueueJob.WithContext(updateCtx).
-		Where(h.query.QueueJob.ID.Eq(job.ID)).
+	info, err := h.query.QueueJob.WithContext(updateCtx).
+		Where(
+			h.query.QueueJob.ID.Eq(job.ID),
+			h.query.QueueJob.RunAfter.Eq(leaseUntil),
+		).
 		Select(
 			h.query.QueueJob.Status,
 			h.query.QueueJob.Retries,
@@ -337,9 +438,11 @@ func (h *serverHandler) handleJob(
 		).
 		Updates(job)
 	if err != nil {
-		h.logger.Error("error handling job", "error", err)
+		h.logger.Errorw("error handling job", "error", err)
+	} else if info.RowsAffected == 0 {
+		h.logger.Warnw("skipped final job update because lease was lost", "job_id", job.ID)
 	} else if processed {
-		h.logger.Debugw("job processed", "job_id", jobID)
+		h.logger.Debugw("job processed", "job_id", job.ID)
 	}
 
 	return

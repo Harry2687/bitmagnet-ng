@@ -3,6 +3,7 @@ package prometheus
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
@@ -62,7 +63,10 @@ func (qmc *queueMetricsCollector) collectQueueStatusInfos() ([]*queueStatusInfo,
 
 	var queueInfos []*queueStatusInfo
 
-	err = q.QueueJob.WithContext(context.Background()).UnderlyingDB().Raw(
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	err = q.QueueJob.WithContext(ctx).UnderlyingDB().Raw(
 		"SELECT queue, status, count(*) FROM queue_jobs GROUP BY queue, status",
 	).Find(&queueInfos).Error
 	if err != nil {
