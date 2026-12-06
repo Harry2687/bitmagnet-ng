@@ -8,7 +8,7 @@ import (
 )
 
 type StableBloomFilter struct {
-	boom.StableBloomFilter
+	*boom.StableBloomFilter
 }
 
 const (
@@ -18,7 +18,7 @@ const (
 )
 
 func NewDefaultStableBloomFilter() *StableBloomFilter {
-	return &StableBloomFilter{*boom.NewStableBloomFilter(defaultCapacity, defaultD, defaultFpRate)}
+	return &StableBloomFilter{boom.NewStableBloomFilter(defaultCapacity, defaultD, defaultFpRate)}
 }
 
 func (s *StableBloomFilter) Scan(value interface{}) error {
@@ -32,13 +32,13 @@ func (s *StableBloomFilter) Scan(value interface{}) error {
 		return err
 	}
 
-	s.StableBloomFilter = *bf
+	s.StableBloomFilter = bf
 
 	return nil
 }
 
 func (s StableBloomFilter) Value() (driver.Value, error) {
-	if s.Cells() == 0 {
+	if s.StableBloomFilter == nil || s.Cells() == 0 {
 		//nolint:nilnil
 		return nil, nil
 	}

@@ -1,12 +1,14 @@
 package blocking
 
 import (
+	"bufio"
+	"bytes"
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"maps"
 	"slices"
+	"sort"
 	"sync"
 	"time"
 
@@ -15,6 +17,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+const largeObjectIOBufSize = 64 * 1024
 
 type Manager interface {
 	Filter(ctx context.Context, hashes []protocol.ID) ([]protocol.ID, error)
@@ -36,7 +40,11 @@ func (m *manager) Filter(ctx context.Context, hashes []protocol.ID) ([]protocol.
 	m.mutex.Lock()
 	defer m.mutex.Unlock()
 
-	if m.filter == nil || m.shouldFlush() {
+	if m.filter == nil {
+		if err := m.load(ctx); err != nil {
+			return nil, err
+		}
+	} else if m.shouldFlush() {
 		if flushErr := m.flush(ctx); flushErr != nil {
 			return nil, flushErr
 		}
@@ -89,8 +97,68 @@ func (m *manager) Flush(ctx context.Context) error {
 
 const blockedTorrentsBloomFilterKey = "blocked_torrents"
 
+// load reads the persisted bloom filter without writing anything back to Postgres.
+// If no bloom filter exists yet, it falls through to flush() once to initialize it.
+func (m *manager) load(ctx context.Context) error {
+	tx, err := m.pool.BeginTx(ctx, pgx.TxOptions{
+		AccessMode: pgx.ReadOnly,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to begin read transaction: %w", err)
+	}
+
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	var oidPtr *uint32
+
+	err = tx.QueryRow(ctx, "SELECT oid FROM bloom_filters WHERE key = $1", blockedTorrentsBloomFilterKey).
+		Scan(&oidPtr)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			_ = tx.Rollback(ctx)
+			return m.flush(ctx)
+		}
+
+		return fmt.Errorf("failed to get bloom filter object ID: %w", err)
+	}
+
+	if oidPtr == nil || *oidPtr == 0 {
+		_ = tx.Rollback(ctx)
+		return m.flush(ctx)
+	}
+
+	lobs := tx.LargeObjects()
+
+	obj, openErr := lobs.Open(ctx, *oidPtr, pgx.LargeObjectModeRead)
+	if openErr != nil {
+		return fmt.Errorf("failed to open large object for reading: %w", openErr)
+	}
+
+	bf := bloom.NewDefaultStableBloomFilter()
+	_, readErr := bf.ReadFrom(bufio.NewReaderSize(obj, largeObjectIOBufSize))
+	_ = obj.Close()
+
+	if readErr != nil {
+		return fmt.Errorf("failed to read current bloom filter: %w", readErr)
+	}
+
+	if commitErr := tx.Commit(ctx); commitErr != nil {
+		return fmt.Errorf("failed to commit read transaction: %w", commitErr)
+	}
+
+	m.filter = bf
+	m.lastFlushedAt = time.Now()
+
+	return nil
+}
+
 func (m *manager) flush(ctx context.Context) error {
 	hashes := slices.Collect(maps.Keys(m.buffer))
+	sort.Slice(hashes, func(i, j int) bool {
+		return bytes.Compare(hashes[i][:], hashes[j][:]) < 0
+	})
 
 	tx, err := m.pool.BeginTx(ctx, pgx.TxOptions{
 		AccessMode: pgx.ReadWrite,
@@ -103,50 +171,67 @@ func (m *manager) flush(ctx context.Context) error {
 		_ = tx.Rollback(ctx)
 	}()
 
+	// Serialize bloom filter updates across concurrent processes/instances.
+	if _, lockErr := tx.Exec(
+		ctx,
+		"SELECT pg_advisory_xact_lock(hashtextextended('bloom_filters:' || $1, 0))",
+		blockedTorrentsBloomFilterKey,
+	); lockErr != nil {
+		return fmt.Errorf("failed to acquire bloom filter lock: %w", lockErr)
+	}
+
 	if len(hashes) > 0 {
-		_, err = tx.Exec(ctx, "DELETE FROM torrents WHERE info_hash = any($1)", hashes)
-		if err != nil {
-			return fmt.Errorf("failed to delete from torrents table: %w", err)
+		if _, execErr := tx.Exec(ctx, "DELETE FROM torrents WHERE info_hash = any($1)", hashes); execErr != nil {
+			return fmt.Errorf("failed to delete from torrents table: %w", execErr)
 		}
 	}
 
 	bf := bloom.NewDefaultStableBloomFilter()
-
 	lobs := tx.LargeObjects()
-
 	found := false
 
-	var oid uint32
-
-	var nullOid sql.NullInt32
+	var (
+		oid    uint32
+		oidPtr *uint32
+	)
 
 	err = tx.QueryRow(ctx, "SELECT oid FROM bloom_filters WHERE key = $1", blockedTorrentsBloomFilterKey).
-		Scan(&nullOid)
+		Scan(&oidPtr)
 	if err == nil {
 		found = true
 
-		if nullOid.Valid {
-			oid = uint32(nullOid.Int32)
+		if oidPtr != nil && *oidPtr != 0 {
+			oid = *oidPtr
 
-			obj, err := lobs.Open(ctx, oid, pgx.LargeObjectModeRead)
-			if err != nil {
-				return fmt.Errorf("failed to open large object for reading: %w", err)
+			readObj, openErr := lobs.Open(ctx, oid, pgx.LargeObjectModeRead)
+			if openErr != nil {
+				return fmt.Errorf("failed to open large object for reading: %w", openErr)
 			}
 
-			_, err = bf.ReadFrom(obj)
-			obj.Close()
+			_, readErr := bf.ReadFrom(bufio.NewReaderSize(readObj, largeObjectIOBufSize))
+			_ = readObj.Close()
 
-			if err != nil {
-				return fmt.Errorf("failed to read current bloom filter: %w", err)
+			if readErr != nil {
+				return fmt.Errorf("failed to read current bloom filter: %w", readErr)
 			}
 		}
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return fmt.Errorf("failed to get bloom filter object ID: %w", err)
 	}
 
+	if len(hashes) == 0 && found && oid != 0 {
+		// Nothing new to write; keep existing large object untouched.
+		if commitErr := tx.Commit(ctx); commitErr != nil {
+			return fmt.Errorf("failed to commit transaction: %w", commitErr)
+		}
+
+		m.filter = bf
+		m.lastFlushedAt = time.Now()
+
+		return nil
+	}
+
 	if oid == 0 {
-		// Create a new Large Object.
-		// We pass 0, so the DB can pick an available oid for us.
 		oid, err = lobs.Create(ctx, 0)
 		if err != nil {
 			return fmt.Errorf("failed to create large object: %w", err)
@@ -157,14 +242,27 @@ func (m *manager) flush(ctx context.Context) error {
 		bf.Add(hash[:])
 	}
 
-	obj, err := lobs.Open(ctx, oid, pgx.LargeObjectModeWrite)
+	writeObj, err := lobs.Open(ctx, oid, pgx.LargeObjectModeWrite)
 	if err != nil {
 		return fmt.Errorf("failed to open large object for writing: %w", err)
 	}
 
-	_, err = bf.WriteTo(obj)
-	if err != nil {
-		return fmt.Errorf("failed to write to large object: %w", err)
+	bw := bufio.NewWriterSize(writeObj, largeObjectIOBufSize)
+
+	_, writeErr := bf.WriteTo(bw)
+	flushErr := bw.Flush()
+	closeErr := writeObj.Close()
+
+	if writeErr != nil {
+		return fmt.Errorf("failed to write to large object: %w", writeErr)
+	}
+
+	if flushErr != nil {
+		return fmt.Errorf("failed to flush large object writer: %w", flushErr)
+	}
+
+	if closeErr != nil {
+		return fmt.Errorf("failed to close large object writer: %w", closeErr)
 	}
 
 	now := time.Now()
@@ -175,7 +273,7 @@ func (m *manager) flush(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("failed to save new bloom filter record: %w", err)
 		}
-	} else if !nullOid.Valid {
+	} else if oidPtr == nil || *oidPtr == 0 {
 		_, err = tx.Exec(ctx,
 			"UPDATE bloom_filters SET oid = $1, updated_at = $2 WHERE key = $3",
 			oid, now, blockedTorrentsBloomFilterKey)
@@ -197,5 +295,6 @@ func (m *manager) flush(ctx context.Context) error {
 }
 
 func (m *manager) shouldFlush() bool {
-	return len(m.buffer) >= m.maxBufferSize || time.Since(m.lastFlushedAt) >= m.maxFlushWait
+	return len(m.buffer) > 0 &&
+		(len(m.buffer) >= m.maxBufferSize || time.Since(m.lastFlushedAt) >= m.maxFlushWait)
 }
