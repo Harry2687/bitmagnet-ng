@@ -19,28 +19,28 @@ const (
 	apiKeySHA256Prefix = "sha256$"
 )
 
-func GenerateAPIKeySecret() (secret, keyPrefix, secretHash string, err error) {
+func GenerateAPIKeySecret() (token, keyPrefix, digest string, err error) {
 	raw := make([]byte, apiKeySecretBytes)
 	if _, readErr := rand.Read(raw); readErr != nil {
-		return "", "", "", fmt.Errorf("failed to generate api key secret: %w", readErr)
+		return "", "", "", fmt.Errorf("failed to generate api key token: %w", readErr)
 	}
 
-	secret = base64.RawURLEncoding.EncodeToString(raw)
+	token = base64.RawURLEncoding.EncodeToString(raw)
 
-	sum := sha256.Sum256([]byte(secret))
-	secretHash = apiKeySHA256Prefix + hex.EncodeToString(sum[:])
+	sum := sha256.Sum256([]byte(token))
+	digest = apiKeySHA256Prefix + hex.EncodeToString(sum[:])
 
-	prefixLen := min(len(secret), apiKeyPrefixLen)
-	keyPrefix = apiKeyTokenPrefix + secret[:prefixLen]
+	prefixLen := min(len(token), apiKeyPrefixLen)
+	keyPrefix = apiKeyTokenPrefix + token[:prefixLen]
 
-	return secret, keyPrefix, secretHash, nil
+	return token, keyPrefix, digest, nil
 }
 
-func FormatAPIKeyToken(keyID, secret string) string {
-	return apiKeyTokenPrefix + keyID + "_" + secret
+func FormatAPIKeyToken(keyID, token string) string {
+	return apiKeyTokenPrefix + keyID + "_" + token
 }
 
-func ParseAPIKeyToken(raw string) (keyID, secret string, ok bool) {
+func ParseAPIKeyToken(raw string) (keyID, token string, ok bool) {
 	trimmed := strings.TrimSpace(raw)
 	if !strings.HasPrefix(trimmed, apiKeyTokenPrefix) {
 		return "", "", false
@@ -60,16 +60,16 @@ func VerifySecret(hash, secret string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(secret)) == nil
 }
 
-// VerifyAPIKeySecret validates high-entropy generated API key tokens using SHA-256,
+// VerifyAPIKeyToken validates high-entropy generated API key tokens using SHA-256,
 // falling back to bcrypt for legacy keys hashed before the sha256$ prefix was introduced.
-func VerifyAPIKeySecret(hash, apiKeySecret string) bool {
-	if strings.HasPrefix(hash, apiKeySHA256Prefix) {
-		expectedHex := strings.TrimPrefix(hash, apiKeySHA256Prefix)
-		sum := sha256.Sum256([]byte(apiKeySecret))
+func VerifyAPIKeyToken(storedHash, token string) bool {
+	if strings.HasPrefix(storedHash, apiKeySHA256Prefix) {
+		expectedHex := strings.TrimPrefix(storedHash, apiKeySHA256Prefix)
+		sum := sha256.Sum256([]byte(token))
 		actualHex := hex.EncodeToString(sum[:])
 
 		return subtle.ConstantTimeCompare([]byte(expectedHex), []byte(actualHex)) == 1
 	}
 
-	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(apiKeySecret)) == nil
+	return bcrypt.CompareHashAndPassword([]byte(storedHash), []byte(token)) == nil
 }

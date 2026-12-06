@@ -15,19 +15,19 @@ func TestAPIKeyTokenRoundTrip(t *testing.T) {
 	t.Run("generates, formats, parses, and verifies secret hash", func(t *testing.T) {
 		t.Parallel()
 
-		secret, prefix, hash, err := GenerateAPIKeySecret()
+		token, prefix, hash, err := GenerateAPIKeySecret()
 		require.NoError(t, err)
 		assert.True(t, strings.HasPrefix(prefix, apiKeyTokenPrefix))
-		assert.NotEmpty(t, secret)
-		assert.True(t, VerifyAPIKeySecret(hash, secret))
-		assert.False(t, VerifyAPIKeySecret(hash, secret+"x"))
-		assert.False(t, VerifySecret(hash, secret))
+		assert.NotEmpty(t, token)
+		assert.True(t, VerifyAPIKeyToken(hash, token))
+		assert.False(t, VerifyAPIKeyToken(hash, token+"x"))
+		assert.False(t, VerifySecret(hash, token))
 
-		token := FormatAPIKeyToken("key-123", secret)
-		keyID, parsedSecret, ok := ParseAPIKeyToken(token)
+		formatted := FormatAPIKeyToken("key-123", token)
+		keyID, parsedToken, ok := ParseAPIKeyToken(formatted)
 		assert.True(t, ok)
 		assert.Equal(t, "key-123", keyID)
-		assert.Equal(t, secret, parsedSecret)
+		assert.Equal(t, token, parsedToken)
 	})
 
 	t.Run("rejects malformed tokens", func(t *testing.T) {
@@ -44,8 +44,8 @@ func TestAPIKeyTokenRoundTrip(t *testing.T) {
 
 		legacyHash, err := bcrypt.GenerateFromPassword([]byte("legacy-secret"), bcrypt.MinCost)
 		require.NoError(t, err)
-		assert.True(t, VerifyAPIKeySecret(string(legacyHash), "legacy-secret"))
-		assert.False(t, VerifyAPIKeySecret(string(legacyHash), "wrong"))
+		assert.True(t, VerifyAPIKeyToken(string(legacyHash), "legacy-secret"))
+		assert.False(t, VerifyAPIKeyToken(string(legacyHash), "wrong"))
 		assert.True(t, VerifySecret(string(legacyHash), "legacy-secret"))
 	})
 }

@@ -378,7 +378,7 @@ func (s *service) authenticateJWT(ctx context.Context, token string) (Identity, 
 }
 
 func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Identity, bool, error) {
-	keyID, secret, ok := ParseAPIKeyToken(rawToken)
+	keyID, token, ok := ParseAPIKeyToken(rawToken)
 	if !ok {
 		return Identity{}, false, nil
 	}
@@ -399,7 +399,7 @@ func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Iden
 		return Identity{}, false, nil
 	}
 
-	if !VerifyAPIKeySecret(keyRow.SecretHash, secret) {
+	if !VerifyAPIKeyToken(keyRow.SecretHash, token) {
 		return Identity{}, false, nil
 	}
 
