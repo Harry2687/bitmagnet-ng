@@ -2,6 +2,7 @@ package gqlmodel
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
@@ -12,11 +13,13 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"gorm.io/gorm/clause"
 )
 
 const (
 	defaultBulkActionBatchSize    uint = 500
 	defaultBulkReprocessBatchSize uint = 100
+	maxSyncBulkActionRows              = 50_000
 )
 
 type TorrentBulkActionResult struct {
@@ -50,11 +53,12 @@ func ForEachMatchingTorrentInfoHashBatch(
 		return 0, filterErr
 	}
 
-	baseOptions := make([]q.Option, 0, len(filterOptions)+3)
+	baseOptions := make([]q.Option, 0, len(filterOptions)+4)
 	baseOptions = append(baseOptions, search.TorrentContentCoreJoins())
 	baseOptions = append(baseOptions, filterOptions...)
 	baseOptions = append(
 		baseOptions,
+		q.Select(clause.Expr{SQL: "torrent_contents.info_hash"}),
 		q.OrderBy(search.TorrentContentOrderByInfoHash.Clauses(search.OrderDirectionAscending)...),
 		q.Limit(batchSize),
 	)
@@ -106,6 +110,13 @@ func ForEachMatchingTorrentInfoHashBatch(
 		}
 
 		if len(hashes) > 0 {
+			if affectedCount+len(hashes) > maxSyncBulkActionRows {
+				return affectedCount, fmt.Errorf(
+					"bulk action exceeds maximum of %d matching torrents; narrow your search filters",
+					maxSyncBulkActionRows,
+				)
+			}
+
 			if err := fn(ctx, hashes); err != nil {
 				return affectedCount, err
 			}
@@ -275,7 +286,7 @@ func ReprocessTorrentsBySearch(
 				return jobErr
 			}
 
-			return d.QueueJob.WithContext(ctx).Create(&job)
+			return d.QueueJob.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&job)
 		},
 	)
 

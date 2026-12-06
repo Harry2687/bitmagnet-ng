@@ -182,6 +182,27 @@ func TestSearch(t *testing.T) {
 				Episode: model.NewNullInt(3),
 			},
 		},
+		{
+			url: fmt.Sprintf("/torznab/%s?%s", torznab.ProfileDefault.ID, url.Values{
+				torznab.ParamType:   []string{torznab.FunctionSearch},
+				torznab.ParamOffset: []string{"-5"},
+			}.Encode()),
+			expectedRequest: torznab.SearchRequest{
+				Profile: torznab.ProfileDefault,
+				Type:    torznab.FunctionSearch,
+			},
+		},
+		{
+			url: fmt.Sprintf("/torznab/%s?%s", torznab.ProfileDefault.ID, url.Values{
+				torznab.ParamType:   []string{torznab.FunctionSearch},
+				torznab.ParamOffset: []string{"99999"},
+			}.Encode()),
+			expectedRequest: torznab.SearchRequest{
+				Profile: torznab.ProfileDefault,
+				Type:    torznab.FunctionSearch,
+				Offset:  model.NewNullUint(10_000),
+			},
+		},
 	} {
 		t.Run(testCase.url, func(t *testing.T) {
 			t.Parallel()
@@ -190,7 +211,7 @@ func TestSearch(t *testing.T) {
 
 			result := torznab.SearchResult{}
 			h.clientMock.EXPECT().Search(
-				mock.IsType(&gin.Context{}),
+				mock.Anything,
 				testCase.expectedRequest,
 			).Return(result, nil).Times(1)
 

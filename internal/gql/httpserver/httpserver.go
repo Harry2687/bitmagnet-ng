@@ -1,6 +1,8 @@
 package httpserver
 
 import (
+	"context"
+	"net/http"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -47,6 +49,12 @@ func (builder) Key() string {
 	return "graphql"
 }
 
+const (
+	maxGraphQLBodyBytes  int64 = 2 << 20
+	graphqlQueryTimeout        = time.Minute
+	graphqlComplexityCap       = 2000
+)
+
 func (b builder) Apply(e *gin.Engine) error {
 	schema, err := b.schema.Get()
 	if err != nil {
@@ -56,7 +64,12 @@ func (b builder) Apply(e *gin.Engine) error {
 	gql := newServer(schema)
 
 	e.POST("/graphql", func(c *gin.Context) {
-		gql.ServeHTTP(c.Writer, c.Request)
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxGraphQLBodyBytes)
+
+		ctx, cancel := context.WithTimeout(c.Request.Context(), graphqlQueryTimeout)
+		defer cancel()
+
+		gql.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
 	})
 
 	pg := playground.Handler("GraphQL playground", b.basePath+"/graphql")
@@ -82,6 +95,7 @@ func newServer(es graphql.ExecutableSchema) *handler.Server {
 	srv.SetQueryCache(lru.New[*ast.QueryDocument](1000))
 
 	srv.Use(extension.Introspection{})
+	srv.Use(extension.FixedComplexityLimit(graphqlComplexityCap))
 	srv.Use(extension.AutomaticPersistedQuery{
 		Cache: lru.New[string](100),
 	})

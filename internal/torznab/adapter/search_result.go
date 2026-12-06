@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
@@ -202,7 +203,7 @@ func torrentContentResultItemToTorznabResultItem(item search.TorrentContentResul
 	if imdbID, ok := item.Content.Identifier("imdb"); ok {
 		attrs = append(attrs, torznab.SearchResultItemTorznabAttr{
 			AttrName:  torznab.AttrImdb,
-			AttrValue: imdbID[2:],
+			AttrValue: strings.TrimPrefix(imdbID, "tt"),
 		})
 	}
 

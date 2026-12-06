@@ -38,14 +38,16 @@ func (qq QueueQuery) Jobs(
 		limit = query.Limit.Uint
 	}
 
+	params := clampSearchParams(q.SearchParams{
+		Limit:       model.NullUint{Valid: true, Uint: limit},
+		Page:        query.Page,
+		Offset:      query.Offset,
+		TotalCount:  query.TotalCount,
+		HasNextPage: query.HasNextPage,
+	})
+
 	options := []q.Option{
-		q.SearchParams{
-			Limit:       model.NullUint{Valid: true, Uint: limit},
-			Page:        query.Page,
-			Offset:      query.Offset,
-			TotalCount:  query.TotalCount,
-			HasNextPage: query.HasNextPage,
-		}.Option(),
+		params.Option(),
 	}
 
 	if query.Facets != nil {
