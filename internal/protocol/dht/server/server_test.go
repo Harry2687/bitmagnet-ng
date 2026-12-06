@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"net/netip"
 	"sync"
 	"testing"
@@ -8,14 +9,16 @@ import (
 
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
+	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/responder"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 )
 
 type stubSocket struct {
-	mu   sync.Mutex
-	sent []netip.AddrPort
+	mu      sync.Mutex
+	sent    []netip.AddrPort
+	sentRaw [][]byte
 }
 
 func (*stubSocket) Open(netip.AddrPort) error {
@@ -26,11 +29,12 @@ func (*stubSocket) Receive([]byte) (int, netip.AddrPort, error) {
 	return 0, netip.AddrPort{}, nil
 }
 
-func (s *stubSocket) Send(addr netip.AddrPort, _ []byte) error {
+func (s *stubSocket) Send(addr netip.AddrPort, data []byte) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	s.sent = append(s.sent, addr)
+	s.sentRaw = append(s.sentRaw, append([]byte(nil), data...))
 
 	return nil
 }
@@ -170,4 +174,111 @@ func TestServerHandleResponseHardening(t *testing.T) {
 
 		assert.Len(t, s.queryQueue, 2)
 	})
+
+	t.Run("handles error reply with missing E field without typed-nil panic", func(t *testing.T) {
+		t.Parallel()
+
+		s := &server{
+			socket:       &stubSocket{},
+			queries:      make(map[queryKey]chan dht.RecvMsg),
+			queryTimeout: time.Second,
+			idIssuer:     fixedIDIssuer{id: "err1"},
+			logger:       zap.NewNop().Sugar(),
+		}
+
+		errCh := make(chan error, 1)
+
+		go func() {
+			_, err := s.Query(t.Context(), targetAddr, dht.QPing, dht.MsgArgs{ID: protocol.ID{1}})
+			errCh <- err
+		}()
+
+		require.Eventually(t, func() bool {
+			s.mutex.Lock()
+			defer s.mutex.Unlock()
+
+			return len(s.queries) == 1
+		}, time.Second, 5*time.Millisecond)
+
+		s.handleResponse(dht.RecvMsg{
+			From: targetAddr,
+			Msg: dht.Msg{
+				T: "err1",
+				Y: dht.YError,
+				E: nil,
+			},
+		})
+
+		select {
+		case err := <-errCh:
+			require.Error(t, err)
+			assert.NotEmpty(t, err.Error())
+		case <-time.After(time.Second):
+			t.Fatal("timed out waiting for error response")
+		}
+	})
+
+	t.Run("handleQuery sets YError on error and suppresses ErrTooManyRequests", func(t *testing.T) {
+		t.Parallel()
+
+		sock := &stubSocket{}
+		s := &server{
+			socket:           sock,
+			queries:          make(map[queryKey]chan dht.RecvMsg),
+			responderTimeout: time.Second,
+			logger:           zap.NewNop().Sugar(),
+			responder: stubResponder(func(context.Context, dht.RecvMsg) (dht.Return, error) {
+				return dht.Return{}, responder.ErrTooManyRequests
+			}),
+		}
+
+		s.handleQuery(t.Context(), dht.RecvMsg{
+			From: targetAddr,
+			Msg:  dht.Msg{T: "rl", Y: dht.YQuery, Q: dht.QPing},
+		})
+
+		assert.Empty(t, sock.sent)
+
+		s.responder = stubResponder(func(context.Context, dht.RecvMsg) (dht.Return, error) {
+			return dht.Return{}, responder.ErrMissingArguments
+		})
+
+		s.handleQuery(t.Context(), dht.RecvMsg{
+			From: targetAddr,
+			Msg:  dht.Msg{T: "bad", Y: dht.YQuery, Q: dht.QPing},
+		})
+
+		require.Len(t, sock.sentRaw, 1)
+		assert.Contains(t, string(sock.sentRaw[0]), "1:y1:e")
+	})
+
+	t.Run("stop is idempotent", func(t *testing.T) {
+		t.Parallel()
+
+		sock, err := newSocket(false)
+		require.NoError(t, err)
+
+		s := &server{
+			stopped:          make(chan struct{}),
+			localAddr:        netip.MustParseAddrPort("127.0.0.1:0"),
+			socket:           sock,
+			queries:          make(map[queryKey]chan dht.RecvMsg),
+			queryWorkers:     2,
+			queryQueueSize:   8,
+			queryTimeout:     time.Second,
+			responderTimeout: time.Second,
+			idIssuer:         fixedIDIssuer{id: "t"},
+			logger:           zap.NewNop().Sugar(),
+		}
+
+		require.NoError(t, s.start())
+		s.stop()
+		s.stop()
+	})
+}
+
+type stubResponder func(context.Context, dht.RecvMsg) (dht.Return, error)
+
+func (f stubResponder) Respond(ctx context.Context, msg dht.RecvMsg) (dht.Return, error) {
+	return f(ctx, msg)
 }

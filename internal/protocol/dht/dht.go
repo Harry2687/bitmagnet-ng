@@ -34,7 +34,7 @@ func (m RecvMsg) AnnouncePort() uint16 {
 	args := m.Msg.A
 	if args != nil && !args.ImpliedPort {
 		argsPort := args.Port
-		if argsPort != nil {
+		if argsPort != nil && *argsPort >= 1 && *argsPort <= 65535 {
 			port = uint16(*argsPort)
 		}
 	}

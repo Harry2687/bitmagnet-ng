@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/netip"
 	"sync"
 	"time"
@@ -40,6 +41,8 @@ func canonicalAddrPort(addr netip.AddrPort) netip.AddrPort {
 
 type server struct {
 	stopped          chan struct{}
+	stopOnce         sync.Once
+	wg               sync.WaitGroup
 	mutex            sync.Mutex
 	localAddr        netip.AddrPort
 	socket           Socket
@@ -73,17 +76,27 @@ func (s *server) start() error {
 		s.queryQueue = make(chan dht.RecvMsg, queueSize)
 	}
 
+	ctx, cancel := context.WithCancel(context.Background())
+
+	for range workers {
+		s.wg.Add(1)
+
+		go func() {
+			defer s.wg.Done()
+			s.runQueryWorker(ctx)
+		}()
+	}
+
+	s.wg.Add(1)
+
 	go func() {
-		ctx, cancel := context.WithCancel(context.Background())
+		defer s.wg.Done()
+		s.read(ctx)
+	}()
 
-		for range workers {
-			go s.runQueryWorker(ctx)
-		}
-
-		go s.read(ctx)
+	go func() {
 		<-s.stopped
 		cancel()
-
 		_ = s.socket.Close()
 	}()
 
@@ -91,7 +104,14 @@ func (s *server) start() error {
 }
 
 func (s *server) stop() {
-	close(s.stopped)
+	s.stopOnce.Do(func() {
+		if s.stopped != nil {
+			close(s.stopped)
+		}
+
+		_ = s.socket.Close()
+		s.wg.Wait()
+	})
 }
 
 func (s *server) runQueryWorker(ctx context.Context) {
@@ -143,12 +163,18 @@ func (s *server) read(ctx context.Context) {
 
 		n, from, err := s.socket.Receive(buffer)
 		if err != nil {
-			// Socket is probably closed; if we're not shutting down then panic
-			if ctx.Err() == nil {
-				panic(fmt.Errorf("socket read error: %w", err))
+			if ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
+				return
 			}
 
-			return
+			s.logger.Debugw("socket read error", "error", err)
+
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(10 * time.Millisecond):
+				continue
+			}
 		}
 
 		if n == 0 {
@@ -186,16 +212,27 @@ func (s *server) handleQuery(ctx context.Context, msg dht.RecvMsg) {
 
 	ret, retErr := s.responder.Respond(ctx, msg)
 	if retErr != nil {
-		dhtErr := &dht.Error{}
-		if ok := errors.As(retErr, dhtErr); ok {
+		if errors.Is(retErr, responder.ErrTooManyRequests) {
+			return
+		}
+
+		res.Y = dht.YError
+
+		var dhtErr *dht.Error
+		if errors.As(retErr, &dhtErr) {
 			res.E = dhtErr
 		} else {
-			res.E = &dht.Error{
-				Code: dht.ErrorCodeServerError,
-				Msg:  "server error",
-			}
+			var dhtErrVal dht.Error
+			if errors.As(retErr, &dhtErrVal) {
+				res.E = &dhtErrVal
+			} else {
+				res.E = &dht.Error{
+					Code: dht.ErrorCodeServerError,
+					Msg:  "server error",
+				}
 
-			s.logger.Errorw("server error", "msg", msg, "retErr", retErr)
+				s.logger.Errorw("server error", "msg", msg, "retErr", retErr)
+			}
 		}
 	} else {
 		res.R = &ret
@@ -243,11 +280,17 @@ func (s *server) Query(
 	}
 	ch := make(chan dht.RecvMsg, 1)
 
+	delivered := false
+
 	s.mutex.Lock()
 	s.queries[key] = ch
 	s.mutex.Unlock()
 
 	defer (func() {
+		if delivered {
+			return
+		}
+
 		s.mutex.Lock()
 		delete(s.queries, key)
 		s.mutex.Unlock()
@@ -278,12 +321,14 @@ func (s *server) Query(
 			return
 		}
 
+		delivered = true
 		r = res
 
 		if res.Msg.Y == dht.YError {
-			err = res.Msg.E
-			if err == nil {
+			if res.Msg.E == nil {
 				err = errors.New("error missing from response")
+			} else {
+				err = res.Msg.E
 			}
 		} else if r.Msg.R == nil {
 			err = errors.New("return data missing from response")

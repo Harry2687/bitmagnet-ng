@@ -49,7 +49,9 @@ func (me *ScrapeBloomFilter) EstimateCount() float64 {
 	}
 
 	c := float64(me.countZeroes())
-	if c > m-1 {
+	if c < 1 {
+		c = 1
+	} else if c > m-1 {
 		c = m - 1
 	}
 
