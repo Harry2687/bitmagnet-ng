@@ -2,7 +2,9 @@ package dhtcrawler
 
 import (
 	"context"
+	"encoding/binary"
 	"errors"
+	"math"
 	"net/netip"
 	"sync"
 	"testing"
@@ -237,6 +239,51 @@ func TestPeerRefresher(t *testing.T) {
 		assert.False(t, persisted)
 	})
 
+	t.Run("clamps saturated scrape bloom filter without overflowing int4", func(t *testing.T) {
+		t.Parallel()
+
+		table := ktable.New(ktable.Params{NodeID: protocol.ID{0x01}}).Table
+		table.PutNode(node1ID, node1Addr)
+
+		var saturatedRaw [256]byte
+		for i := range saturatedRaw {
+			saturatedRaw[i] = 0xff
+		}
+
+		saturated := bloom.FromWithM(convertTestBloom(saturatedRaw), 2048, 2)
+
+		cl := &mockRefreshClient{
+			getPeersFn: func(context.Context, netip.AddrPort, protocol.ID) (client.GetPeersResult, error) {
+				return client.GetPeersResult{ID: node1ID}, nil
+			},
+			getPeersScrapeFn: func(
+				context.Context,
+				netip.AddrPort,
+				protocol.ID,
+			) (client.GetPeersScrapeResult, error) {
+				return client.GetPeersScrapeResult{
+					ID:        node1ID,
+					BfSeeders: *saturated,
+					BfPeers:   *saturated,
+				}, nil
+			},
+		}
+
+		refresher := &peerRefresher{
+			kTable: table,
+			client: lazy.New(func() (client.Client, error) { return cl, nil }),
+			now:    func() time.Time { return fixedNow },
+			persistFn: func(context.Context, protocol.ID, uint, uint, time.Time) error {
+				return nil
+			},
+		}
+
+		res, err := refresher.RefreshPeers(context.Background(), target)
+		require.NoError(t, err)
+		assert.LessOrEqual(t, res.Seeders.Uint, uint(math.MaxInt32))
+		assert.LessOrEqual(t, res.Leechers.Uint, uint(math.MaxInt32))
+	})
+
 	t.Run("rejects batch larger than maximum", func(t *testing.T) {
 		t.Parallel()
 
@@ -246,4 +293,13 @@ func TestPeerRefresher(t *testing.T) {
 		_, err := refresher.RefreshPeersBatch(context.Background(), hashes)
 		require.ErrorIs(t, err, errTooManyInfoHashes)
 	})
+}
+
+func convertTestBloom(b [256]byte) []uint64 {
+	out := make([]uint64, 32)
+	for i := range 32 {
+		out[i] = binary.BigEndian.Uint64(b[i*8 : (i+1)*8])
+	}
+
+	return out
 }

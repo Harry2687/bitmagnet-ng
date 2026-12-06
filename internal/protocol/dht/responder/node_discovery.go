@@ -3,7 +3,6 @@ package responder
 import (
 	"context"
 	"net/netip"
-	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
@@ -27,21 +26,17 @@ func (r responderNodeDiscovery) Respond(ctx context.Context, msg dht.RecvMsg) (d
 				case r.discoveredHashes <- ktable.DiscoveredHash{
 					InfoHash: msg.Msg.A.InfoHash,
 					Peer:     peer,
+					Node:     msg.From,
 				}:
 				default:
 				}
 			}
 		}
 
-		go func() {
-			// wait for up to a second
-			cancelCtx, cancel := context.WithTimeout(ctx, time.Second)
-			defer cancel()
-			select {
-			case <-cancelCtx.Done():
-			case r.discoveredNodes <- ktable.NewNode(msg.Msg.A.ID, msg.From):
-			}
-		}()
+		select {
+		case r.discoveredNodes <- ktable.NewNode(msg.Msg.A.ID, msg.From):
+		default:
+		}
 	}
 
 	return ret, err

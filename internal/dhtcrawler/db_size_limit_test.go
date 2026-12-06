@@ -38,7 +38,7 @@ func TestDBSizeMonitor_DisabledWhenLimitZero(t *testing.T) {
 	assert.Equal(t, defaultDBSizeCheckInterval, cfg.DBSizeCheckInterval)
 	assert.Equal(t, uint(defaultDBPruneBatchSize), cfg.DBPruneBatchSize)
 
-	m := newDBSizeMonitor(cfg, nil, nil, zap.NewNop().Sugar())
+	m := newDBSizeMonitor(cfg, nil, nil, nil, zap.NewNop().Sugar())
 	assert.Nil(t, m)
 	assert.False(t, m.isPaused())
 }
@@ -138,6 +138,36 @@ func TestDBSizeMonitor_PruneOnLimit(t *testing.T) {
 	currentSize.Store(1024)
 	m.check(t.Context())
 	assert.False(t, m.isPaused())
+	assert.Equal(t, int32(1), pruneCalls.Load())
+}
+
+func TestDBSizeMonitor_ZeroDeletePruneBackoff(t *testing.T) {
+	t.Parallel()
+
+	var pruneCalls atomic.Int32
+
+	pausedState := &concurrency.AtomicValue[bool]{}
+	m := &dbSizeMonitor{
+		limit:          1000,
+		pruneOnLimit:   true,
+		pruneBatchSize: 100,
+		pausedState:    pausedState,
+		querySize: func(context.Context) (uint64, error) {
+			return 2000, nil
+		},
+		pruneOldUnclassified: func(context.Context, uint) (int64, error) {
+			pruneCalls.Add(1)
+			return 0, nil
+		},
+		logger: zap.NewNop().Sugar(),
+	}
+
+	m.check(t.Context())
+	assert.True(t, pausedState.Get())
+	assert.Equal(t, int32(1), pruneCalls.Load())
+
+	// Subsequent check within backoff window must not spin prune queries returning 0.
+	m.check(t.Context())
 	assert.Equal(t, int32(1), pruneCalls.Load())
 }
 

@@ -37,6 +37,8 @@ func New(p Params) Result {
 			p.NodeID,
 			nodesK,
 			func(id ID, addr netip.AddrPort) *node {
+				rm.putAddrPeerID(addr.Addr(), id)
+
 				return &node{
 					nodeBase: nodeBase{
 						id:   id,
@@ -54,17 +56,17 @@ func New(p Params) Result {
 			p.NodeID,
 			hashesK,
 			func(id ID, peers []HashPeer) *hash {
-				peersMap := make(map[string]HashPeer, len(peers))
-				for _, p := range peers {
-					peersMap[p.Addr.Addr().String()] = p
-					rm.putAddrHashes(p.Addr.Addr(), id)
-				}
-				return &hash{
+				now := time.Now()
+				h := &hash{
 					id:           id,
-					peers:        peersMap,
-					discoveredAt: time.Now(),
+					peers:        make(map[string]hashPeerEntry, min(len(peers), maxPeersPerHash)),
+					discoveredAt: now,
+					updatedAt:    now,
 					reverseMap:   rm,
 				}
+				h.update(peers)
+
+				return h
 			},
 		),
 	}

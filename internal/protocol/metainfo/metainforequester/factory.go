@@ -74,7 +74,7 @@ func New(p Params) Result {
 					return zapcore.NewSamplerWithOptions(core, time.Minute, 10, 0)
 				})).Named("meta_info_requester"),
 			},
-			limiter: concurrency.NewKeyedLimiter(rate.Every(time.Second/2), 4, keySize, time.Second*20),
+			limiter: concurrency.NewAddrKeyedLimiter(rate.Every(time.Second/2), 4, keySize, time.Second*20),
 			sem:     sem,
 		},
 		RequestDuration:     collector.requestDuration,

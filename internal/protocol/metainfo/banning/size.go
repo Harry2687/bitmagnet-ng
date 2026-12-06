@@ -11,6 +11,16 @@ type sizeChecker struct {
 }
 
 func (c sizeChecker) Check(info metainfo.Info) error {
+	if info.Length < 0 {
+		return errors.New("negative file length")
+	}
+
+	for _, f := range info.Files {
+		if f.Length < 0 {
+			return errors.New("negative file length")
+		}
+	}
+
 	if info.TotalLength() < c.min {
 		return errors.New("size too small")
 	}

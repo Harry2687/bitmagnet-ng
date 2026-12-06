@@ -48,7 +48,7 @@ func TestRequestLimiter_CapsConcurrentRequests(t *testing.T) {
 	stub := &stubRequester{gate: make(chan struct{})}
 	rl := requestLimiter{
 		requester: stub,
-		limiter:   concurrency.NewKeyedLimiter(rate.Inf, 100, 100, time.Minute),
+		limiter:   concurrency.NewAddrKeyedLimiter(rate.Inf, 100, 100, time.Minute),
 		sem:       make(chan struct{}, maxConcurrent),
 	}
 

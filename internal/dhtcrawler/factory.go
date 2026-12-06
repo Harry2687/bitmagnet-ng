@@ -42,6 +42,7 @@ type Result struct {
 	Worker worker.Worker `group:"workers"`
 
 	DhtCrawlerActive *concurrency.AtomicValue[bool] `name:"dht_crawler_active"`
+	DhtCrawlerPaused *concurrency.AtomicValue[bool] `name:"dht_crawler_paused"`
 
 	PersistedTotal      prometheus.Collector `group:"prometheus_collectors"`
 	DBSizeLimitExceeded prometheus.Collector `group:"prometheus_collectors"`
@@ -49,6 +50,7 @@ type Result struct {
 
 func New(params Params) Result {
 	active := &concurrency.AtomicValue[bool]{}
+	paused := &concurrency.AtomicValue[bool]{}
 
 	var c crawler
 
@@ -72,7 +74,9 @@ func New(params Params) Result {
 			fx.Hook{
 				OnStart: func(context.Context) error {
 					active.Set(true)
-					scalingFactor := int(params.Config.ScalingFactor)
+					paused.Set(false)
+					scalingFactor := max(1, int(params.Config.ScalingFactor))
+					pingCapacity := max(scalingFactor, len(params.Config.BootstrapNodes))
 					cl, err := params.Client.Get()
 					if err != nil {
 						return err
@@ -107,6 +111,7 @@ func New(params Params) Result {
 						banningChecker:               params.BanningChecker,
 						bootstrapNodes:               params.Config.BootstrapNodes,
 						bootstrapResolver:            newBootstrapResolver(allowIPv6),
+						allowIPv6:                    allowIPv6,
 						reseedBootstrapNodesInterval: reseedInterval,
 						getOldestNodesInterval:       time.Second * 10,
 						oldPeerThreshold:             time.Minute * 15,
@@ -122,7 +127,7 @@ func New(params Params) Result {
 						),
 						metaInfoTimeout: defaultMetaInfoTimeout,
 						nodesForPing: concurrency.NewBufferedConcurrentChannel[ktable.Node](
-							scalingFactor, scalingFactor),
+							pingCapacity, scalingFactor),
 						nodesForFindNode: concurrency.NewBufferedConcurrentChannel[ktable.Node](
 							10*scalingFactor, 10*scalingFactor),
 						nodesForSampleInfoHashes: concurrency.NewBufferedConcurrentChannel[ktable.Node](
@@ -160,9 +165,11 @@ func New(params Params) Result {
 							params.Config,
 							query,
 							dbSizeLimitExceeded,
+							paused,
 							logger,
 						),
 						stopped:        make(chan struct{}),
+						done:           make(chan struct{}),
 						persistedTotal: persistedTotal,
 						logger:         logger,
 					}
@@ -173,11 +180,24 @@ func New(params Params) Result {
 					go c.start()
 					return nil
 				},
-				OnStop: func(context.Context) error {
+				OnStop: func(ctx context.Context) error {
 					active.Set(false)
+					paused.Set(false)
+
 					if c.stopped != nil {
-						close(c.stopped)
+						c.stopOnce.Do(func() {
+							close(c.stopped)
+						})
 					}
+
+					if c.done != nil {
+						select {
+						case <-c.done:
+						case <-ctx.Done():
+							return ctx.Err()
+						}
+					}
+
 					return nil
 				},
 			},
@@ -185,5 +205,6 @@ func New(params Params) Result {
 		PersistedTotal:      persistedTotal,
 		DBSizeLimitExceeded: dbSizeLimitExceeded,
 		DhtCrawlerActive:    active,
+		DhtCrawlerPaused:    paused,
 	}
 }

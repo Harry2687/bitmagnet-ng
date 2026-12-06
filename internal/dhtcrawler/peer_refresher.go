@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/bloom"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
@@ -15,21 +16,24 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/client"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/server"
-	"github.com/bits-and-blooms/bloom/v3"
+	libbloom "github.com/bits-and-blooms/bloom/v3"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
+	"golang.org/x/sync/singleflight"
 	"gorm.io/gorm/clause"
 )
 
 const (
 	peerRefreshTimeout           = 10 * time.Second
 	peerRefreshQueryTimeout      = 2500 * time.Millisecond
+	peerRefreshPersistTimeout    = 15 * time.Second
 	peerRefreshLookupRounds      = 3
 	peerRefreshAlpha             = 6
 	peerRefreshMaxScrapeNodes    = 8
 	peerRefreshMaxBatchSize      = 25
 	peerRefreshBatchConcurrency  = 5
 	peerRefreshMinInitialNodeSet = 4
+	peerRefreshMinConclusive     = 4
 )
 
 var (
@@ -75,6 +79,8 @@ func NewPeerRefresher(params PeerRefresherParams) PeerRefresher {
 		dao:               params.Dao,
 		bootstrapNodes:    params.Config.BootstrapNodes,
 		bootstrapResolver: newBootstrapResolver(allowIPv6),
+		allowIPv6:         allowIPv6,
+		sem:               make(chan struct{}, peerRefreshBatchConcurrency),
 		logger:            params.Logger.Named("peer_refresher"),
 		now:               time.Now,
 	}
@@ -93,6 +99,9 @@ type peerRefresher struct {
 	dao               lazy.Lazy[*dao.Query]
 	bootstrapNodes    []string
 	bootstrapResolver *bootstrapResolver
+	allowIPv6         bool
+	sem               chan struct{}
+	sf                singleflight.Group
 	logger            *zap.SugaredLogger
 	now               func() time.Time
 	persistFn         peerPersistFunc
@@ -111,8 +120,6 @@ func (p *peerRefresher) RefreshPeersBatch(
 		return results, nil
 	}
 
-	sem := make(chan struct{}, peerRefreshBatchConcurrency)
-
 	var wg sync.WaitGroup
 
 	for i, hash := range infoHashes {
@@ -120,14 +127,6 @@ func (p *peerRefresher) RefreshPeersBatch(
 
 		go func(idx int, ih protocol.ID) {
 			defer wg.Done()
-
-			select {
-			case sem <- struct{}{}:
-				defer func() { <-sem }()
-			case <-ctx.Done():
-				results[idx] = PeerRefreshResult{InfoHash: ih, Err: ctx.Err()}
-				return
-			}
 
 			res, err := p.RefreshPeers(ctx, ih)
 			if err != nil {
@@ -145,36 +144,55 @@ func (p *peerRefresher) RefreshPeersBatch(
 }
 
 func (p *peerRefresher) RefreshPeers(ctx context.Context, infoHash protocol.ID) (PeerRefreshResult, error) {
-	lookupCtx, cancel := context.WithTimeout(ctx, peerRefreshTimeout)
-	defer cancel()
+	val, err, _ := p.sf.Do(infoHash.String(), func() (any, error) {
+		if p.sem != nil {
+			select {
+			case p.sem <- struct{}{}:
+				defer func() { <-p.sem }()
+			case <-ctx.Done():
+				return PeerRefreshResult{InfoHash: infoHash}, ctx.Err()
+			}
+		}
 
-	cl, err := p.client.Get()
+		lookupCtx, cancel := context.WithTimeout(ctx, peerRefreshTimeout)
+		defer cancel()
+
+		cl, err := p.client.Get()
+		if err != nil {
+			return PeerRefreshResult{InfoHash: infoHash}, err
+		}
+
+		seeders, leechers, scrapeErr := p.lookupAndScrape(lookupCtx, cl, infoHash)
+		if scrapeErr != nil {
+			return PeerRefreshResult{InfoHash: infoHash}, scrapeErr
+		}
+
+		updatedAt := p.now().UTC()
+		persist := p.persistFn
+
+		if persist == nil {
+			persist = p.persistCounts
+		}
+
+		persistCtx, persistCancel := context.WithTimeout(ctx, peerRefreshPersistTimeout)
+		defer persistCancel()
+
+		if persistErr := persist(persistCtx, infoHash, seeders, leechers, updatedAt); persistErr != nil {
+			return PeerRefreshResult{InfoHash: infoHash}, persistErr
+		}
+
+		return PeerRefreshResult{
+			InfoHash:       infoHash,
+			Seeders:        model.NewNullUint(seeders),
+			Leechers:       model.NewNullUint(leechers),
+			PeersUpdatedAt: &updatedAt,
+		}, nil
+	})
 	if err != nil {
 		return PeerRefreshResult{InfoHash: infoHash}, err
 	}
 
-	seeders, leechers, scrapeErr := p.lookupAndScrape(lookupCtx, cl, infoHash)
-	if scrapeErr != nil {
-		return PeerRefreshResult{InfoHash: infoHash}, scrapeErr
-	}
-
-	updatedAt := p.now().UTC()
-	persist := p.persistFn
-
-	if persist == nil {
-		persist = p.persistCounts
-	}
-
-	if persistErr := persist(ctx, infoHash, seeders, leechers, updatedAt); persistErr != nil {
-		return PeerRefreshResult{InfoHash: infoHash}, persistErr
-	}
-
-	return PeerRefreshResult{
-		InfoHash:       infoHash,
-		Seeders:        model.NewNullUint(seeders),
-		Leechers:       model.NewNullUint(leechers),
-		PeersUpdatedAt: &updatedAt,
-	}, nil
+	return val.(PeerRefreshResult), nil
 }
 
 type lookupCandidate struct {
@@ -196,9 +214,16 @@ func (p *peerRefresher) lookupAndScrape(
 			return
 		}
 
-		existing, ok := candidates[addr]
+		ip := addr.Addr().Unmap()
+		if !p.allowIPv6 && ip.Is6() {
+			return
+		}
+
+		unmapped := netip.AddrPortFrom(ip, addr.Port())
+
+		existing, ok := candidates[unmapped]
 		if !ok {
-			candidates[addr] = &lookupCandidate{id: id, hasID: hasID, addr: addr}
+			candidates[unmapped] = &lookupCandidate{id: id, hasID: hasID, addr: unmapped}
 			return
 		}
 
@@ -294,8 +319,8 @@ func (p *peerRefresher) lookupAndScrape(
 
 	var (
 		scrapeMu      sync.Mutex
-		mergedSeeders *bloom.BloomFilter
-		mergedPeers   *bloom.BloomFilter
+		mergedSeeders *libbloom.BloomFilter
+		mergedPeers   *libbloom.BloomFilter
 		scrapeCount   int
 		scrapeWG      sync.WaitGroup
 	)
@@ -334,7 +359,11 @@ func (p *peerRefresher) lookupAndScrape(
 	scrapeWG.Wait()
 
 	if scrapeCount > 0 && mergedSeeders != nil && mergedPeers != nil {
-		return uint(mergedSeeders.ApproximatedSize()), uint(mergedPeers.ApproximatedSize()), nil
+		return bloom.SafeApproximatedSize(mergedSeeders), bloom.SafeApproximatedSize(mergedPeers), nil
+	}
+
+	if len(uniquePeers) == 0 && len(responded) < peerRefreshMinConclusive {
+		return 0, 0, errNoDHTResponse
 	}
 
 	return 0, uint(len(uniquePeers)), nil

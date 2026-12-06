@@ -2,6 +2,7 @@ package ktable
 
 import (
 	"net/netip"
+	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable/btree"
 )
@@ -79,7 +80,13 @@ type PutHash struct {
 }
 
 func (c PutHash) execReturn(t *table) btree.PutResult {
-	return t.hashes.put(c.ID, c.Peers, c.Options...)
+	res := t.hashes.put(c.ID, c.Peers, c.Options...)
+
+	if len(t.hashes.items) >= t.hashesK {
+		t.hashes.pruneExpired(time.Now(), 8)
+	}
+
+	return res
 }
 
 func (c PutHash) exec(t *table) {

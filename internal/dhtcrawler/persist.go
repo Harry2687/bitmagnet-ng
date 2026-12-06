@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"database/sql/driver"
+	"errors"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/bloom"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor"
@@ -27,10 +29,6 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case is := <-c.persistTorrents.Out():
-			if c.isPaused() {
-				continue
-			}
-
 			torrentsToPersist := make([]*model.Torrent, 0, len(is))
 
 			var torrentFilesToPersist []*model.TorrentFile
@@ -120,6 +118,13 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 				continue
 			}
 
+			sort.Slice(torrentsToPersist, func(i, j int) bool {
+				return bytes.Compare(
+					torrentsToPersist[i].InfoHash[:],
+					torrentsToPersist[j].InfoHash[:],
+				) < 0
+			})
+
 			if persistErr := c.dao.Transaction(func(tx *dao.Query) error {
 				if err := tx.WithContext(ctx).Torrent.Clauses(clause.OnConflict{
 					Columns: []clause.Column{{Name: string(c.dao.Torrent.InfoHash.ColumnName())}},
@@ -147,7 +152,8 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 					}
 				}
 				if len(scrapedSourcesToPersist) > 0 {
-					if err := upsertDHTTorrentSources(ctx, tx, scrapedSourcesToPersist); err != nil {
+					err := upsertDHTTorrentSources(ctx, tx, scrapedSourcesToPersist)
+					if err != nil {
 						return err
 					}
 				}
@@ -159,7 +165,9 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 					}
 				}
 				if len(queueJobsToPersist) > 0 {
-					return tx.WithContext(ctx).QueueJob.CreateInBatches(queueJobsToPersist, 10)
+					return tx.WithContext(ctx).QueueJob.Clauses(clause.OnConflict{
+						DoNothing: true,
+					}).CreateInBatches(queueJobsToPersist, 10)
 				}
 				return nil
 			}); persistErr != nil {
@@ -180,10 +188,8 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 					}
 
 					select {
-					case <-ctx.Done():
-						return
 					case c.scrape.In() <- i.nodeHasPeersForHash:
-						continue
+					default:
 					}
 				}
 			}
@@ -197,6 +203,21 @@ func createTorrentModel(
 	savePieces bool,
 	saveFilesThreshold uint,
 ) (model.Torrent, error) {
+	if info.Length < 0 {
+		return model.Torrent{}, errors.New("negative torrent length")
+	}
+
+	for _, file := range info.Files {
+		if file.Length < 0 {
+			return model.Torrent{}, errors.New("negative file length")
+		}
+	}
+
+	totalLen := info.TotalLength()
+	if totalLen < 0 {
+		return model.Torrent{}, errors.New("negative total torrent length")
+	}
+
 	name := info.BestName()
 
 	private := false
@@ -313,10 +334,6 @@ func (c *crawler) runPersistSources(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case scrapes := <-c.persistSources.Out():
-			if c.isPaused() {
-				continue
-			}
-
 			srcs := make([]*model.TorrentsTorrentSource, 0, len(scrapes))
 
 			hashSet := make(map[protocol.ID]struct{}, len(scrapes))
@@ -369,12 +386,45 @@ func (c *crawler) persistTorrentSourcesBatch(
 			return upsertErr
 		}
 
+		if syncErr := syncTorrentContentPeerCounts(ctx, tx, validSrcs); syncErr != nil {
+			return syncErr
+		}
+
 		persistedCount = len(validSrcs)
 
 		return nil
 	})
 
 	return persistedCount, err
+}
+
+func syncTorrentContentPeerCounts(
+	ctx context.Context,
+	tx *dao.Query,
+	srcs []*model.TorrentsTorrentSource,
+) error {
+	if len(srcs) == 0 {
+		return nil
+	}
+
+	valuers := make([]driver.Valuer, 0, len(srcs))
+	for _, s := range srcs {
+		valuers = append(valuers, s.InfoHash)
+	}
+
+	return tx.TorrentContent.WithContext(ctx).UnderlyingDB().Exec(
+		`UPDATE torrent_contents tc
+SET seeders = agg.max_seeders, leechers = agg.max_leechers
+FROM (
+	SELECT info_hash, MAX(seeders) AS max_seeders, MAX(leechers) AS max_leechers
+	FROM torrents_torrent_sources
+	WHERE info_hash IN ?
+	GROUP BY info_hash
+) agg
+WHERE tc.info_hash = agg.info_hash
+	AND (tc.seeders IS DISTINCT FROM agg.max_seeders OR tc.leechers IS DISTINCT FROM agg.max_leechers)`,
+		valuers,
+	).Error
 }
 
 func dhtSourceOnConflictClause(q *dao.Query) clause.OnConflict {
@@ -479,8 +529,8 @@ func retainExistingTorrentSources(
 func createTorrentSourceModel(
 	result infoHashWithScrape,
 ) (model.TorrentsTorrentSource, error) {
-	seeders := model.NewNullUint(uint(result.bfsd.ApproximatedSize()))
-	leechers := model.NewNullUint(uint(result.bfpe.ApproximatedSize()))
+	seeders := model.NewNullUint(bloom.SafeApproximatedSize(&result.bfsd))
+	leechers := model.NewNullUint(bloom.SafeApproximatedSize(&result.bfpe))
 
 	return model.TorrentsTorrentSource{
 		Source:   "dht",

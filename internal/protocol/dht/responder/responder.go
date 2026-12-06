@@ -43,6 +43,8 @@ var ErrTooManyRequests = dht.Error{
 	Msg:  "too many requests",
 }
 
+const maxGetPeersReplyValues = 50
+
 func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, err error) {
 	args := msg.Msg.A
 	if args == nil {
@@ -71,6 +73,10 @@ func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, 
 		result := r.kTable.GetHashOrClosestNodes(args.InfoHash)
 		if result.Found {
 			hashPeers := result.Hash.Peers()
+			if len(hashPeers) > maxGetPeersReplyValues {
+				hashPeers = hashPeers[:maxGetPeersReplyValues]
+			}
+
 			values := make([]dht.NodeAddr, 0, len(hashPeers))
 
 			for _, p := range hashPeers {

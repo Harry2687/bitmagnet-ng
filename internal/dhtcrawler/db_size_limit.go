@@ -5,6 +5,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"go.uber.org/zap"
 )
@@ -12,6 +13,7 @@ import (
 const (
 	defaultDBSizeCheckInterval = time.Minute
 	defaultDBPruneBatchSize    = 1000
+	emptyPruneBackoffDuration  = 30 * time.Minute
 )
 
 type gaugeSetter interface {
@@ -24,6 +26,8 @@ type dbSizeMonitor struct {
 	pruneOnLimit         bool
 	pruneBatchSize       uint
 	paused               atomic.Bool
+	pausedState          *concurrency.AtomicValue[bool]
+	lastEmptyPruneAt     time.Time
 	querySize            func(context.Context) (uint64, error)
 	pruneOldUnclassified func(context.Context, uint) (int64, error)
 	pausedGauge          gaugeSetter
@@ -34,6 +38,7 @@ func newDBSizeMonitor(
 	cfg Config,
 	q *dao.Query,
 	pausedGauge gaugeSetter,
+	pausedState *concurrency.AtomicValue[bool],
 	logger *zap.SugaredLogger,
 ) *dbSizeMonitor {
 	if cfg.DBSizeLimit == 0 {
@@ -55,6 +60,7 @@ func newDBSizeMonitor(
 		checkInterval:  checkInterval,
 		pruneOnLimit:   cfg.DBPruneOnLimit,
 		pruneBatchSize: pruneBatchSize,
+		pausedState:    pausedState,
 		querySize: func(ctx context.Context) (uint64, error) {
 			return queryDatabaseSize(ctx, q)
 		},
@@ -91,6 +97,10 @@ func (m *dbSizeMonitor) check(ctx context.Context) {
 	exceeded := size >= m.limit
 	wasPaused := m.paused.Swap(exceeded)
 
+	if m.pausedState != nil {
+		m.pausedState.Set(exceeded)
+	}
+
 	if m.pausedGauge != nil {
 		if exceeded {
 			m.pausedGauge.Set(1)
@@ -109,23 +119,47 @@ func (m *dbSizeMonitor) check(ctx context.Context) {
 		}
 
 		if m.pruneOnLimit && m.pruneOldUnclassified != nil {
+			if !m.lastEmptyPruneAt.IsZero() && time.Since(m.lastEmptyPruneAt) < emptyPruneBackoffDuration {
+				return
+			}
+
 			deleted, pruneErr := m.pruneOldUnclassified(ctx, m.pruneBatchSize)
-			if pruneErr != nil {
+
+			switch {
+			case pruneErr != nil:
 				if m.logger != nil {
 					m.logger.Errorw("failed to prune old unclassified torrents", "error", pruneErr)
 				}
-			} else if deleted > 0 && m.logger != nil {
-				m.logger.Infow(
-					"pruned old unclassified torrents above database size limit",
-					"deleted", deleted,
-					"db_size_bytes", size,
-					"db_size_limit_bytes", m.limit,
-				)
+			case deleted > 0:
+				m.lastEmptyPruneAt = time.Time{}
+
+				if m.logger != nil {
+					m.logger.Infow(
+						"pruned old unclassified torrents above database size limit",
+						"deleted", deleted,
+						"db_size_bytes", size,
+						"db_size_limit_bytes", m.limit,
+					)
+				}
+			default:
+				m.lastEmptyPruneAt = time.Now()
+
+				if m.logger != nil {
+					m.logger.Warnw(
+						"no prunable unclassified torrents remain while database "+
+							"exceeds size limit; VACUUM FULL or pg_repack may be "+
+							"needed to reclaim disk space",
+						"db_size_bytes", size,
+						"db_size_limit_bytes", m.limit,
+					)
+				}
 			}
 		}
 
 		return
 	}
+
+	m.lastEmptyPruneAt = time.Time{}
 
 	if wasPaused && m.logger != nil {
 		m.logger.Infow(
@@ -175,12 +209,13 @@ DELETE FROM torrents
 WHERE info_hash IN (
 	SELECT t.info_hash
 	FROM torrents t
-	WHERE NOT EXISTS (
-		SELECT 1
-		FROM torrent_contents tc
-		WHERE tc.info_hash = t.info_hash
-			AND tc.content_type IS NOT NULL
-	)
+	WHERE t.created_at < NOW() - INTERVAL '1 hour'
+		AND NOT EXISTS (
+			SELECT 1
+			FROM torrent_contents tc
+			WHERE tc.info_hash = t.info_hash
+				AND tc.content_type IS NOT NULL
+		)
 	ORDER BY t.created_at ASC
 	LIMIT ?
 )
