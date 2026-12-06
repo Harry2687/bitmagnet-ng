@@ -1,6 +1,7 @@
 package bloom
 
 import (
+	"math"
 	"net"
 	"testing"
 
@@ -29,4 +30,13 @@ func TestConvertBloom(t *testing.T) {
 	s.AddIP(net.IPv4(127, 0, 0, 2))
 	f := FromScrape(s)
 	assert.Equal(t, uint32(2), f.ApproximatedSize())
+
+	var saturated dht.ScrapeBloomFilter
+	for i := range saturated {
+		saturated[i] = 0xff
+	}
+
+	assert.False(t, math.IsInf(saturated.EstimateCount(), 0))
+	sf := FromScrape(saturated)
+	assert.LessOrEqual(t, SafeApproximatedSize(&sf), uint(math.MaxInt32))
 }

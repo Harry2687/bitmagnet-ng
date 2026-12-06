@@ -237,9 +237,10 @@ type extDict struct {
 }
 
 const (
-	maxMetadataSize    = 10 * 1024 * 1024
-	metadataPieceSize  = 16 * 1024
-	maxIgnoredMessages = 1000
+	maxMetadataSize         = 10 * 1024 * 1024
+	metadataPieceSize       = 16 * 1024
+	maxExtensionMessageSize = metadataPieceSize + 16*1024
+	maxIgnoredMessages      = 1000
 )
 
 func exHandshake(rw io.ReadWriter) (metadataSize uint, utMetadata uint8, err error) {
@@ -248,7 +249,9 @@ func exHandshake(rw io.ReadWriter) (metadataSize uint, utMetadata uint8, err err
 		return
 	}
 
-	rExMessage, readErr := readExMessage(rw)
+	ignored := 0
+
+	rExMessage, readErr := readExMessage(rw, &ignored)
 	if readErr != nil {
 		err = readErr
 		return
@@ -280,6 +283,13 @@ func exHandshake(rw io.ReadWriter) (metadataSize uint, utMetadata uint8, err err
 
 func requestAllPieces(w io.Writer, metadataSize uint, utMetadata uint8) error {
 	nPieces := int(math.Ceil(float64(metadataSize) / math.Pow(2, 14)))
+
+	var buf bytes.Buffer
+
+	buf.Grow(nPieces * 32)
+
+	var lenBuf [4]byte
+
 	for piece := range nPieces {
 		extDictDump, err := bencode.Marshal(extDict{
 			MsgType: 0,
@@ -289,23 +299,16 @@ func requestAllPieces(w io.Writer, metadataSize uint, utMetadata uint8) error {
 			panic(err)
 		}
 
-		if _, writeErr := fmt.Fprintf(w,
-			"%s\x14%s%s",
-			uintToBigEndian4(uint(2+len(extDictDump))),
-			[]byte{utMetadata},
-			extDictDump); writeErr != nil {
-			return writeErr
-		}
+		binary.BigEndian.PutUint32(lenBuf[:], uint32(2+len(extDictDump)))
+		buf.Write(lenBuf[:])
+		buf.WriteByte(byte(peer_protocol.Extended))
+		buf.WriteByte(utMetadata)
+		buf.Write(extDictDump)
 	}
 
-	return nil
-}
+	_, writeErr := w.Write(buf.Bytes())
 
-func uintToBigEndian4(i uint) []byte {
-	b := make([]byte, 4)
-	binary.BigEndian.PutUint32(b, uint32(i))
-
-	return b
+	return writeErr
 }
 
 func readAllPieces(r io.Reader, metadataSize uint) ([]byte, error) {
@@ -314,13 +317,15 @@ func readAllPieces(r io.Reader, metadataSize uint) ([]byte, error) {
 	}
 
 	numPieces := int((metadataSize + metadataPieceSize - 1) / metadataPieceSize)
-	metadataBytes := make([]byte, metadataSize)
+
+	var metadataBytes []byte
+
 	receivedPieces := make([]bool, numPieces)
 	receivedCount := 0
-	nonDataMessages := 0
+	ignored := 0
 
 	for receivedCount < numPieces {
-		rUmMessage, err := readUmMessage(r)
+		rUmMessage, err := readUmMessage(r, &ignored)
 		if err != nil {
 			return nil, err
 		}
@@ -337,8 +342,8 @@ func readAllPieces(r io.Reader, metadataSize uint) ([]byte, error) {
 		}
 
 		if rExtDict.MsgType != 1 {
-			nonDataMessages++
-			if nonDataMessages > maxIgnoredMessages {
+			ignored++
+			if ignored > maxIgnoredMessages {
 				return nil, errors.New("too many non-data metadata messages")
 			}
 
@@ -369,6 +374,10 @@ func readAllPieces(r io.Reader, metadataSize uint) ([]byte, error) {
 			)
 		}
 
+		if metadataBytes == nil {
+			metadataBytes = make([]byte, metadataSize)
+		}
+
 		copy(metadataBytes[start:start+expectedLen], metadataPiece)
 
 		receivedPieces[piece] = true
@@ -378,20 +387,18 @@ func readAllPieces(r io.Reader, metadataSize uint) ([]byte, error) {
 	return metadataBytes, nil
 }
 
-func readExMessage(r io.Reader) ([]byte, error) {
-	for range maxIgnoredMessages + 1 {
-		rMessage, err := readMessage(r)
+func readExMessage(r io.Reader, ignored *int) ([]byte, error) {
+	for *ignored <= maxIgnoredMessages {
+		rMessage, isExtended, err := readMessage(r)
 		if err != nil {
 			return nil, err
 		}
-		// Every extension message has at least 2 bytes.
-		if len(rMessage) < 2 {
-			continue
-		}
-		// We are interested only in extension messages, whose first byte is always 20
-		if rMessage[0] == byte(peer_protocol.Extended) {
+
+		if isExtended && len(rMessage) >= 2 {
 			return rMessage, nil
 		}
+
+		*ignored++
 	}
 
 	return nil, errors.New("too many non-extension messages")
@@ -401,9 +408,9 @@ func readExMessage(r io.Reader) ([]byte, error) {
 // length.
 //
 // It will IGNORE all non-"ut_metadata extension" messages!
-func readUmMessage(r io.Reader) ([]byte, error) {
-	for range maxIgnoredMessages + 1 {
-		rExMessage, err := readExMessage(r)
+func readUmMessage(r io.Reader, ignored *int) ([]byte, error) {
+	for *ignored <= maxIgnoredMessages {
+		rExMessage, err := readExMessage(r, ignored)
 		if err != nil {
 			return nil, err
 		}
@@ -411,32 +418,57 @@ func readUmMessage(r io.Reader) ([]byte, error) {
 		if rExMessage[1] == 0x01 {
 			return rExMessage, nil
 		}
+
+		*ignored++
 	}
 
 	return nil, errors.New("too many non-ut_metadata extension messages")
 }
 
-// readMessage returns a BitTorrent message, sans the first 4 bytes indicating its length.
-func readMessage(r io.Reader) ([]byte, error) {
-	lengthBytes := make([]byte, 4)
-	if _, err := io.ReadFull(r, lengthBytes); err != nil {
-		return nil, err
+// readMessage returns an extension BitTorrent message, sans the first 4 bytes indicating its length.
+// Non-extension messages are discarded without allocating their payload in memory.
+func readMessage(r io.Reader) ([]byte, bool, error) {
+	var lengthBytes [4]byte
+	if _, err := io.ReadFull(r, lengthBytes[:]); err != nil {
+		return nil, false, err
 	}
 
-	length := uint(binary.BigEndian.Uint32(lengthBytes))
+	length := uint(binary.BigEndian.Uint32(lengthBytes[:]))
+	if length == 0 {
+		return nil, false, nil
+	}
 
-	// Some malicious/faulty peers say that they are sending a very long
-	// message, and hence causing us to run out of memory.
-	// This is a crude check that does not let it happen (i.e. boundary can probably be
-	// tightened a lot more.)
 	if length > maxMetadataSize {
-		return nil, errors.New("message is longer than max allowed metadata size")
+		return nil, false, errors.New("message is longer than max allowed metadata size")
+	}
+
+	var msgID [1]byte
+	if _, err := io.ReadFull(r, msgID[:]); err != nil {
+		return nil, false, err
+	}
+
+	if msgID[0] != byte(peer_protocol.Extended) {
+		if length > 1 {
+			if _, err := io.CopyN(io.Discard, r, int64(length-1)); err != nil {
+				return nil, false, err
+			}
+		}
+
+		return nil, false, nil
+	}
+
+	if length > maxExtensionMessageSize {
+		return nil, false, errors.New("extension message exceeds maximum allowed size")
 	}
 
 	messageBytes := make([]byte, length)
-	if _, err := io.ReadFull(r, messageBytes); err != nil {
-		return nil, err
+	messageBytes[0] = msgID[0]
+
+	if length > 1 {
+		if _, err := io.ReadFull(r, messageBytes[1:]); err != nil {
+			return nil, false, err
+		}
 	}
 
-	return messageBytes, nil
+	return messageBytes, true, nil
 }
