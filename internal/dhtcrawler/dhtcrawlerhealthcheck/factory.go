@@ -12,6 +12,7 @@ import (
 type Params struct {
 	fx.In
 	DhtCrawlerActive       *concurrency.AtomicValue[bool]                 `name:"dht_crawler_active"`
+	DhtCrawlerPaused       *concurrency.AtomicValue[bool]                 `name:"dht_crawler_paused" optional:"true"`
 	DhtServerLastResponses *concurrency.AtomicValue[server.LastResponses] `name:"dht_server_last_responses"`
 }
 
@@ -25,7 +26,7 @@ func New(params Params) Result {
 		Option: health.WithPeriodicCheck(
 			time.Second*10,
 			time.Second*1,
-			NewCheck(params.DhtCrawlerActive, params.DhtServerLastResponses),
+			NewCheck(params.DhtCrawlerActive, params.DhtCrawlerPaused, params.DhtServerLastResponses),
 		),
 	}
 }

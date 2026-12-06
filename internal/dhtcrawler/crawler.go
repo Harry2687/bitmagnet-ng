@@ -3,6 +3,7 @@ package dhtcrawler
 import (
 	"context"
 	"net/netip"
+	"sync"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
@@ -26,6 +27,7 @@ type crawler struct {
 	banningChecker               banning.Checker
 	bootstrapNodes               []string
 	bootstrapResolver            *bootstrapResolver
+	allowIPv6                    bool
 	reseedBootstrapNodesInterval time.Duration
 	getOldestNodesInterval       time.Duration
 	oldPeerThreshold             time.Duration
@@ -58,6 +60,8 @@ type crawler struct {
 	soughtNodeID   *concurrency.AtomicValue[protocol.ID]
 	dbSizeMonitor  *dbSizeMonitor
 	stopped        chan struct{}
+	stopOnce       sync.Once
+	done           chan struct{}
 	persistedTotal *prometheus.CounterVec
 	logger         *zap.SugaredLogger
 }
@@ -67,6 +71,10 @@ func (c *crawler) isPaused() bool {
 }
 
 func (c *crawler) start() {
+	if c.done != nil {
+		defer close(c.done)
+	}
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -74,6 +82,8 @@ func (c *crawler) start() {
 		c.dbSizeMonitor.check(ctx)
 		go c.dbSizeMonitor.run(ctx)
 	}
+
+	var persistWG sync.WaitGroup
 
 	// start the various pipeline workers
 	go c.rotateSoughtNodeID(ctx)
@@ -89,10 +99,35 @@ func (c *crawler) start() {
 	go c.runRequestMetaInfo(ctx)
 	go c.runScrape(ctx)
 	go c.reseedBootstrapNodes(ctx)
-	go c.runPersistTorrents(ctx)
-	go c.runPersistSources(ctx)
 	go c.getOldNodes(ctx)
+
+	persistWG.Add(2)
+
+	go func() {
+		defer persistWG.Done()
+		c.runPersistTorrents(ctx)
+	}()
+
+	go func() {
+		defer persistWG.Done()
+		c.runPersistSources(ctx)
+	}()
+
 	<-c.stopped
+	cancel()
+
+	// Wait briefly for in-flight persistence writes to finish cleanly.
+	persistDone := make(chan struct{})
+
+	go func() {
+		defer close(persistDone)
+		persistWG.Wait()
+	}()
+
+	select {
+	case <-persistDone:
+	case <-time.After(10 * time.Second):
+	}
 }
 
 type nodeHasPeersForHash struct {

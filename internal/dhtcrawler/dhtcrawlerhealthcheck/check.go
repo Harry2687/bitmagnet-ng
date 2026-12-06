@@ -12,6 +12,7 @@ import (
 
 func NewCheck(
 	dhtCrawlerActive *concurrency.AtomicValue[bool],
+	dhtCrawlerPaused *concurrency.AtomicValue[bool],
 	lastResponses *concurrency.AtomicValue[server.LastResponses],
 ) health.Check {
 	return health.Check{
@@ -21,6 +22,10 @@ func NewCheck(
 		},
 		Timeout: time.Second,
 		Check: func(context.Context) error {
+			if dhtCrawlerPaused != nil && dhtCrawlerPaused.Get() {
+				return nil
+			}
+
 			lr := lastResponses.Get()
 			if lr.StartTime.IsZero() {
 				return nil

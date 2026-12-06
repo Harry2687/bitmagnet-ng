@@ -44,15 +44,18 @@ func (c *crawler) runFindNode(ctx context.Context) {
 				Addr:    p.Addr(),
 				Options: []ktable.NodeOption{ktable.NodeResponded()},
 			})
-			// block this channel until all nodes can be added to the discoveredNodes channel
+			// bound sending discovered nodes so a full channel cannot stall find_node workers
+			timeoutCtx, cancel := context.WithTimeout(ctx, time.Second)
 			for _, n := range res.Nodes {
 				select {
-				case <-ctx.Done():
+				case <-timeoutCtx.Done():
+					cancel()
 					return
 				case c.discoveredNodes.In() <- ktable.NewNode(n.ID, n.Addr):
 					continue
 				}
 			}
+			cancel()
 		}
 	})
 }

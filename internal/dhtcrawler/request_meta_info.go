@@ -175,7 +175,12 @@ func (c *crawler) doRequestMetaInfo(
 	if c.banningChecker != nil {
 		if banErr := c.banningChecker.Check(winner.Info); banErr != nil {
 			if c.blockingManager != nil {
-				_ = c.blockingManager.Block(ctx, []protocol.ID{hash}, false)
+				blockCtx, blockCancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+				if blockErr := c.blockingManager.Block(blockCtx, []protocol.ID{hash}, false); blockErr != nil && c.logger != nil {
+					c.logger.Debugw("failed to block banned torrent", "info_hash", hash, "error", blockErr)
+				}
+
+				blockCancel()
 			}
 
 			return metainforequester.Response{}, banErr

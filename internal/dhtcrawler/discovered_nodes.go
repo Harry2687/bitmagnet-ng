@@ -84,6 +84,10 @@ func (c *crawler) filterDiscoveredNodes(ps []ktable.Node) []ktable.Node {
 		}
 
 		ip := p.Addr().Addr().Unmap()
+		if !c.allowIPv6 && ip.Is6() {
+			continue
+		}
+
 		if _, dup := nodeByAddr[ip]; dup {
 			continue
 		}
@@ -161,12 +165,17 @@ func (c *crawler) runDiscoveredHashes(ctx context.Context) {
 					continue
 				}
 
+				nodeAddr := h.Node
+				if !nodeAddr.IsValid() || nodeAddr.Port() == 0 {
+					nodeAddr = h.Peer
+				}
+
 				select {
 				case <-ctx.Done():
 					return
 				case c.infoHashTriage.In() <- nodeHasPeersForHash{
 					infoHash:   h.InfoHash,
-					node:       h.Peer,
+					node:       nodeAddr,
 					directPeer: h.Peer,
 				}:
 				}
