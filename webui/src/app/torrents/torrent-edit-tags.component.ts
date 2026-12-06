@@ -1,14 +1,16 @@
 import {
   Component,
+  DestroyRef,
   EventEmitter,
   inject,
   Input,
   OnInit,
   Output,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormControl } from "@angular/forms";
 import { TranslocoService } from "@jsverse/transloco";
-import { catchError, EMPTY, tap } from "rxjs";
+import { catchError, debounceTime, EMPTY, switchMap, tap } from "rxjs";
 import { COMMA, ENTER } from "@angular/cdk/keycodes";
 import * as generated from "../graphql/generated";
 import { AppModule } from "../app.module";
@@ -30,6 +32,7 @@ export class TorrentEditTagsComponent implements OnInit {
   protected editedTags = Array<string>();
   public readonly suggestedTags = Array<string>();
 
+  private destroyRef = inject(DestroyRef);
   transloco = inject(TranslocoService);
   grapql = inject(GraphQLService);
   errors = inject(ErrorsService);
@@ -39,29 +42,36 @@ export class TorrentEditTagsComponent implements OnInit {
   @Output() updated = new EventEmitter<null>();
 
   ngOnInit() {
-    this.newTagCtrl.valueChanges.subscribe((value) => {
-      if (value) {
-        value = normalizeTagInput(value);
-        this.newTagCtrl.setValue(value, { emitEvent: false });
-      }
-      return this.grapql
-        .torrentSuggestTags({
-          input: {
-            prefix: value,
-            exclusions: this.torrentContent.torrent.tagNames,
-          },
-        })
-        .pipe(
-          tap((result) => {
-            this.suggestedTags.splice(
-              0,
-              this.suggestedTags.length,
-              ...result.suggestions.map((t) => t.name),
-            );
-          }),
-        )
-        .subscribe();
-    });
+    this.newTagCtrl.valueChanges
+      .pipe(
+        tap((value) => {
+          if (value) {
+            const normalized = normalizeTagInput(value);
+            if (normalized !== value) {
+              this.newTagCtrl.setValue(normalized, { emitEvent: false });
+            }
+          }
+        }),
+        debounceTime(150),
+        switchMap((value) =>
+          this.grapql
+            .torrentSuggestTags({
+              input: {
+                prefix: value ? normalizeTagInput(value) : value,
+                exclusions: this.torrentContent.torrent.tagNames,
+              },
+            })
+            .pipe(catchError(() => EMPTY)),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((result) => {
+        this.suggestedTags.splice(
+          0,
+          this.suggestedTags.length,
+          ...result.suggestions.map((t) => t.name),
+        );
+      });
     this.editedTags = this.torrentContent.torrent.tagNames;
     this.newTagCtrl.reset();
   }

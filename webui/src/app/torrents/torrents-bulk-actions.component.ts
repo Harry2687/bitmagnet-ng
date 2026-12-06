@@ -62,6 +62,7 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
   busy = false;
 
   private subscriptions: Subscription[] = [];
+  private suggestSub?: Subscription;
 
   ngOnInit() {
     this.subscriptions.push(
@@ -87,6 +88,8 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
     this.subscriptions = [];
+    this.suggestSub?.unsubscribe();
+    this.suggestSub = undefined;
   }
 
   get canSelectAllMatching(): boolean {
@@ -254,7 +257,8 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
   }
 
   private updateSuggestedTags() {
-    return this.graphQLService
+    this.suggestSub?.unsubscribe();
+    this.suggestSub = this.graphQLService
       .torrentSuggestTags({
         input: {
           prefix: this.newTagCtrl.value,
@@ -262,6 +266,7 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
         },
       })
       .pipe(
+        catchError(() => EMPTY),
         tap((result) => {
           this.suggestedTags.splice(
             0,
@@ -271,6 +276,7 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
         }),
       )
       .subscribe();
+    return this.suggestSub;
   }
 
   deleteTorrents() {

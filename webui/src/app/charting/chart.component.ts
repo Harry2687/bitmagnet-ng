@@ -1,4 +1,5 @@
-import { Component, inject, Input, OnInit } from "@angular/core";
+import { Component, DestroyRef, inject, Input, OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { BaseChartDirective } from "ng2-charts";
 import { ChartConfiguration, ChartType } from "chart.js";
 import { Observable } from "rxjs";
@@ -34,6 +35,7 @@ import { ChartAdapter } from "./types";
 export class ChartComponent<Data = unknown, Type extends ChartType = ChartType>
   implements OnInit
 {
+  private destroyRef = inject(DestroyRef);
   private themeInfo = inject(ThemeInfoService);
   private transloco = inject(TranslocoService);
   breakpoints = inject(BreakpointsService);
@@ -52,16 +54,20 @@ export class ChartComponent<Data = unknown, Type extends ChartType = ChartType>
 
   ngOnInit() {
     this.updateChart();
-    this.$data.subscribe((data) => {
+    this.$data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
       this.data = data;
       this.updateChart();
     });
-    this.themeInfo.info$.subscribe(() => {
-      this.updateChart();
-    });
-    this.transloco.langChanges$.subscribe(() => {
-      this.updateChart();
-    });
+    this.themeInfo.info$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.updateChart();
+      });
+    this.transloco.langChanges$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.updateChart();
+      });
   }
 
   protected toggleLegend() {

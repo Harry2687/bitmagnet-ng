@@ -1,4 +1,5 @@
-import { Component, inject } from "@angular/core";
+import { Component, DestroyRef, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Apollo } from "apollo-angular";
 import { TranslocoService } from "@jsverse/transloco";
 import { SelectionModel } from "@angular/cdk/collections";
@@ -32,6 +33,7 @@ import {
   styleUrl: "./queue-jobs.component.scss",
 })
 export class QueueJobsComponent {
+  private destroyRef = inject(DestroyRef);
   private apollo = inject(Apollo);
   private errorsService = inject(ErrorsService);
   protected breakpoints = inject(BreakpointsService);
@@ -63,9 +65,11 @@ export class QueueJobsComponent {
         })),
       ),
     );
-    this.controller.controls$.subscribe((ctrl) => {
-      this.controls = ctrl;
-    });
+    this.controller.controls$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((ctrl) => {
+        this.controls = ctrl;
+      });
   }
 
   protected readonly orderByOptions = orderByOptions;
