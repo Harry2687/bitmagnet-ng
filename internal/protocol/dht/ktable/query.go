@@ -50,7 +50,7 @@ func (c FilterKnownAddrs) execReturn(t *table) []netip.Addr {
 	var unknown []netip.Addr
 
 	for _, addr := range c.Addrs {
-		if _, ok := t.addrs.addrs[addr.String()]; !ok {
+		if _, ok := t.addrs.addrs[addr.Unmap().String()]; !ok {
 			unknown = append(unknown, addr)
 		}
 	}

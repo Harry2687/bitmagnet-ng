@@ -16,23 +16,23 @@ func (k *nodeKeyspace) getLastRespondedBefore(t time.Time) []Node {
 
 	for _, it := range k.items {
 		if it.lastRespondedAt.Before(t) {
-			peers = append(peers, it)
+			peers = append(peers, it.public())
 		}
 	}
 
 	return peers
 }
 
-func (k *nodeKeyspace) getCandidatesForSampleInfoHashes(n int) []*node {
+func (k *nodeKeyspace) getCandidatesForSampleInfoHashes(n int) []Node {
 	//nolint:prealloc
-	var candidates []*node
+	var candidates []Node
 
 	for _, it := range k.items {
 		if !it.IsSampleInfoHashesCandidate() {
 			continue
 		}
 
-		candidates = append(candidates, it)
+		candidates = append(candidates, it.public())
 		if len(candidates) == n {
 			break
 		}
@@ -81,6 +81,27 @@ func (nodeBase) IsSampleInfoHashesCandidate() bool {
 	return true
 }
 
+// nodeSnapshot is an immutable copy of a routing-table node safe to use outside ktable.table's lock.
+type nodeSnapshot struct {
+	nodeBase
+	lastRespondedAt          time.Time
+	dropped                  bool
+	bep51Support             protocolSupport
+	nextSampleInfoHashesTime time.Time
+}
+
+func (n nodeSnapshot) Time() time.Time {
+	return n.lastRespondedAt
+}
+
+func (n nodeSnapshot) Dropped() bool {
+	return n.dropped
+}
+
+func (n nodeSnapshot) IsSampleInfoHashesCandidate() bool {
+	return isSampleInfoHashesCandidate(n.bep51Support, n.nextSampleInfoHashesTime, n.lastRespondedAt)
+}
+
 type node struct {
 	nodeBase
 	discoveredAt    time.Time
@@ -120,7 +141,7 @@ var _ keyspaceItemPrivate[netip.AddrPort, NodeOption, Node] = (*node)(nil)
 
 func (n *node) update(addr netip.AddrPort) {
 	if n.addr != addr {
-		n.reverseMap.dropAddr(n.addr.Addr())
+		n.reverseMap.dropPeerID(n.addr.Addr())
 	}
 
 	n.addr = addr
@@ -133,11 +154,17 @@ func (n *node) apply(option NodeOption) {
 
 func (n *node) drop(reason error) {
 	n.dropReason = reason
-	n.reverseMap.dropAddr(n.addr.Addr())
+	n.reverseMap.dropPeerID(n.addr.Addr())
 }
 
 func (n *node) public() Node {
-	return n
+	return nodeSnapshot{
+		nodeBase:                 n.nodeBase,
+		lastRespondedAt:          n.lastRespondedAt,
+		dropped:                  n.dropReason != nil,
+		bep51Support:             n.bep51Support,
+		nextSampleInfoHashesTime: n.nextSampleInfoHashesTime,
+	}
 }
 
 func (n *node) Time() time.Time {
@@ -149,12 +176,20 @@ func (n *node) Dropped() bool {
 }
 
 func (n *node) IsSampleInfoHashesCandidate() bool {
+	return isSampleInfoHashesCandidate(n.bep51Support, n.nextSampleInfoHashesTime, n.lastRespondedAt)
+}
+
+func isSampleInfoHashesCandidate(
+	support protocolSupport,
+	nextSampleTime time.Time,
+	lastRespondedAt time.Time,
+) bool {
 	now := time.Now()
 	threshold := now.Add(-(5 * time.Second))
 
-	return n.bep51Support != protocolSupportNo &&
-		n.nextSampleInfoHashesTime.Before(now) &&
-		n.lastRespondedAt.Before(threshold)
+	return support != protocolSupportNo &&
+		nextSampleTime.Before(now) &&
+		lastRespondedAt.Before(threshold)
 }
 
 func (n *node) olderThan(t time.Time) bool {
