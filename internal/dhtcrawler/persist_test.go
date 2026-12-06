@@ -6,10 +6,16 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/classifier"
+	"github.com/bitmagnet-io/bitmagnet/internal/classifier/classification"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
+	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
+	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
+	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
+	tmdb_mocks "github.com/bitmagnet-io/bitmagnet/internal/tmdb/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/postgres"
@@ -186,4 +192,246 @@ func TestFilterExistingTorrentSources(t *testing.T) {
 		[]*model.TorrentsTorrentSource{s1, s2},
 	))
 	assert.Nil(t, retainExistingTorrentSources(nil, []*model.TorrentsTorrentSource{s1, s2}))
+}
+
+func TestCreateTorrentModelPopulatesExtension(t *testing.T) {
+	t.Parallel()
+
+	singleHash := protocol.MustParseID("0123456789abcdef0123456789abcdef01234567")
+	single, err := createTorrentModel(singleHash, metainfo.Info{
+		Name:   "Sample.Movie.2025.1080p.MKV",
+		Length: 2_000_000_000,
+	}, false, 100)
+	require.NoError(t, err)
+	assert.Equal(t, model.FilesStatusSingle, single.FilesStatus)
+	assert.Equal(t, model.NewNullString("mkv"), single.Extension)
+
+	multiHash := protocol.MustParseID("fedcba9876543210fedcba9876543210fedcba98")
+	multi, err := createTorrentModel(multiHash, metainfo.Info{
+		Name: "Sample.Show.S01",
+		Files: []metainfo.FileInfo{
+			{Path: []string{"Episode.01.MP4"}, Length: 500_000_000},
+			{Path: []string{"Subs", "Episode.01.srt"}, Length: 50_000},
+		},
+	}, false, 100)
+	require.NoError(t, err)
+	assert.Equal(t, model.FilesStatusMulti, multi.FilesStatus)
+	assert.False(t, multi.Extension.Valid)
+	require.Len(t, multi.Files, 2)
+	assert.Equal(t, model.NewNullString("mp4"), multi.Files[0].Extension)
+	assert.Equal(t, model.NewNullString("srt"), multi.Files[1].Extension)
+}
+
+type stubClassifierRunner struct {
+	fn func(
+		ctx context.Context,
+		workflow string,
+		flags classifier.Flags,
+		t model.Torrent,
+	) (classification.Result, error)
+}
+
+type noopSearch struct {
+	search.Search
+}
+
+func (s stubClassifierRunner) Run(
+	ctx context.Context,
+	workflow string,
+	flags classifier.Flags,
+	t model.Torrent,
+) (classification.Result, error) {
+	return s.fn(ctx, workflow, flags, t)
+}
+
+type stubBlockingManager struct {
+	blocked [][]protocol.ID
+}
+
+func (*stubBlockingManager) Filter(_ context.Context, hashes []protocol.ID) ([]protocol.ID, error) {
+	return hashes, nil
+}
+
+func (s *stubBlockingManager) Block(_ context.Context, hashes []protocol.ID, _ bool) error {
+	s.blocked = append(s.blocked, hashes)
+	return nil
+}
+
+func (*stubBlockingManager) Flush(_ context.Context) error {
+	return nil
+}
+
+func TestShouldBlockPrePersist(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+
+	t.Run("disables external APIs and local search and blocks ErrDeleteTorrent", func(t *testing.T) {
+		t.Parallel()
+
+		var (
+			gotWorkflow string
+			gotFlags    classifier.Flags
+		)
+
+		c := &crawler{
+			preClassifyEnabled: true,
+			classifierWorkflow: "default",
+			classifierRunner: stubClassifierRunner{
+				fn: func(
+					_ context.Context,
+					workflow string,
+					flags classifier.Flags,
+					_ model.Torrent,
+				) (classification.Result, error) {
+					gotWorkflow = workflow
+					gotFlags = flags
+
+					return classification.Result{}, classification.RuntimeError{
+						Cause: classification.ErrDeleteTorrent,
+					}
+				},
+			},
+		}
+
+		assert.True(t, c.shouldBlockPrePersist(ctx, model.Torrent{Name: "Blocked.Torrent"}))
+		assert.Equal(t, "default", gotWorkflow)
+
+		apisEnabled, ok := gotFlags["apis_enabled"].(bool)
+		require.True(t, ok)
+		assert.False(t, apisEnabled)
+
+		localSearchEnabled, ok := gotFlags["local_search_enabled"].(bool)
+		require.True(t, ok)
+		assert.False(t, localSearchEnabled)
+	})
+
+	t.Run("fail-open on non-delete error and normal result", func(t *testing.T) {
+		t.Parallel()
+
+		cErr := &crawler{
+			preClassifyEnabled: true,
+			classifierRunner: stubClassifierRunner{
+				fn: func(
+					_ context.Context,
+					_ string,
+					_ classifier.Flags,
+					_ model.Torrent,
+				) (classification.Result, error) {
+					return classification.Result{}, errors.New("unexpected classifier error")
+				},
+			},
+		}
+		assert.False(t, cErr.shouldBlockPrePersist(ctx, model.Torrent{Name: "Errored.Torrent"}))
+
+		cOK := &crawler{
+			preClassifyEnabled: true,
+			classifierRunner: stubClassifierRunner{
+				fn: func(
+					_ context.Context,
+					_ string,
+					_ classifier.Flags,
+					_ model.Torrent,
+				) (classification.Result, error) {
+					return classification.Result{}, nil
+				},
+			},
+		}
+		assert.False(t, cOK.shouldBlockPrePersist(ctx, model.Torrent{Name: "Valid.Torrent"}))
+	})
+
+	t.Run("returns false when preClassifyEnabled is false", func(t *testing.T) {
+		t.Parallel()
+
+		called := false
+		c := &crawler{
+			preClassifyEnabled: false,
+			classifierRunner: stubClassifierRunner{
+				fn: func(
+					_ context.Context,
+					_ string,
+					_ classifier.Flags,
+					_ model.Torrent,
+				) (classification.Result, error) {
+					called = true
+					return classification.Result{}, classification.ErrDeleteTorrent
+				},
+			},
+		}
+
+		assert.False(t, c.shouldBlockPrePersist(ctx, model.Torrent{Name: "Anything"}))
+		assert.False(t, called)
+	})
+}
+
+func TestPrePersistBatchWithCoreClassifier(t *testing.T) {
+	t.Parallel()
+
+	cfg := classifier.NewDefaultConfig()
+	cfg.DeleteXxx = true
+
+	res := classifier.New(classifier.Params{
+		Config: cfg,
+		TmdbConfig: tmdb.Config{
+			Enabled: false,
+		},
+		Search: lazy.New(func() (search.Search, error) {
+			return noopSearch{}, nil
+		}),
+		TmdbClient: lazy.New(func() (tmdb.Client, error) {
+			return tmdb_mocks.NewClient(t), nil
+		}),
+	})
+
+	runner, err := res.Runner.Get()
+	require.NoError(t, err)
+
+	bm := &stubBlockingManager{}
+	c := &crawler{
+		preClassifyEnabled: true,
+		classifierWorkflow: cfg.Workflow,
+		classifierRunner:   runner,
+		blockingManager:    bm,
+		saveFilesThreshold: 100,
+	}
+
+	bannedHash := protocol.MustParseID("1111111111111111111111111111111111111111")
+	xxxHash := protocol.MustParseID("2222222222222222222222222222222222222222")
+	validHash := protocol.MustParseID("3333333333333333333333333333333333333333")
+
+	batch := c.preparePersistBatch(t.Context(), []infoHashWithMetaInfo{
+		{
+			nodeHasPeersForHash: nodeHasPeersForHash{infoHash: bannedHash},
+			metaInfo: metainfo.Info{
+				Name:   "Sample.preteen.release.mp4",
+				Length: 10_000_000,
+			},
+		},
+		{
+			nodeHasPeersForHash: nodeHasPeersForHash{infoHash: xxxHash},
+			metaInfo: metainfo.Info{
+				Name:   "Adult.Video.XXX.1080p.mp4",
+				Length: 500_000_000,
+			},
+		},
+		{
+			nodeHasPeersForHash: nodeHasPeersForHash{infoHash: validHash},
+			metaInfo: metainfo.Info{
+				Name:   "The.Valid.Movie.2024.1080p.mkv",
+				Length: 2_000_000_000,
+			},
+		},
+	})
+
+	c.blockPrePersistHashes(t.Context(), batch.hashesToBlock)
+
+	require.Len(t, batch.torrents, 1)
+	assert.Equal(t, validHash, batch.torrents[0].InfoHash)
+	assert.Contains(t, batch.hashMap, validHash)
+	assert.NotContains(t, batch.hashMap, bannedHash)
+	assert.NotContains(t, batch.hashMap, xxxHash)
+	assert.Len(t, batch.queueJobs, 1)
+
+	require.Len(t, bm.blocked, 1)
+	assert.Equal(t, []protocol.ID{bannedHash, xxxHash}, bm.blocked[0])
 }

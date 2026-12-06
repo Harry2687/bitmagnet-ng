@@ -6,11 +6,11 @@ import (
 	"database/sql/driver"
 	"errors"
 	"sort"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/bloom"
+	"github.com/bitmagnet-io/bitmagnet/internal/classifier"
+	"github.com/bitmagnet-io/bitmagnet/internal/classifier/classification"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor"
@@ -19,6 +19,17 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"gorm.io/gorm/clause"
 )
+
+type persistBatch struct {
+	torrents       []*model.Torrent
+	files          []*model.TorrentFile
+	sources        []*model.TorrentsTorrentSource
+	scrapedSources []*model.TorrentsTorrentSource
+	pieces         []*model.TorrentPieces
+	queueJobs      []*model.QueueJob
+	hashMap        map[protocol.ID]infoHashWithMetaInfo
+	hashesToBlock  []protocol.ID
+}
 
 // runPersistTorrents waits on the persistTorrents channel, and persists torrents to the database in batches.
 // After persisting each batch it will publish a message to the classifier,
@@ -29,99 +40,18 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case is := <-c.persistTorrents.Out():
-			torrentsToPersist := make([]*model.Torrent, 0, len(is))
+			batch := c.preparePersistBatch(ctx, is)
 
-			var torrentFilesToPersist []*model.TorrentFile
+			c.blockPrePersistHashes(ctx, batch.hashesToBlock)
 
-			var torrentSourcesToPersist []*model.TorrentsTorrentSource
-
-			var scrapedSourcesToPersist []*model.TorrentsTorrentSource
-
-			var torrentPiecesToPersist []*model.TorrentPieces
-
-			var queueJobsToPersist []*model.QueueJob
-
-			hashMap := make(map[protocol.ID]infoHashWithMetaInfo, len(is))
-
-			var hashesToClassify []protocol.ID
-
-			flushHashesToClassify := func() {
-				if len(hashesToClassify) > 0 {
-					job, err := processor.NewQueueJob(processor.MessageParams{
-						InfoHashes: hashesToClassify,
-					},
-						// delay the classifier by a minute to allow time for the S/L scrape:
-						model.QueueJobDelayBy(time.Minute),
-					)
-					if err != nil {
-						c.logger.Errorf("error creating queue job: %s", err.Error())
-					} else {
-						queueJobsToPersist = append(queueJobsToPersist, &job)
-					}
-				}
-
-				hashesToClassify = make([]protocol.ID, 0, classifyBatchSize)
-			}
-			flushHashesToClassify()
-
-			for _, i := range is {
-				if _, ok := hashMap[i.infoHash]; ok {
-					continue
-				}
-
-				hashMap[i.infoHash] = i
-
-				if t, err := createTorrentModel(
-					i.infoHash, i.metaInfo, c.savePieces, c.saveFilesThreshold); err != nil {
-					c.logger.Errorf("error creating torrent model: %s", err.Error())
-				} else {
-					for _, f := range t.Files {
-						fc := f
-						torrentFilesToPersist = append(torrentFilesToPersist, &fc)
-					}
-
-					t.Files = nil
-
-					if i.scrape != nil {
-						if src, srcErr := createTorrentSourceModel(*i.scrape); srcErr != nil {
-							c.logger.Errorf("error creating torrent source model: %s", srcErr.Error())
-						} else {
-							scrapedSourcesToPersist = append(scrapedSourcesToPersist, &src)
-							t.Sources = nil
-						}
-					}
-
-					for _, s := range t.Sources {
-						sc := s
-						torrentSourcesToPersist = append(torrentSourcesToPersist, &sc)
-					}
-
-					t.Sources = nil
-					if c.savePieces {
-						pc := t.Pieces
-						torrentPiecesToPersist = append(torrentPiecesToPersist, &pc)
-						t.Pieces = model.TorrentPieces{}
-					}
-
-					torrentsToPersist = append(torrentsToPersist, &t)
-
-					hashesToClassify = append(hashesToClassify, i.infoHash)
-					if len(hashesToClassify) >= classifyBatchSize {
-						flushHashesToClassify()
-					}
-				}
-			}
-
-			flushHashesToClassify()
-
-			if len(torrentsToPersist) == 0 {
+			if len(batch.torrents) == 0 {
 				continue
 			}
 
-			sort.Slice(torrentsToPersist, func(i, j int) bool {
+			sort.Slice(batch.torrents, func(i, j int) bool {
 				return bytes.Compare(
-					torrentsToPersist[i].InfoHash[:],
-					torrentsToPersist[j].InfoHash[:],
+					batch.torrents[i].InfoHash[:],
+					batch.torrents[j].InfoHash[:],
 				) < 0
 			})
 
@@ -134,25 +64,25 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 						string(c.dao.Torrent.FilesCount.ColumnName()),
 						string(c.dao.Torrent.UpdatedAt.ColumnName()),
 					}),
-				}).CreateInBatches(torrentsToPersist, 100); err != nil {
+				}).CreateInBatches(batch.torrents, 100); err != nil {
 					return err
 				}
-				if len(torrentFilesToPersist) > 0 {
+				if len(batch.files) > 0 {
 					if err := tx.WithContext(ctx).TorrentFile.Clauses(clause.OnConflict{
 						DoNothing: true,
-					}).CreateInBatches(torrentFilesToPersist, 100); err != nil {
+					}).CreateInBatches(batch.files, 100); err != nil {
 						return err
 					}
 				}
-				if len(torrentSourcesToPersist) > 0 {
+				if len(batch.sources) > 0 {
 					if err := tx.WithContext(ctx).TorrentsTorrentSource.Clauses(clause.OnConflict{
 						DoNothing: true,
-					}).CreateInBatches(torrentSourcesToPersist, 100); err != nil {
+					}).CreateInBatches(batch.sources, 100); err != nil {
 						return err
 					}
 				}
-				if len(scrapedSourcesToPersist) > 0 {
-					err := upsertDHTTorrentSources(ctx, tx, scrapedSourcesToPersist)
+				if len(batch.scrapedSources) > 0 {
+					err := upsertDHTTorrentSources(ctx, tx, batch.scrapedSources)
 					if err != nil {
 						return err
 					}
@@ -160,29 +90,30 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 				if c.savePieces {
 					if err := tx.WithContext(ctx).TorrentPieces.Clauses(clause.OnConflict{
 						DoNothing: true,
-					}).CreateInBatches(torrentPiecesToPersist, 10); err != nil {
+					}).CreateInBatches(batch.pieces, 10); err != nil {
 						return err
 					}
 				}
-				if len(queueJobsToPersist) > 0 {
+				if len(batch.queueJobs) > 0 {
 					return tx.WithContext(ctx).QueueJob.Clauses(clause.OnConflict{
 						DoNothing: true,
-					}).CreateInBatches(queueJobsToPersist, 10)
+					}).CreateInBatches(batch.queueJobs, 10)
 				}
 				return nil
 			}); persistErr != nil {
 				c.logger.Errorf("error persisting torrents: %s", persistErr)
 			} else {
-				c.persistedTotal.With(prometheus.Labels{"entity": "Torrent"}).Add(float64(len(torrentsToPersist)))
+				c.persistedTotal.With(prometheus.Labels{metricLabelEntity: "Torrent"}).
+					Add(float64(len(batch.torrents)))
 
-				if len(scrapedSourcesToPersist) > 0 {
-					c.persistedTotal.With(prometheus.Labels{"entity": "TorrentsTorrentSource"}).
-						Add(float64(len(scrapedSourcesToPersist)))
+				if len(batch.scrapedSources) > 0 {
+					c.persistedTotal.With(prometheus.Labels{metricLabelEntity: "TorrentsTorrentSource"}).
+						Add(float64(len(batch.scrapedSources)))
 				}
 
-				c.logger.Debugw("persisted torrents", "count", len(torrentsToPersist))
+				c.logger.Debugw("persisted torrents", "count", len(batch.torrents))
 
-				for _, i := range hashMap {
+				for _, i := range batch.hashMap {
 					if i.scrape != nil || c.scrape == nil {
 						continue
 					}
@@ -195,6 +126,105 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 			}
 		}
 	}
+}
+
+func (c *crawler) preparePersistBatch(ctx context.Context, is []infoHashWithMetaInfo) persistBatch {
+	batch := persistBatch{
+		torrents: make([]*model.Torrent, 0, len(is)),
+		hashMap:  make(map[protocol.ID]infoHashWithMetaInfo, len(is)),
+	}
+	seen := make(map[protocol.ID]struct{}, len(is))
+	hashesToClassify := make([]protocol.ID, 0, classifyBatchSize)
+
+	flushHashesToClassify := func() {
+		if len(hashesToClassify) > 0 {
+			job, err := processor.NewQueueJob(processor.MessageParams{
+				InfoHashes: hashesToClassify,
+			},
+				// delay the classifier by a minute to allow time for the S/L scrape:
+				model.QueueJobDelayBy(time.Minute),
+			)
+			if err != nil {
+				if c.logger != nil {
+					c.logger.Errorf("error creating queue job: %s", err.Error())
+				}
+			} else {
+				batch.queueJobs = append(batch.queueJobs, &job)
+			}
+		}
+
+		hashesToClassify = make([]protocol.ID, 0, classifyBatchSize)
+	}
+
+	for _, i := range is {
+		if _, ok := seen[i.infoHash]; ok {
+			continue
+		}
+
+		seen[i.infoHash] = struct{}{}
+
+		t, err := createTorrentModel(i.infoHash, i.metaInfo, c.savePieces, c.saveFilesThreshold)
+		if err != nil {
+			if c.logger != nil {
+				c.logger.Errorf("error creating torrent model: %s", err.Error())
+			}
+
+			continue
+		}
+
+		if c.shouldBlockPrePersist(ctx, t) {
+			batch.hashesToBlock = append(batch.hashesToBlock, i.infoHash)
+
+			if c.preBlockedTotal != nil {
+				c.preBlockedTotal.With(prometheus.Labels{"reason": "classifier_delete"}).Inc()
+			}
+
+			continue
+		}
+
+		batch.hashMap[i.infoHash] = i
+
+		for _, f := range t.Files {
+			fc := f
+			batch.files = append(batch.files, &fc)
+		}
+
+		t.Files = nil
+
+		if i.scrape != nil {
+			if src, srcErr := createTorrentSourceModel(*i.scrape); srcErr != nil {
+				if c.logger != nil {
+					c.logger.Errorf("error creating torrent source model: %s", srcErr.Error())
+				}
+			} else {
+				batch.scrapedSources = append(batch.scrapedSources, &src)
+				t.Sources = nil
+			}
+		}
+
+		for _, s := range t.Sources {
+			sc := s
+			batch.sources = append(batch.sources, &sc)
+		}
+
+		t.Sources = nil
+		if c.savePieces {
+			pc := t.Pieces
+			batch.pieces = append(batch.pieces, &pc)
+			t.Pieces = model.TorrentPieces{}
+		}
+
+		batch.torrents = append(batch.torrents, &t)
+
+		hashesToClassify = append(hashesToClassify, i.infoHash)
+		if len(hashesToClassify) >= classifyBatchSize {
+			flushHashesToClassify()
+		}
+	}
+
+	flushHashesToClassify()
+
+	return batch
 }
 
 func createTorrentModel(
@@ -236,7 +266,7 @@ func createTorrentModel(
 		seenPaths := make(map[string]struct{}, min(int(saveFilesThreshold), len(info.Files)))
 
 		for i, file := range info.Files {
-			if isPaddingFile(file) {
+			if metainfo.IsPaddingFile(file) {
 				continue
 			}
 
@@ -255,10 +285,11 @@ func createTorrentModel(
 				// Persist only the subset of files we keep locally;
 				// the DB entry count still reflects every non-padding file.
 				files = append(files, model.TorrentFile{
-					InfoHash: hash,
-					Index:    uint(i),
-					Path:     path,
-					Size:     uint(file.Length),
+					InfoHash:  hash,
+					Index:     uint(i),
+					Path:      path,
+					Extension: model.FileExtensionFromPath(path),
+					Size:      uint(file.Length),
 				})
 			}
 
@@ -266,6 +297,11 @@ func createTorrentModel(
 		}
 
 		filesCount = model.NewNullUint(uint(nonPaddingFiles))
+	}
+
+	var extension model.NullString
+	if filesStatus == model.FilesStatusSingle {
+		extension = model.FileExtensionFromPath(name)
 	}
 
 	var pieces model.TorrentPieces
@@ -285,6 +321,7 @@ func createTorrentModel(
 		Pieces:      pieces,
 		Files:       files,
 		FilesStatus: filesStatus,
+		Extension:   extension,
 		FilesCount:  filesCount,
 		Sources: []model.TorrentsTorrentSource{
 			{
@@ -295,36 +332,60 @@ func createTorrentModel(
 	}, nil
 }
 
-func isPaddingFile(file metainfo.FileInfo) bool {
-	if strings.Contains(file.Attr, "p") {
+func (c *crawler) shouldBlockPrePersist(ctx context.Context, t model.Torrent) bool {
+	if !c.preClassifyEnabled || c.classifierRunner == nil {
+		return false
+	}
+
+	workflow := c.classifierWorkflow
+	if workflow == "" {
+		workflow = "default"
+	}
+
+	_, err := c.classifierRunner.Run(ctx, workflow, classifier.Flags{
+		"apis_enabled":         false,
+		"local_search_enabled": false,
+	}, t)
+	if err == nil {
+		return false
+	}
+
+	if errors.Is(err, classification.ErrDeleteTorrent) {
 		return true
 	}
 
-	pathSegments := file.BestPath()
-	if len(pathSegments) > 0 {
-		lastSegment := pathSegments[len(pathSegments)-1]
-		if strings.HasPrefix(lastSegment, "_____padding_file_") {
-			return true
-		}
-	}
-
-	if len(pathSegments) > 1 {
-		for i := range len(pathSegments) - 1 {
-			if pathSegments[i] != ".pad" {
-				continue
-			}
-
-			if size, err := strconv.ParseInt(pathSegments[i+1], 10, 64); err == nil && size == file.Length {
-				// Recommended BEP47 path format: .pad/<length>.
-				return true
-			}
-		}
+	if c.logger != nil {
+		c.logger.Debugw(
+			"pre-persistence classification failed; continuing",
+			"info_hash", t.InfoHash,
+			"error", err,
+		)
 	}
 
 	return false
 }
 
-const classifyBatchSize = 100
+func (c *crawler) blockPrePersistHashes(ctx context.Context, hashes []protocol.ID) {
+	if len(hashes) == 0 || c.blockingManager == nil {
+		return
+	}
+
+	blockCtx, blockCancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer blockCancel()
+
+	if err := c.blockingManager.Block(blockCtx, hashes, false); err != nil && c.logger != nil {
+		c.logger.Debugw(
+			"failed to block pre-persistence rejected torrents",
+			"count", len(hashes),
+			"error", err,
+		)
+	}
+}
+
+const (
+	classifyBatchSize = 100
+	metricLabelEntity = "entity"
+)
 
 // runPersistSources waits on the persistSources channel for scraped torrents, and persists sources
 // (which includes discovery date, seeders and leechers) to the database in batches.
@@ -359,7 +420,8 @@ func (c *crawler) runPersistSources(ctx context.Context) {
 			if persistErr != nil {
 				c.logger.Errorf("error persisting torrent sources: %s", persistErr.Error())
 			} else {
-				c.persistedTotal.With(prometheus.Labels{"entity": "TorrentsTorrentSource"}).Add(float64(persistedCount))
+				c.persistedTotal.With(prometheus.Labels{metricLabelEntity: "TorrentsTorrentSource"}).
+					Add(float64(persistedCount))
 				c.logger.Debugw("persisted torrent sources", "count", persistedCount)
 			}
 		}

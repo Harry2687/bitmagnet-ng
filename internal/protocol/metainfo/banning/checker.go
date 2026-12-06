@@ -25,6 +25,8 @@ func New(p Params) Result {
 		nameLengthChecker{min: 8, max: maxIndexedStringBytes},
 		sizeChecker{min: 1024},
 		utf8Checker{},
+		deceptiveChecker{},
+		claimedSizeBaitChecker{},
 	)
 
 	return Result{

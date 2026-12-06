@@ -25,6 +25,7 @@ var extensionToFileTypeMap = map[string]FileType{
 	"tar": FileTypeArchive,
 	"gz":  FileTypeArchive,
 	"7z":  FileTypeArchive,
+	"bin": FileTypeArchive,
 	"iso": FileTypeArchive,
 	"bz2": FileTypeArchive,
 
@@ -80,7 +81,6 @@ var extensionToFileTypeMap = map[string]FileType{
 
 	// Software
 	"exe":     FileTypeSoftware,
-	"bin":     FileTypeSoftware,
 	"sh":      FileTypeSoftware,
 	"bat":     FileTypeSoftware,
 	"msi":     FileTypeSoftware,
