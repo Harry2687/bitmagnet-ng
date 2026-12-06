@@ -3,7 +3,10 @@ import {
   catchError,
   debounceTime,
   EMPTY,
+  finalize,
   Observable,
+  Subscription,
+  switchMap,
 } from "rxjs";
 import { Apollo } from "apollo-angular";
 import { map } from "rxjs/operators";
@@ -37,6 +40,8 @@ export class TorrentMetricsController {
   private loadingSubject = new BehaviorSubject(false);
 
   private refreshTimeout?: number;
+  private destroyed = false;
+  private subscription = new Subscription();
 
   constructor(
     private apollo: Apollo,
@@ -49,29 +54,47 @@ export class TorrentMetricsController {
       new BehaviorSubject<generated.TorrentMetricsQueryVariables>(
         createVariables(initParams),
       );
-    this.paramsSubject.pipe(debounceTime(50)).subscribe((params) => {
-      const variables = this.variablesSubject.getValue();
-      const nextVariables = createVariables(params);
-      if (JSON.stringify(variables) !== JSON.stringify(nextVariables)) {
-        this.variablesSubject.next(nextVariables);
-      } else {
-        this.resultSubject.next(
-          createResult(params, this.rawResultSubject.getValue()),
-        );
-      }
-    });
-    this.variablesSubject
-      .pipe(debounceTime(50))
-      .subscribe((variables) => this.request(variables));
-    this.rawResultSubject.subscribe((rawResult) => {
-      const params = this.paramsSubject.getValue();
-      this.resultSubject.next(createResult(params, rawResult));
-      this.setInterval(params.autoRefresh);
-    });
+    this.subscription.add(
+      this.paramsSubject.pipe(debounceTime(50)).subscribe((params) => {
+        const variables = this.variablesSubject.getValue();
+        const nextVariables = createVariables(params);
+        if (JSON.stringify(variables) !== JSON.stringify(nextVariables)) {
+          this.variablesSubject.next(nextVariables);
+        } else {
+          this.resultSubject.next(
+            createResult(params, this.rawResultSubject.getValue()),
+          );
+        }
+      }),
+    );
+    this.subscription.add(
+      this.variablesSubject
+        .pipe(
+          debounceTime(50),
+          switchMap((variables) => this.request(variables)),
+        )
+        .subscribe(),
+    );
+    this.subscription.add(
+      this.rawResultSubject.subscribe((rawResult) => {
+        const params = this.paramsSubject.getValue();
+        this.resultSubject.next(createResult(params, rawResult));
+        this.setInterval(params.autoRefresh);
+      }),
+    );
+  }
+
+  destroy() {
+    this.destroyed = true;
+    clearTimeout(this.refreshTimeout);
+    this.subscription.unsubscribe();
   }
 
   private setInterval(interval?: AutoRefreshInterval) {
     clearTimeout(this.refreshTimeout);
+    if (this.destroyed) {
+      return;
+    }
     const delay = autoRefreshIntervals[interval ?? this.params.autoRefresh];
     if (delay) {
       this.refreshTimeout = setTimeout(() => {
@@ -152,6 +175,7 @@ export class TorrentMetricsController {
   }
 
   setAutoRefreshInterval(autoRefreshInterval: AutoRefreshInterval) {
+    this.setInterval(autoRefreshInterval);
     this.updateParams((p) => ({
       ...p,
       autoRefresh: autoRefreshInterval,
@@ -163,7 +187,7 @@ export class TorrentMetricsController {
   }
 
   refresh() {
-    this.variablesSubject.next(this.variablesSubject.getValue());
+    this.variablesSubject.next(createVariables(this.params));
   }
 
   private request(variables: generated.TorrentMetricsQueryVariables) {
@@ -181,22 +205,20 @@ export class TorrentMetricsController {
       .pipe(
         map((r) => {
           if (r) {
-            this.loadingSubject.next(false);
             this.rawResultSubject.next(r.data!);
           }
         }),
-      )
-      .pipe(
         catchError((err: Error) => {
           this.errorsService.addError(
             `Failed to load torrent metrics: ${err.message}`,
           );
-          this.loadingSubject.next(false);
           this.setInterval();
           return EMPTY;
         }),
-      )
-      .subscribe();
+        finalize(() => {
+          this.loadingSubject.next(false);
+        }),
+      );
   }
 }
 

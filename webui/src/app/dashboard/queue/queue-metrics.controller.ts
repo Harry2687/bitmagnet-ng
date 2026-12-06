@@ -3,7 +3,10 @@ import {
   catchError,
   debounceTime,
   EMPTY,
+  finalize,
   Observable,
+  Subscription,
+  switchMap,
 } from "rxjs";
 import { Apollo } from "apollo-angular";
 import { map } from "rxjs/operators";
@@ -49,6 +52,8 @@ export class QueueMetricsController {
   private loadingSubject = new BehaviorSubject(false);
 
   private refreshTimeout?: number;
+  private destroyed = false;
+  private subscription = new Subscription();
 
   constructor(
     private apollo: Apollo,
@@ -61,29 +66,47 @@ export class QueueMetricsController {
       new BehaviorSubject<generated.QueueMetricsQueryVariables>(
         createVariables(initParams),
       );
-    this.paramsSubject.pipe(debounceTime(50)).subscribe((params) => {
-      const variables = this.variablesSubject.getValue();
-      const nextVariables = createVariables(params);
-      if (JSON.stringify(variables) !== JSON.stringify(nextVariables)) {
-        this.variablesSubject.next(nextVariables);
-      } else {
-        this.resultSubject.next(
-          createResult(params, this.rawResultSubject.getValue()),
-        );
-      }
-    });
-    this.variablesSubject
-      .pipe(debounceTime(50))
-      .subscribe((variables) => this.request(variables));
-    this.rawResultSubject.subscribe((rawResult) => {
-      const params = this.paramsSubject.getValue();
-      this.resultSubject.next(createResult(params, rawResult));
-      this.setInterval(params.autoRefresh);
-    });
+    this.subscription.add(
+      this.paramsSubject.pipe(debounceTime(50)).subscribe((params) => {
+        const variables = this.variablesSubject.getValue();
+        const nextVariables = createVariables(params);
+        if (JSON.stringify(variables) !== JSON.stringify(nextVariables)) {
+          this.variablesSubject.next(nextVariables);
+        } else {
+          this.resultSubject.next(
+            createResult(params, this.rawResultSubject.getValue()),
+          );
+        }
+      }),
+    );
+    this.subscription.add(
+      this.variablesSubject
+        .pipe(
+          debounceTime(50),
+          switchMap((variables) => this.request(variables)),
+        )
+        .subscribe(),
+    );
+    this.subscription.add(
+      this.rawResultSubject.subscribe((rawResult) => {
+        const params = this.paramsSubject.getValue();
+        this.resultSubject.next(createResult(params, rawResult));
+        this.setInterval(params.autoRefresh);
+      }),
+    );
+  }
+
+  destroy() {
+    this.destroyed = true;
+    clearTimeout(this.refreshTimeout);
+    this.subscription.unsubscribe();
   }
 
   private setInterval(interval?: AutoRefreshInterval) {
     clearTimeout(this.refreshTimeout);
+    if (this.destroyed) {
+      return;
+    }
     const delay = autoRefreshIntervals[interval ?? this.params.autoRefresh];
     if (delay) {
       this.refreshTimeout = setTimeout(() => {
@@ -164,6 +187,7 @@ export class QueueMetricsController {
   }
 
   setAutoRefreshInterval(autoRefreshInterval: AutoRefreshInterval) {
+    this.setInterval(autoRefreshInterval);
     this.updateParams((p) => ({
       ...p,
       autoRefresh: autoRefreshInterval,
@@ -175,7 +199,7 @@ export class QueueMetricsController {
   }
 
   refresh() {
-    this.variablesSubject.next(this.variablesSubject.getValue());
+    this.variablesSubject.next(createVariables(this.params));
   }
 
   private request(variables: generated.QueueMetricsQueryVariables) {
@@ -192,22 +216,20 @@ export class QueueMetricsController {
       .pipe(
         map((r) => {
           if (r) {
-            this.loadingSubject.next(false);
             this.rawResultSubject.next(r.data!);
           }
         }),
-      )
-      .pipe(
         catchError((err: Error) => {
           this.errorsService.addError(
             `Failed to load queue metrics: ${err.message}`,
           );
-          this.loadingSubject.next(false);
           this.setInterval();
           return EMPTY;
         }),
-      )
-      .subscribe();
+        finalize(() => {
+          this.loadingSubject.next(false);
+        }),
+      );
   }
 }
 
@@ -253,7 +275,7 @@ const createResult = (
       }
       let createdAt: NormalizedBucket | undefined;
       let ranAt: NormalizedBucket | undefined;
-      if (params.event ?? "created" === "created") {
+      if ((params.event ?? "created") === "created") {
         createdAt = normalizeBucket(next.createdAtBucket, bucketParams);
         if (earliestBucket && earliestBucket.index > createdAt.index) {
           createdAt = undefined;
@@ -309,7 +331,7 @@ const createResult = (
             processed:
               ranAt &&
               next.status === "processed" &&
-              (params.event ?? "processed" === "processed")
+              (params.event ?? "processed") === "processed"
                 ? {
                     ...currentEventBuckets.processed,
                     [ranAt.key]: {
@@ -327,7 +349,7 @@ const createResult = (
             failed:
               ranAt &&
               next.status === "failed" &&
-              (params.event ?? "failed" === "failed")
+              (params.event ?? "failed") === "failed"
                 ? {
                     ...currentEventBuckets.failed,
                     [ranAt.key]: {
@@ -378,7 +400,7 @@ const createResult = (
           ];
         }),
       );
-      bucketDates.sort();
+      bucketDates.sort((a, b) => a - b);
       events = {
         bucketDuration: bucketParams.duration,
         earliestBucket: bucketDates[0],
@@ -396,11 +418,10 @@ const createResult = (
   let bucketSpan: BucketSpan | undefined;
   const earliestFoundBucket = queues
     .flatMap((q) => (q.events ? [q.events.earliestBucket] : []))
-    .sort()[0];
+    .sort((a, b) => a - b)[0];
   const latestFoundBucket = queues
     .flatMap((q) => (q.events ? [q.events.latestBucket] : []))
-    .sort()
-    .reverse()[0];
+    .sort((a, b) => b - a)[0];
   if (earliestFoundBucket && latestFoundBucket) {
     bucketSpan = {
       earliestBucket: earliestFoundBucket,
