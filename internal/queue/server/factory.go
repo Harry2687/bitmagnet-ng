@@ -17,9 +17,10 @@ type Params struct {
 	fx.In
 	Query lazy.Lazy[*dao.Query]
 	// PgxPool  lazy.Lazy[*pgxpool.Pool]
-	PgxPoolWait *sync.WaitGroup              `name:"pgx_pool_wait" optional:"true"`
-	Handlers    []lazy.Lazy[handler.Handler] `group:"queue_handlers"`
-	Logger      *zap.SugaredLogger
+	Handlers []lazy.Lazy[handler.Handler] `group:"queue_handlers"`
+	Logger   *zap.SugaredLogger
+
+	PgxPoolWait *sync.WaitGroup `name:"pgx_pool_wait" optional:"true"`
 }
 
 type Result struct {

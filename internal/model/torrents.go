@@ -268,6 +268,7 @@ outer:
 		if str != "" {
 			if _, ok := seen[str]; !ok {
 				seen[str] = struct{}{}
+
 				searchStrings = append(searchStrings, str)
 			}
 		}

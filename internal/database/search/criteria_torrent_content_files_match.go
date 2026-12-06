@@ -32,6 +32,7 @@ func TorrentContentFilesMatchCriteria(terms []string) query.Criteria {
 
 	for _, term := range terms {
 		pattern := escapeLikePattern(term)
+
 		fileClauses = append(fileClauses, `torrent_files.path ILIKE ? ESCAPE '\'`)
 		nameClauses = append(nameClauses, `torrents.name ILIKE ? ESCAPE '\'`)
 		fileArgs = append(fileArgs, pattern)

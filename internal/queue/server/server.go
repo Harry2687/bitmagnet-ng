@@ -366,25 +366,6 @@ func (h *serverHandler) claimJob(
 	return claimed, leaseUntil, err
 }
 
-func (h *serverHandler) handleJob(
-	ctx context.Context,
-	conds ...gen.Condition,
-) (jobID string, processed bool, err error) {
-	job, leaseUntil, claimErr := h.claimJob(ctx, conds...)
-	if claimErr != nil {
-		h.logger.Errorw("error claiming job", "error", claimErr)
-		return "", false, claimErr
-	}
-
-	if job == nil {
-		return "", false, nil
-	}
-
-	processed, err = h.executeClaimedJob(ctx, job, leaseUntil)
-
-	return job.ID, processed, err
-}
-
 func (h *serverHandler) executeClaimedJob(
 	ctx context.Context,
 	job *model.QueueJob,
@@ -437,11 +418,12 @@ func (h *serverHandler) executeClaimedJob(
 			h.query.QueueJob.Error,
 		).
 		Updates(job)
-	if err != nil {
+	switch {
+	case err != nil:
 		h.logger.Errorw("error handling job", "error", err)
-	} else if info.RowsAffected == 0 {
+	case info.RowsAffected == 0:
 		h.logger.Warnw("skipped final job update because lease was lost", "job_id", job.ID)
-	} else if processed {
+	case processed:
 		h.logger.Debugw("job processed", "job_id", job.ID)
 	}
 

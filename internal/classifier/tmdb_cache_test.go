@@ -17,6 +17,7 @@ func TestCachedTMDBClient_CoalescesAndCaches(t *testing.T) {
 	t.Parallel()
 
 	mockClient := tmdb_mocks.NewClient(t)
+
 	var calls atomic.Int32
 
 	mockClient.EXPECT().
@@ -31,23 +32,32 @@ func TestCachedTMDBClient_CoalescesAndCaches(t *testing.T) {
 
 	cached := newCachedTMDBClient(mockClient)
 
+	const workers = 8
+
+	results := make([]tmdb.SearchMovieResponse, workers)
+	errs := make([]error, workers)
+
 	var wg sync.WaitGroup
-	for range 8 {
+	for i := range workers {
 		wg.Add(1)
 
-		go func() {
+		go func(idx int) {
 			defer wg.Done()
 
-			res, err := cached.SearchMovie(t.Context(), tmdb.SearchMovieRequest{
+			results[idx], errs[idx] = cached.SearchMovie(t.Context(), tmdb.SearchMovieRequest{
 				Query:        "Inception",
 				IncludeAdult: true,
 			})
-			require.NoError(t, err)
-			require.Len(t, res.Results, 1)
-			assert.Equal(t, int64(27205), res.Results[0].ID)
-		}()
+		}(i)
 	}
 
 	wg.Wait()
+
+	for i := range workers {
+		require.NoError(t, errs[i])
+		require.Len(t, results[i].Results, 1)
+		assert.Equal(t, int64(27205), results[i].Results[0].ID)
+	}
+
 	assert.Equal(t, int32(1), calls.Load())
 }

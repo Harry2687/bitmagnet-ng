@@ -177,6 +177,7 @@ func lockSurvivingTorrentHashes(
 	for _, tc := range tcs {
 		if _, ok := seen[tc.InfoHash]; !ok {
 			seen[tc.InfoHash] = struct{}{}
+
 			hashes = append(hashes, tc.InfoHash)
 		}
 	}
@@ -184,12 +185,13 @@ func lockSurvivingTorrentHashes(
 	for _, tag := range tags {
 		if _, ok := seen[tag.InfoHash]; !ok {
 			seen[tag.InfoHash] = struct{}{}
+
 			hashes = append(hashes, tag.InfoHash)
 		}
 	}
 
 	if len(hashes) == 0 {
-		return nil, nil
+		return map[protocol.ID]struct{}{}, nil
 	}
 
 	sort.Slice(hashes, func(i, j int) bool {
@@ -231,6 +233,7 @@ func filterTorrentContentsBySurviving(
 	}
 
 	filtered := make([]*model.TorrentContent, 0, len(tcs))
+
 	for _, tc := range tcs {
 		if _, ok := surviving[tc.InfoHash]; ok {
 			filtered = append(filtered, tc)
@@ -249,6 +252,7 @@ func filterTorrentTagsBySurviving(
 	}
 
 	filtered := make([]*model.TorrentTag, 0, len(tags))
+
 	for _, tag := range tags {
 		if _, ok := surviving[tag.InfoHash]; ok {
 			filtered = append(filtered, tag)

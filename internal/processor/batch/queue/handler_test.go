@@ -59,8 +59,10 @@ func TestContentTypeFilterScopeSQL(t *testing.T) {
 		assert.Contains(
 			t,
 			sqlStr,
-			`EXISTS (SELECT * FROM "torrent_contents" WHERE "torrent_contents"."info_hash" = "torrents"."info_hash" `+
-				`AND ("torrent_contents"."content_type" IN ('movie','tv_show') OR "torrent_contents"."content_type" IS NULL))`,
+			`EXISTS (SELECT * FROM "torrent_contents" WHERE `+
+				`"torrent_contents"."info_hash" = "torrents"."info_hash" `+
+				`AND ("torrent_contents"."content_type" IN ('movie','tv_show') `+
+				`OR "torrent_contents"."content_type" IS NULL))`,
 		)
 	})
 
@@ -77,7 +79,8 @@ func TestContentTypeFilterScopeSQL(t *testing.T) {
 		assert.Contains(
 			t,
 			sqlStr,
-			`EXISTS (SELECT * FROM "torrent_contents" WHERE "torrent_contents"."info_hash" = "torrents"."info_hash" `+
+			`EXISTS (SELECT * FROM "torrent_contents" WHERE `+
+				`"torrent_contents"."info_hash" = "torrents"."info_hash" `+
 				`AND "torrent_contents"."content_type" IS NULL)`,
 		)
 		assert.NotContains(t, sqlStr, `IN ()`)

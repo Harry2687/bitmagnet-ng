@@ -52,8 +52,8 @@ func TestTorrentFileSearchStringsUTF8(t *testing.T) {
 	torrent := model.Torrent{
 		Name: "Sample Release",
 		Files: []model.TorrentFile{
-			{Path: "Season 1/日本語エピソード01.mkv"},
-			{Path: "Season 1/日本語エピソード02.mkv"},
+			{Path: "Season 1/café_résumé_€01.mkv"},
+			{Path: "Season 1/café_résumé_€02.mkv"},
 		},
 	}
 

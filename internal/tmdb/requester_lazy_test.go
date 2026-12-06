@@ -41,10 +41,13 @@ func TestRequesterLazy_RetriesTransientInitFailureAndRedactsError(t *testing.T) 
 		now: func() time.Time {
 			return now
 		},
-		initFn: func(_ context.Context, cfg Config, _ *zap.SugaredLogger) (Requester, error, error) {
+		initFn: func(_ context.Context, cfg Config, _ *zap.SugaredLogger) (Requester, bool, error) {
 			if attempts.Add(1) == 1 {
-				return nil, nil, redactedError{
-					err: errors.New("Get \"https://tmdb.invalid/authentication?api_key=" + cfg.APIKey + "\": dial error"),
+				return nil, false, redactedError{
+					err: errors.New(
+						"Get \"https://tmdb.invalid/authentication?api_key=" +
+							cfg.APIKey + "\": dial error",
+					),
 				}
 			}
 
@@ -57,7 +60,7 @@ func TestRequesterLazy_RetriesTransientInitFailureAndRedactsError(t *testing.T) 
 				}, nil
 			}))
 
-			return requester{resty: client}, nil, nil
+			return requester{resty: client}, false, nil
 		},
 	}
 
