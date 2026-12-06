@@ -28,6 +28,8 @@ func coerceStringValue(stringValue string, valueType reflect.Type) (interface{},
 		}
 	case reflect.Int, reflect.Int64:
 		return strconv.Atoi(stringValue)
+	case reflect.Float32, reflect.Float64:
+		return strconv.ParseFloat(stringValue, 64)
 	case reflect.Uint, reflect.Uint16, reflect.Uint64:
 		return strconv.ParseUint(stringValue, 10, 64)
 	case reflect.Slice:
