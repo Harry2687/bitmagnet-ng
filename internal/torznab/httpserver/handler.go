@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -20,9 +21,12 @@ const (
 )
 
 type handler struct {
-	config torznab.Config
-	client torznab.Client
+	config   torznab.Config
+	client   torznab.Client
+	basePath string
 }
+
+var dailyEpisodeRegex = regexp.MustCompile(`^(\d{1,2})[/-](\d{1,2})$`)
 
 func (h handler) handleRequest(ctx *gin.Context) {
 	profile, err := h.getProfile(ctx)
@@ -71,18 +75,30 @@ func (h handler) handleSearch(ctx *gin.Context, profile torznab.Profile, tp stri
 		tmdbID.String = qTMDBID
 	}
 
+	tvdbID := model.NullString{}
+	if qTVDBID := ctx.Query(torznab.ParamTVDBID); qTVDBID != "" {
+		tvdbID.Valid = true
+		tvdbID.String = qTVDBID
+	}
+
 	season := model.NullInt{}
 	episode := model.NullInt{}
+	episodeDate := model.Date{}
 
 	if qSeason := ctx.Query(torznab.ParamSeason); qSeason != "" {
 		if intSeason, err := strconv.Atoi(qSeason); err == nil {
-			season.Valid = true
-			season.Int = intSeason
+			qEpisode := ctx.Query(torznab.ParamEpisode)
+			if parsedDate, ok := parseDailyEpisodeDate(intSeason, qEpisode); ok {
+				episodeDate = parsedDate
+			} else {
+				season.Valid = true
+				season.Int = intSeason
 
-			if qEpisode := ctx.Query(torznab.ParamEpisode); qEpisode != "" {
-				if intEpisode, err := strconv.Atoi(qEpisode); err == nil {
-					episode.Valid = true
-					episode.Int = intEpisode
+				if qEpisode != "" {
+					if intEpisode, epErr := strconv.Atoi(qEpisode); epErr == nil {
+						episode.Valid = true
+						episode.Int = intEpisode
+					}
 				}
 			}
 		}
@@ -109,16 +125,19 @@ func (h handler) handleSearch(ctx *gin.Context, profile torznab.Profile, tp stri
 	defer cancel()
 
 	result, searchErr := h.client.Search(searchCtx, torznab.SearchRequest{
-		Profile: profile,
-		Query:   ctx.Query(torznab.ParamQuery),
-		Type:    tp,
-		Cats:    cats,
-		IMDBID:  imdbID,
-		TMDBID:  tmdbID,
-		Season:  season,
-		Episode: episode,
-		Limit:   limit,
-		Offset:  offset,
+		Profile:     profile,
+		Query:       ctx.Query(torznab.ParamQuery),
+		Type:        tp,
+		Cats:        cats,
+		IMDBID:      imdbID,
+		TMDBID:      tmdbID,
+		TVDBID:      tvdbID,
+		Season:      season,
+		Episode:     episode,
+		EpisodeDate: episodeDate,
+		Limit:       limit,
+		Offset:      offset,
+		BaseURL:     h.buildBaseURL(ctx),
 	})
 	if searchErr != nil {
 		h.writeError(ctx, fmt.Errorf("failed to search: %w", searchErr))
@@ -189,6 +208,10 @@ func (h handler) getProfile(c *gin.Context) (torznab.Profile, error) {
 	profilePathPart := strings.ToLower(strings.Split(strings.Trim(c.Param("any"), "/"), "/")[0])
 	switch profilePathPart {
 	case "", "api", torznab.ProfileDefault.ID:
+		if profile, ok := h.config.GetProfile(torznab.ProfileDefault.ID); ok {
+			return profile, nil
+		}
+
 		return torznab.ProfileDefault, nil
 	default:
 		profile, ok := h.config.GetProfile(profilePathPart)
@@ -198,4 +221,60 @@ func (h handler) getProfile(c *gin.Context) (torznab.Profile, error) {
 
 		return profile, nil
 	}
+}
+
+func (h handler) buildBaseURL(ctx *gin.Context) string {
+	if extURL := strings.TrimRight(strings.TrimSpace(h.config.ExternalURL), "/"); extURL != "" {
+		return extURL
+	}
+
+	if ctx.Request == nil || ctx.Request.Host == "" {
+		return ""
+	}
+
+	scheme := "http"
+	if ctx.Request.TLS != nil {
+		scheme = "https"
+	}
+
+	if proto := ctx.GetHeader("X-Forwarded-Proto"); proto != "" {
+		candidate := strings.ToLower(strings.TrimSpace(strings.Split(proto, ",")[0]))
+		if candidate == "http" || candidate == "https" {
+			scheme = candidate
+		}
+	}
+
+	return fmt.Sprintf("%s://%s%s", scheme, ctx.Request.Host, h.basePath)
+}
+
+func parseDailyEpisodeDate(year int, rawEpisode string) (model.Date, bool) {
+	if year < 1900 || year > 2100 || rawEpisode == "" {
+		return model.Date{}, false
+	}
+
+	matches := dailyEpisodeRegex.FindStringSubmatch(strings.TrimSpace(rawEpisode))
+	if len(matches) != 3 {
+		return model.Date{}, false
+	}
+
+	month, err := strconv.Atoi(matches[1])
+	if err != nil || month < 1 || month > 12 {
+		return model.Date{}, false
+	}
+
+	day, err := strconv.ParseUint(matches[2], 10, 8)
+	if err != nil || day < 1 || day > 31 {
+		return model.Date{}, false
+	}
+
+	t := time.Date(year, time.Month(month), int(day), 0, 0, 0, 0, time.UTC)
+	if t.Year() != year || int(t.Month()) != month || t.Day() != int(day) {
+		return model.Date{}, false
+	}
+
+	return model.Date{
+		Year:  model.Year(year),
+		Month: time.Month(month),
+		Day:   uint8(day),
+	}, true
 }

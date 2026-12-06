@@ -108,7 +108,7 @@ type SearchResultResponse struct {
 
 type SearchResultItem struct {
 	Title        string                        `xml:"title"`
-	GUID         string                        `xml:"guid,omitempty"`
+	GUID         *SearchResultItemGUID         `xml:"guid,omitempty"`
 	PubDate      RSSDate                       `xml:"pubDate,omitempty"`
 	Category     string                        `xml:"category,omitempty"`
 	Link         string                        `xml:"link,omitempty"`
@@ -117,6 +117,11 @@ type SearchResultItem struct {
 	Comments     string                        `xml:"comments,omitempty"`
 	Enclosure    SearchResultItemEnclosure     `xml:"enclosure"`
 	TorznabAttrs []SearchResultItemTorznabAttr `xml:"torznab:attr"`
+}
+
+type SearchResultItemGUID struct {
+	IsPermaLink bool   `xml:"isPermaLink,attr"`
+	Value       string `xml:",chardata"`
 }
 
 type SearchResultItemEnclosure struct {

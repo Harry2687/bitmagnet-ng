@@ -7,16 +7,22 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func New(lazyClient lazy.Lazy[torznab.Client], config torznab.Config) httpserver.Option {
+func New(
+	lazyClient lazy.Lazy[torznab.Client],
+	config torznab.Config,
+	httpConfig httpserver.Config,
+) httpserver.Option {
 	return builder{
 		lazyClient: lazyClient,
 		config:     config,
+		basePath:   httpConfig.NormalizedBasePath(),
 	}
 }
 
 type builder struct {
 	lazyClient lazy.Lazy[torznab.Client]
 	config     torznab.Config
+	basePath   string
 }
 
 func (builder) Key() string {
@@ -30,8 +36,9 @@ func (b builder) Apply(e *gin.Engine) error {
 	}
 
 	h := handler{
-		config: b.config,
-		client: client,
+		config:   b.config,
+		client:   client,
+		basePath: b.basePath,
 	}
 	e.GET("/torznab/*any", h.handleRequest)
 

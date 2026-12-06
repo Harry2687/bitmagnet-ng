@@ -413,6 +413,7 @@ type OptionBuilder interface {
 	WithTotalCount(bool) OptionBuilder
 	WithHasNextPage(bool) OptionBuilder
 	WithAggregationBudget(float64) OptionBuilder
+	TryCte(bool) OptionBuilder
 	AggregationBudget() float64
 	withTotalCount() bool
 	applyCallbacks(context.Context, any) (map[int]bool, error)
@@ -441,6 +442,7 @@ type optionBuilder struct {
 	currentFacet      string
 	preloads          []field.RelationField
 	totalCount        bool
+	tryCte            bool
 	aggregationBudget float64
 	callbacks         []Callback
 	contextFn         func(context.Context) context.Context
@@ -578,6 +580,11 @@ func (b optionBuilder) WithHasNextPage(bl bool) OptionBuilder {
 	return b
 }
 
+func (b optionBuilder) TryCte(bl bool) OptionBuilder {
+	b.tryCte = bl
+	return b
+}
+
 func (b optionBuilder) withTotalCount() bool {
 	return b.totalCount
 }
@@ -654,7 +661,7 @@ func (b optionBuilder) applySelect(db *gorm.DB, withOrderSelect bool) error {
 				selectQueryParts = append(selectQueryParts, rankFragment+" AS "+alias)
 				selectQueryArgs = append(selectQueryArgs, args...)
 
-				break
+				continue
 			} else if orderBy.Column.Alias == "" {
 				writer := bytes.NewBuffer(nil)
 				db.Statement.QuoteTo(writer, orderBy.Column)
@@ -827,14 +834,16 @@ func (b optionBuilder) applyCallbacks(ctx context.Context, results any) (map[int
 	wg.Add(len(b.callbacks))
 
 	for _, cb := range b.callbacks {
-		go (func(cb Callback) {
+		go func(cb Callback) {
 			defer wg.Done()
+
 			if err := cb(ctx, cbCtx, results); err != nil {
 				cbCtx.Lock()
 				defer cbCtx.Unlock()
+
 				errs = append(errs, err)
 			}
-		})(cb)
+		}(cb)
 	}
 
 	wg.Wait()
@@ -845,6 +854,10 @@ func (b optionBuilder) applyCallbacks(ctx context.Context, results any) (map[int
 func (b optionBuilder) shouldTryCteStrategy() bool {
 	if !b.limit.Valid || len(b.orderBy) == 0 {
 		return false
+	}
+
+	if b.tryCte {
+		return true
 	}
 
 	for _, f := range b.facets {

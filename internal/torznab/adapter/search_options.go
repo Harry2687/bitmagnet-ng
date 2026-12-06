@@ -45,15 +45,45 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 		}
 	}
 
-	if r.Query != "" {
+	effectiveQuery := strings.TrimSpace(r.Query)
+
+	if r.Type == torznab.FunctionTV && r.EpisodeDate.IsValid() {
+		datePhrase := fmt.Sprintf(
+			"\"%04d %02d %02d\"",
+			r.EpisodeDate.Year,
+			r.EpisodeDate.Month,
+			r.EpisodeDate.Day,
+		)
+		if effectiveQuery != "" {
+			effectiveQuery += " " + datePhrase
+		} else {
+			effectiveQuery = datePhrase
+		}
+	}
+
+	var orderCols []query.OrderByColumn
+
+	if r.Type == torznab.FunctionTV && r.Season.Valid && !r.Episode.Valid && r.Profile.PacksFirst {
+		orderCols = append(orderCols, search.TorrentContentOrderBySeasonPackFirst(r.Season.Int))
+	}
+
+	if effectiveQuery != "" {
 		order := search.TorrentContentOrderByRelevance
 		if r.Profile.DisableOrderByRelevance {
 			order = search.TorrentContentOrderByPublishedAt
 		}
 
-		options = append(options,
-			query.SearchString(r.Query),
-			query.OrderBy(order.Clauses(search.OrderDirectionDescending)...))
+		options = append(options, query.SearchString(effectiveQuery))
+		orderCols = append(orderCols, order.Clauses(search.OrderDirectionDescending)...)
+	} else if len(orderCols) > 0 {
+		orderCols = append(
+			orderCols,
+			search.TorrentContentOrderByPublishedAt.Clauses(search.OrderDirectionDescending)...,
+		)
+	}
+
+	if len(orderCols) > 0 {
+		options = append(options, query.OrderBy(orderCols...))
 	}
 
 	var catsCriteria []query.Criteria
@@ -150,41 +180,49 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 		options = append(options, query.Where(query.Or(catsCriteria...)))
 	}
 
+	hasIDFilter := false
+	idContentType := idSearchContentType(r.Type)
+
 	if r.IMDBID.Valid {
 		imdbID := r.IMDBID.String
 		if !strings.HasPrefix(imdbID, "tt") {
 			imdbID = "tt" + imdbID
 		}
 
-		var ct model.ContentType
-		if r.Type != torznab.FunctionTV {
-			ct = model.ContentTypeMovie
-		} else if r.Type != torznab.FunctionMovie {
-			ct = model.ContentTypeTvShow
-		}
-
-		options = append(options, query.Where(search.ContentAlternativeIdentifierCriteria(model.ContentRef{
-			Type:   ct,
-			Source: "imdb",
-			ID:     imdbID,
-		})))
+		options = append(
+			options,
+			query.Where(search.TorrentContentAlternativeIdentifierCriteria(model.ContentRef{
+				Type:   idContentType,
+				Source: model.SourceImdb,
+				ID:     imdbID,
+			})),
+		)
+		hasIDFilter = true
 	}
 
 	if r.TMDBID.Valid {
-		tmdbID := r.TMDBID.String
-
-		var ct model.ContentType
-		if r.Type != torznab.FunctionTV {
-			ct = model.ContentTypeMovie
-		} else if r.Type != torznab.FunctionMovie {
-			ct = model.ContentTypeTvShow
-		}
-
-		options = append(options, query.Where(search.ContentCanonicalIdentifierCriteria(model.ContentRef{
-			Type:   ct,
-			Source: "tmdb",
-			ID:     tmdbID,
+		options = append(options, query.Where(search.TorrentContentCanonicalIdentifierCriteria(model.ContentRef{
+			Type:   idContentType,
+			Source: model.SourceTmdb,
+			ID:     r.TMDBID.String,
 		})))
+		hasIDFilter = true
+	}
+
+	if r.TVDBID.Valid {
+		options = append(
+			options,
+			query.Where(search.TorrentContentAlternativeIdentifierCriteria(model.ContentRef{
+				Type:   idContentType,
+				Source: model.SourceTvdb,
+				ID:     r.TVDBID.String,
+			})),
+		)
+		hasIDFilter = true
+	}
+
+	if hasIDFilter {
+		options = append(options, query.TryCte(true))
 	}
 
 	limit := r.Profile.DefaultLimit
@@ -205,4 +243,15 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 	}
 
 	return options, nil
+}
+
+func idSearchContentType(reqType string) model.ContentType {
+	switch reqType {
+	case torznab.FunctionMovie:
+		return model.ContentTypeMovie
+	case torznab.FunctionTV:
+		return model.ContentTypeTvShow
+	default:
+		return ""
+	}
 }

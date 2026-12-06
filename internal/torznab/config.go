@@ -7,7 +7,8 @@ import (
 )
 
 type Config struct {
-	Profiles []Profile
+	Profiles    []Profile
+	ExternalURL string
 }
 
 func (c Config) MergeDefaults() Config {
