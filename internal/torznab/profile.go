@@ -6,6 +6,7 @@ type Profile struct {
 	ID                      string `validate:"required"`
 	Title                   string
 	DisableOrderByRelevance bool
+	PacksFirst              bool
 	DefaultLimit            uint
 	MaxLimit                uint
 	Tags                    []string
@@ -14,6 +15,7 @@ type Profile struct {
 var ProfileDefault = Profile{
 	ID:           "default",
 	Title:        "bitmagnet",
+	PacksFirst:   true,
 	DefaultLimit: 100,
 	MaxLimit:     100,
 }
@@ -54,6 +56,7 @@ func (p Profile) Caps() Caps {
 					ParamQuery,
 					ParamIMDBID,
 					ParamTMDBID,
+					ParamTVDBID,
 				}, ","),
 			},
 			TvSearch: CapsSearch{
@@ -62,6 +65,7 @@ func (p Profile) Caps() Caps {
 					ParamQuery,
 					ParamIMDBID,
 					ParamTMDBID,
+					ParamTVDBID,
 					ParamSeason,
 					ParamEpisode,
 				}, ","),

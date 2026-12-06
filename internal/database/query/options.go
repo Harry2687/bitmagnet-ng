@@ -166,6 +166,12 @@ func WithAggregationBudget(budget float64) Option {
 	}
 }
 
+func TryCte(bl bool) Option {
+	return func(ctx OptionBuilder) (OptionBuilder, error) {
+		return ctx.TryCte(bl), nil
+	}
+}
+
 func Context(fn func(ctx context.Context) context.Context) Option {
 	return func(b OptionBuilder) (OptionBuilder, error) {
 		return b.Context(fn), nil

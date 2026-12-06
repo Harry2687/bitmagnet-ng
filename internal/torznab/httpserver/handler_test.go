@@ -9,10 +9,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/httpserver"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/torznab"
-	"github.com/bitmagnet-io/bitmagnet/internal/torznab/httpserver"
+	torznabhttp "github.com/bitmagnet-io/bitmagnet/internal/torznab/httpserver"
 	torznab_mocks "github.com/bitmagnet-io/bitmagnet/internal/torznab/mocks"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -42,13 +43,19 @@ type testHarness struct {
 func newTestHarness(t *testing.T) *testHarness {
 	t.Helper()
 
+	return newTestHarnessWithConfig(t, testCfg, httpserver.NewDefaultConfig())
+}
+
+func newTestHarnessWithConfig(t *testing.T, cfg torznab.Config, httpCfg httpserver.Config) *testHarness {
+	t.Helper()
+
 	clientMock := torznab_mocks.NewClient(t)
 	lazyClient := lazy.New[torznab.Client](func() (torznab.Client, error) {
 		return clientMock, nil
 	})
 
 	engine := gin.New()
-	err := httpserver.New(lazyClient, testCfg).Apply(engine)
+	err := torznabhttp.New(lazyClient, cfg, httpCfg).Apply(engine)
 
 	require.NoError(t, err)
 
@@ -203,6 +210,53 @@ func TestSearch(t *testing.T) {
 				Offset:  model.NewNullUint(10_000),
 			},
 		},
+		{
+			url: fmt.Sprintf("/torznab/api?%s", url.Values{
+				torznab.ParamType:   []string{torznab.FunctionTV},
+				torznab.ParamTVDBID: []string{"81189"},
+			}.Encode()),
+			expectedRequest: torznab.SearchRequest{
+				Profile: torznab.ProfileDefault,
+				Type:    torznab.FunctionTV,
+				TVDBID:  model.NewNullString("81189"),
+			},
+		},
+		{
+			url: fmt.Sprintf("/torznab/api?%s", url.Values{
+				torznab.ParamType:    []string{torznab.FunctionTV},
+				torznab.ParamSeason:  []string{"2024"},
+				torznab.ParamEpisode: []string{"01/15"},
+			}.Encode()),
+			expectedRequest: torznab.SearchRequest{
+				Profile:     torznab.ProfileDefault,
+				Type:        torznab.FunctionTV,
+				EpisodeDate: model.Date{Year: 2024, Month: 1, Day: 15},
+			},
+		},
+		{
+			url: fmt.Sprintf("/torznab/api?%s", url.Values{
+				torznab.ParamType:    []string{torznab.FunctionTV},
+				torznab.ParamSeason:  []string{"2024"},
+				torznab.ParamEpisode: []string{"1-5"},
+			}.Encode()),
+			expectedRequest: torznab.SearchRequest{
+				Profile:     torznab.ProfileDefault,
+				Type:        torznab.FunctionTV,
+				EpisodeDate: model.Date{Year: 2024, Month: 1, Day: 5},
+			},
+		},
+		{
+			url: fmt.Sprintf("/torznab/api?%s", url.Values{
+				torznab.ParamType:    []string{torznab.FunctionTV},
+				torznab.ParamSeason:  []string{"2024"},
+				torznab.ParamEpisode: []string{"02/30"},
+			}.Encode()),
+			expectedRequest: torznab.SearchRequest{
+				Profile: torznab.ProfileDefault,
+				Type:    torznab.FunctionTV,
+				Season:  model.NewNullInt(2024),
+			},
+		},
 	} {
 		t.Run(testCase.url, func(t *testing.T) {
 			t.Parallel()
@@ -227,4 +281,84 @@ func TestSearch(t *testing.T) {
 			assert.Equal(t, string(resultXML), h.responseRecorder.Body.String())
 		})
 	}
+}
+
+func TestBaseURLAndDefaultProfileOverride(t *testing.T) {
+	t.Parallel()
+
+	t.Run("derives BaseURL from Host, X-Forwarded-Proto, and http_server.base_path", func(t *testing.T) {
+		t.Parallel()
+
+		httpCfg := httpserver.NewDefaultConfig()
+		httpCfg.BasePath = "/bitmagnet"
+
+		h := newTestHarnessWithConfig(t, testCfg, httpCfg)
+		h.clientMock.EXPECT().Search(
+			mock.Anything,
+			torznab.SearchRequest{
+				Profile: torznab.ProfileDefault,
+				Type:    torznab.FunctionSearch,
+				BaseURL: "https://search.example.com/bitmagnet",
+			},
+		).Return(torznab.SearchResult{}, nil).Times(1)
+
+		req, err := http.NewRequestWithContext(
+			context.Background(),
+			http.MethodGet,
+			"/torznab/api?t=search",
+			nil,
+		)
+		require.NoError(t, err)
+
+		req.Host = "search.example.com"
+		req.Header.Set("X-Forwarded-Proto", "https")
+
+		h.engine.ServeHTTP(h.responseRecorder, req)
+		assert.Equal(t, http.StatusOK, h.responseRecorder.Code)
+	})
+
+	t.Run("prefers ExternalURL and allows overriding default profile", func(t *testing.T) {
+		t.Parallel()
+
+		customDefault := torznab.Profile{
+			ID:         "default",
+			Title:      "Custom Default",
+			PacksFirst: false,
+		}.MergeDefaults()
+		cfg := torznab.Config{
+			ExternalURL: "https://torznab.example.org/bm/",
+			Profiles:    []torznab.Profile{customDefault},
+		}.MergeDefaults()
+
+		h := newTestHarnessWithConfig(t, cfg, httpserver.NewDefaultConfig())
+		h.clientMock.EXPECT().Search(
+			mock.Anything,
+			torznab.SearchRequest{
+				Profile: customDefault,
+				Type:    torznab.FunctionSearch,
+				BaseURL: "https://torznab.example.org/bm",
+			},
+		).Return(torznab.SearchResult{}, nil).Times(1)
+
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "/torznab/?t=search", nil)
+		require.NoError(t, err)
+
+		req.Host = "ignored.internal"
+
+		h.engine.ServeHTTP(h.responseRecorder, req)
+		assert.Equal(t, http.StatusOK, h.responseRecorder.Code)
+	})
+
+	t.Run("returns code attribute on Torznab error XML", func(t *testing.T) {
+		t.Parallel()
+
+		h := newTestHarness(t)
+
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "/torznab/api", nil)
+		require.NoError(t, err)
+
+		h.engine.ServeHTTP(h.responseRecorder, req)
+		assert.Equal(t, http.StatusOK, h.responseRecorder.Code)
+		assert.Contains(t, h.responseRecorder.Body.String(), `<error code="200"`)
+	})
 }

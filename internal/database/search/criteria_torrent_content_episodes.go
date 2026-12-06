@@ -15,7 +15,7 @@ func TorrentContentEpisodesCriteria(episodes model.Episodes) query.Criteria {
 		for _, s := range episodes.SeasonEntries() {
 			if len(s.Episodes) == 0 {
 				and = append(and, query.DBCriteria{
-					SQL: fmt.Sprintf("torrent_contents.episodes #> '{%d}' = '{}'::jsonb", s.Season),
+					SQL: fmt.Sprintf("torrent_contents.episodes @> '{\"%d\":{}}'::jsonb", s.Season),
 				})
 			} else {
 				keyParts := make([]string, 0, len(s.Episodes))
@@ -25,7 +25,11 @@ func TorrentContentEpisodesCriteria(episodes model.Episodes) query.Criteria {
 
 				and = append(and, query.DBCriteria{
 					SQL: fmt.Sprintf(
-						"torrent_contents.episodes #> '{%d}' @> '{%s}'::jsonb",
+						"torrent_contents.episodes @> '{\"%d\":{}}'::jsonb AND "+
+							"(torrent_contents.episodes->'%d' = '{}'::jsonb OR "+
+							"torrent_contents.episodes @> '{\"%d\":{%s}}'::jsonb)",
+						s.Season,
+						s.Season,
 						s.Season,
 						strings.Join(keyParts, ","),
 					),

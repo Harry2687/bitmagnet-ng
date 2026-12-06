@@ -1,6 +1,7 @@
 package adapter
 
 import (
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -18,13 +19,11 @@ func TorrentContentResultToFeedResult(
 	now time.Time,
 	res search.TorrentContentResult,
 ) torznab.SearchResult {
+	baseURL := feedBaseURLFromLink(link)
 	entries := make([]torznab.SearchResultItem, 0, len(res.Items))
 
 	for _, item := range res.Items {
-		entry := torrentContentResultItemToTorznabResultItem(item)
-		entry.Link = item.Torrent.MagnetURI()
-
-		entries = append(entries, entry)
+		entries = append(entries, torrentContentResultItemToTorznabResultItem(item, baseURL))
 	}
 
 	return torznab.SearchResult{
@@ -50,7 +49,7 @@ func torrentContentResultToTorznabResult(
 ) torznab.SearchResult {
 	entries := make([]torznab.SearchResultItem, 0, len(res.Items))
 	for _, item := range res.Items {
-		entries = append(entries, torrentContentResultItemToTorznabResultItem(item))
+		entries = append(entries, torrentContentResultItemToTorznabResultItem(item, req.BaseURL))
 	}
 
 	return torznab.SearchResult{
@@ -65,59 +64,47 @@ func torrentContentResultToTorznabResult(
 	}
 }
 
-func torrentContentResultItemToTorznabResultItem(item search.TorrentContentResultItem) torznab.SearchResultItem {
+func torrentContentResultItemToTorznabResultItem(
+	item search.TorrentContentResultItem,
+	baseURL string,
+) torznab.SearchResultItem {
 	category := "Unknown"
 	if item.ContentType.Valid {
 		category = item.ContentType.ContentType.Label()
 	}
 
-	categoryID := torznab.CategoryOther.ID
+	categoryIDs := itemCategoryIDs(item)
+	magnetURI := item.Torrent.MagnetURI()
 
-	if item.ContentType.Valid {
-		switch item.ContentType.ContentType {
-		case model.ContentTypeMovie:
-			categoryID = torznab.CategoryMovies.ID
-		case model.ContentTypeTvShow:
-			categoryID = torznab.CategoryTV.ID
-		case model.ContentTypeMusic:
-			categoryID = torznab.CategoryAudio.ID
-		case model.ContentTypeEbook:
-			categoryID = torznab.CategoryBooks.ID
-		case model.ContentTypeComic:
-			categoryID = torznab.CategoryBooksComics.ID
-		case model.ContentTypeAudiobook:
-			categoryID = torznab.CategoryAudioAudiobook.ID
-		case model.ContentTypeSoftware:
-			categoryID = torznab.CategoryPC.ID
-		case model.ContentTypeGame:
-			categoryID = torznab.CategoryPCGames.ID
-		case model.ContentTypeXxx:
-			categoryID = torznab.CategoryXXX.ID
-		}
-	}
-
-	attrs := []torznab.SearchResultItemTorznabAttr{
-		{
+	attrs := make([]torznab.SearchResultItemTorznabAttr, 0, 8+len(categoryIDs))
+	attrs = append(attrs,
+		torznab.SearchResultItemTorznabAttr{
 			AttrName:  torznab.AttrInfoHash,
 			AttrValue: item.Torrent.InfoHash.String(),
 		},
-		{
+		torznab.SearchResultItemTorznabAttr{
 			AttrName:  torznab.AttrMagnetURL,
-			AttrValue: item.Torrent.MagnetURI(),
+			AttrValue: magnetURI,
 		},
-		{
+	)
+
+	for _, catID := range categoryIDs {
+		attrs = append(attrs, torznab.SearchResultItemTorznabAttr{
 			AttrName:  torznab.AttrCategory,
-			AttrValue: strconv.Itoa(categoryID),
-		},
-		{
+			AttrValue: strconv.Itoa(catID),
+		})
+	}
+
+	attrs = append(attrs,
+		torznab.SearchResultItemTorznabAttr{
 			AttrName:  torznab.AttrSize,
 			AttrValue: strconv.FormatUint(uint64(item.Torrent.Size), 10),
 		},
-		{
+		torznab.SearchResultItemTorznabAttr{
 			AttrName:  torznab.AttrPublishDate,
 			AttrValue: item.PublishedAt.Format(torznab.RssDateDefaultFormat),
 		},
-	}
+	)
 	seeders := item.Torrent.Seeders()
 	leechers := item.Torrent.Leechers()
 
@@ -207,17 +194,117 @@ func torrentContentResultItemToTorznabResultItem(item search.TorrentContentResul
 		})
 	}
 
+	if tvdbID, ok := item.Content.Identifier(model.SourceTvdb); ok {
+		attrs = append(attrs, torznab.SearchResultItemTorznabAttr{
+			AttrName:  torznab.AttrTvdb,
+			AttrValue: tvdbID,
+		})
+	}
+
+	guid := &torznab.SearchResultItemGUID{
+		IsPermaLink: false,
+		Value:       item.InfoHash.String(),
+	}
+
+	var comments string
+
+	if trimmedBase := strings.TrimRight(baseURL, "/"); trimmedBase != "" {
+		permalink := trimmedBase + "/webui/torrents/permalink/" + item.InfoHash.String()
+		guid = &torznab.SearchResultItemGUID{
+			IsPermaLink: true,
+			Value:       permalink,
+		}
+		comments = permalink
+	}
+
 	return torznab.SearchResultItem{
 		Title:    item.Torrent.Name,
 		Size:     item.Torrent.Size,
 		Category: category,
-		GUID:     item.InfoHash.String(),
+		GUID:     guid,
+		Link:     magnetURI,
+		Comments: comments,
 		PubDate:  torznab.RSSDate(item.PublishedAt),
 		Enclosure: torznab.SearchResultItemEnclosure{
-			URL:    item.Torrent.MagnetURI(),
+			URL:    magnetURI,
 			Type:   "application/x-bittorrent;x-scheme-handler/magnet",
 			Length: strconv.FormatUint(uint64(item.Torrent.Size), 10),
 		},
 		TorznabAttrs: attrs,
 	}
+}
+
+func itemCategoryIDs(item search.TorrentContentResultItem) []int {
+	if !item.ContentType.Valid {
+		return []int{torznab.CategoryOther.ID}
+	}
+
+	switch item.ContentType.ContentType {
+	case model.ContentTypeMovie:
+		ids := []int{torznab.CategoryMovies.ID}
+
+		if item.VideoResolution.Valid {
+			switch item.VideoResolution.VideoResolution {
+			case model.VideoResolutionV480p:
+				ids = append(ids, torznab.CategoryMoviesSD.ID)
+			case model.VideoResolutionV720p, model.VideoResolutionV1080p, model.VideoResolutionV1440p:
+				ids = append(ids, torznab.CategoryMoviesHD.ID)
+			case model.VideoResolutionV2160p:
+				ids = append(ids, torznab.CategoryMoviesHD.ID, torznab.CategoryMoviesUHD.ID)
+			case model.VideoResolutionV360p, model.VideoResolutionV576p:
+				ids = append(ids, torznab.CategoryMoviesSD.ID)
+			}
+		}
+
+		if item.Video3D.Valid {
+			ids = append(ids, torznab.CategoryMovies3D.ID)
+		}
+
+		return ids
+	case model.ContentTypeTvShow:
+		ids := []int{torznab.CategoryTV.ID}
+
+		if item.VideoResolution.Valid {
+			switch item.VideoResolution.VideoResolution {
+			case model.VideoResolutionV360p, model.VideoResolutionV480p, model.VideoResolutionV576p:
+				ids = append(ids, torznab.CategoryTVSD.ID)
+			case model.VideoResolutionV720p, model.VideoResolutionV1080p, model.VideoResolutionV1440p:
+				ids = append(ids, torznab.CategoryTVHD.ID)
+			case model.VideoResolutionV2160p:
+				ids = append(ids, torznab.CategoryTVHD.ID, torznab.CategoryTVUHD.ID)
+			}
+		}
+
+		return ids
+	case model.ContentTypeMusic:
+		return []int{torznab.CategoryAudio.ID}
+	case model.ContentTypeEbook:
+		return []int{torznab.CategoryBooks.ID}
+	case model.ContentTypeComic:
+		return []int{torznab.CategoryBooksComics.ID}
+	case model.ContentTypeAudiobook:
+		return []int{torznab.CategoryAudioAudiobook.ID}
+	case model.ContentTypeSoftware:
+		return []int{torznab.CategoryPC.ID}
+	case model.ContentTypeGame:
+		return []int{torznab.CategoryPCGames.ID}
+	case model.ContentTypeXxx:
+		return []int{torznab.CategoryXXX.ID}
+	default:
+		return []int{torznab.CategoryOther.ID}
+	}
+}
+
+func feedBaseURLFromLink(feedLink string) string {
+	u, err := url.Parse(strings.TrimSpace(feedLink))
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return ""
+	}
+
+	basePath := ""
+	if idx := strings.Index(u.Path, "/feeds/"); idx > 0 {
+		basePath = strings.TrimRight(u.Path[:idx], "/")
+	}
+
+	return u.Scheme + "://" + u.Host + basePath
 }

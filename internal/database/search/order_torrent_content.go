@@ -1,6 +1,8 @@
 package search
 
 import (
+	"fmt"
+
 	"github.com/bitmagnet-io/bitmagnet/internal/database/query"
 	"github.com/bitmagnet-io/bitmagnet/internal/maps"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
@@ -173,4 +175,21 @@ func (fob TorrentContentFullOrderBy) Clauses() []query.OrderByColumn {
 
 func (fob TorrentContentFullOrderBy) Option() query.Option {
 	return query.OrderBy(fob.Clauses()...)
+}
+
+// TorrentContentOrderBySeasonPackFirst orders whole-season packs (episodes->'s' == '{}') before individual episodes.
+func TorrentContentOrderBySeasonPackFirst(season int) query.OrderByColumn {
+	return query.OrderByColumn{
+		OrderByColumn: clause.OrderByColumn{
+			Column: clause.Column{
+				Name: fmt.Sprintf(
+					"COALESCE((%s.episodes -> '%d' = '{}'::jsonb), false)",
+					model.TableNameTorrentContent,
+					season,
+				),
+				Raw: true,
+			},
+			Desc: true,
+		},
+	}
 }
