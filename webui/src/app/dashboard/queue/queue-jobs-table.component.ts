@@ -1,11 +1,13 @@
 import {
   Component,
+  DestroyRef,
   EventEmitter,
   inject,
   Input,
   OnInit,
   Output,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { SelectionModel } from "@angular/cdk/collections";
 import { TranslocoService } from "@jsverse/transloco";
 import { BehaviorSubject } from "rxjs";
@@ -39,6 +41,7 @@ import { QueueJobsDatasource } from "./queue-jobs.datasource";
   ],
 })
 export class QueueJobsTableComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
   protected transloco = inject(TranslocoService);
 
   @Input() dataSource: QueueJobsDatasource;
@@ -52,15 +55,17 @@ export class QueueJobsTableComponent implements OnInit {
   items = Array<generated.QueueJob>();
 
   ngOnInit() {
-    this.dataSource.items$.subscribe((items) => {
-      this.items = items;
-      if (items.length) {
-        const expandedId = this.expandedId.getValue();
-        if (expandedId && !items.some(({ id }) => id === expandedId)) {
-          this.expandedId.next(null);
+    this.dataSource.items$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((items) => {
+        this.items = items;
+        if (items.length) {
+          const expandedId = this.expandedId.getValue();
+          if (expandedId && !items.some(({ id }) => id === expandedId)) {
+            this.expandedId.next(null);
+          }
         }
-      }
-    });
+      });
   }
 
   /** Whether the number of selected elements matches the total number of rows. */

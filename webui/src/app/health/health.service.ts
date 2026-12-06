@@ -1,6 +1,17 @@
-import { inject } from "@angular/core";
+import { inject, Injectable, OnDestroy } from "@angular/core";
 import { Apollo } from "apollo-angular";
-import { BehaviorSubject, map } from "rxjs";
+import {
+  BehaviorSubject,
+  catchError,
+  distinctUntilChanged,
+  EMPTY,
+  map,
+  retry,
+  Subscription,
+  switchMap,
+  tap,
+} from "rxjs";
+import { AuthService } from "../auth/auth.service";
 import * as generated from "../graphql/generated";
 import { filterComplete } from "../graphql/util/filter-complete";
 
@@ -46,8 +57,12 @@ const initialResult: Result = {
 
 const pollInterval = 10000;
 
-export class HealthService {
+@Injectable({
+  providedIn: "root",
+})
+export class HealthService implements OnDestroy {
   private apollo = inject(Apollo);
+  private auth = inject(AuthService);
 
   private resultSubject = new BehaviorSubject<Result>(initialResult);
 
@@ -55,57 +70,75 @@ export class HealthService {
 
   result = initialResult;
 
+  private subscription = new Subscription();
+
   constructor() {
-    this.watchQuery();
-    this.result$.subscribe((result) => {
-      this.result = result;
-    });
+    this.subscription.add(
+      this.result$.subscribe((result) => {
+        this.result = result;
+      }),
+    );
+    this.subscription.add(
+      this.auth.state$
+        .pipe(
+          map((s) => !s.enabled || s.authenticated || s.allowAnonymousRead),
+          distinctUntilChanged(),
+          switchMap((canRead) => {
+            if (!canRead) {
+              this.resultSubject.next(initialResult);
+              return EMPTY;
+            }
+            return this.apollo
+              .watchQuery<
+                generated.HealthCheckQuery,
+                generated.HealthCheckQueryVariables
+              >({
+                query: generated.HealthCheckDocument,
+                fetchPolicy: "no-cache",
+                returnPartialData: false,
+                pollInterval,
+              })
+              .valueChanges.pipe(
+                filterComplete(),
+                map(
+                  (r): Result => ({
+                    status:
+                      r.data.health.status === "down"
+                        ? "degraded"
+                        : r.data.health.status,
+                    checks: r.data.health.checks.map((c) => ({
+                      ...c,
+                      icon: icons[c.status],
+                    })),
+                    workers: r.data.workers.listAll.workers.map((w) => ({
+                      ...w,
+                      icon: icons[w.started ? "started" : "inactive"],
+                    })),
+                    icon: icons[r.data.health.status],
+                    error: null,
+                  }),
+                ),
+                tap({
+                  error: (error: Error) => {
+                    this.resultSubject.next({
+                      status: "error",
+                      checks: [],
+                      workers: [],
+                      error,
+                      icon: icons.error,
+                    });
+                  },
+                }),
+                retry({ delay: pollInterval }),
+                catchError(() => EMPTY),
+              );
+          }),
+        )
+        .subscribe((result) => this.resultSubject.next(result)),
+    );
   }
 
-  private watchQuery() {
-    this.apollo
-      .watchQuery<
-        generated.HealthCheckQuery,
-        generated.HealthCheckQueryVariables
-      >({
-        query: generated.HealthCheckDocument,
-        fetchPolicy: "no-cache",
-        returnPartialData: false,
-        pollInterval,
-      })
-      .valueChanges.pipe(
-        filterComplete(),
-        map(
-          (r): Result => ({
-            status:
-              r.data.health.status === "down"
-                ? "degraded"
-                : r.data.health.status,
-            checks: r.data.health.checks.map((c) => ({
-              ...c,
-              icon: icons[c.status],
-            })),
-            workers: r.data.workers.listAll.workers.map((w) => ({
-              ...w,
-              icon: icons[w.started ? "started" : "inactive"],
-            })),
-            icon: icons[r.data.health.status],
-            error: null,
-          }),
-        ),
-      )
-      .subscribe({
-        next: (result) => this.resultSubject.next(result),
-        error: (error: Error) => {
-          this.resultSubject.next({
-            status: "error",
-            checks: [],
-            workers: [],
-            error,
-            icon: icons.error,
-          });
-          setTimeout(this.watchQuery.bind(this), pollInterval);
-        },
-      });
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
   }
 }

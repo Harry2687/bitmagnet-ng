@@ -3,6 +3,7 @@ import {
   BehaviorSubject,
   catchError,
   EMPTY,
+  finalize,
   Observable,
   Subscription,
 } from "rxjs";
@@ -24,6 +25,7 @@ const emptyResult = {
 export class QueueJobsDatasource implements DataSource<generated.QueueJob> {
   private currentRequest = new BehaviorSubject(0);
   private currentSubscription?: Subscription;
+  private subscriptions = new Subscription();
 
   private loadingSubject = new BehaviorSubject(false);
   public loading$ = this.loadingSubject.asObservable();
@@ -43,13 +45,19 @@ export class QueueJobsDatasource implements DataSource<generated.QueueJob> {
     private errorsService: ErrorsService,
     queryVariables: Observable<generated.QueueJobsQueryVariables>,
   ) {
-    queryVariables.subscribe((variables: generated.QueueJobsQueryVariables) => {
-      this.variables = variables;
-      this.loadResult(variables);
-    });
-    this.resultSubject.subscribe((result) => {
-      this.result = result;
-    });
+    this.subscriptions.add(
+      queryVariables.subscribe(
+        (variables: generated.QueueJobsQueryVariables) => {
+          this.variables = variables;
+          this.loadResult(variables);
+        },
+      ),
+    );
+    this.subscriptions.add(
+      this.resultSubject.subscribe((result) => {
+        this.result = result;
+      }),
+    );
   }
 
   connect({}: CollectionViewer): Observable<generated.QueueJob[]> {
@@ -57,6 +65,9 @@ export class QueueJobsDatasource implements DataSource<generated.QueueJob> {
   }
 
   disconnect(): void {
+    this.subscriptions.unsubscribe();
+    this.currentSubscription?.unsubscribe();
+    this.currentSubscription = undefined;
     this.resultSubject.complete();
   }
 
@@ -88,10 +99,14 @@ export class QueueJobsDatasource implements DataSource<generated.QueueJob> {
           );
           return EMPTY;
         }),
+        finalize(() => {
+          if (currentRequest === this.currentRequest.getValue()) {
+            this.loadingSubject.next(false);
+          }
+        }),
       );
     this.currentSubscription = result.subscribe((r) => {
       if (currentRequest === this.currentRequest.getValue()) {
-        this.loadingSubject.next(false);
         this.resultSubject.next(r);
       }
     });

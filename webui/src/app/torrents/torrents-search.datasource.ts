@@ -3,6 +3,7 @@ import {
   BehaviorSubject,
   catchError,
   EMPTY,
+  finalize,
   Observable,
   scan,
   Subscription,
@@ -31,6 +32,7 @@ export class TorrentsSearchDatasource
 
   private currentRequest = new BehaviorSubject(0);
   private currentSubscription?: Subscription;
+  private subscriptions = new Subscription();
 
   private loadingSubject = new BehaviorSubject(false);
   public loading$ = this.loadingSubject.asObservable();
@@ -92,20 +94,24 @@ export class TorrentsSearchDatasource
     private errorsService: ErrorsService,
     searchQueryVariables: Observable<generated.TorrentContentSearchQueryVariables>,
   ) {
-    searchQueryVariables.subscribe(
-      (variables: generated.TorrentContentSearchQueryVariables) => {
-        this.input = variables.input;
-        this.loadResult({
-          input: {
-            ...variables.input,
-            cached: true,
-          },
-        });
-      },
+    this.subscriptions.add(
+      searchQueryVariables.subscribe(
+        (variables: generated.TorrentContentSearchQueryVariables) => {
+          this.input = variables.input;
+          this.loadResult({
+            input: {
+              ...variables.input,
+              cached: true,
+            },
+          });
+        },
+      ),
     );
-    this.resultSubject.subscribe((result) => {
-      this.result = result;
-    });
+    this.subscriptions.add(
+      this.resultSubject.subscribe((result) => {
+        this.result = result;
+      }),
+    );
   }
 
   connect({}: CollectionViewer): Observable<generated.TorrentContent[]> {
@@ -113,6 +119,9 @@ export class TorrentsSearchDatasource
   }
 
   disconnect(): void {
+    this.subscriptions.unsubscribe();
+    this.currentSubscription?.unsubscribe();
+    this.currentSubscription = undefined;
     this.resultSubject.complete();
   }
 
@@ -152,10 +161,14 @@ export class TorrentsSearchDatasource
           );
           return EMPTY;
         }),
+        finalize(() => {
+          if (currentRequest === this.currentRequest.getValue()) {
+            this.loadingSubject.next(false);
+          }
+        }),
       );
     this.currentSubscription = result.subscribe((r) => {
       if (currentRequest === this.currentRequest.getValue()) {
-        this.loadingSubject.next(false);
         this.resultSubject.next(r);
       }
     });

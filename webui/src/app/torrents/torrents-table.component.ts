@@ -1,12 +1,14 @@
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   EventEmitter,
   inject,
   Input,
   OnInit,
   Output,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   animate,
   state,
@@ -56,6 +58,7 @@ import { HighlightMatchPipe } from "./highlight-match.pipe";
   ],
 })
 export class TorrentsTableComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private graphQLService = inject(GraphQLService);
@@ -85,10 +88,12 @@ export class TorrentsTableComponent implements OnInit {
   >();
 
   ngOnInit() {
-    this.dataSource.items$.subscribe((items) => {
-      this.items = items;
-      this.peerOverrides.clear();
-    });
+    this.dataSource.items$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((items) => {
+        this.items = items;
+        this.peerOverrides.clear();
+      });
   }
 
   displaySeeders(tc: generated.TorrentContent): number | null | undefined {
@@ -142,6 +147,7 @@ export class TorrentsTableComponent implements OnInit {
             peersUpdatedAt: refreshed.peersUpdatedAt,
           });
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }

@@ -1,4 +1,11 @@
-import { Component, inject, OnDestroy, OnInit } from "@angular/core";
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnDestroy,
+  OnInit,
+} from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Apollo } from "apollo-angular";
 import { GraphQLModule } from "../../graphql/graphql.module";
 import { ChartComponent } from "../../charting/chart.component";
@@ -32,6 +39,7 @@ import { QueueChartAdapterTimeline } from "./queue-chart-adapter.timeline";
   ],
 })
 export class QueueVisualizeComponent implements OnInit, OnDestroy {
+  private destroyRef = inject(DestroyRef);
   breakpoints = inject(BreakpointsService);
   private apollo = inject(Apollo);
   queueMetricsController = new QueueMetricsController(
@@ -55,23 +63,25 @@ export class QueueVisualizeComponent implements OnInit, OnDestroy {
   protected readonly autoRefreshIntervalNames = autoRefreshIntervalNames;
 
   ngOnInit() {
-    this.queueMetricsController.result$.subscribe((result) => {
-      // change the default settings to more sensible ones if there is <12 hours of data to show
-      if (
-        this.queueMetricsController.params.buckets.timeframe === "all" &&
-        this.queueMetricsController.params.buckets.duration === "AUTO" &&
-        result.params.buckets.duration === "hour"
-      ) {
-        const span = result.bucketSpan;
-        if (span && span.latestBucket - span.earliestBucket < 12) {
-          this.queueMetricsController.setBucketDuration("minute");
+    this.queueMetricsController.result$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        // change the default settings to more sensible ones if there is <12 hours of data to show
+        if (
+          this.queueMetricsController.params.buckets.timeframe === "all" &&
+          this.queueMetricsController.params.buckets.duration === "AUTO" &&
+          result.params.buckets.duration === "hour"
+        ) {
+          const span = result.bucketSpan;
+          if (span && span.latestBucket - span.earliestBucket < 12) {
+            this.queueMetricsController.setBucketDuration("minute");
+          }
         }
-      }
-    });
+      });
   }
 
   ngOnDestroy() {
-    this.queueMetricsController.setAutoRefreshInterval("off");
+    this.queueMetricsController.destroy();
   }
 
   protected readonly eventNames = eventNames;

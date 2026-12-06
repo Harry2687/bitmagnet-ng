@@ -16,12 +16,13 @@ RUN apk --update add \
     musl-dev \
     git
 
-RUN mkdir /build
+WORKDIR /build
+
+COPY go.mod go.sum ./
+RUN go mod download
 
 COPY . /build
 COPY --from=webui-builder /src/webui/dist/bitmagnet/browser /build/webui/dist/bitmagnet/browser
-
-WORKDIR /build
 
 RUN go build -ldflags "-s -w -X github.com/bitmagnet-io/bitmagnet/internal/version.GitTag=$(git describe --tags --always --dirty)"
 

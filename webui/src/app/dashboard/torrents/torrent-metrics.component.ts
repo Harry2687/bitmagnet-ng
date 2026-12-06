@@ -40,7 +40,7 @@ export class TorrentMetricsComponent implements OnDestroy {
   protected readonly autoRefreshIntervalNames = autoRefreshIntervalNames;
 
   ngOnDestroy() {
-    this.torrentMetricsController.setAutoRefreshInterval("off");
+    this.torrentMetricsController.destroy();
   }
 
   protected readonly eventNames = eventNames;

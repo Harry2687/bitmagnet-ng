@@ -16,9 +16,14 @@ export const stringParam = (
   params: Params,
   key: string,
 ): string | undefined => {
-  return typeof params[key] === "string"
-    ? decodeURIComponent(params[key]) || undefined
-    : undefined;
+  if (typeof params[key] !== "string") {
+    return undefined;
+  }
+  try {
+    return decodeURIComponent(params[key]) || undefined;
+  } catch {
+    return params[key] || undefined;
+  }
 };
 
 export const intParam = (params: Params, key: string): number | undefined => {

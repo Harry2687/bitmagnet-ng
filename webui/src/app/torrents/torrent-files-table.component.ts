@@ -1,4 +1,5 @@
-import { Component, inject, Input, OnInit } from "@angular/core";
+import { Component, DestroyRef, inject, Input, OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Apollo } from "apollo-angular";
 import { TranslocoService } from "@jsverse/transloco";
 import * as generated from "../graphql/generated";
@@ -24,6 +25,7 @@ import {
   styleUrl: "./torrent-files-table.component.scss",
 })
 export class TorrentFilesTableComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
   private apollo = inject(Apollo);
   private errorsService = inject(ErrorsService);
   protected transloco = inject(TranslocoService);
@@ -47,9 +49,11 @@ export class TorrentFilesTableComponent implements OnInit {
             this.errorsService,
             this.controller.variables$,
           );
-    this.controller.controls$.subscribe((ctrl) => {
-      this.controls = ctrl;
-    });
+    this.controller.controls$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((ctrl) => {
+        this.controls = ctrl;
+      });
   }
 
   /**

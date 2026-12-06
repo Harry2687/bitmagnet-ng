@@ -4,6 +4,7 @@ import {
   BehaviorSubject,
   catchError,
   EMPTY,
+  finalize,
   Observable,
   Subscription,
 } from "rxjs";
@@ -32,6 +33,7 @@ export interface ITorrentFilesDatasource
 export class TorrentFilesDatasource implements ITorrentFilesDatasource {
   private currentRequest = new BehaviorSubject(0);
   private currentSubscription?: Subscription;
+  private subscriptions = new Subscription();
 
   private loadingSubject = new BehaviorSubject(false);
   public loading$ = this.loadingSubject.asObservable();
@@ -48,14 +50,18 @@ export class TorrentFilesDatasource implements ITorrentFilesDatasource {
     private errorsService: ErrorsService,
     queryVariables: Observable<generated.TorrentFilesQueryVariables>,
   ) {
-    queryVariables.subscribe(
-      (variables: generated.TorrentFilesQueryVariables) => {
-        this.loadResult(variables);
-      },
+    this.subscriptions.add(
+      queryVariables.subscribe(
+        (variables: generated.TorrentFilesQueryVariables) => {
+          this.loadResult(variables);
+        },
+      ),
     );
-    this.resultSubject.subscribe((result) => {
-      this.result = result;
-    });
+    this.subscriptions.add(
+      this.resultSubject.subscribe((result) => {
+        this.result = result;
+      }),
+    );
   }
 
   connect({}: CollectionViewer): Observable<generated.TorrentFile[]> {
@@ -63,6 +69,9 @@ export class TorrentFilesDatasource implements ITorrentFilesDatasource {
   }
 
   disconnect(): void {
+    this.subscriptions.unsubscribe();
+    this.currentSubscription?.unsubscribe();
+    this.currentSubscription = undefined;
     this.resultSubject.complete();
   }
 
@@ -90,10 +99,14 @@ export class TorrentFilesDatasource implements ITorrentFilesDatasource {
           );
           return EMPTY;
         }),
+        finalize(() => {
+          if (currentRequest === this.currentRequest.getValue()) {
+            this.loadingSubject.next(false);
+          }
+        }),
       );
     this.currentSubscription = result.subscribe((r) => {
       if (currentRequest === this.currentRequest.getValue()) {
-        this.loadingSubject.next(false);
         this.resultSubject.next(r);
       }
     });
