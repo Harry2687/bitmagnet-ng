@@ -21,7 +21,7 @@ const (
 // endpoint-level access controls when authentication is enabled.
 func GinMiddleware(svc Service) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		if c.Request.Method == http.MethodOptions {
+		if c.Request.Method == http.MethodOptions || matchesPathPrefix(c.Request.URL.Path, "/webui") {
 			c.Next()
 			return
 		}

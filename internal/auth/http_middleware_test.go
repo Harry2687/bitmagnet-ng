@@ -83,6 +83,7 @@ func setupRouter(svc auth.Service) *gin.Engine {
 	}
 
 	g.GET("/status", okHandler)
+	g.GET("/webui/main.js", okHandler)
 	g.GET("/torznab/api", okHandler)
 	g.GET("/feeds/movies", okHandler)
 	g.POST("/import", okHandler)
@@ -151,6 +152,13 @@ func TestGinMiddleware(t *testing.T) {
 		// Public /status works unauthenticated.
 		rec := httptest.NewRecorder()
 		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "/status", nil)
+		require.NoError(t, err)
+		g.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusOK, rec.Code)
+
+		// Static /webui/* assets bypass auth DB lookups.
+		rec = httptest.NewRecorder()
+		req, err = http.NewRequestWithContext(t.Context(), http.MethodGet, "/webui/main.js", nil)
 		require.NoError(t, err)
 		g.ServeHTTP(rec, req)
 		assert.Equal(t, http.StatusOK, rec.Code)

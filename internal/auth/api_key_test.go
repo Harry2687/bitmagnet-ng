@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func TestAPIKeyTokenRoundTrip(t *testing.T) {
@@ -35,5 +36,14 @@ func TestAPIKeyTokenRoundTrip(t *testing.T) {
 			_, _, ok := ParseAPIKeyToken(raw)
 			assert.False(t, ok)
 		}
+	})
+
+	t.Run("verifies legacy bcrypt hashes alongside sha256 hashes", func(t *testing.T) {
+		t.Parallel()
+
+		legacyHash, err := bcrypt.GenerateFromPassword([]byte("legacy-secret"), bcrypt.MinCost)
+		require.NoError(t, err)
+		assert.True(t, VerifySecret(string(legacyHash), "legacy-secret"))
+		assert.False(t, VerifySecret(string(legacyHash), "wrong"))
 	})
 }

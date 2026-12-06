@@ -11,23 +11,39 @@ import (
 	"sync"
 	"time"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/jackc/pgx/v5/pgconn"
 	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/time/rate"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
 const (
-	jwtSecretKeyValueKey = "auth.jwt_secret"
-	lockedPasswordHash   = "!"
-	minPasswordLength    = 8
-	maxUsernameLength    = 64
-	maxAPIKeyNameLength  = 100
+	jwtSecretKeyValueKey         = "auth.jwt_secret"
+	lockedPasswordHash           = "!"
+	minPasswordLength            = 8
+	maxPasswordLength            = 72
+	maxUsernameLength            = 64
+	maxAPIKeyNameLength          = 100
+	apiKeyLastUsedUpdateInterval = 5 * time.Minute
 )
 
-var usernameRegexp = regexp.MustCompile(`^[a-zA-Z0-9._@+-]+$`)
+var (
+	usernameRegexp  = regexp.MustCompile(`^[a-zA-Z0-9._@+-]+$`)
+	dummyBcryptHash = mustDummyBcryptHash()
+)
+
+func mustDummyBcryptHash() string {
+	hashed, err := bcrypt.GenerateFromPassword([]byte("bitmagnet-dummy-timing-guard"), bcrypt.DefaultCost)
+	if err != nil {
+		panic(err)
+	}
+
+	return string(hashed)
+}
 
 type Status struct {
 	Enabled            bool
@@ -103,12 +119,13 @@ type Service interface {
 }
 
 type service struct {
-	cfg       Config
-	dao       *dao.Query
-	now       func() time.Time
-	secretMu  sync.Mutex
-	jwtSecret []byte
-	proxyAuth *ProxyAuthenticator
+	cfg          Config
+	dao          *dao.Query
+	now          func() time.Time
+	secretMu     sync.Mutex
+	jwtSecret    []byte
+	proxyAuth    *ProxyAuthenticator
+	loginLimiter concurrency.KeyedLimiter
 }
 
 func NewService(cfg Config, q *dao.Query) Service {
@@ -120,10 +137,11 @@ func NewService(cfg Config, q *dao.Query) Service {
 	}
 
 	return &service{
-		cfg:       cfg,
-		dao:       q,
-		now:       time.Now,
-		proxyAuth: proxyAuth,
+		cfg:          cfg,
+		dao:          q,
+		now:          time.Now,
+		proxyAuth:    proxyAuth,
+		loginLimiter: concurrency.NewKeyedLimiter(rate.Every(6*time.Second), 10, 10_000, 15*time.Minute),
 	}
 }
 
@@ -183,22 +201,33 @@ func (s *service) SetupInitialAdmin(ctx context.Context, username, password stri
 		return User{}, "", fmt.Errorf("%w: authentication is not enabled", ErrInvalidInput)
 	}
 
-	count, err := s.dao.AuthUser.WithContext(ctx).Count()
-	if err != nil {
-		return User{}, "", err
-	}
+	var created User
 
-	if count > 0 {
-		return User{}, "", fmt.Errorf("%w: initial admin user has already been configured", ErrConflict)
-	}
+	txErr := s.dao.Transaction(func(tx *dao.Query) error {
+		if lockErr := acquireAuthUsersLock(ctx, tx); lockErr != nil {
+			return lockErr
+		}
 
-	created, createErr := s.CreateUser(ctx, CreateUserInput{
-		Username: username,
-		Password: password,
-		Role:     RoleAdmin,
+		count, err := tx.AuthUser.WithContext(ctx).Count()
+		if err != nil {
+			return err
+		}
+
+		if count > 0 {
+			return fmt.Errorf("%w: initial admin user has already been configured", ErrConflict)
+		}
+
+		var createErr error
+		created, createErr = s.createUserWithDAO(ctx, tx, CreateUserInput{
+			Username: username,
+			Password: password,
+			Role:     RoleAdmin,
+		})
+
+		return createErr
 	})
-	if createErr != nil {
-		return User{}, "", createErr
+	if txErr != nil {
+		return User{}, "", txErr
 	}
 
 	token, tokenErr := s.issueToken(ctx, created)
@@ -215,11 +244,17 @@ func (s *service) Login(ctx context.Context, username, password string) (User, s
 		return User{}, "", ErrInvalidCredentials
 	}
 
+	lowerUsername := strings.ToLower(trimmed)
+	if s.loginLimiter != nil && !s.loginLimiter.Allow(lowerUsername) {
+		return User{}, "", ErrInvalidCredentials
+	}
+
 	row, err := s.dao.AuthUser.WithContext(ctx).
-		Where(s.dao.AuthUser.Username.Lower().Eq(strings.ToLower(trimmed))).
+		Where(s.dao.AuthUser.Username.Lower().Eq(lowerUsername)).
 		First()
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
+			_ = VerifySecret(dummyBcryptHash, password)
 			return User{}, "", ErrInvalidCredentials
 		}
 
@@ -227,6 +262,7 @@ func (s *service) Login(ctx context.Context, username, password string) (User, s
 	}
 
 	if !row.Enabled {
+		_ = VerifySecret(dummyBcryptHash, password)
 		return User{}, "", ErrInvalidCredentials
 	}
 
@@ -328,6 +364,10 @@ func (s *service) authenticateJWT(ctx context.Context, token string) (Identity, 
 		return Identity{}, false, nil
 	}
 
+	if claims.Iat < row.UpdatedAt.Truncate(time.Second).Unix() {
+		return Identity{}, false, nil
+	}
+
 	return Identity{
 		Authenticated: true,
 		AuthMethod:    "jwt",
@@ -378,11 +418,13 @@ func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Iden
 		return Identity{}, false, nil
 	}
 
-	_, _ = s.dao.AuthAPIKey.WithContext(ctx).
-		Where(s.dao.AuthAPIKey.ID.Eq(keyRow.ID)).
-		UpdateColumns(map[string]any{
-			"last_used_at": now,
-		})
+	if !keyRow.LastUsedAt.Valid || now.Sub(keyRow.LastUsedAt.Time) >= apiKeyLastUsedUpdateInterval {
+		_, _ = s.dao.AuthAPIKey.WithContext(ctx).
+			Where(s.dao.AuthAPIKey.ID.Eq(keyRow.ID)).
+			UpdateColumns(map[string]any{
+				"last_used_at": now,
+			})
+	}
 
 	effective := EffectiveRole(Role(userRow.Role), Role(keyRow.Role))
 
@@ -550,6 +592,10 @@ func (s *service) GetUserByUsername(ctx context.Context, username string) (User,
 }
 
 func (s *service) CreateUser(ctx context.Context, input CreateUserInput) (User, error) {
+	return s.createUserWithDAO(ctx, s.dao, input)
+}
+
+func (s *service) createUserWithDAO(ctx context.Context, q *dao.Query, input CreateUserInput) (User, error) {
 	username, err := validateUsername(input.Username)
 	if err != nil {
 		return User{}, err
@@ -580,7 +626,7 @@ func (s *service) CreateUser(ctx context.Context, input CreateUserInput) (User, 
 		UpdatedAt:    now,
 	}
 
-	if createErr := s.dao.AuthUser.WithContext(ctx).Create(&record); createErr != nil {
+	if createErr := q.AuthUser.WithContext(ctx).Create(&record); createErr != nil {
 		if isUniqueViolation(createErr) {
 			return User{}, fmt.Errorf("%w: username %q is already taken", ErrConflict, username)
 		}
@@ -596,114 +642,140 @@ func (s *service) UpdateUser(ctx context.Context, input UpdateUserInput) (User, 
 		return User{}, fmt.Errorf("%w: id is required", ErrInvalidInput)
 	}
 
-	existing, err := s.dao.AuthUser.WithContext(ctx).
-		Where(s.dao.AuthUser.ID.Eq(input.ID)).
-		First()
-	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return User{}, ErrNotFound
+	var updated User
+
+	txErr := s.dao.Transaction(func(tx *dao.Query) error {
+		if lockErr := acquireAuthUsersLock(ctx, tx); lockErr != nil {
+			return lockErr
 		}
 
-		return User{}, err
-	}
+		existing, err := tx.AuthUser.WithContext(ctx).
+			Where(tx.AuthUser.ID.Eq(input.ID)).
+			First()
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return ErrNotFound
+			}
 
-	nextRole := Role(existing.Role)
-	nextEnabled := existing.Enabled
-
-	if input.Role != nil {
-		parsedRole, roleErr := ParseRole(input.Role.String())
-		if roleErr != nil {
-			return User{}, roleErr
+			return err
 		}
 
-		nextRole = parsedRole
-	}
+		nextRole := Role(existing.Role)
+		nextEnabled := existing.Enabled
 
-	if input.Enabled != nil {
-		nextEnabled = *input.Enabled
-	}
+		if input.Role != nil {
+			parsedRole, roleErr := ParseRole(input.Role.String())
+			if roleErr != nil {
+				return roleErr
+			}
 
-	wasEnabledAdmin := existing.Enabled && existing.Role == RoleAdmin.String()
-	willBeEnabledAdmin := nextEnabled && nextRole == RoleAdmin
-
-	if wasEnabledAdmin && !willBeEnabledAdmin {
-		otherAdmins, countErr := s.dao.AuthUser.WithContext(ctx).
-			Where(
-				s.dao.AuthUser.ID.Neq(existing.ID),
-				s.dao.AuthUser.Role.Eq(RoleAdmin.String()),
-				s.dao.AuthUser.Enabled.Is(true),
-			).
-			Count()
-		if countErr != nil {
-			return User{}, countErr
+			nextRole = parsedRole
 		}
 
-		if otherAdmins == 0 {
-			return User{}, ErrLastAdmin
+		if input.Enabled != nil {
+			nextEnabled = *input.Enabled
 		}
+
+		wasEnabledAdmin := existing.Enabled && existing.Role == RoleAdmin.String()
+		willBeEnabledAdmin := nextEnabled && nextRole == RoleAdmin
+
+		if wasEnabledAdmin && !willBeEnabledAdmin {
+			otherAdmins, countErr := tx.AuthUser.WithContext(ctx).
+				Where(
+					tx.AuthUser.ID.Neq(existing.ID),
+					tx.AuthUser.Role.Eq(RoleAdmin.String()),
+					tx.AuthUser.Enabled.Is(true),
+				).
+				Count()
+			if countErr != nil {
+				return countErr
+			}
+
+			if otherAdmins == 0 {
+				return ErrLastAdmin
+			}
+		}
+
+		now := s.now().UTC()
+		updates := map[string]any{
+			"role":       nextRole.String(),
+			"enabled":    nextEnabled,
+			"updated_at": now,
+		}
+
+		if _, updateErr := tx.AuthUser.WithContext(ctx).
+			Where(tx.AuthUser.ID.Eq(existing.ID)).
+			UpdateColumns(updates); updateErr != nil {
+			return updateErr
+		}
+
+		existing.Role = nextRole.String()
+		existing.Enabled = nextEnabled
+		existing.UpdatedAt = now
+		updated = userFromModel(*existing)
+
+		return nil
+	})
+	if txErr != nil {
+		return User{}, txErr
 	}
 
-	now := s.now().UTC()
-	updates := map[string]any{
-		"role":       nextRole.String(),
-		"enabled":    nextEnabled,
-		"updated_at": now,
-	}
-
-	if _, updateErr := s.dao.AuthUser.WithContext(ctx).
-		Where(s.dao.AuthUser.ID.Eq(existing.ID)).
-		UpdateColumns(updates); updateErr != nil {
-		return User{}, updateErr
-	}
-
-	existing.Role = nextRole.String()
-	existing.Enabled = nextEnabled
-	existing.UpdatedAt = now
-
-	return userFromModel(*existing), nil
+	return updated, nil
 }
 
 func (s *service) DeleteUser(ctx context.Context, id string) error {
-	existing, err := s.dao.AuthUser.WithContext(ctx).
-		Where(s.dao.AuthUser.ID.Eq(id)).
-		First()
-	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+	return s.dao.Transaction(func(tx *dao.Query) error {
+		if lockErr := acquireAuthUsersLock(ctx, tx); lockErr != nil {
+			return lockErr
+		}
+
+		existing, err := tx.AuthUser.WithContext(ctx).
+			Where(tx.AuthUser.ID.Eq(id)).
+			First()
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return ErrNotFound
+			}
+
+			return err
+		}
+
+		if existing.Enabled && existing.Role == RoleAdmin.String() {
+			otherAdmins, countErr := tx.AuthUser.WithContext(ctx).
+				Where(
+					tx.AuthUser.ID.Neq(existing.ID),
+					tx.AuthUser.Role.Eq(RoleAdmin.String()),
+					tx.AuthUser.Enabled.Is(true),
+				).
+				Count()
+			if countErr != nil {
+				return countErr
+			}
+
+			if otherAdmins == 0 {
+				return ErrLastAdmin
+			}
+		}
+
+		info, delErr := tx.AuthUser.WithContext(ctx).
+			Where(tx.AuthUser.ID.Eq(id)).
+			Delete()
+		if delErr != nil {
+			return delErr
+		}
+
+		if info.RowsAffected == 0 {
 			return ErrNotFound
 		}
 
-		return err
-	}
+		return nil
+	})
+}
 
-	if existing.Enabled && existing.Role == RoleAdmin.String() {
-		otherAdmins, countErr := s.dao.AuthUser.WithContext(ctx).
-			Where(
-				s.dao.AuthUser.ID.Neq(existing.ID),
-				s.dao.AuthUser.Role.Eq(RoleAdmin.String()),
-				s.dao.AuthUser.Enabled.Is(true),
-			).
-			Count()
-		if countErr != nil {
-			return countErr
-		}
-
-		if otherAdmins == 0 {
-			return ErrLastAdmin
-		}
-	}
-
-	info, delErr := s.dao.AuthUser.WithContext(ctx).
-		Where(s.dao.AuthUser.ID.Eq(id)).
-		Delete()
-	if delErr != nil {
-		return delErr
-	}
-
-	if info.RowsAffected == 0 {
-		return ErrNotFound
-	}
-
-	return nil
+func acquireAuthUsersLock(ctx context.Context, tx *dao.Query) error {
+	return tx.AuthUser.WithContext(ctx).UnderlyingDB().
+		Exec("SELECT pg_advisory_xact_lock(hashtextextended('bitmagnet:auth_users', 0))").
+		Error
 }
 
 func (s *service) ChangePassword(ctx context.Context, userID, currentPassword, newPassword string) error {
@@ -1004,6 +1076,10 @@ func validateUsername(raw string) (string, error) {
 func hashPassword(password string) (string, error) {
 	if len(password) < minPasswordLength {
 		return "", fmt.Errorf("%w: password must be at least %d characters", ErrInvalidInput, minPasswordLength)
+	}
+
+	if len(password) > maxPasswordLength {
+		return "", fmt.Errorf("%w: password must be at most %d bytes", ErrInvalidInput, maxPasswordLength)
 	}
 
 	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)

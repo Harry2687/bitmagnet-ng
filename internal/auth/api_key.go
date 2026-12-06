@@ -2,7 +2,10 @@ package auth
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"strings"
 
@@ -10,9 +13,10 @@ import (
 )
 
 const (
-	apiKeyTokenPrefix = "bm_"
-	apiKeySecretBytes = 32
-	apiKeyPrefixLen   = 8
+	apiKeyTokenPrefix  = "bm_"
+	apiKeySecretBytes  = 32
+	apiKeyPrefixLen    = 8
+	apiKeySHA256Prefix = "sha256$"
 )
 
 func GenerateAPIKeySecret() (secret, keyPrefix, secretHash string, err error) {
@@ -23,15 +27,13 @@ func GenerateAPIKeySecret() (secret, keyPrefix, secretHash string, err error) {
 
 	secret = base64.RawURLEncoding.EncodeToString(raw)
 
-	hashBytes, hashErr := bcrypt.GenerateFromPassword([]byte(secret), bcrypt.DefaultCost)
-	if hashErr != nil {
-		return "", "", "", fmt.Errorf("failed to hash api key secret: %w", hashErr)
-	}
+	sum := sha256.Sum256([]byte(secret))
+	secretHash = apiKeySHA256Prefix + hex.EncodeToString(sum[:])
 
 	prefixLen := min(len(secret), apiKeyPrefixLen)
 	keyPrefix = apiKeyTokenPrefix + secret[:prefixLen]
 
-	return secret, keyPrefix, string(hashBytes), nil
+	return secret, keyPrefix, secretHash, nil
 }
 
 func FormatAPIKeyToken(keyID, secret string) string {
@@ -55,5 +57,13 @@ func ParseAPIKeyToken(raw string) (keyID, secret string, ok bool) {
 }
 
 func VerifySecret(hash, secret string) bool {
+	if strings.HasPrefix(hash, apiKeySHA256Prefix) {
+		expectedHex := strings.TrimPrefix(hash, apiKeySHA256Prefix)
+		sum := sha256.Sum256([]byte(secret))
+		actualHex := hex.EncodeToString(sum[:])
+
+		return subtle.ConstantTimeCompare([]byte(expectedHex), []byte(actualHex)) == 1
+	}
+
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(secret)) == nil
 }

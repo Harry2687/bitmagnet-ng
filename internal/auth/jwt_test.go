@@ -54,5 +54,18 @@ func TestJWTSignAndVerify(t *testing.T) {
 
 		_, err = VerifyToken(secret, tok+"tampered", now)
 		require.ErrorIs(t, err, errInvalidToken)
+
+		wrongIssTok, err := SignToken(secret, Claims{
+			Sub:      "user-1",
+			Username: "alice",
+			Role:     RoleAdmin,
+			Iss:      "other-issuer",
+			Iat:      now.Unix(),
+			Exp:      now.Add(time.Hour).Unix(),
+		})
+		require.NoError(t, err)
+
+		_, err = VerifyToken(secret, wrongIssTok, now)
+		require.ErrorIs(t, err, errInvalidToken)
 	})
 }
