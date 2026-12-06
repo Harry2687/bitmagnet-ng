@@ -124,6 +124,7 @@ func (m *dbSizeMonitor) check(ctx context.Context) {
 			}
 
 			deleted, pruneErr := m.pruneOldUnclassified(ctx, m.pruneBatchSize)
+
 			switch {
 			case pruneErr != nil:
 				if m.logger != nil {
@@ -145,8 +146,9 @@ func (m *dbSizeMonitor) check(ctx context.Context) {
 
 				if m.logger != nil {
 					m.logger.Warnw(
-						"no prunable unclassified torrents remain while database exceeds size limit; "+
-							"VACUUM FULL or pg_repack may be needed to reclaim disk space",
+						"no prunable unclassified torrents remain while database "+
+							"exceeds size limit; VACUUM FULL or pg_repack may be "+
+							"needed to reclaim disk space",
 						"db_size_bytes", size,
 						"db_size_limit_bytes", m.limit,
 					)
