@@ -418,6 +418,7 @@ func (h *serverHandler) executeClaimedJob(
 			h.query.QueueJob.Error,
 		).
 		Updates(job)
+
 	switch {
 	case err != nil:
 		h.logger.Errorw("error handling job", "error", err)
