@@ -33,6 +33,9 @@ type Config struct {
 	// DBPruneBatchSize specifies the maximum number of oldest unclassified torrents deleted per check interval
 	// when DBPruneOnLimit is enabled.
 	DBPruneBatchSize uint
+	// PreClassifyEnabled runs the deterministic classifier rules before persisting DHT torrents
+	// so banned or deleted releases can be blocked without hitting the database.
+	PreClassifyEnabled bool
 }
 
 func NewDefaultConfig() Config {
@@ -47,6 +50,7 @@ func NewDefaultConfig() Config {
 		DBSizeCheckInterval:          time.Minute,
 		DBPruneOnLimit:               false,
 		DBPruneBatchSize:             1000,
+		PreClassifyEnabled:           true,
 	}
 }
 

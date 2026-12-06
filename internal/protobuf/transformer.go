@@ -28,8 +28,14 @@ func NewTorrent(t model.Torrent) *Torrent {
 	case model.FilesStatusSingle:
 		var ext *string
 
-		if t.Extension.Valid {
-			str := t.Extension.String
+		resolvedExt := t.Extension
+		if !resolvedExt.Valid {
+			resolvedExt = model.FileExtensionFromPath(t.Name)
+			t.Extension = resolvedExt
+		}
+
+		if resolvedExt.Valid {
+			str := resolvedExt.String
 			ext = &str
 		}
 
@@ -49,8 +55,16 @@ func NewTorrent(t model.Torrent) *Torrent {
 			fs += int64(f.Size)
 
 			var ext *string
-			if f.Extension.Valid {
-				ext = &f.Extension.String
+
+			resolvedExt := f.Extension
+			if !resolvedExt.Valid {
+				resolvedExt = model.FileExtensionFromPath(f.Path)
+				f.Extension = resolvedExt
+			}
+
+			if resolvedExt.Valid {
+				str := resolvedExt.String
+				ext = &str
 			}
 
 			files = append(files, &Torrent_File{

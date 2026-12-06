@@ -17,6 +17,11 @@ import (
 func TestClassifier(t *testing.T) {
 	t.Parallel()
 
+	const (
+		flagAPIsEnabled        = "apis_enabled"
+		flagLocalSearchEnabled = "local_search_enabled"
+	)
+
 	matchContext := mock.MatchedBy(func(ctx any) bool {
 		_, ok := ctx.(context.Context)
 		return ok
@@ -191,6 +196,127 @@ func TestClassifier(t *testing.T) {
 			expected: classification.Result{
 				ContentAttributes: classification.ContentAttributes{
 					ContentType:     model.NewNullContentType(model.ContentTypeXxx),
+					VideoResolution: model.NewNullVideoResolution(model.VideoResolutionV1080p),
+				},
+			},
+		},
+		{
+			torrent: model.Torrent{
+				Name:        "Some.Movie.2000.SVCD",
+				FilesStatus: model.FilesStatusMulti,
+				Size:        800000000,
+				Files: []model.TorrentFile{
+					{
+						Index:     0,
+						Path:      "movie.bin",
+						Extension: model.NewNullString("bin"),
+						Size:      799000000,
+					},
+					{
+						Index:     1,
+						Path:      "movie.cue",
+						Extension: model.NewNullString("cue"),
+						Size:      1000,
+					},
+				},
+			},
+			flags: Flags{
+				flagAPIsEnabled:        false,
+				flagLocalSearchEnabled: false,
+			},
+			expected: classification.Result{},
+		},
+		{
+			torrent: model.Torrent{
+				Name:        "Sex.Education.S01E01.1080p.BluRay.mkv",
+				FilesStatus: model.FilesStatusSingle,
+				Extension:   model.NewNullString("mkv"),
+				Size:        1500000000,
+			},
+			flags: Flags{
+				flagAPIsEnabled:        false,
+				flagLocalSearchEnabled: false,
+			},
+			expected: classification.Result{
+				ContentAttributes: classification.ContentAttributes{
+					ContentType:     model.NewNullContentType(model.ContentTypeTvShow),
+					BaseTitle:       model.NewNullString("Sex Education"),
+					Episodes:        model.Episodes{}.AddEpisode(1, 1),
+					VideoResolution: model.NewNullVideoResolution(model.VideoResolutionV1080p),
+					VideoSource:     model.NewNullVideoSource(model.VideoSourceBluRay),
+				},
+			},
+		},
+		{
+			torrent: model.Torrent{
+				Name:        "POV.S35E01.720p.mkv",
+				FilesStatus: model.FilesStatusSingle,
+				Extension:   model.NewNullString("mkv"),
+				Size:        900000000,
+			},
+			flags: Flags{
+				flagAPIsEnabled:        false,
+				flagLocalSearchEnabled: false,
+			},
+			expected: classification.Result{
+				ContentAttributes: classification.ContentAttributes{
+					ContentType:     model.NewNullContentType(model.ContentTypeTvShow),
+					BaseTitle:       model.NewNullString("POV"),
+					Episodes:        model.Episodes{}.AddEpisode(35, 1),
+					VideoResolution: model.NewNullVideoResolution(model.VideoResolutionV720p),
+				},
+			},
+		},
+		{
+			torrent: model.Torrent{
+				Name:        "Hardcore.Pawn.4x05.720p.mkv",
+				FilesStatus: model.FilesStatusSingle,
+				Extension:   model.NewNullString("mkv"),
+				Size:        700000000,
+			},
+			flags: Flags{
+				flagAPIsEnabled:        false,
+				flagLocalSearchEnabled: false,
+			},
+			expected: classification.Result{
+				ContentAttributes: classification.ContentAttributes{
+					ContentType:     model.NewNullContentType(model.ContentTypeTvShow),
+					BaseTitle:       model.NewNullString("Hardcore Pawn"),
+					Episodes:        model.Episodes{}.AddEpisode(4, 5),
+					VideoResolution: model.NewNullVideoResolution(model.VideoResolutionV720p),
+				},
+			},
+		},
+		{
+			torrent: model.Torrent{
+				Name:        "Brazzers.XXX.S01E01.1080p.mp4",
+				FilesStatus: model.FilesStatusSingle,
+				Extension:   model.NewNullString("mp4"),
+				Size:        1500000000,
+			},
+			expected: classification.Result{
+				ContentAttributes: classification.ContentAttributes{
+					ContentType:     model.NewNullContentType(model.ContentTypeXxx),
+					VideoResolution: model.NewNullVideoResolution(model.VideoResolutionV1080p),
+				},
+			},
+		},
+		{
+			torrent: model.Torrent{
+				Name:        "Hot.Sex.Tape.2022.1080p.mp4",
+				FilesStatus: model.FilesStatusSingle,
+				Extension:   model.NewNullString("mp4"),
+				Size:        1200000000,
+			},
+			flags: Flags{
+				flagAPIsEnabled:        false,
+				flagLocalSearchEnabled: false,
+			},
+			expected: classification.Result{
+				ContentAttributes: classification.ContentAttributes{
+					ContentType:     model.NewNullContentType(model.ContentTypeXxx),
+					BaseTitle:       model.NewNullString("Hot Sex Tape"),
+					Date:            model.Date{Year: 2022},
 					VideoResolution: model.NewNullVideoResolution(model.VideoResolutionV1080p),
 				},
 			},

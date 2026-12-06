@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
+	"github.com/bitmagnet-io/bitmagnet/internal/classifier"
 	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
@@ -32,9 +33,13 @@ type Params struct {
 	Search            lazy.Lazy[search.Search]
 	Dao               lazy.Lazy[*dao.Query]
 	BlockingManager   lazy.Lazy[blocking.Manager]
-	DiscoveredNodes   concurrency.BatchingChannel[ktable.Node]           `name:"dht_discovered_nodes"`
-	DiscoveredHashes  concurrency.BatchingChannel[ktable.DiscoveredHash] `name:"dht_discovered_hashes"`
-	Logger            *zap.SugaredLogger
+
+	ClassifierRunner lazy.Lazy[classifier.Runner] `optional:"true"`
+	ClassifierConfig classifier.Config            `optional:"true"`
+
+	DiscoveredNodes  concurrency.BatchingChannel[ktable.Node]           `name:"dht_discovered_nodes"`
+	DiscoveredHashes concurrency.BatchingChannel[ktable.DiscoveredHash] `name:"dht_discovered_hashes"`
+	Logger           *zap.SugaredLogger
 }
 
 type Result struct {
@@ -45,6 +50,7 @@ type Result struct {
 	DhtCrawlerPaused *concurrency.AtomicValue[bool] `name:"dht_crawler_paused"`
 
 	PersistedTotal      prometheus.Collector `group:"prometheus_collectors"`
+	PreBlockedTotal     prometheus.Collector `group:"prometheus_collectors"`
 	DBSizeLimitExceeded prometheus.Collector `group:"prometheus_collectors"`
 }
 
@@ -60,6 +66,13 @@ func New(params Params) Result {
 		Name:      "persisted_total",
 		Help:      "A counter of persisted database entities.",
 	}, []string{"entity"})
+
+	preBlockedTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
+		Namespace: "bitmagnet",
+		Subsystem: "dht_crawler",
+		Name:      "pre_blocked_total",
+		Help:      "A counter of torrents blocked before database persistence.",
+	}, []string{"reason"})
 
 	dbSizeLimitExceeded := prometheus.NewGauge(prometheus.GaugeOpts{
 		Namespace: "bitmagnet",
@@ -88,6 +101,19 @@ func New(params Params) Result {
 					blockingManager, err := params.BlockingManager.Get()
 					if err != nil {
 						return err
+					}
+
+					var classifierRunner classifier.Runner
+					if params.Config.PreClassifyEnabled && params.ClassifierRunner != nil {
+						classifierRunner, err = params.ClassifierRunner.Get()
+						if err != nil {
+							return err
+						}
+					}
+
+					workflow := params.ClassifierConfig.Workflow
+					if workflow == "" {
+						workflow = "default"
 					}
 
 					allowIPv6 := false
@@ -160,6 +186,9 @@ func New(params Params) Result {
 						dao:                query,
 						ignoreHashes:       newDefaultIgnoreHashes(),
 						blockingManager:    blockingManager,
+						classifierRunner:   classifierRunner,
+						classifierWorkflow: workflow,
+						preClassifyEnabled: params.Config.PreClassifyEnabled,
 						soughtNodeID:       &concurrency.AtomicValue[protocol.ID]{},
 						dbSizeMonitor: newDBSizeMonitor(
 							params.Config,
@@ -168,10 +197,11 @@ func New(params Params) Result {
 							paused,
 							logger,
 						),
-						stopped:        make(chan struct{}),
-						done:           make(chan struct{}),
-						persistedTotal: persistedTotal,
-						logger:         logger,
+						stopped:         make(chan struct{}),
+						done:            make(chan struct{}),
+						persistedTotal:  persistedTotal,
+						preBlockedTotal: preBlockedTotal,
+						logger:          logger,
 					}
 					c.soughtNodeID.Set(protocol.RandomNodeID())
 
@@ -203,6 +233,7 @@ func New(params Params) Result {
 			},
 		),
 		PersistedTotal:      persistedTotal,
+		PreBlockedTotal:     preBlockedTotal,
 		DBSizeLimitExceeded: dbSizeLimitExceeded,
 		DhtCrawlerActive:    active,
 		DhtCrawlerPaused:    paused,
