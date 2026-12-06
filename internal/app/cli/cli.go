@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"strings"
 
@@ -53,21 +54,49 @@ func New(p Params) (Result, error) {
 
 	app.Setup()
 
+	var (
+		runCancel context.CancelFunc
+		done      chan struct{}
+	)
+
 	p.Lifecycle.Append(fx.Hook{
 		OnStart: func(context.Context) error {
-			// todo: Fix!
+			var runCtx context.Context
+			runCtx, runCancel = context.WithCancel(context.Background())
+			done = make(chan struct{})
+
 			//nolint:contextcheck
 			go (func() {
+				defer close(done)
+
 				// the following hack fixes a weird bug where the CLI does not terminate when calling
 				// with just --help
 				args := p.Args
 				if len(args) == 2 && (args[1] == "-h" || args[1] == "--help") {
 					args = []string{args[0]}
 				}
-				if err := app.RunContext(context.Background(), args); err != nil {
-					panic(err)
+
+				if err := app.RunContext(runCtx, args); err != nil && !errors.Is(err, context.Canceled) {
+					p.Logger.Errorw("cli exited with error", "error", err)
+					_ = p.Shutdowner.Shutdown(fx.ExitCode(1))
 				}
 			})()
+
+			return nil
+		},
+		OnStop: func(ctx context.Context) error {
+			if runCancel != nil {
+				runCancel()
+			}
+
+			if done != nil {
+				select {
+				case <-done:
+				case <-ctx.Done():
+					return ctx.Err()
+				}
+			}
+
 			return nil
 		},
 	})

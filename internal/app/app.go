@@ -15,8 +15,8 @@ func New() *fx.App {
 		loggingfx.WithLogger(),
 		fx.Invoke(func(
 			logger *zap.SugaredLogger,
-			_ *cli.App,
 			_ hooks.AttachedHooks,
+			_ *cli.App,
 		) {
 			logger.Debug("app invoked")
 		}),

@@ -1,7 +1,9 @@
 package workercmd
 
 import (
+	"context"
 	"fmt"
+	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/worker"
 	"github.com/urfave/cli/v2"
@@ -48,7 +50,10 @@ func New(p Params) (Result, error) {
 					return nil
 				},
 				After: func(ctx *cli.Context) error {
-					return p.Workers.Stop(ctx.Context)
+					stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx.Context), 25*time.Second)
+					defer cancel()
+
+					return p.Workers.Stop(stopCtx)
 				},
 			},
 			{
