@@ -836,9 +836,11 @@ func (b optionBuilder) applyCallbacks(ctx context.Context, results any) (map[int
 	for _, cb := range b.callbacks {
 		go func(cb Callback) {
 			defer wg.Done()
+
 			if err := cb(ctx, cbCtx, results); err != nil {
 				cbCtx.Lock()
 				defer cbCtx.Unlock()
+
 				errs = append(errs, err)
 			}
 		}(cb)
