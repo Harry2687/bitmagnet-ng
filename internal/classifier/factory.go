@@ -46,7 +46,7 @@ func New(params Params) Result {
 					search:    localSearch{s},
 					semaphore: make(chan struct{}, 1),
 				},
-				tmdbClient: tmdbClient,
+				tmdbClient: newCachedTMDBClient(tmdbClient),
 			},
 		}, nil
 	})

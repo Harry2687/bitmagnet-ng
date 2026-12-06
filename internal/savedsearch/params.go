@@ -215,6 +215,7 @@ func BuildSearchOptions(p Params, limit uint, now time.Time) ([]q.Option, error)
 
 	options := []q.Option{
 		q.DefaultOption(),
+		q.Cached(),
 		search.TorrentContentCoreJoins(),
 		search.HydrateTorrentContentContent(),
 		search.HydrateTorrentContentTorrent(),

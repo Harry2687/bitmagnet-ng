@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -14,14 +17,27 @@ import (
 	"golang.org/x/time/rate"
 )
 
-// requesterLazy defers instantiation of the requester (and possible failure) until the first request is made,
-// avoiding failure when the TMDB client is not needed.
+const (
+	initTimeout       = 15 * time.Second
+	initRetryCooldown = 30 * time.Second
+)
+
+var errTMDBDisabled = errors.New("TMDB is disabled")
+
+// requesterLazy defers instantiation of the requester until the first request is made,
+// retrying transient initialization errors instead of poisoning the process permanently.
 type requesterLazy struct {
-	once      sync.Once
-	config    Config
-	logger    *zap.SugaredLogger
-	err       error
-	requester Requester
+	mu          sync.Mutex
+	config      Config
+	logger      *zap.SugaredLogger
+	requester   Requester
+	permanent   error
+	lastErr     error
+	lastAttempt time.Time
+	inFlight    bool
+	initDone    chan struct{}
+	now         func() time.Time
+	initFn      func(context.Context, Config, *zap.SugaredLogger) (Requester, bool, error)
 }
 
 func (r *requesterLazy) Request(
@@ -30,20 +46,116 @@ func (r *requesterLazy) Request(
 	queryParams map[string]string,
 	result interface{},
 ) (*resty.Response, error) {
-	r.once.Do(func() {
-		r.requester, r.err = newRequester(ctx, r.config, r.logger)
-	})
-
-	if r.err != nil {
-		return nil, r.err
+	req, err := r.getRequester(ctx)
+	if err != nil {
+		return nil, err
 	}
 
-	return r.requester.Request(ctx, path, queryParams, result)
+	return req.Request(ctx, path, queryParams, result)
 }
 
-func newRequester(ctx context.Context, config Config, logger *zap.SugaredLogger) (Requester, error) {
+func (r *requesterLazy) getRequester(ctx context.Context) (Requester, error) {
+	for {
+		r.mu.Lock()
+		if r.requester != nil {
+			req := r.requester
+			r.mu.Unlock()
+
+			return req, nil
+		}
+
+		if r.permanent != nil {
+			err := r.permanent
+			r.mu.Unlock()
+
+			return nil, err
+		}
+
+		nowFn := r.now
+		if nowFn == nil {
+			nowFn = time.Now
+		}
+
+		now := nowFn()
+
+		if r.inFlight {
+			if r.lastErr != nil {
+				err := r.lastErr
+				r.mu.Unlock()
+
+				return nil, err
+			}
+
+			waitCh := r.initDone
+			r.mu.Unlock()
+
+			select {
+			case <-waitCh:
+				continue
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+		}
+
+		if r.lastErr != nil && now.Sub(r.lastAttempt) < initRetryCooldown {
+			err := r.lastErr
+			r.mu.Unlock()
+
+			return nil, err
+		}
+
+		r.inFlight = true
+		r.initDone = make(chan struct{})
+		r.mu.Unlock()
+
+		initFn := r.initFn
+		if initFn == nil {
+			initFn = newRequester
+		}
+
+		initCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), initTimeout)
+		req, permanent, err := initFn(initCtx, r.config, r.logger)
+
+		cancel()
+
+		r.mu.Lock()
+		r.inFlight = false
+		r.lastAttempt = nowFn()
+
+		if err != nil {
+			if permanent {
+				r.permanent = err
+			} else {
+				r.lastErr = err
+			}
+		} else {
+			r.requester = req
+			r.lastErr = nil
+		}
+
+		doneCh := r.initDone
+		r.initDone = nil
+		r.mu.Unlock()
+
+		if doneCh != nil {
+			close(doneCh)
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		return req, nil
+	}
+}
+
+func newRequester(
+	ctx context.Context,
+	config Config,
+	logger *zap.SugaredLogger,
+) (req Requester, permanent bool, err error) {
 	if !config.Enabled {
-		return nil, errors.New("TMDB is disabled")
+		return nil, true, errTMDBDisabled
 	}
 
 	if config.APIKey == defaultTmdbAPIKey {
@@ -56,42 +168,77 @@ func newRequester(ctx context.Context, config Config, logger *zap.SugaredLogger)
 		config.RateLimitBurst = 8
 	}
 
+	maxConcurrent := config.MaxConcurrentRequests
+	if maxConcurrent <= 0 {
+		maxConcurrent = defaultMaxConcurrentRequests
+	}
+
+	restyClient := resty.New().
+		SetBaseURL(config.BaseURL).
+		SetQueryParam("api_key", config.APIKey).
+		SetRetryCount(3).
+		SetRetryWaitTime(2 * time.Second).
+		SetRetryMaxWaitTime(20 * time.Second).
+		SetTimeout(10 * time.Second).
+		AddRetryCondition(func(res *resty.Response, err error) bool {
+			if err != nil {
+				return true
+			}
+
+			if res == nil {
+				return false
+			}
+
+			return res.StatusCode() == http.StatusTooManyRequests ||
+				res.StatusCode() >= http.StatusInternalServerError
+		}).
+		SetRetryAfter(func(_ *resty.Client, res *resty.Response) (time.Duration, error) {
+			if res == nil {
+				return 0, nil
+			}
+
+			if raw := strings.TrimSpace(res.Header().Get("Retry-After")); raw != "" {
+				if secs, parseErr := strconv.Atoi(raw); parseErr == nil && secs > 0 {
+					return min(time.Duration(secs)*time.Second, 30*time.Second), nil
+				}
+			}
+
+			return 0, nil
+		}).
+		SetLogger(redactingRestyLogger{logger: logger})
+
 	r := requesterLogger{
 		requester: requesterFailFast{
 			requester: requesterSemaphore{
 				requester: requesterLimiter{
 					requester: requester{
-						resty: resty.New().
-							SetBaseURL(config.BaseURL).
-							SetQueryParam("api_key", config.APIKey).
-							SetRetryCount(3).
-							SetRetryWaitTime(2 * time.Second).
-							SetRetryMaxWaitTime(20 * time.Second).
-							SetTimeout(10 * time.Second).
-							EnableTrace().
-							SetLogger(redactingRestyLogger{logger: logger}),
+						resty: restyClient,
 					},
 					limiter: rate.NewLimiter(rate.Every(config.RateLimit), config.RateLimitBurst),
 				},
-				semaphore: semaphore.NewWeighted(2),
+				semaphore: semaphore.NewWeighted(int64(maxConcurrent)),
 			},
 			isUnauthorized: &concurrency.AtomicValue[bool]{},
 		},
 		logger: logger,
 	}
 
-	err := client{r}.ValidateAPIKey(ctx)
-	if errors.Is(err, ErrUnauthorized) {
-		if config.APIKey == defaultTmdbAPIKey {
-			return r, fmt.Errorf("default api key is invalid: %w", err)
+	err = client{r}.ValidateAPIKey(ctx)
+	if err != nil {
+		if errors.Is(err, ErrUnauthorized) {
+			if config.APIKey == defaultTmdbAPIKey {
+				return nil, true, fmt.Errorf("default api key is invalid: %w", err)
+			}
+
+			logger.Errorw("invalid api key, falling back to default", "error", err)
+
+			config.APIKey = defaultTmdbAPIKey
+
+			return newRequester(ctx, config, logger)
 		}
 
-		logger.Errorw("invalid api key, falling back to default", "error", err)
-
-		config.APIKey = defaultTmdbAPIKey
-
-		return newRequester(ctx, config, logger)
+		return nil, false, err
 	}
 
-	return r, err
+	return r, false, nil
 }

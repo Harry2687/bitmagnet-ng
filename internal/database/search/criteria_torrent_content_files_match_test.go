@@ -26,7 +26,7 @@ func TestTorrentContentFilesMatchCriteria(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	t.Run("builds EXISTS subquery with escaped ILIKE clauses", func(t *testing.T) {
+	t.Run("builds EXISTS subquery and single-file name fallback with escaped ILIKE clauses", func(t *testing.T) {
 		t.Parallel()
 
 		sqlStr := renderCriteriaSQL(t, db, TorrentContentFilesMatchCriteria([]string{"subtitle", "en_us"}))
@@ -34,6 +34,8 @@ func TestTorrentContentFilesMatchCriteria(t *testing.T) {
 		assert.Contains(t, sqlStr, "torrent_files.info_hash = torrent_contents.info_hash")
 		assert.Contains(t, sqlStr, `torrent_files.path ILIKE '%subtitle%' ESCAPE '\'`)
 		assert.Contains(t, sqlStr, `torrent_files.path ILIKE '%en\_us%' ESCAPE '\'`)
+		assert.Contains(t, sqlStr, `torrents.files_status = 'single'`)
+		assert.Contains(t, sqlStr, `torrents.name ILIKE '%subtitle%' ESCAPE '\'`)
 	})
 
 	t.Run("empty terms omits WHERE", func(t *testing.T) {

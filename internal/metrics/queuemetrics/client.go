@@ -36,6 +36,22 @@ type client struct {
 }
 
 func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
+	query, params := buildQuery(req)
+
+	var rawResult []rawBucket
+	if err := c.db.WithContext(ctx).Raw(query, params...).Scan(&rawResult).Error; err != nil {
+		return nil, err
+	}
+
+	result := make([]Bucket, len(rawResult))
+	for i, raw := range rawResult {
+		result[i] = raw.bucket()
+	}
+
+	return result, nil
+}
+
+func buildQuery(req Request) (string, []any) {
 	params := []any{
 		req.BucketDuration,
 		req.BucketDuration,
@@ -43,14 +59,14 @@ func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
 
 	var conditions []string
 	if !req.StartTime.IsZero() {
-		conditions = append(conditions, "status != 'pending' OR created_at >= ?")
-		conditions = append(conditions, "status = 'pending' OR ran_at >= ?")
+		conditions = append(conditions, "(status != 'pending' OR created_at >= ?)")
+		conditions = append(conditions, "(status = 'pending' OR ran_at >= ?)")
 		params = append(params, req.StartTime, req.StartTime)
 	}
 
 	if !req.EndTime.IsZero() {
-		conditions = append(conditions, "status != 'pending' OR created_at <= ?")
-		conditions = append(conditions, "status = 'pending' OR ran_at <= ?")
+		conditions = append(conditions, "(status != 'pending' OR created_at <= ?)")
+		conditions = append(conditions, "(status = 'pending' OR ran_at <= ?)")
 		params = append(params, req.EndTime, req.EndTime)
 	}
 
@@ -69,30 +85,20 @@ func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
 		conditionClause = "WHERE (" + strings.Join(conditions, " AND ") + ")"
 	}
 
-	var rawResult []rawBucket
-	if err := c.db.WithContext(ctx).Raw(`select queue,
+	query := `select queue,
         status,
         date_trunc(?, created_at) as created_at_bucket,
         date_trunc(?, ran_at) as ran_at_bucket,
         count(*) as count,
         (date_part('epoch', sum(ran_at-run_after)) * INTERVAL '1 second') as latency
         from queue_jobs
-       `+
-		conditionClause+
+       ` +
+		conditionClause +
 		`
     group by queue, status, created_at_bucket, ran_at_bucket
-    order by queue, status, created_at_bucket, ran_at_bucket`,
-		params...,
-	).Scan(&rawResult).Error; err != nil {
-		return nil, err
-	}
+    order by queue, status, created_at_bucket, ran_at_bucket`
 
-	result := make([]Bucket, len(rawResult))
-	for i, raw := range rawResult {
-		result[i] = raw.bucket()
-	}
-
-	return result, nil
+	return query, params
 }
 
 type rawBucket struct {

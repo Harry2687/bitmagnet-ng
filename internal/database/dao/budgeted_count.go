@@ -1,8 +1,6 @@
 package dao
 
 import (
-	"database/sql"
-
 	"gorm.io/gorm"
 )
 
@@ -19,21 +17,25 @@ type BudgetedCountResult struct {
 }
 
 func BudgetedCount(db *gorm.DB, budget float64) (BudgetedCountResult, error) {
-	var row *sql.Row
+	var (
+		results []BudgetedCountResult
+		err     error
+	)
 
 	q := ToSQL(db)
 	if budget > 0 {
-		row = db.
+		err = db.
 			Raw("SELECT count, cost, budget_exceeded from budgeted_count(?, ?)", q, budget).
-			Row()
+			Find(&results).Error
 	} else {
-		row = db.
+		err = db.
 			Raw("SELECT count(*) as count, 0 as cost, false as budget_exceeded from (" + q + ") t").
-			Row()
+			Find(&results).Error
 	}
 
-	result := BudgetedCountResult{}
-	err := row.Scan(&result.Count, &result.Cost, &result.BudgetExceeded)
+	if err != nil || len(results) == 0 {
+		return BudgetedCountResult{}, err
+	}
 
-	return result, err
+	return results[0], nil
 }

@@ -233,7 +233,7 @@ func (gq *genericQuery[T]) doItems() {
 				}
 
 				var items []T
-				if scanErr := cte.Scan(&items).Error; scanErr != nil {
+				if scanErr := cte.Find(&items).Error; scanErr != nil {
 					done(nil, scanErr)
 					return
 				}

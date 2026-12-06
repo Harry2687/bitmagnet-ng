@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"sync"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
@@ -141,13 +142,26 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 				torrentContent := newTorrentContent(torrent, cl)
 
 				tcID := torrentContent.InferID()
+				unchanged := false
+
+				for _, existingTC := range torrent.Contents {
+					if existingTC.ID == tcID &&
+						len(torrent.Contents) == 1 &&
+						(!torrentContent.ContentID.Valid || !torrentContent.Content.CreatedAt.IsZero()) &&
+						torrentContentMatches(existingTC, torrentContent) {
+						unchanged = true
+					}
+				}
+
 				for id := range thisDeleteIDs {
 					if id != tcID {
 						idsToDelete = append(idsToDelete, id)
 					}
 				}
 
-				tcs = append(tcs, torrentContent)
+				if !unchanged {
+					tcs = append(tcs, torrentContent)
+				}
 
 				if len(cl.Tags) > 0 {
 					tagsToAdd[torrent.InfoHash] = cl.Tags
@@ -158,8 +172,13 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 
 	wg.Wait()
 
+	hasChanges := len(tcs) > 0 ||
+		len(idsToDelete) > 0 ||
+		len(infoHashesToDelete) > 0 ||
+		len(tagsToAdd) > 0
+
 	if len(failedHashes) > 0 {
-		if len(tcs) == 0 {
+		if !hasChanges {
 			return errors.Join(errs...)
 		}
 
@@ -180,7 +199,7 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 		}
 	}
 
-	if len(tcs) == 0 {
+	if !hasChanges {
 		return nil
 	}
 
@@ -190,6 +209,43 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 		deleteInfoHashes: infoHashesToDelete,
 		addTags:          tagsToAdd,
 	})
+}
+
+func torrentContentMatches(a, b model.TorrentContent) bool {
+	if a.InfoHash != b.InfoHash ||
+		a.ContentType != b.ContentType ||
+		a.ContentSource != b.ContentSource ||
+		a.ContentID != b.ContentID ||
+		a.VideoResolution != b.VideoResolution ||
+		a.VideoSource != b.VideoSource ||
+		a.VideoCodec != b.VideoCodec ||
+		a.Video3D != b.Video3D ||
+		a.VideoModifier != b.VideoModifier ||
+		a.ReleaseGroup != b.ReleaseGroup ||
+		a.Size != b.Size ||
+		a.FilesCount != b.FilesCount ||
+		a.Seeders != b.Seeders ||
+		a.Leechers != b.Leechers ||
+		!a.PublishedAt.Equal(b.PublishedAt) {
+		return false
+	}
+
+	if len(a.Languages) != len(b.Languages) ||
+		(len(a.Languages) > 0 && !reflect.DeepEqual(a.Languages, b.Languages)) {
+		return false
+	}
+
+	if len(a.Episodes) != len(b.Episodes) ||
+		(len(a.Episodes) > 0 && !reflect.DeepEqual(a.Episodes, b.Episodes)) {
+		return false
+	}
+
+	if len(a.Tsv) != len(b.Tsv) ||
+		(len(a.Tsv) > 0 && !reflect.DeepEqual(a.Tsv, b.Tsv)) {
+		return false
+	}
+
+	return true
 }
 
 func newTorrentContent(t model.Torrent, c classification.Result) model.TorrentContent {

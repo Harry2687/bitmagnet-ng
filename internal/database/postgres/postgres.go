@@ -33,8 +33,43 @@ func New(p Params) (Result, error) {
 	waitGroup := &sync.WaitGroup{}
 	lazyPool := lazy.New(func() (*pgxpool.Pool, error) {
 		ctx, cancel := context.WithCancel(context.Background())
-		pl, plErr := pgxpool.New(ctx, p.Config.CreateDSN())
 
+		poolCfg, cfgErr := pgxpool.ParseConfig(p.Config.CreateDSN())
+		if cfgErr != nil {
+			cancel()
+			return nil, cfgErr
+		}
+
+		if p.Config.MaxConns > 0 {
+			poolCfg.MaxConns = p.Config.MaxConns
+		}
+
+		if p.Config.MinConns > 0 {
+			poolCfg.MinConns = p.Config.MinConns
+		}
+
+		if p.Config.MaxConnLifetime > 0 {
+			poolCfg.MaxConnLifetime = p.Config.MaxConnLifetime
+		}
+
+		if p.Config.MaxConnIdleTime > 0 {
+			poolCfg.MaxConnIdleTime = p.Config.MaxConnIdleTime
+		}
+
+		if p.Config.StatementTimeout > 0 {
+			if poolCfg.ConnConfig.RuntimeParams == nil {
+				poolCfg.ConnConfig.RuntimeParams = make(map[string]string)
+			}
+
+			if _, exists := poolCfg.ConnConfig.RuntimeParams["statement_timeout"]; !exists {
+				poolCfg.ConnConfig.RuntimeParams["statement_timeout"] = fmt.Sprintf(
+					"%d",
+					p.Config.StatementTimeout.Milliseconds(),
+				)
+			}
+		}
+
+		pl, plErr := pgxpool.NewWithConfig(ctx, poolCfg)
 		if plErr != nil {
 			cancel()
 			return nil, plErr

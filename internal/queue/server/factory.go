@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"sync"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
@@ -18,6 +19,8 @@ type Params struct {
 	// PgxPool  lazy.Lazy[*pgxpool.Pool]
 	Handlers []lazy.Lazy[handler.Handler] `group:"queue_handlers"`
 	Logger   *zap.SugaredLogger
+
+	PgxPoolWait *sync.WaitGroup `name:"pgx_pool_wait" optional:"true"`
 }
 
 type Result struct {
@@ -26,17 +29,13 @@ type Result struct {
 }
 
 func New(p Params) Result {
-	stopped := make(chan struct{})
+	var srv *server
 
 	return Result{
 		Worker: worker.NewWorker(
 			"queue_server",
 			fx.Hook{
 				OnStart: func(context.Context) error {
-					// pool, err := p.PgxPool.Get()
-					// if err != nil {
-					// 	return err
-					// }
 					query, err := p.Query.Get()
 					if err != nil {
 						return err
@@ -49,21 +48,27 @@ func New(p Params) Result {
 						}
 						handlers = append(handlers, h)
 					}
-					srv := server{
-						stopped: stopped,
-						query:   query,
-						// pool:       pool,
-						handlers:   handlers,
-						gcInterval: time.Minute * 10,
-						logger:     p.Logger.Named("queue"),
+					if p.PgxPoolWait != nil {
+						p.PgxPoolWait.Add(1)
+					}
+					srv = &server{
+						stopped:     make(chan struct{}),
+						query:       query,
+						handlers:    handlers,
+						gcInterval:  time.Minute * 10,
+						pgxPoolWait: p.PgxPoolWait,
+						logger:      p.Logger.Named("queue"),
 					}
 					// todo: Fix!
 					//nolint:contextcheck
 					return srv.Start(context.Background())
 				},
-				OnStop: func(context.Context) error {
-					close(stopped)
-					return nil
+				OnStop: func(ctx context.Context) error {
+					if srv == nil {
+						return nil
+					}
+
+					return srv.Stop(ctx)
 				},
 			},
 		),

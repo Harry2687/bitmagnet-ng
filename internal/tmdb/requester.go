@@ -2,6 +2,7 @@ package tmdb
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/go-resty/resty/v2"
@@ -26,7 +27,11 @@ func (r requester) Request(
 		SetQueryParams(queryParams).
 		SetResult(&result).
 		Get(path)
-	if err == nil && !res.IsSuccess() {
+	if err != nil {
+		return res, redactedError{err: err}
+	}
+
+	if !res.IsSuccess() {
 		switch res.StatusCode() {
 		case http.StatusUnauthorized:
 			err = ErrUnauthorized
@@ -38,4 +43,26 @@ func (r requester) Request(
 	}
 
 	return res, err
+}
+
+type redactedError struct {
+	err error
+}
+
+func (e redactedError) Error() string {
+	return redactSensitive(e.err.Error())
+}
+
+func (e redactedError) Unwrap() error {
+	// Only unwrap sentinel context errors so callers checking errors.Is(err, context.Canceled)
+	// still match while preventing raw URL error strings with api_key from leaking.
+	if errors.Is(e.err, context.Canceled) {
+		return context.Canceled
+	}
+
+	if errors.Is(e.err, context.DeadlineExceeded) {
+		return context.DeadlineExceeded
+	}
+
+	return nil
 }
