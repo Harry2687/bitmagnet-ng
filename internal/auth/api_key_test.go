@@ -3,7 +3,9 @@ package auth
 import (
 	"strings"
 	"testing"
+	"time"
 
+	lru "github.com/hashicorp/golang-lru/v2/expirable"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/bcrypt"
@@ -15,19 +17,18 @@ func TestAPIKeyTokenRoundTrip(t *testing.T) {
 	t.Run("generates, formats, parses, and verifies secret hash", func(t *testing.T) {
 		t.Parallel()
 
-		token, prefix, hash, err := GenerateAPIKeySecret()
+		secret, prefix, hash, err := GenerateAPIKeySecret()
 		require.NoError(t, err)
 		assert.True(t, strings.HasPrefix(prefix, apiKeyTokenPrefix))
-		assert.NotEmpty(t, token)
-		assert.True(t, VerifyAPIKeyToken(hash, token))
-		assert.False(t, VerifyAPIKeyToken(hash, token+"x"))
-		assert.False(t, VerifySecret(hash, token))
+		assert.NotEmpty(t, secret)
+		assert.True(t, VerifySecret(hash, secret))
+		assert.False(t, VerifySecret(hash, secret+"x"))
 
-		formatted := FormatAPIKeyToken("key-123", token)
-		keyID, parsedToken, ok := ParseAPIKeyToken(formatted)
+		token := FormatAPIKeyToken("key-123", secret)
+		keyID, parsedSecret, ok := ParseAPIKeyToken(token)
 		assert.True(t, ok)
 		assert.Equal(t, "key-123", keyID)
-		assert.Equal(t, token, parsedToken)
+		assert.Equal(t, secret, parsedSecret)
 	})
 
 	t.Run("rejects malformed tokens", func(t *testing.T) {
@@ -39,13 +40,27 @@ func TestAPIKeyTokenRoundTrip(t *testing.T) {
 		}
 	})
 
-	t.Run("verifies legacy bcrypt hashes alongside sha256 hashes", func(t *testing.T) {
+	t.Run("caches verified API keys and rejects wrong secrets or rotated hashes", func(t *testing.T) {
 		t.Parallel()
 
-		legacyHash, err := bcrypt.GenerateFromPassword([]byte("legacy-secret"), bcrypt.MinCost)
+		hashBytes, err := bcrypt.GenerateFromPassword([]byte("key-secret-1"), bcrypt.MinCost)
 		require.NoError(t, err)
-		assert.True(t, VerifyAPIKeyToken(string(legacyHash), "legacy-secret"))
-		assert.False(t, VerifyAPIKeyToken(string(legacyHash), "wrong"))
-		assert.True(t, VerifySecret(string(legacyHash), "legacy-secret"))
+
+		hash1 := string(hashBytes)
+		svc := &service{
+			verifiedAPIKeys: lru.NewLRU[string, cachedAPIKey](16, nil, time.Minute),
+		}
+
+		assert.True(t, svc.verifyAPIKey("k1", hash1, "key-secret-1"))
+		assert.False(t, svc.verifyAPIKey("k1", hash1, "wrong-secret"))
+		assert.True(t, svc.verifyAPIKey("k1", hash1, "key-secret-1"))
+
+		// Changing the stored hash must invalidate cached acceptance for the old secret.
+		rotatedHashBytes, err := bcrypt.GenerateFromPassword([]byte("key-secret-2"), bcrypt.MinCost)
+		require.NoError(t, err)
+
+		hash2 := string(rotatedHashBytes)
+		assert.False(t, svc.verifyAPIKey("k1", hash2, "key-secret-1"))
+		assert.True(t, svc.verifyAPIKey("k1", hash2, "key-secret-2"))
 	})
 }

@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	lru "github.com/hashicorp/golang-lru/v2/expirable"
 	"github.com/jackc/pgx/v5/pgconn"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/time/rate"
@@ -118,14 +120,20 @@ type Service interface {
 	DeleteAPIKey(ctx context.Context, actor Identity, id string) error
 }
 
+type cachedAPIKey struct {
+	secretHash string
+	secret     string
+}
+
 type service struct {
-	cfg          Config
-	dao          *dao.Query
-	now          func() time.Time
-	secretMu     sync.Mutex
-	jwtSecret    []byte
-	proxyAuth    *ProxyAuthenticator
-	loginLimiter concurrency.KeyedLimiter
+	cfg             Config
+	dao             *dao.Query
+	now             func() time.Time
+	secretMu        sync.Mutex
+	jwtSecret       []byte
+	proxyAuth       *ProxyAuthenticator
+	loginLimiter    concurrency.KeyedLimiter
+	verifiedAPIKeys *lru.LRU[string, cachedAPIKey]
 }
 
 func NewService(cfg Config, q *dao.Query) Service {
@@ -137,11 +145,12 @@ func NewService(cfg Config, q *dao.Query) Service {
 	}
 
 	return &service{
-		cfg:          cfg,
-		dao:          q,
-		now:          time.Now,
-		proxyAuth:    proxyAuth,
-		loginLimiter: concurrency.NewKeyedLimiter(rate.Every(6*time.Second), 10, 10_000, 15*time.Minute),
+		cfg:             cfg,
+		dao:             q,
+		now:             time.Now,
+		proxyAuth:       proxyAuth,
+		loginLimiter:    concurrency.NewKeyedLimiter(rate.Every(6*time.Second), 10, 10_000, 15*time.Minute),
+		verifiedAPIKeys: lru.NewLRU[string, cachedAPIKey](1024, nil, 5*time.Minute),
 	}
 }
 
@@ -377,8 +386,31 @@ func (s *service) authenticateJWT(ctx context.Context, token string) (Identity, 
 	}, true, nil
 }
 
+func (s *service) verifyAPIKey(keyID, secretHash, secret string) bool {
+	if s.verifiedAPIKeys != nil {
+		if cached, ok := s.verifiedAPIKeys.Get(keyID); ok &&
+			cached.secretHash == secretHash &&
+			subtle.ConstantTimeCompare([]byte(cached.secret), []byte(secret)) == 1 {
+			return true
+		}
+	}
+
+	if !VerifySecret(secretHash, secret) {
+		return false
+	}
+
+	if s.verifiedAPIKeys != nil {
+		s.verifiedAPIKeys.Add(keyID, cachedAPIKey{
+			secretHash: secretHash,
+			secret:     secret,
+		})
+	}
+
+	return true
+}
+
 func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Identity, bool, error) {
-	keyID, token, ok := ParseAPIKeyToken(rawToken)
+	keyID, secret, ok := ParseAPIKeyToken(rawToken)
 	if !ok {
 		return Identity{}, false, nil
 	}
@@ -399,7 +431,7 @@ func (s *service) authenticateAPIKey(ctx context.Context, rawToken string) (Iden
 		return Identity{}, false, nil
 	}
 
-	if !VerifyAPIKeyToken(keyRow.SecretHash, token) {
+	if !s.verifyAPIKey(keyRow.ID, keyRow.SecretHash, secret) {
 		return Identity{}, false, nil
 	}
 
@@ -954,6 +986,10 @@ func (s *service) DeleteAPIKey(ctx context.Context, actor Identity, id string) e
 
 	if info.RowsAffected == 0 {
 		return ErrNotFound
+	}
+
+	if s.verifiedAPIKeys != nil {
+		s.verifiedAPIKeys.Remove(id)
 	}
 
 	return nil
