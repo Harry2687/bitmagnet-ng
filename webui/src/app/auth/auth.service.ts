@@ -39,6 +39,18 @@ const defaultState: AuthState = {
   username: "",
 };
 
+const failedRefreshState: AuthState = {
+  loaded: true,
+  enabled: true,
+  allowAnonymousRead: false,
+  hasUsers: true,
+  proxyEnabled: false,
+  authenticated: false,
+  authMethod: "none",
+  role: "",
+  username: "",
+};
+
 @Injectable({
   providedIn: "root",
 })
@@ -155,8 +167,7 @@ export class AuthService {
       }),
       catchError(() => {
         const fallback: AuthState = {
-          ...defaultState,
-          loaded: true,
+          ...failedRefreshState,
         };
         this.stateSubject.next(fallback);
         return of(fallback);
@@ -208,6 +219,7 @@ export class AuthService {
 
   logout(): Observable<AuthState> {
     this.setToken(null);
+    void this.apollo.client?.clearStore?.().catch(() => undefined);
     return this.refresh();
   }
 }
