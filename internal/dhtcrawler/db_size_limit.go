@@ -124,11 +124,12 @@ func (m *dbSizeMonitor) check(ctx context.Context) {
 			}
 
 			deleted, pruneErr := m.pruneOldUnclassified(ctx, m.pruneBatchSize)
-			if pruneErr != nil {
+			switch {
+			case pruneErr != nil:
 				if m.logger != nil {
 					m.logger.Errorw("failed to prune old unclassified torrents", "error", pruneErr)
 				}
-			} else if deleted > 0 {
+			case deleted > 0:
 				m.lastEmptyPruneAt = time.Time{}
 
 				if m.logger != nil {
@@ -139,7 +140,7 @@ func (m *dbSizeMonitor) check(ctx context.Context) {
 						"db_size_limit_bytes", m.limit,
 					)
 				}
-			} else {
+			default:
 				m.lastEmptyPruneAt = time.Now()
 
 				if m.logger != nil {

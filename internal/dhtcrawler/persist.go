@@ -119,7 +119,10 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 			}
 
 			sort.Slice(torrentsToPersist, func(i, j int) bool {
-				return bytes.Compare(torrentsToPersist[i].InfoHash[:], torrentsToPersist[j].InfoHash[:]) < 0
+				return bytes.Compare(
+					torrentsToPersist[i].InfoHash[:],
+					torrentsToPersist[j].InfoHash[:],
+				) < 0
 			})
 
 			if persistErr := c.dao.Transaction(func(tx *dao.Query) error {
@@ -149,7 +152,8 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 					}
 				}
 				if len(scrapedSourcesToPersist) > 0 {
-					if err := upsertDHTTorrentSources(ctx, tx, scrapedSourcesToPersist); err != nil {
+					err := upsertDHTTorrentSources(ctx, tx, scrapedSourcesToPersist)
+					if err != nil {
 						return err
 					}
 				}

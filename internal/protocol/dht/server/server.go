@@ -97,6 +97,7 @@ func (s *server) start() error {
 	go func() {
 		<-s.stopped
 		cancel()
+
 		_ = s.socket.Close()
 	}()
 

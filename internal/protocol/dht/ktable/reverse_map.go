@@ -68,6 +68,7 @@ func (m *reverseMap) getPeerIDForAddr(addr netip.Addr) (ID, bool) {
 
 func (m *reverseMap) dropPeerID(addr netip.Addr) bool {
 	str := addr.Unmap().String()
+
 	info, ok := m.addrs[str]
 	if !ok {
 		return false

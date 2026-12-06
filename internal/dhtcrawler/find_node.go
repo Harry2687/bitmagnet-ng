@@ -46,6 +46,7 @@ func (c *crawler) runFindNode(ctx context.Context) {
 			})
 			// bound sending discovered nodes so a full channel cannot stall find_node workers
 			timeoutCtx, cancel := context.WithTimeout(ctx, time.Second)
+
 			for _, n := range res.Nodes {
 				select {
 				case <-timeoutCtx.Done():
@@ -55,6 +56,7 @@ func (c *crawler) runFindNode(ctx context.Context) {
 					continue
 				}
 			}
+
 			cancel()
 		}
 	})

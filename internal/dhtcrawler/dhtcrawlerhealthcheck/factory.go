@@ -12,8 +12,9 @@ import (
 type Params struct {
 	fx.In
 	DhtCrawlerActive       *concurrency.AtomicValue[bool]                 `name:"dht_crawler_active"`
-	DhtCrawlerPaused       *concurrency.AtomicValue[bool]                 `name:"dht_crawler_paused" optional:"true"`
 	DhtServerLastResponses *concurrency.AtomicValue[server.LastResponses] `name:"dht_server_last_responses"`
+
+	DhtCrawlerPaused *concurrency.AtomicValue[bool] `name:"dht_crawler_paused" optional:"true"`
 }
 
 type Result struct {

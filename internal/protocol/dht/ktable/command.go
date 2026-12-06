@@ -81,6 +81,7 @@ type PutHash struct {
 
 func (c PutHash) execReturn(t *table) btree.PutResult {
 	res := t.hashes.put(c.ID, c.Peers, c.Options...)
+
 	if len(t.hashes.items) >= t.hashesK {
 		t.hashes.pruneExpired(time.Now(), 8)
 	}

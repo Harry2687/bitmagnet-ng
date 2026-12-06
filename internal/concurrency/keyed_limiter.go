@@ -111,10 +111,11 @@ func hashString(s string) uint64 {
 }
 
 func hashAddr(addr netip.Addr) uint64 {
+	const prime = 1099511628211
+
 	b := addr.Unmap().As16()
 	// FNV-1a over 16 bytes with zero heap allocations.
 	var h uint64 = 14695981039346656037
-	const prime = 1099511628211
 
 	h ^= binary.LittleEndian.Uint64(b[:8])
 	h *= prime

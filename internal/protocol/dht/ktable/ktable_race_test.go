@@ -62,6 +62,7 @@ func TestKTableSnapshotsAndReverseMapBounds(t *testing.T) {
 		hashID := protocol.ID{0xAA}
 
 		peers := make([]HashPeer, 0, maxPeersPerHash+25)
+
 		for i := range maxPeersPerHash + 25 {
 			ip := netip.AddrFrom4([4]byte{203, 0, byte(i / 250), byte(i%250 + 1)})
 			peers = append(peers, HashPeer{Addr: netip.AddrPortFrom(ip, 6881)})
