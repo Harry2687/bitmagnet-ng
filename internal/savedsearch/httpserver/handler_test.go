@@ -147,6 +147,50 @@ func TestFeedsHandler(t *testing.T) {
 		assert.Contains(t, parsed.Channel.Items[0].Link, "magnet:?xt=urn:btih:")
 	})
 
+	t.Run("strips sensitive query params and untrusted forwarded proto from channel link", func(t *testing.T) {
+		t.Parallel()
+
+		svc := &stubService{
+			executeFn: func(
+				context.Context,
+				string,
+				*uint,
+			) (savedsearch.SavedSearch, search.TorrentContentResult, error) {
+				return savedsearch.SavedSearch{Name: "Feed"}, search.TorrentContentResult{}, nil
+			},
+		}
+
+		engine := gin.New()
+		err := httpserver.New(lazy.New(func() (savedsearch.Service, error) {
+			return svc, nil
+		})).Apply(engine)
+		require.NoError(t, err)
+
+		rec := httptest.NewRecorder()
+		req, err := http.NewRequestWithContext(
+			t.Context(),
+			http.MethodGet,
+			"/feeds/feed.xml?limit=15&apikey=secret1&api_key=secret2&token=secret3",
+			nil,
+		)
+		require.NoError(t, err)
+
+		req.Host = "bitmagnet.local"
+		req.Header.Set("X-Forwarded-Proto", "javascript")
+
+		engine.ServeHTTP(rec, req)
+
+		require.Equal(t, http.StatusOK, rec.Code)
+
+		var parsed torznab.SearchResult
+
+		require.NoError(t, xml.Unmarshal(rec.Body.Bytes(), &parsed))
+		assert.Equal(t, "http://bitmagnet.local/feeds/feed.xml?limit=15", parsed.Channel.Link)
+		assert.NotContains(t, parsed.Channel.Link, "secret")
+		assert.NotContains(t, parsed.Channel.Link, "apikey")
+		assert.NotContains(t, parsed.Channel.Link, "token")
+	})
+
 	t.Run("returns 404 when feed is not found or disabled", func(t *testing.T) {
 		t.Parallel()
 

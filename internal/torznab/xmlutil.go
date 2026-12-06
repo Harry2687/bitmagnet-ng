@@ -1,6 +1,7 @@
 package torznab
 
 import (
+	"bytes"
 	"encoding/xml"
 )
 
@@ -9,10 +10,20 @@ type XMLer interface {
 }
 
 func objToXML(obj any) ([]byte, error) {
-	body, err := xml.MarshalIndent(obj, "", "  ")
-	if err != nil {
+	var buf bytes.Buffer
+
+	buf.WriteString(xml.Header)
+
+	enc := xml.NewEncoder(&buf)
+	enc.Indent("", "  ")
+
+	if err := enc.Encode(obj); err != nil {
 		return nil, err
 	}
 
-	return []byte(xml.Header + string(body)), nil
+	if err := enc.Flush(); err != nil {
+		return nil, err
+	}
+
+	return buf.Bytes(), nil
 }

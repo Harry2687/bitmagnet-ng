@@ -108,6 +108,10 @@ func VerifyToken(secret []byte, token string, now time.Time) (Claims, error) {
 		return Claims{}, errInvalidToken
 	}
 
+	if claims.Iss != jwtIssuer {
+		return Claims{}, errInvalidToken
+	}
+
 	if claims.Sub == "" || claims.Exp <= now.Unix() {
 		return Claims{}, errExpiredToken
 	}

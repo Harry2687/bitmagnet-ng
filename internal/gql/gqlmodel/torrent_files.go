@@ -28,15 +28,17 @@ func (t TorrentQuery) Files(ctx context.Context, query TorrentFilesQueryInput) (
 		limit = query.Limit.Uint
 	}
 
+	params := clampSearchParams(q.SearchParams{
+		Limit:             model.NullUint{Valid: true, Uint: limit},
+		Page:              query.Page,
+		Offset:            query.Offset,
+		TotalCount:        query.TotalCount,
+		HasNextPage:       query.HasNextPage,
+		AggregationBudget: model.NullFloat64{Valid: true, Float64: 0},
+	})
+
 	options := []q.Option{
-		q.SearchParams{
-			Limit:             model.NullUint{Valid: true, Uint: limit},
-			Page:              query.Page,
-			Offset:            query.Offset,
-			TotalCount:        query.TotalCount,
-			HasNextPage:       query.HasNextPage,
-			AggregationBudget: model.NullFloat64{Valid: true, Float64: 0},
-		}.Option(),
+		params.Option(),
 	}
 
 	var criteria []q.Criteria

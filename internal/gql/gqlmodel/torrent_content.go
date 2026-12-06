@@ -143,6 +143,8 @@ func (t TorrentContentQuery) Search(
 	ctx context.Context,
 	input TorrentContentSearchQueryInput,
 ) (TorrentContentSearchResult, error) {
+	input.SearchParams = clampSearchParams(input.SearchParams)
+
 	options := []q.Option{
 		q.DefaultOption(),
 		search.TorrentContentCoreJoins(),

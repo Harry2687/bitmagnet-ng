@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -12,6 +13,8 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/torznab/adapter"
 	"github.com/gin-gonic/gin"
 )
+
+const savedSearchFeedTimeout = 30 * time.Second
 
 type handler struct {
 	service savedsearch.Service
@@ -37,7 +40,10 @@ func (h handler) handleFeed(ctx *gin.Context) {
 		limitOverride = &u
 	}
 
-	saved, result, err := h.service.ExecuteFeed(ctx, slug, limitOverride)
+	feedCtx, cancel := context.WithTimeout(ctx.Request.Context(), savedSearchFeedTimeout)
+	defer cancel()
+
+	saved, result, err := h.service.ExecuteFeed(feedCtx, slug, limitOverride)
 	if err != nil {
 		if errors.Is(err, savedsearch.ErrNotFound) {
 			ctx.String(http.StatusNotFound, "feed not found\n")
@@ -73,17 +79,33 @@ func (h handler) handleFeed(ctx *gin.Context) {
 
 func buildRequestURL(ctx *gin.Context) string {
 	scheme := "http"
+	if ctx.Request.TLS != nil {
+		scheme = "https"
+	}
 
 	if proto := ctx.GetHeader("X-Forwarded-Proto"); proto != "" {
-		scheme = strings.TrimSpace(strings.Split(proto, ",")[0])
-	} else if ctx.Request.TLS != nil {
-		scheme = "https"
+		candidate := strings.ToLower(strings.TrimSpace(strings.Split(proto, ",")[0]))
+		if candidate == "http" || candidate == "https" {
+			scheme = candidate
+		}
+	}
+
+	sanitizedURL := *ctx.Request.URL
+	if rawQuery := sanitizedURL.Query(); len(rawQuery) > 0 {
+		for k := range rawQuery {
+			switch strings.ToLower(k) {
+			case "apikey", "api_key", "token":
+				rawQuery.Del(k)
+			}
+		}
+
+		sanitizedURL.RawQuery = rawQuery.Encode()
 	}
 
 	host := ctx.Request.Host
 	if host == "" {
-		return ctx.Request.URL.RequestURI()
+		return sanitizedURL.RequestURI()
 	}
 
-	return fmt.Sprintf("%s://%s%s", scheme, host, ctx.Request.URL.RequestURI())
+	return fmt.Sprintf("%s://%s%s", scheme, host, sanitizedURL.RequestURI())
 }

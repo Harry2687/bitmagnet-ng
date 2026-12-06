@@ -1,15 +1,22 @@
 package httpserver
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/torznab"
 	"github.com/gin-gonic/gin"
+)
+
+const (
+	maxTorznabOffset    = 10_000
+	torznabQueryTimeout = 60 * time.Second
 )
 
 type handler struct {
@@ -88,12 +95,20 @@ func (h handler) handleSearch(ctx *gin.Context, profile torznab.Profile, tp stri
 	}
 
 	offset := model.NullUint{}
-	if intOffset, offsetErr := strconv.Atoi(ctx.Query(torznab.ParamOffset)); offsetErr == nil {
+
+	if intOffset, offsetErr := strconv.Atoi(ctx.Query(torznab.ParamOffset)); offsetErr == nil && intOffset >= 0 {
+		if intOffset > maxTorznabOffset {
+			intOffset = maxTorznabOffset
+		}
+
 		offset.Valid = true
 		offset.Uint = uint(intOffset)
 	}
 
-	result, searchErr := h.client.Search(ctx, torznab.SearchRequest{
+	searchCtx, cancel := context.WithTimeout(ctx.Request.Context(), torznabQueryTimeout)
+	defer cancel()
+
+	result, searchErr := h.client.Search(searchCtx, torznab.SearchRequest{
 		Profile: profile,
 		Query:   ctx.Query(torznab.ParamQuery),
 		Type:    tp,
@@ -144,7 +159,13 @@ func (handler) writeHTTPError(ctx *gin.Context, err error) {
 	}
 
 	_ = ctx.AbortWithError(code, err)
-	_, _ = ctx.Writer.WriteString(err.Error() + "\n")
+
+	msg := http.StatusText(code)
+	if code < http.StatusInternalServerError {
+		msg = err.Error()
+	}
+
+	_, _ = ctx.Writer.WriteString(msg + "\n")
 }
 
 type httpError interface {

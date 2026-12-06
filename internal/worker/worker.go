@@ -197,56 +197,103 @@ func (r *registry) Start(ctx context.Context) error {
 	r.mutex.Lock()
 	defer r.mutex.Unlock()
 
-	i := 0
+	keys := slices.Collect(maps.Keys(r.workers))
+	sort.Strings(keys)
 
-	for _, w := range r.workers {
-		if w.Enabled() {
-			if w.Started() {
-				return fmt.Errorf("worker %s already started", w.Key())
-			}
+	startedWorkers := make([]Worker, 0, len(keys))
 
-			startHook := w._hook().OnStart
-			if startHook != nil {
-				if err := startHook(ctx); err != nil {
-					r.logger.Errorw("error starting worker", "key", w.Key(), "error", err)
-					return err
-				}
-			}
-
-			w.setStarted(true)
-			r.logger.Infow("started worker", "key", w.Key())
-
-			i++
+	for _, key := range keys {
+		w := r.workers[key]
+		if !w.Enabled() {
+			continue
 		}
+
+		if w.Started() {
+			return fmt.Errorf("worker %s already started", w.Key())
+		}
+
+		startHook := w._hook().OnStart
+		if startHook != nil {
+			if err := startHook(ctx); err != nil {
+				r.logger.Errorw("error starting worker", "key", w.Key(), "error", err)
+				r.rollbackStarted(ctx, startedWorkers)
+
+				return err
+			}
+		}
+
+		w.setStarted(true)
+		startedWorkers = append(startedWorkers, w)
+		r.logger.Infow("started worker", "key", w.Key())
 	}
 
-	if i == 0 {
+	if len(startedWorkers) == 0 {
 		return ErrNoWorkersEnabled
 	}
 
 	return nil
 }
 
+func (r *registry) rollbackStarted(ctx context.Context, started []Worker) {
+	for i := len(started) - 1; i >= 0; i-- {
+		w := started[i]
+		if stopHook := w._hook().OnStop; stopHook != nil {
+			if err := stopHook(ctx); err != nil {
+				r.logger.Errorw("error rolling back worker", "key", w.Key(), "error", err)
+			}
+		}
+
+		w.setStarted(false)
+	}
+}
+
 func (r *registry) Stop(ctx context.Context) error {
 	r.mutex.Lock()
 	defer r.mutex.Unlock()
 
-	for _, w := range r.workers {
-		if w.Started() {
-			stopHook := w._hook().OnStop
-			if stopHook != nil {
-				if err := stopHook(ctx); err != nil {
-					r.logger.Errorw("error stopping worker", "key", w.Key(), "error", err)
-					continue
-				}
-			}
-
-			w.setStarted(false)
-			r.logger.Infow("stopped worker", "key", w.Key())
+	keys := slices.Collect(maps.Keys(r.workers))
+	sort.Slice(keys, func(i, j int) bool {
+		pi, pj := workerStopPriority(keys[i]), workerStopPriority(keys[j])
+		if pi != pj {
+			return pi < pj
 		}
+
+		return keys[i] > keys[j]
+	})
+
+	for _, key := range keys {
+		w := r.workers[key]
+		if !w.Started() {
+			continue
+		}
+
+		stopHook := w._hook().OnStop
+		if stopHook != nil {
+			if err := stopHook(ctx); err != nil {
+				r.logger.Errorw("error stopping worker", "key", w.Key(), "error", err)
+				continue
+			}
+		}
+
+		w.setStarted(false)
+		r.logger.Infow("stopped worker", "key", w.Key())
 	}
 
 	return nil
+}
+
+// workerStopPriority ensures producers (http_server, dht_crawler) stop before queue_server.
+func workerStopPriority(key string) int {
+	switch key {
+	case "http_server":
+		return 0
+	case "dht_crawler":
+		return 1
+	case "queue_server":
+		return 3
+	default:
+		return 2
+	}
 }
 
 func (r *registry) decorate(name string, fn DecorateFunction) error {

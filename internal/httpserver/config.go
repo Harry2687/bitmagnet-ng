@@ -80,7 +80,7 @@ func NewDefaultConfig() Config {
 		Cors: CorsConfig{
 			AllowedOrigins: []string{"*"},
 			AllowedHeaders: []string{"*"},
-			Debug:          true,
+			Debug:          false,
 		},
 		Options: []string{"*"},
 	}
