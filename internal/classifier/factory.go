@@ -53,8 +53,10 @@ func New(params Params) Result {
 					search:    localSearch{s},
 					semaphore: make(chan struct{}, 1),
 				},
-				tmdbClient:   newCachedTMDBClient(tmdbClient),
-				tmdbLanguage: tmdbLanguage,
+				tmdbClient:    newCachedTMDBClient(tmdbClient),
+				tmdbLanguage:  tmdbLanguage,
+				webhookClient: newWebhookHTTPClient(params.Config.Webhook),
+				webhookConfig: params.Config.Webhook,
 			},
 		}, nil
 	})
