@@ -12,9 +12,36 @@ type Client interface {
 	ValidateAPIKey(context.Context) error
 	SearchMovie(context.Context, SearchMovieRequest) (SearchMovieResponse, error)
 	MovieDetails(context.Context, MovieDetailsRequest) (MovieDetailsResponse, error)
+	MovieAlternativeTitles(context.Context, MovieAlternativeTitlesRequest) (MovieAlternativeTitlesResponse, error)
 	SearchTv(context.Context, SearchTvRequest) (SearchTvResponse, error)
 	TvDetails(context.Context, TvDetailsRequest) (TvDetailsResponse, error)
+	TvAlternativeTitles(context.Context, TvAlternativeTitlesRequest) (TvAlternativeTitlesResponse, error)
 	FindByID(context.Context, FindByIDRequest) (FindByIDResponse, error)
+}
+
+type AlternativeTitle struct {
+	ISO31661 string `json:"iso_3166_1"`
+	Title    string `json:"title"`
+	Type     string `json:"type"`
+}
+
+type MovieAlternativeTitlesRequest struct {
+	ID      int64
+	Country model.NullString
+}
+
+type MovieAlternativeTitlesResponse struct {
+	ID     int64              `json:"id"`
+	Titles []AlternativeTitle `json:"titles"`
+}
+
+type TvAlternativeTitlesRequest struct {
+	SeriesID int64
+}
+
+type TvAlternativeTitlesResponse struct {
+	ID      int64              `json:"id"`
+	Results []AlternativeTitle `json:"results"`
 }
 
 type SearchMovieRequest struct {

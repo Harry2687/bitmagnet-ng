@@ -79,6 +79,63 @@ func (_c *Client_FindByID_Call) RunAndReturn(run func(context.Context, tmdb.Find
 	return _c
 }
 
+// MovieAlternativeTitles provides a mock function with given fields: _a0, _a1
+func (_m *Client) MovieAlternativeTitles(_a0 context.Context, _a1 tmdb.MovieAlternativeTitlesRequest) (tmdb.MovieAlternativeTitlesResponse, error) {
+	ret := _m.Called(_a0, _a1)
+
+	if len(ret) == 0 {
+		panic("no return value specified for MovieAlternativeTitles")
+	}
+
+	var r0 tmdb.MovieAlternativeTitlesResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, tmdb.MovieAlternativeTitlesRequest) (tmdb.MovieAlternativeTitlesResponse, error)); ok {
+		return rf(_a0, _a1)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, tmdb.MovieAlternativeTitlesRequest) tmdb.MovieAlternativeTitlesResponse); ok {
+		r0 = rf(_a0, _a1)
+	} else {
+		r0 = ret.Get(0).(tmdb.MovieAlternativeTitlesResponse)
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, tmdb.MovieAlternativeTitlesRequest) error); ok {
+		r1 = rf(_a0, _a1)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// Client_MovieAlternativeTitles_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'MovieAlternativeTitles'
+type Client_MovieAlternativeTitles_Call struct {
+	*mock.Call
+}
+
+// MovieAlternativeTitles is a helper method to define mock.On call
+//   - _a0 context.Context
+//   - _a1 tmdb.MovieAlternativeTitlesRequest
+func (_e *Client_Expecter) MovieAlternativeTitles(_a0 interface{}, _a1 interface{}) *Client_MovieAlternativeTitles_Call {
+	return &Client_MovieAlternativeTitles_Call{Call: _e.mock.On("MovieAlternativeTitles", _a0, _a1)}
+}
+
+func (_c *Client_MovieAlternativeTitles_Call) Run(run func(_a0 context.Context, _a1 tmdb.MovieAlternativeTitlesRequest)) *Client_MovieAlternativeTitles_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(context.Context), args[1].(tmdb.MovieAlternativeTitlesRequest))
+	})
+	return _c
+}
+
+func (_c *Client_MovieAlternativeTitles_Call) Return(_a0 tmdb.MovieAlternativeTitlesResponse, _a1 error) *Client_MovieAlternativeTitles_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *Client_MovieAlternativeTitles_Call) RunAndReturn(run func(context.Context, tmdb.MovieAlternativeTitlesRequest) (tmdb.MovieAlternativeTitlesResponse, error)) *Client_MovieAlternativeTitles_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // MovieDetails provides a mock function with given fields: _a0, _a1
 func (_m *Client) MovieDetails(_a0 context.Context, _a1 tmdb.MovieDetailsRequest) (tmdb.MovieDetailsResponse, error) {
 	ret := _m.Called(_a0, _a1)
@@ -246,6 +303,63 @@ func (_c *Client_SearchTv_Call) Return(_a0 tmdb.SearchTvResponse, _a1 error) *Cl
 }
 
 func (_c *Client_SearchTv_Call) RunAndReturn(run func(context.Context, tmdb.SearchTvRequest) (tmdb.SearchTvResponse, error)) *Client_SearchTv_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// TvAlternativeTitles provides a mock function with given fields: _a0, _a1
+func (_m *Client) TvAlternativeTitles(_a0 context.Context, _a1 tmdb.TvAlternativeTitlesRequest) (tmdb.TvAlternativeTitlesResponse, error) {
+	ret := _m.Called(_a0, _a1)
+
+	if len(ret) == 0 {
+		panic("no return value specified for TvAlternativeTitles")
+	}
+
+	var r0 tmdb.TvAlternativeTitlesResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, tmdb.TvAlternativeTitlesRequest) (tmdb.TvAlternativeTitlesResponse, error)); ok {
+		return rf(_a0, _a1)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, tmdb.TvAlternativeTitlesRequest) tmdb.TvAlternativeTitlesResponse); ok {
+		r0 = rf(_a0, _a1)
+	} else {
+		r0 = ret.Get(0).(tmdb.TvAlternativeTitlesResponse)
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, tmdb.TvAlternativeTitlesRequest) error); ok {
+		r1 = rf(_a0, _a1)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// Client_TvAlternativeTitles_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'TvAlternativeTitles'
+type Client_TvAlternativeTitles_Call struct {
+	*mock.Call
+}
+
+// TvAlternativeTitles is a helper method to define mock.On call
+//   - _a0 context.Context
+//   - _a1 tmdb.TvAlternativeTitlesRequest
+func (_e *Client_Expecter) TvAlternativeTitles(_a0 interface{}, _a1 interface{}) *Client_TvAlternativeTitles_Call {
+	return &Client_TvAlternativeTitles_Call{Call: _e.mock.On("TvAlternativeTitles", _a0, _a1)}
+}
+
+func (_c *Client_TvAlternativeTitles_Call) Run(run func(_a0 context.Context, _a1 tmdb.TvAlternativeTitlesRequest)) *Client_TvAlternativeTitles_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(context.Context), args[1].(tmdb.TvAlternativeTitlesRequest))
+	})
+	return _c
+}
+
+func (_c *Client_TvAlternativeTitles_Call) Return(_a0 tmdb.TvAlternativeTitlesResponse, _a1 error) *Client_TvAlternativeTitles_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *Client_TvAlternativeTitles_Call) RunAndReturn(run func(context.Context, tmdb.TvAlternativeTitlesRequest) (tmdb.TvAlternativeTitlesResponse, error)) *Client_TvAlternativeTitles_Call {
 	_c.Call.Return(run)
 	return _c
 }

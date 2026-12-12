@@ -63,7 +63,7 @@ workflows:
                 condition:
                   and:
                     - "torrent.files.map(f, f.extension in extensions.video ? f.size : - f.size).sum() > 100*mb"
-                    - "torrent.baseName.matches('(?i)(^|[^a-z0-9])(s[0-9]{1,2}[._ -]*e[0-9]{1,2}|[0-9]{1,2}x[0-9]{2}|season[._ -]+[0-9]{1,2})([^a-z0-9]|$)')"
+                    - "torrent.baseName.matches('(?i)((^|[^a-z0-9])(s[0-9]{1,2}[._ -]*e[0-9]{1,4}|[0-9]{1,2}x[0-9]{2,4}|(season|temporada|staffel|saison|stagione|sezon)[._ -]+[0-9]{1,2})([^a-z0-9]|$)|第[0-9]{1,2}季|第[0-9]{1,4}[集話话回])')"
                 if_action:
                   set_content_type: tv_show
                 else_action: unmatched
@@ -72,6 +72,42 @@ workflows:
                   and:
                     - "torrent.files.map(f, (f.extension in extensions.video || f.extension in extensions.image) ? f.size : - f.size).sum() > 0"
                     - "([torrent.baseName] + torrent.files.map(f, f.basePath)).join(' ').matches(keywords.xxx)"
+                if_action:
+                  set_content_type: xxx
+                else_action: unmatched
+            # name-only fallbacks for fileless imports (no file size metadata):
+            - if_else:
+                condition: "torrent.files.map(f, f.size).sum() == 0 && torrent.baseName.matches(keywords.xxx_strong)"
+                if_action:
+                  set_content_type: xxx
+                else_action: unmatched
+            - if_else:
+                condition: "torrent.files.map(f, f.size).sum() == 0 && torrent.baseName.matches('(?i)((^|[^a-z0-9])(s[0-9]{1,2}[._ -]*e[0-9]{1,4}|[0-9]{1,2}x[0-9]{2,4}|(season|temporada|staffel|saison|stagione|sezon)[._ -]+[0-9]{1,2})([^a-z0-9]|$)|第[0-9]{1,2}季|第[0-9]{1,4}[集話话回])')"
+                if_action:
+                  set_content_type: tv_show
+                else_action: unmatched
+            - if_else:
+                condition: "torrent.files.map(f, f.size).sum() == 0 && torrent.baseName.matches('(?i)(^|[^a-z0-9])(audiobooks?|unabridged|narrated)([^a-z0-9]|$)')"
+                if_action:
+                  set_content_type: audiobook
+                else_action: unmatched
+            - if_else:
+                condition: "torrent.files.map(f, f.size).sum() == 0 && torrent.baseName.matches('(?i)(^|[^a-z0-9])(cbz|cbr|cb7)([^a-z0-9]|$)')"
+                if_action:
+                  set_content_type: comic
+                else_action: unmatched
+            - if_else:
+                condition: "torrent.files.map(f, f.size).sum() == 0 && torrent.baseName.matches('(?i)(^|[^a-z0-9])(epub|mobi|azw3)([^a-z0-9]|$)')"
+                if_action:
+                  set_content_type: ebook
+                else_action: unmatched
+            - if_else:
+                condition: "torrent.files.map(f, f.size).sum() == 0 && torrent.baseName.matches('(?i)(^|[^a-z0-9])(flac|mp3|320kbps|discography|vinyl|web-?flac)([^a-z0-9]|$)')"
+                if_action:
+                  set_content_type: music
+                else_action: unmatched
+            - if_else:
+                condition: "torrent.files.map(f, f.size).sum() == 0 && torrent.baseName.matches(keywords.xxx)"
                 if_action:
                   set_content_type: xxx
                 else_action: unmatched
@@ -98,6 +134,7 @@ workflows:
           or:
             - "result.contentType in [contentType.movie, contentType.tv_show]"
             - "torrent.files.map(f, f.extension in extensions.video ? f.size : - f.size).sum() > 100*mb"
+            - "torrent.files.map(f, f.size).sum() == 0 && result.contentType == contentType.unknown && (torrent.files.filter(f, f.extension in extensions.video).size() > 0 || torrent.baseName.matches('(?i)((^|[^a-z0-9])(2160p|1080p|720p|480p|4k|uhd|web-?dl|webrip|bluray|bdrip|brrip|hdrip|dvdrip|hdtv|x264|x265|h[.]?264|h[.]?265|hevc|av1|xvid)([^a-z0-9]|$)|第[0-9]{1,2}季|第[0-9]{1,4}[集話话回])'))"
         if_action:
           find_match:
             # parse video-related attributes from the torrent name;

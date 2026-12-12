@@ -8,10 +8,13 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
 )
 
+const maxAlternativeTitleCandidates = 3
+
 func (c executionContext) tmdbSearchMovie(title string, year model.Year) (model.Content, error) {
 	req := tmdb.SearchMovieRequest{
 		Query:        title,
 		IncludeAdult: true,
+		Language:     c.tmdbLanguage,
 	}
 	if !year.IsNil() {
 		req.Year = year
@@ -30,6 +33,10 @@ func (c executionContext) tmdbSearchMovie(title string, year model.Year) (model.
 		},
 	)
 
+	if !ok && len(searchResult.Results) > 0 {
+		bestMatch, ok = c.tmdbMatchMovieAlternativeTitles(title, searchResult.Results)
+	}
+
 	if !ok {
 		return model.Content{}, classification.ErrUnmatched
 	}
@@ -37,10 +44,57 @@ func (c executionContext) tmdbSearchMovie(title string, year model.Year) (model.
 	return c.tmdbGetMovieByTMDBID(bestMatch.ID)
 }
 
+func (c executionContext) tmdbMatchMovieAlternativeTitles(
+	title string,
+	results []tmdb.SearchMovieResult,
+) (tmdb.SearchMovieResult, bool) {
+	limit := min(len(results), maxAlternativeTitleCandidates)
+	bestDist := levenshteinThreshold + 1
+	bestIdx := -1
+
+	for i := range limit {
+		altResp, err := c.tmdbClient.MovieAlternativeTitles(c.Context, tmdb.MovieAlternativeTitlesRequest{
+			ID: results[i].ID,
+		})
+		if err != nil || len(altResp.Titles) == 0 {
+			continue
+		}
+
+		candidates := make([]string, 0, len(altResp.Titles))
+
+		for _, alt := range altResp.Titles {
+			if alt.Title != "" {
+				candidates = append(candidates, alt.Title)
+			}
+		}
+
+		if len(candidates) == 0 {
+			continue
+		}
+
+		dist := levenshteinFindMinDistance(title, candidates)
+		if dist >= 0 && dist < bestDist {
+			bestDist = dist
+			bestIdx = i
+
+			if dist == 0 {
+				break
+			}
+		}
+	}
+
+	if bestIdx == -1 {
+		return tmdb.SearchMovieResult{}, false
+	}
+
+	return results[bestIdx], true
+}
+
 func (c executionContext) tmdbSearchTVShow(title string, year model.Year) (model.Content, error) {
 	req := tmdb.SearchTvRequest{
 		Query:        title,
 		IncludeAdult: true,
+		Language:     c.tmdbLanguage,
 	}
 	if !year.IsNil() {
 		req.FirstAirDateYear = year
@@ -59,6 +113,10 @@ func (c executionContext) tmdbSearchTVShow(title string, year model.Year) (model
 		},
 	)
 
+	if !ok && len(searchResult.Results) > 0 {
+		bestMatch, ok = c.tmdbMatchTVAlternativeTitles(title, searchResult.Results)
+	}
+
 	if !ok {
 		return model.Content{}, classification.ErrUnmatched
 	}
@@ -66,9 +124,56 @@ func (c executionContext) tmdbSearchTVShow(title string, year model.Year) (model
 	return c.tmdbGetTVShowByTMDBID(bestMatch.ID)
 }
 
+func (c executionContext) tmdbMatchTVAlternativeTitles(
+	title string,
+	results []tmdb.SearchTvResult,
+) (tmdb.SearchTvResult, bool) {
+	limit := min(len(results), maxAlternativeTitleCandidates)
+	bestDist := levenshteinThreshold + 1
+	bestIdx := -1
+
+	for i := range limit {
+		altResp, err := c.tmdbClient.TvAlternativeTitles(c.Context, tmdb.TvAlternativeTitlesRequest{
+			SeriesID: results[i].ID,
+		})
+		if err != nil || len(altResp.Results) == 0 {
+			continue
+		}
+
+		candidates := make([]string, 0, len(altResp.Results))
+
+		for _, alt := range altResp.Results {
+			if alt.Title != "" {
+				candidates = append(candidates, alt.Title)
+			}
+		}
+
+		if len(candidates) == 0 {
+			continue
+		}
+
+		dist := levenshteinFindMinDistance(title, candidates)
+		if dist >= 0 && dist < bestDist {
+			bestDist = dist
+			bestIdx = i
+
+			if dist == 0 {
+				break
+			}
+		}
+	}
+
+	if bestIdx == -1 {
+		return tmdb.SearchTvResult{}, false
+	}
+
+	return results[bestIdx], true
+}
+
 func (c executionContext) tmdbGetMovieByTMDBID(id int64) (movie model.Content, err error) {
 	d, getDetailsErr := c.tmdbClient.MovieDetails(c.Context, tmdb.MovieDetailsRequest{
-		ID: id,
+		ID:       id,
+		Language: c.tmdbLanguage,
 	})
 	if getDetailsErr != nil {
 		if errors.Is(getDetailsErr, tmdb.ErrNotFound) {
@@ -87,6 +192,7 @@ func (c executionContext) tmdbGetTVShowByTMDBID(id int64) (movie model.Content, 
 	d, getDetailsErr := c.tmdbClient.TvDetails(c.Context, tmdb.TvDetailsRequest{
 		SeriesID:         id,
 		AppendToResponse: []string{"external_ids"},
+		Language:         c.tmdbLanguage,
 	})
 	if getDetailsErr != nil {
 		if errors.Is(getDetailsErr, tmdb.ErrNotFound) {
@@ -110,6 +216,7 @@ func (c executionContext) tmdbGetTMDBIDByExternalID(ref model.ContentRef) (int64
 	byIDResult, byIDErr := c.tmdbClient.FindByID(c.Context, tmdb.FindByIDRequest{
 		ExternalSource: externalSource,
 		ExternalID:     externalID,
+		Language:       c.tmdbLanguage,
 	})
 	if byIDErr != nil {
 		return 0, byIDErr

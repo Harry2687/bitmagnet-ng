@@ -88,6 +88,14 @@ func TestInferLanguages(t *testing.T) {
 			input: "en, eng, English, moldovan, fr, French, fr, fr, fr, fr",
 			want:  []Language{Language("en"), Language("fr"), Language("ro")},
 		},
+		{
+			input: "Movie.2024.1080p.VOSTFR.SUBITA.CHS",
+			want:  []Language{Language("zh"), Language("fr"), Language("it")},
+		},
+		{
+			input: "Anime.2024.PT-BR.ENGSUB.LEKTOR",
+			want:  []Language{Language("en"), Language("pl"), Language("pt")},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.input, func(t *testing.T) {
@@ -97,4 +105,22 @@ func TestInferLanguages(t *testing.T) {
 			assert.Equal(t, tt.want, langs)
 		})
 	}
+}
+
+func TestInferLanguagesFromFiles(t *testing.T) {
+	t.Parallel()
+
+	files := []TorrentFile{
+		{Path: "Movie.2024.1080p.mkv"},
+		{Path: "Subs/Movie.2024.en.srt"},
+		{Path: "Subs/Movie.2024.pt-BR.ass"},
+		{Path: "Subs/French.vtt"},
+	}
+
+	langs := InferLanguagesFromFiles(files).Slice()
+	assert.Equal(t, []Language{Language("en"), Language("fr"), Language("pt")}, langs)
+
+	assert.Nil(t, InferLanguagesFromFiles([]TorrentFile{
+		{Path: "Lost.in.Translation.2003.1080p.mkv"},
+	}))
 }

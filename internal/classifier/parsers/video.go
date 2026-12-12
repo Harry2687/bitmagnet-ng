@@ -1,7 +1,9 @@
 package parsers
 
 import (
+	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/classifier/classification"
 	"github.com/bitmagnet-io/bitmagnet/internal/keywords"
@@ -97,7 +99,50 @@ var trimTitleRegex = rex.New(
 	rex.Chars.End(),
 ).MustCompile()
 
+var (
+	leadingBracketTagsRegex = regexp.MustCompile(`^(?:\s*(?:\[[^\]]+\]|【[^】]+】))+`)
+	animeDashEpisodeRegex   = regexp.MustCompile(
+		`(?i)\s+-\s+(\d{1,4})(v\d+)?(?:\s*(?:-|~)\s*(\d{1,4})(?:v\d+)?)?(?:$|([\s(\[.【]))`,
+	)
+	immediateParenYearRegex = regexp.MustCompile(`^\s*\((?:19|20)\d{2}\)`)
+	animeVideoMetaRegex     = regexp.MustCompile(
+		`(?i)(?:^|[^a-z0-9])(?:480p|720p|1080p|1440p|2160p|4k|uhd|hevc|x264|x265|` +
+			`h\.?264|h\.?265|av1|web-?dl|webrip|bdrip|bluray|10bit|aac|flac)(?:[^a-z0-9]|$)|` +
+			`\[[^\]]+\]|【[^】]+】`,
+	)
+)
+
+const (
+	maxAnimeEpisodeNumber = 2000
+	maxAnimeEpisodeSpan   = 500
+)
+
+func stripLeadingTags(input string) (tags string, remainder string) {
+	loc := leadingBracketTagsRegex.FindStringIndex(input)
+	if loc == nil {
+		return "", input
+	}
+
+	tags = strings.TrimSpace(input[:loc[1]])
+
+	remainder = strings.TrimLeft(input[loc[1]:], " ._-\t")
+	if strings.TrimSpace(remainder) == "" {
+		return "", input
+	}
+
+	return tags, remainder
+}
+
+func parseRawTitleAndYear(rawTitle string) (string, model.Year) {
+	if title, year, _, err := parseTitleYear(rawTitle); err == nil {
+		return title, year
+	}
+
+	return cleanTitle(rawTitle), 0
+}
+
 func cleanTitle(title string) string {
+	_, title = stripLeadingTags(title)
 	title = titlePartRegex.ReplaceAllStringFunc(title, func(s string) string {
 		partMatch := titlePartRegex.FindStringSubmatch(s)
 		if partMatch == nil {
@@ -155,12 +200,117 @@ func parseTitleYearEpisodes(input string) (string, model.Year, model.Episodes, s
 	return "", 0, nil, "", classification.ErrUnmatched
 }
 
+func parseTitleCJKEpisode(input string) (string, model.Year, model.Episodes, string, error) {
+	loc := model.CJKEpisodesFindRegex.FindStringSubmatchIndex(input)
+	if loc == nil {
+		return "", 0, nil, "", classification.ErrUnmatched
+	}
+
+	rawTitle := strings.TrimSpace(input[:loc[0]])
+	if rawTitle == "" {
+		return "", 0, nil, "", classification.ErrUnmatched
+	}
+
+	match := model.CJKEpisodesFindRegex.FindStringSubmatch(input[loc[0]:loc[1]])
+
+	episodes := model.CJKEpisodesMatchToEpisodes(match)
+	if len(episodes) == 0 {
+		return "", 0, nil, "", classification.ErrUnmatched
+	}
+
+	title, year := parseRawTitleAndYear(rawTitle)
+
+	if title == "" {
+		return "", 0, nil, "", classification.ErrUnmatched
+	}
+
+	return title, year, episodes, input[loc[1]:], nil
+}
+
+func parseTitleAnimeEpisode(input string) (string, model.Year, model.Episodes, string, error) {
+	matches := animeDashEpisodeRegex.FindAllStringSubmatchIndex(input, -1)
+	if len(matches) == 0 {
+		return "", 0, nil, "", classification.ErrUnmatched
+	}
+
+	hasLeadingTag, _ := stripLeadingTags(input)
+
+	for i := len(matches) - 1; i >= 0; i-- {
+		idx := matches[i]
+		rawTitle := strings.TrimSpace(input[:idx[0]])
+
+		if rawTitle == "" {
+			continue
+		}
+
+		rest := input[idx[1]:]
+		if idx[8] != -1 {
+			rest = input[idx[8]:]
+		}
+
+		epStart, err := strconv.Atoi(input[idx[2]:idx[3]])
+
+		if err != nil || epStart < 1 || epStart > maxAnimeEpisodeNumber {
+			continue
+		}
+
+		hasVersionSuffix := idx[4] != -1
+		if epStart >= 1900 && epStart <= 2099 && !hasVersionSuffix {
+			continue
+		}
+
+		epEnd := epStart
+
+		if idx[6] != -1 {
+			parsedEnd, endErr := strconv.Atoi(input[idx[6]:idx[7]])
+			if endErr != nil || parsedEnd < epStart || parsedEnd > maxAnimeEpisodeNumber ||
+				parsedEnd-epStart > maxAnimeEpisodeSpan ||
+				(parsedEnd >= 1900 && parsedEnd <= 2099) {
+				continue
+			}
+
+			epEnd = parsedEnd
+		}
+
+		if hasLeadingTag == "" && immediateParenYearRegex.MatchString(rest) {
+			continue
+		}
+
+		if hasLeadingTag == "" && !hasVersionSuffix && !animeVideoMetaRegex.MatchString(rest) {
+			continue
+		}
+
+		title, year := parseRawTitleAndYear(rawTitle)
+
+		if title == "" {
+			continue
+		}
+
+		episodes := model.Episodes{}
+		for ep := epStart; ep <= epEnd; ep++ {
+			episodes = episodes.AddEpisode(1, ep)
+		}
+
+		return title, year, episodes, rest, nil
+	}
+
+	return "", 0, nil, "", classification.ErrUnmatched
+}
+
 func ParseTitleYearEpisodes(
 	contentType model.NullContentType,
 	input string,
 ) (string, model.Year, model.Episodes, string, error) {
 	if !contentType.Valid || contentType.ContentType == model.ContentTypeTvShow {
 		if title, year, episodes, rest, err := parseTitleYearEpisodes(input); err == nil {
+			return title, year, episodes, rest, nil
+		}
+
+		if title, year, episodes, rest, err := parseTitleCJKEpisode(input); err == nil {
+			return title, year, episodes, rest, nil
+		}
+
+		if title, year, episodes, rest, err := parseTitleAnimeEpisode(input); err == nil {
 			return title, year, episodes, rest, nil
 		}
 	}
@@ -206,13 +356,33 @@ func ParseVideoContent(torrent model.Torrent, result classification.Result) (cla
 		}
 	}
 
+	leadingTags, _ := stripLeadingTags(torrent.Name)
+
+	languages := make(model.Languages)
+	for lang := range model.InferLanguages(rest) {
+		languages[lang] = struct{}{}
+	}
+
+	for lang := range model.InferLanguages(leadingTags) {
+		languages[lang] = struct{}{}
+	}
+
+	for lang := range model.InferLanguagesFromFiles(torrent.Files) {
+		languages[lang] = struct{}{}
+	}
+
+	if len(languages) == 0 {
+		languages = nil
+	}
+
 	attrs := classification.ContentAttributes{
-		ContentType:   ct,
-		BaseTitle:     model.NullString{Valid: title != "", String: title},
-		Date:          model.Date{Year: year},
-		Episodes:      episodes,
-		Languages:     model.InferLanguages(rest),
-		LanguageMulti: multiRegex.MatchString(rest),
+		ContentType: ct,
+		BaseTitle:   model.NullString{Valid: title != "", String: title},
+		Date:        model.Date{Year: year},
+		Episodes:    episodes,
+		Languages:   languages,
+		LanguageMulti: multiRegex.MatchString(rest) || multiRegex.MatchString(leadingTags) ||
+			len(languages) > 1,
 	}
 	attrs.InferVideoAttributes(rest)
 

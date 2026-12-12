@@ -82,6 +82,22 @@ func (c *cachedTMDBClient) MovieDetails(
 	return val.(tmdb.MovieDetailsResponse), nil
 }
 
+func (c *cachedTMDBClient) MovieAlternativeTitles(
+	ctx context.Context,
+	req tmdb.MovieAlternativeTitlesRequest,
+) (tmdb.MovieAlternativeTitlesResponse, error) {
+	key := fmt.Sprintf("mat:%d:%s", req.ID, req.Country.String)
+
+	val, err := c.doCached(ctx, key, func() (any, error) {
+		return c.inner.MovieAlternativeTitles(ctx, req)
+	})
+	if err != nil {
+		return tmdb.MovieAlternativeTitlesResponse{}, err
+	}
+
+	return val.(tmdb.MovieAlternativeTitlesResponse), nil
+}
+
 func (c *cachedTMDBClient) SearchTv(
 	ctx context.Context,
 	req tmdb.SearchTvRequest,
@@ -119,6 +135,22 @@ func (c *cachedTMDBClient) TvDetails(
 	}
 
 	return val.(tmdb.TvDetailsResponse), nil
+}
+
+func (c *cachedTMDBClient) TvAlternativeTitles(
+	ctx context.Context,
+	req tmdb.TvAlternativeTitlesRequest,
+) (tmdb.TvAlternativeTitlesResponse, error) {
+	key := fmt.Sprintf("tat:%d", req.SeriesID)
+
+	val, err := c.doCached(ctx, key, func() (any, error) {
+		return c.inner.TvAlternativeTitles(ctx, req)
+	})
+	if err != nil {
+		return tmdb.TvAlternativeTitlesResponse{}, err
+	}
+
+	return val.(tmdb.TvAlternativeTitlesResponse), nil
 }
 
 func (c *cachedTMDBClient) FindByID(
