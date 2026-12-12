@@ -216,6 +216,59 @@ func InferLanguages(input string) Languages {
 	return nil
 }
 
+var subtitleExtensions = map[string]struct{}{
+	"srt": {},
+	"ass": {},
+	"ssa": {},
+	"sub": {},
+	"vtt": {},
+	"idx": {},
+}
+
+var subtitleLangSuffixRegex = regexp.MustCompile(
+	`(?i)(?:^|[._\-\s/])([a-z]{2,3})(?:-[a-z0-9]{2,4})?\.(?:srt|ass|ssa|sub|vtt|idx)$`,
+)
+
+// InferLanguagesFromFiles detects languages from subtitle file names and extensions.
+func InferLanguagesFromFiles(files []TorrentFile) Languages {
+	if len(files) == 0 {
+		return nil
+	}
+
+	languages := make(Languages)
+
+	for _, f := range files {
+		ext := f.Extension
+		if !ext.Valid {
+			ext = FileExtensionFromPath(f.Path)
+		}
+
+		if !ext.Valid {
+			continue
+		}
+
+		if _, isSub := subtitleExtensions[strings.ToLower(ext.String)]; !isSub {
+			continue
+		}
+
+		if match := subtitleLangSuffixRegex.FindStringSubmatch(f.Path); len(match) >= 2 {
+			if lang := ParseLanguage(match[1]); lang.Valid {
+				languages[lang.Language] = struct{}{}
+			}
+		}
+
+		for lang := range InferLanguages(f.Path) {
+			languages[lang] = struct{}{}
+		}
+	}
+
+	if len(languages) > 0 {
+		return languages
+	}
+
+	return nil
+}
+
 func (l *Language) Scan(value interface{}) error {
 	switch v := value.(type) {
 	case string:

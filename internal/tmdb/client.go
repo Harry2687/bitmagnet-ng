@@ -71,6 +71,26 @@ func (c client) MovieDetails(ctx context.Context, request MovieDetailsRequest) (
 	return response, err
 }
 
+func (c client) MovieAlternativeTitles(
+	ctx context.Context,
+	request MovieAlternativeTitlesRequest,
+) (MovieAlternativeTitlesResponse, error) {
+	queryParams := make(map[string]string)
+	if request.Country.Valid {
+		queryParams["country"] = request.Country.String
+	}
+
+	var response MovieAlternativeTitlesResponse
+	_, err := c.requester.Request(
+		ctx,
+		"/movie/"+strconv.FormatInt(request.ID, 10)+"/alternative_titles",
+		queryParams,
+		&response,
+	)
+
+	return response, err
+}
+
 func (c client) SearchTv(ctx context.Context, request SearchTvRequest) (SearchTvResponse, error) {
 	queryParams := map[string]string{
 		"query": request.Query,
@@ -105,6 +125,21 @@ func (c client) TvDetails(ctx context.Context, request TvDetailsRequest) (TvDeta
 
 	var response TvDetailsResponse
 	_, err := c.requester.Request(ctx, "/tv/"+strconv.FormatInt(request.SeriesID, 10), queryParams, &response)
+
+	return response, err
+}
+
+func (c client) TvAlternativeTitles(
+	ctx context.Context,
+	request TvAlternativeTitlesRequest,
+) (TvAlternativeTitlesResponse, error) {
+	var response TvAlternativeTitlesResponse
+	_, err := c.requester.Request(
+		ctx,
+		"/tv/"+strconv.FormatInt(request.SeriesID, 10)+"/alternative_titles",
+		nil,
+		&response,
+	)
 
 	return response, err
 }

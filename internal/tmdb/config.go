@@ -6,6 +6,7 @@ type Config struct {
 	Enabled               bool
 	BaseURL               string
 	APIKey                string
+	Language              string
 	RateLimit             time.Duration
 	RateLimitBurst        int
 	MaxConcurrentRequests int

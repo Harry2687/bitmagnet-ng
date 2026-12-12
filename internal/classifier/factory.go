@@ -2,9 +2,11 @@ package classifier
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
+	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
 	"go.uber.org/fx"
 )
@@ -36,6 +38,11 @@ func New(params Params) Result {
 			return nil, err
 		}
 
+		var tmdbLanguage model.NullString
+		if lang := strings.TrimSpace(params.TmdbConfig.Language); lang != "" {
+			tmdbLanguage = model.NewNullString(lang)
+		}
+
 		return compiler{
 			options: []compilerOption{
 				compilerFeatures(defaultFeatures),
@@ -46,7 +53,8 @@ func New(params Params) Result {
 					search:    localSearch{s},
 					semaphore: make(chan struct{}, 1),
 				},
-				tmdbClient: newCachedTMDBClient(tmdbClient),
+				tmdbClient:   newCachedTMDBClient(tmdbClient),
+				tmdbLanguage: tmdbLanguage,
 			},
 		}, nil
 	})
