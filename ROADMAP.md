@@ -84,7 +84,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 - [x] Pre-persistence classification and malware/bait blocking: drop deceptive executable-dominant releases (`deceptive`) and fake size-bait scams (`claimedSizeBait`) before database persistence, feeding rejected hashes into `blocking.Manager` (adapting `upstream/next` and `BitTrawler/bittrawler`)
 - [x] Quick classifier rule fixes: move `.bin` out of `extensions.software` (treat as archive/disk image so `bin`/`cue` video releases aren't misclassified) and evaluate TV episode markers before weak `xxx` keywords (drawing from `BitTrawler/bittrawler`)
-- [ ] Webhook classifier action (upstream PR #531)
+- [x] Webhook classifier action (upstream PR #531)
 - [x] Improved deterministic release-name parsing (CJK/anime `Title - NN (1080p)` numbering, multi-language season keywords, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports)
 - [ ] Optional AI / LLM fallback classifier action (OpenAI-compatible / Ollama endpoint) targeting unclassified (`unknown`) or low-confidence torrents with batching and rate limits (upstream #474, #493)
 - [ ] Optional additional metadata providers (e.g., OMDb, ThePornDB, MatchLab)
