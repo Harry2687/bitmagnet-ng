@@ -121,7 +121,19 @@ func New(p Params) Result {
 
 func resolveOptions(param []string, options []Option) ([]Option, error) {
 	paramMap := make(map[string]struct{})
-	for _, p := range param {
+	excludeMap := make(map[string]struct{})
+
+	for _, raw := range param {
+		p := strings.TrimSpace(raw)
+		if p == "" {
+			continue
+		}
+
+		if strings.HasPrefix(p, "-") {
+			excludeMap[strings.TrimPrefix(p, "-")] = struct{}{}
+			continue
+		}
+
 		paramMap[p] = struct{}{}
 	}
 
@@ -136,10 +148,16 @@ func resolveOptions(param []string, options []Option) ([]Option, error) {
 		foundMap[o.Key()] = struct{}{}
 
 		enabled := false
-		if _, ok := paramMap["*"]; ok {
-			enabled = true
-		} else if _, ok := paramMap[o.Key()]; ok {
-			enabled = true
+
+		if _, excluded := excludeMap[o.Key()]; !excluded {
+			if _, ok := paramMap[o.Key()]; ok {
+				enabled = true
+			} else if _, ok := paramMap["*"]; ok {
+				optIn, isOptIn := o.(OptInOption)
+				if !isOptIn || !optIn.OptIn() {
+					enabled = true
+				}
+			}
 		}
 
 		if enabled {
@@ -153,6 +171,12 @@ func resolveOptions(param []string, options []Option) ([]Option, error) {
 		}
 	}
 
+	for p := range excludeMap {
+		if _, ok := foundMap[p]; !ok {
+			return nil, fmt.Errorf("unknown http server option: '-%s'", p)
+		}
+	}
+
 	sort.Slice(enabledOptions, func(i, j int) bool {
 		return enabledOptions[i].Key() < enabledOptions[j].Key()
 	})
@@ -163,6 +187,13 @@ func resolveOptions(param []string, options []Option) ([]Option, error) {
 type Option interface {
 	Key() string
 	Apply(engine *gin.Engine) error
+}
+
+// OptInOption marks an HTTP server option that is excluded from the "*" wildcard
+// and must be explicitly requested in http_server.options (for example, ["*", "pprof"]).
+type OptInOption interface {
+	Option
+	OptIn() bool
 }
 
 type Middleware interface {
