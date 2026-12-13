@@ -26,6 +26,7 @@ Rules:
 - Use only the listed content_type values; use "unknown" with confidence <= 0.5 when uncertain.
 - For movie or tv_show, provide a clean canonical title; omit year if unknown; use standard episodes (e.g. S01E01, S01).
 - Use ISO 639-1 2-letter codes for languages.
+- Use short lowercase kebab-case slugs for tags (e.g. "anime", "repack"), max 30 chars, or empty array.
 - confidence must be a number between 0.0 and 1.0.`
 
 type Classifier interface {
@@ -274,7 +275,7 @@ func (c *httpBatchCaller) classifyBatch(ctx context.Context, inputs []Input) ([]
 }
 
 func parseBatchContent(raw string, expectedCount int) ([]Output, error) {
-	cleaned := stripMarkdownCodeFence(raw)
+	cleaned := stripMarkdownCodeFence(stripThinkBlocks(raw))
 	if cleaned == "" {
 		return nil, errors.New("empty LLM message content")
 	}
@@ -317,6 +318,26 @@ func parseBatchContent(raw string, expectedCount int) ([]Output, error) {
 	}
 
 	return nil, errors.New("LLM response contained no results")
+}
+
+func stripThinkBlocks(raw string) string {
+	result := raw
+
+	for {
+		lower := strings.ToLower(result)
+		start := strings.Index(lower, "<think>")
+
+		if start == -1 {
+			return strings.TrimSpace(result)
+		}
+
+		endRel := strings.Index(lower[start:], "</think>")
+		if endRel == -1 {
+			return strings.TrimSpace(result[:start])
+		}
+
+		result = result[:start] + result[start+endRel+len("</think>"):]
+	}
 }
 
 func stripMarkdownCodeFence(raw string) string {

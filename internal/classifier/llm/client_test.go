@@ -208,30 +208,34 @@ func TestBatcher_CoalescesConcurrentRequestsAndMapsByIndex(t *testing.T) {
 func TestClient_HandlesMarkdownFenceSingleFallbackAndErrors(t *testing.T) {
 	t.Parallel()
 
-	t.Run("strips markdown code fence and omits Authorization when APIKey empty", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"strips think blocks and markdown code fence and omits Authorization when APIKey empty",
+		func(t *testing.T) {
+			t.Parallel()
 
-		var authHeader string
+			var authHeader string
 
-		httpClient := newTestHTTPClient(func(w http.ResponseWriter, r *http.Request) {
-			authHeader = r.Header.Get("Authorization")
-			fenced := "```json\n{\"content_type\":\"game\",\"title\":\"Hades\",\"confidence\":1.4}\n```"
-			writeCompletionJSON(w, fenced)
-		})
+			httpClient := newTestHTTPClient(func(w http.ResponseWriter, r *http.Request) {
+				authHeader = r.Header.Get("Authorization")
+				fenced := "<think>analyzing torrent name...</think>\n```json\n" +
+					"{\"content_type\":\"game\",\"title\":\"Hades\",\"confidence\":1.4}\n```"
+				writeCompletionJSON(w, fenced)
+			})
 
-		client := NewClient(Config{
-			BaseURL:   testEndpointBaseURL,
-			BatchSize: 1,
-			RateLimit: time.Millisecond,
-		}, httpClient)
+			client := NewClient(Config{
+				BaseURL:   testEndpointBaseURL,
+				BatchSize: 1,
+				RateLimit: time.Millisecond,
+			}, httpClient)
 
-		out, err := client.Classify(context.Background(), Input{Name: "Hades.v1.0-CODEX"})
-		require.NoError(t, err)
-		assert.Empty(t, authHeader)
-		assert.Equal(t, "game", out.ContentType)
-		assert.Equal(t, "Hades", out.Title)
-		assert.InDelta(t, 1.0, out.Confidence, 0.0001)
-	})
+			out, err := client.Classify(context.Background(), Input{Name: "Hades.v1.0-CODEX"})
+			require.NoError(t, err)
+			assert.Empty(t, authHeader)
+			assert.Equal(t, "game", out.ContentType)
+			assert.Equal(t, "Hades", out.Title)
+			assert.InDelta(t, 1.0, out.Confidence, 0.0001)
+		},
+	)
 
 	t.Run("malformed JSON returns error", func(t *testing.T) {
 		t.Parallel()
