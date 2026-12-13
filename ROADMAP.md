@@ -87,7 +87,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Webhook classifier action (upstream PR #531)
 - [x] Improved deterministic release-name parsing (CJK/anime `Title - NN (1080p)` numbering, multi-language season keywords, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports)
 - [x] Optional AI / LLM fallback classifier action (OpenAI-compatible / Ollama endpoint) targeting unclassified (`unknown`) or low-confidence torrents with batching and rate limits (upstream #474, #493)
-- [ ] Optional additional metadata providers (e.g., OMDb, ThePornDB, MatchLab)
+- [x] Optional additional metadata providers (e.g., OMDb, ThePornDB, MatchLab)
 
 ### Servarr & BitTorrent Client Ecosystem
 

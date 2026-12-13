@@ -22,13 +22,16 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/httpserver/httpserverfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/importer/importerfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/logging/loggingfx"
+	"github.com/bitmagnet-io/bitmagnet/internal/matchlab"
 	"github.com/bitmagnet-io/bitmagnet/internal/metrics/metricsfx"
+	"github.com/bitmagnet-io/bitmagnet/internal/omdb"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor/processorfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/dhtfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainfofx"
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/queuefx"
 	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch/savedsearchfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/telemetry/telemetryfx"
+	"github.com/bitmagnet-io/bitmagnet/internal/theporndb"
 	"github.com/bitmagnet-io/bitmagnet/internal/tmdb/tmdbfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/torznab/torznabfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/validation/validationfx"
@@ -53,12 +56,15 @@ func New() fx.Option {
 		httpserverfx.New(),
 		importerfx.New(),
 		loggingfx.New(),
+		matchlab.NewFX(),
 		metainfofx.New(),
 		metricsfx.New(),
+		omdb.NewFX(),
 		processorfx.New(),
 		queuefx.New(),
 		savedsearchfx.New(),
 		telemetryfx.New(),
+		theporndb.NewFX(),
 		tmdbfx.New(),
 		torznabfx.New(),
 		validationfx.New(),

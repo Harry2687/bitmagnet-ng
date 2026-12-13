@@ -37,6 +37,22 @@
       "const": "attach_local_content_by_search",
       "description": "Attempt to attach local content with a search on the torrent name"
     },
+    "action__attach_matchlab_content_by_search": {
+      "const": "attach_matchlab_content_by_search",
+      "description": "Attempt to attach content from the MatchLab API with cross-provider IDs"
+    },
+    "action__attach_omdb_content_by_id": {
+      "const": "attach_omdb_content_by_id",
+      "description": "Use the torrent hint to attach content from the OMDb API by IMDb ID"
+    },
+    "action__attach_omdb_content_by_search": {
+      "const": "attach_omdb_content_by_search",
+      "description": "Attempt to attach content from the OMDb API by title and year"
+    },
+    "action__attach_theporndb_content_by_search": {
+      "const": "attach_theporndb_content_by_search",
+      "description": "Attempt to attach adult content from ThePornDB by title and release date"
+    },
     "action__attach_tmdb_content_by_id": {
       "const": "attach_tmdb_content_by_id",
       "description": "Use the torrent hint to attach content from the TMDB API by ID"
@@ -223,6 +239,18 @@
         },
         {
           "$ref": "#/definitions/action__attach_local_content_by_search"
+        },
+        {
+          "$ref": "#/definitions/action__attach_matchlab_content_by_search"
+        },
+        {
+          "$ref": "#/definitions/action__attach_omdb_content_by_id"
+        },
+        {
+          "$ref": "#/definitions/action__attach_omdb_content_by_search"
+        },
+        {
+          "$ref": "#/definitions/action__attach_theporndb_content_by_search"
         },
         {
           "$ref": "#/definitions/action__attach_tmdb_content_by_id"

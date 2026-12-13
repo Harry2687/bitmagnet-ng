@@ -4,19 +4,31 @@ import (
 	"os"
 
 	"github.com/adrg/xdg"
+	"github.com/bitmagnet-io/bitmagnet/internal/matchlab"
+	"github.com/bitmagnet-io/bitmagnet/internal/omdb"
+	"github.com/bitmagnet-io/bitmagnet/internal/theporndb"
 	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
 	"gopkg.in/yaml.v3"
 )
 
-func newSourceProvider(config Config, tmdbConfig tmdb.Config) sourceProvider {
+func newSourceProvider(
+	config Config,
+	tmdbConfig tmdb.Config,
+	omdbConfig omdb.Config,
+	theporndbConfig theporndb.Config,
+	matchlabConfig matchlab.Config,
+) sourceProvider {
 	return mergeSourceProvider{
 		providers: []sourceProvider{
 			yamlSourceProvider{rawSourceProvider: coreSourceProvider{}},
 			yamlSourceProvider{rawSourceProvider: xdgSourceProvider{}},
 			yamlSourceProvider{rawSourceProvider: cwdSourceProvider{}},
 			configSourceProvider{
-				config:      config,
-				tmdbEnabled: tmdbConfig.Enabled,
+				config:           config,
+				tmdbEnabled:      tmdbConfig.Enabled,
+				omdbEnabled:      omdbConfig.IsConfigured(),
+				theporndbEnabled: theporndbConfig.IsConfigured(),
+				matchlabEnabled:  matchlabConfig.IsConfigured(),
 			},
 		},
 	}
@@ -117,8 +129,19 @@ func (cwdSourceProvider) source() ([]byte, error) {
 }
 
 type configSourceProvider struct {
-	config      Config
-	tmdbEnabled bool
+	config           Config
+	tmdbEnabled      bool
+	omdbEnabled      bool
+	theporndbEnabled bool
+	matchlabEnabled  bool
+}
+
+func applyOptionalFlag(fs Flags, key string, configured bool) {
+	if !configured {
+		fs[key] = false
+	} else if _, hasExplicit := fs[key]; !hasExplicit {
+		fs[key] = true
+	}
 }
 
 func (c configSourceProvider) source() (Source, error) {
@@ -135,11 +158,10 @@ func (c configSourceProvider) source() (Source, error) {
 		fs["tmdb_enabled"] = false
 	}
 
-	if !c.config.LLM.Enabled {
-		fs[flagLLMEnabled] = false
-	} else if _, hasExplicit := fs[flagLLMEnabled]; !hasExplicit {
-		fs[flagLLMEnabled] = true
-	}
+	applyOptionalFlag(fs, flagLLMEnabled, c.config.LLM.Enabled)
+	applyOptionalFlag(fs, flagOmdbEnabled, c.omdbEnabled)
+	applyOptionalFlag(fs, flagThePornDBEnabled, c.theporndbEnabled)
+	applyOptionalFlag(fs, flagMatchLabEnabled, c.matchlabEnabled)
 
 	return Source{
 		Keywords:   c.config.Keywords,
