@@ -27,7 +27,7 @@ func SceneToModel(scene Scene) (model.Content, error) {
 		}
 	}
 
-	var collections []model.ContentCollection
+	collections := make([]model.ContentCollection, 0, len(scene.Performers)+len(scene.Tags)+1)
 
 	if scene.Site != nil && strings.TrimSpace(scene.Site.Name) != "" {
 		siteID := rawIDOrFallback(scene.Site.ID, scene.Site.Slug, scene.Site.Name)

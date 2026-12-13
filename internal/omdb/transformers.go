@@ -145,7 +145,7 @@ func parseOMDbVotes(raw string) model.NullUint {
 		return model.NullUint{}
 	}
 
-	val, err := strconv.ParseUint(trimmed, 10, 64)
+	val, err := strconv.ParseUint(trimmed, 10, 32)
 	if err != nil {
 		return model.NullUint{}
 	}

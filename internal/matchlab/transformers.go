@@ -40,7 +40,7 @@ func MatchToModel(resp MatchResponse, fallbackType model.ContentType) (model.Con
 		releaseDate.Year = releaseYear
 	}
 
-	var collections []model.ContentCollection
+	collections := make([]model.ContentCollection, 0, len(resp.Genres))
 
 	for _, rawGenre := range resp.Genres {
 		genre := strings.TrimSpace(rawGenre)
