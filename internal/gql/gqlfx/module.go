@@ -17,6 +17,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/metrics/torrentmetrics"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor"
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/manager"
+	"github.com/bitmagnet-io/bitmagnet/internal/rss"
 	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch"
 	"github.com/bitmagnet-io/bitmagnet/internal/worker"
 	"go.uber.org/fx"
@@ -81,6 +82,10 @@ func New() fx.Option {
 						if err != nil {
 							return nil, err
 						}
+						rf, err := p.RssFeed.Get()
+						if err != nil {
+							return nil, err
+						}
 						au, err := p.Auth.Get()
 						if err != nil {
 							return nil, err
@@ -96,6 +101,7 @@ func New() fx.Option {
 							BlockingManager:      bm,
 							PeerRefresher:        p.PeerRefresher,
 							SavedSearch:          ss,
+							RssFeed:              rf,
 							Auth:                 au,
 						}, nil
 					}),
@@ -127,6 +133,7 @@ type Params struct {
 	BlockingManager      lazy.Lazy[blocking.Manager]
 	PeerRefresher        dhtcrawler.PeerRefresher
 	SavedSearch          lazy.Lazy[savedsearch.Service]
+	RssFeed              lazy.Lazy[rss.Service]
 	Auth                 lazy.Lazy[auth.Service]
 }
 

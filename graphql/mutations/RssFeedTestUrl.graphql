@@ -1,0 +1,10 @@
+mutation RssFeedTestUrl($input: RssFeedTestUrlInput!) {
+  rssFeed {
+    testUrl(input: $input) {
+      ok
+      itemsFound
+      sampleTitles
+      error
+    }
+  }
+}

@@ -40,6 +40,16 @@
               ><mat-icon svgIcon="magnet" />{{ t("routes.torrents") }}</a
             >
           </li>
+          <li>
+            <a
+              mat-button
+              routerLink="feeds"
+              routerLinkActive
+              #linkFeeds="routerLinkActive"
+              [class]="linkFeeds.isActive ? 'active' : ''"
+              ><mat-icon>rss_feed</mat-icon>{{ t("routes.feeds") }}</a
+            >
+          </li>
         </ul>
       </nav>
     </mat-drawer>

@@ -282,12 +282,12 @@ func (r *registry) Stop(ctx context.Context) error {
 	return nil
 }
 
-// workerStopPriority ensures producers (http_server, dht_crawler) stop before queue_server.
+// workerStopPriority ensures producers (http_server, dht_crawler, rss_poller) stop before queue_server.
 func workerStopPriority(key string) int {
 	switch key {
 	case "http_server":
 		return 0
-	case "dht_crawler":
+	case "dht_crawler", "rss_poller":
 		return 1
 	case "queue_server":
 		return 3

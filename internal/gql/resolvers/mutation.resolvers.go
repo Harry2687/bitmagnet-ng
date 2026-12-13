@@ -42,6 +42,15 @@ func (r *mutationResolver) SavedSearch(ctx context.Context) (gqlmodel.SavedSearc
 	return gqlmodel.SavedSearchMutation{SavedSearch: r.Resolver.SavedSearch}, nil
 }
 
+// RssFeed is the resolver for the rssFeed field.
+func (r *mutationResolver) RssFeed(ctx context.Context) (gqlmodel.RssFeedMutation, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.RssFeedMutation{}, err
+	}
+
+	return gqlmodel.RssFeedMutation{RssFeed: r.Resolver.RssFeed}, nil
+}
+
 // Auth is the resolver for the auth field.
 func (r *mutationResolver) Auth(ctx context.Context) (gqlmodel.AuthMutation, error) {
 	return gqlmodel.AuthMutation{Auth: r.Resolver.Auth}, nil

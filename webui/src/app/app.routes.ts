@@ -93,6 +93,13 @@ export const routes: Routes = [
             (c) => c.TorrentsDashboardComponent,
           ),
       },
+      {
+        path: "feeds",
+        loadComponent: () =>
+          import("./dashboard/feeds/feeds-dashboard.component").then(
+            (c) => c.FeedsDashboardComponent,
+          ),
+      },
     ],
   },
   {

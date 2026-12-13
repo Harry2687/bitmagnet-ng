@@ -29,6 +29,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/dhtfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainfofx"
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/queuefx"
+	"github.com/bitmagnet-io/bitmagnet/internal/rss"
 	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch/savedsearchfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/telemetry/telemetryfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/theporndb"
@@ -62,6 +63,7 @@ func New() fx.Option {
 		omdb.NewFX(),
 		processorfx.New(),
 		queuefx.New(),
+		rss.NewFX(),
 		savedsearchfx.New(),
 		telemetryfx.New(),
 		theporndb.NewFX(),

@@ -159,6 +159,43 @@ type ReleaseYearFacetInput struct {
 	Filter    graphql.Omittable[[]*model.Year] `json:"filter,omitempty"`
 }
 
+type RssFeedCreateInput struct {
+	Name                string                                  `json:"name"`
+	URL                 string                                  `json:"url"`
+	SourceKey           graphql.Omittable[*string]              `json:"sourceKey,omitempty"`
+	Enabled             graphql.Omittable[*bool]                `json:"enabled,omitempty"`
+	PollIntervalSeconds graphql.Omittable[*int]                 `json:"pollIntervalSeconds,omitempty"`
+	FetchMetadata       graphql.Omittable[*bool]                `json:"fetchMetadata,omitempty"`
+	DefaultContentType  graphql.Omittable[*string]              `json:"defaultContentType,omitempty"`
+	DefaultTags         graphql.Omittable[[]string]             `json:"defaultTags,omitempty"`
+	Headers             graphql.Omittable[[]RssFeedHeaderInput] `json:"headers,omitempty"`
+}
+
+type RssFeedHeaderInput struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+type RssFeedTestURLInput struct {
+	URL     string                                  `json:"url"`
+	Headers graphql.Omittable[[]RssFeedHeaderInput] `json:"headers,omitempty"`
+}
+
+type RssFeedUpdateInput struct {
+	ID                  string                                  `json:"id"`
+	Name                graphql.Omittable[*string]              `json:"name,omitempty"`
+	URL                 graphql.Omittable[*string]              `json:"url,omitempty"`
+	SourceKey           graphql.Omittable[*string]              `json:"sourceKey,omitempty"`
+	Enabled             graphql.Omittable[*bool]                `json:"enabled,omitempty"`
+	PollIntervalSeconds graphql.Omittable[*int]                 `json:"pollIntervalSeconds,omitempty"`
+	FetchMetadata       graphql.Omittable[*bool]                `json:"fetchMetadata,omitempty"`
+	DefaultContentType  graphql.Omittable[*string]              `json:"defaultContentType,omitempty"`
+	ClearContentType    graphql.Omittable[*bool]                `json:"clearContentType,omitempty"`
+	DefaultTags         graphql.Omittable[[]string]             `json:"defaultTags,omitempty"`
+	Headers             graphql.Omittable[[]RssFeedHeaderInput] `json:"headers,omitempty"`
+	ClearHeaders        graphql.Omittable[*bool]                `json:"clearHeaders,omitempty"`
+}
+
 type SavedSearchCreateInput struct {
 	Name        string                     `json:"name"`
 	Slug        graphql.Omittable[*string] `json:"slug,omitempty"`

@@ -134,6 +134,15 @@ func (r *queryResolver) SavedSearch(ctx context.Context) (gqlmodel.SavedSearchQu
 	return gqlmodel.SavedSearchQuery{SavedSearch: r.Resolver.SavedSearch}, nil
 }
 
+// RssFeed is the resolver for the rssFeed field.
+func (r *queryResolver) RssFeed(ctx context.Context) (gqlmodel.RssFeedQuery, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.RssFeedQuery{}, err
+	}
+
+	return gqlmodel.RssFeedQuery{RssFeed: r.Resolver.RssFeed}, nil
+}
+
 // Auth is the resolver for the auth field.
 func (r *queryResolver) Auth(ctx context.Context) (gqlmodel.AuthQuery, error) {
 	return gqlmodel.AuthQuery{Auth: r.Resolver.Auth}, nil

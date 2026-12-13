@@ -410,6 +410,7 @@ export type Mutation = {
   __typename?: 'Mutation';
   auth: AuthMutation;
   queue: QueueMutation;
+  rssFeed: RssFeedMutation;
   savedSearch: SavedSearchMutation;
   torrent: TorrentMutation;
 };
@@ -419,6 +420,7 @@ export type Query = {
   auth: AuthQuery;
   health: HealthQuery;
   queue: QueueQuery;
+  rssFeed: RssFeedQuery;
   savedSearch: SavedSearchQuery;
   torrent: TorrentQuery;
   torrentContent: TorrentContentQuery;
@@ -595,6 +597,126 @@ export type ReleaseYearAgg = {
 export type ReleaseYearFacetInput = {
   aggregate?: InputMaybe<Scalars['Boolean']['input']>;
   filter?: InputMaybe<Array<InputMaybe<Scalars['Year']['input']>>>;
+};
+
+export type RssFeed = {
+  __typename?: 'RssFeed';
+  createdAt: Scalars['DateTime']['output'];
+  defaultContentType?: Maybe<Scalars['String']['output']>;
+  defaultTags: Array<Scalars['String']['output']>;
+  enabled: Scalars['Boolean']['output'];
+  fetchMetadata: Scalars['Boolean']['output'];
+  hasHeaders: Scalars['Boolean']['output'];
+  headerKeys: Array<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  lastError?: Maybe<Scalars['String']['output']>;
+  lastItemCount: Scalars['Int']['output'];
+  lastPolledAt?: Maybe<Scalars['DateTime']['output']>;
+  name: Scalars['String']['output'];
+  pollIntervalSeconds: Scalars['Int']['output'];
+  sourceKey: Scalars['String']['output'];
+  totalImported: Scalars['Int']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type RssFeedCreateInput = {
+  defaultContentType?: InputMaybe<Scalars['String']['input']>;
+  defaultTags?: InputMaybe<Array<Scalars['String']['input']>>;
+  enabled?: InputMaybe<Scalars['Boolean']['input']>;
+  fetchMetadata?: InputMaybe<Scalars['Boolean']['input']>;
+  headers?: InputMaybe<Array<RssFeedHeaderInput>>;
+  name: Scalars['String']['input'];
+  pollIntervalSeconds?: InputMaybe<Scalars['Int']['input']>;
+  sourceKey?: InputMaybe<Scalars['String']['input']>;
+  url: Scalars['String']['input'];
+};
+
+export type RssFeedHeaderInput = {
+  key: Scalars['String']['input'];
+  value: Scalars['String']['input'];
+};
+
+export type RssFeedListResult = {
+  __typename?: 'RssFeedListResult';
+  items: Array<RssFeed>;
+};
+
+export type RssFeedMutation = {
+  __typename?: 'RssFeedMutation';
+  create: RssFeed;
+  delete?: Maybe<Scalars['Void']['output']>;
+  pollNow: RssFeedPollResult;
+  testUrl: RssFeedTestResult;
+  update: RssFeed;
+};
+
+
+export type RssFeedMutationCreateArgs = {
+  input: RssFeedCreateInput;
+};
+
+
+export type RssFeedMutationDeleteArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type RssFeedMutationPollNowArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type RssFeedMutationTestUrlArgs = {
+  input: RssFeedTestUrlInput;
+};
+
+
+export type RssFeedMutationUpdateArgs = {
+  input: RssFeedUpdateInput;
+};
+
+export type RssFeedPollResult = {
+  __typename?: 'RssFeedPollResult';
+  error?: Maybe<Scalars['String']['output']>;
+  failed: Scalars['Int']['output'];
+  feed: RssFeed;
+  imported: Scalars['Int']['output'];
+  itemsFound: Scalars['Int']['output'];
+  metadataPending: Scalars['Int']['output'];
+};
+
+export type RssFeedQuery = {
+  __typename?: 'RssFeedQuery';
+  list: RssFeedListResult;
+};
+
+export type RssFeedTestResult = {
+  __typename?: 'RssFeedTestResult';
+  error?: Maybe<Scalars['String']['output']>;
+  itemsFound: Scalars['Int']['output'];
+  ok: Scalars['Boolean']['output'];
+  sampleTitles: Array<Scalars['String']['output']>;
+};
+
+export type RssFeedTestUrlInput = {
+  headers?: InputMaybe<Array<RssFeedHeaderInput>>;
+  url: Scalars['String']['input'];
+};
+
+export type RssFeedUpdateInput = {
+  clearContentType?: InputMaybe<Scalars['Boolean']['input']>;
+  clearHeaders?: InputMaybe<Scalars['Boolean']['input']>;
+  defaultContentType?: InputMaybe<Scalars['String']['input']>;
+  defaultTags?: InputMaybe<Array<Scalars['String']['input']>>;
+  enabled?: InputMaybe<Scalars['Boolean']['input']>;
+  fetchMetadata?: InputMaybe<Scalars['Boolean']['input']>;
+  headers?: InputMaybe<Array<RssFeedHeaderInput>>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  pollIntervalSeconds?: InputMaybe<Scalars['Int']['input']>;
+  sourceKey?: InputMaybe<Scalars['String']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type SavedSearch = {
@@ -1240,6 +1362,8 @@ export type QueueJobFragment = { __typename?: 'QueueJob', id: string, queue: str
 
 export type QueueJobsQueryResultFragment = { __typename?: 'QueueJobsQueryResult', totalCount: number, hasNextPage?: boolean | null, items: Array<{ __typename?: 'QueueJob', id: string, queue: string, status: QueueJobStatus, payload: string, priority: number, retries: number, maxRetries: number, runAfter: string, ranAt?: string | null, error?: string | null, createdAt: string }>, aggregations: { __typename?: 'QueueJobsAggregations', queue?: Array<{ __typename?: 'QueueJobQueueAgg', value: string, label: string, count: number }> | null, status?: Array<{ __typename?: 'QueueJobStatusAgg', value: QueueJobStatus, label: string, count: number }> | null } };
 
+export type RssFeedFieldsFragment = { __typename?: 'RssFeed', id: string, name: string, url: string, sourceKey: string, enabled: boolean, pollIntervalSeconds: number, fetchMetadata: boolean, defaultContentType?: string | null, defaultTags: Array<string>, headerKeys: Array<string>, hasHeaders: boolean, lastPolledAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, createdAt: string, updatedAt: string };
+
 export type SavedSearchFieldsFragment = { __typename?: 'SavedSearch', id: string, name: string, slug: string, feedEnabled: boolean, feedLimit: number, createdAt: string, updatedAt: string, queryParams: { __typename?: 'SavedSearchParams', queryString?: string | null, searchScope?: TorrentContentSearchScope | null, partialMatch?: boolean | null, contentType?: string | null, sizeRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, seedersRange?: { __typename?: 'SavedSearchIntRange', min?: number | null, max?: number | null } | null, publishedRange?: { __typename?: 'SavedSearchPublishedRange', preset?: string | null, from?: string | null, to?: string | null } | null, facets: { __typename?: 'SavedSearchFacets', genre?: Array<string> | null, language?: Array<string> | null, fileType?: Array<string> | null, torrentSource?: Array<string> | null, torrentTag?: Array<string> | null, videoResolution?: Array<string> | null, videoSource?: Array<string> | null }, orderBy?: { __typename?: 'SavedSearchOrderBy', field: TorrentContentOrderByField, descending: boolean } | null } };
 
 export type TorrentFragment = { __typename?: 'Torrent', infoHash: string, name: string, size: number, filesStatus: FilesStatus, filesCount?: number | null, hasFilesInfo: boolean, singleFile?: boolean | null, fileType?: FileType | null, seeders?: number | null, leechers?: number | null, tagNames: Array<string>, magnetUri: string, createdAt: string, updatedAt: string, sources: Array<{ __typename?: 'TorrentSourceInfo', key: string, name: string }> };
@@ -1324,6 +1448,41 @@ export type QueuePurgeJobsMutationVariables = Exact<{
 
 
 export type QueuePurgeJobsMutation = { __typename?: 'Mutation', queue: { __typename?: 'QueueMutation', purgeJobs?: void | null } };
+
+export type RssFeedCreateMutationVariables = Exact<{
+  input: RssFeedCreateInput;
+}>;
+
+
+export type RssFeedCreateMutation = { __typename?: 'Mutation', rssFeed: { __typename?: 'RssFeedMutation', create: { __typename?: 'RssFeed', id: string, name: string, url: string, sourceKey: string, enabled: boolean, pollIntervalSeconds: number, fetchMetadata: boolean, defaultContentType?: string | null, defaultTags: Array<string>, headerKeys: Array<string>, hasHeaders: boolean, lastPolledAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, createdAt: string, updatedAt: string } } };
+
+export type RssFeedDeleteMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type RssFeedDeleteMutation = { __typename?: 'Mutation', rssFeed: { __typename?: 'RssFeedMutation', delete?: void | null } };
+
+export type RssFeedPollNowMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type RssFeedPollNowMutation = { __typename?: 'Mutation', rssFeed: { __typename?: 'RssFeedMutation', pollNow: { __typename?: 'RssFeedPollResult', itemsFound: number, imported: number, failed: number, metadataPending: number, error?: string | null, feed: { __typename?: 'RssFeed', id: string, name: string, url: string, sourceKey: string, enabled: boolean, pollIntervalSeconds: number, fetchMetadata: boolean, defaultContentType?: string | null, defaultTags: Array<string>, headerKeys: Array<string>, hasHeaders: boolean, lastPolledAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, createdAt: string, updatedAt: string } } } };
+
+export type RssFeedTestUrlMutationVariables = Exact<{
+  input: RssFeedTestUrlInput;
+}>;
+
+
+export type RssFeedTestUrlMutation = { __typename?: 'Mutation', rssFeed: { __typename?: 'RssFeedMutation', testUrl: { __typename?: 'RssFeedTestResult', ok: boolean, itemsFound: number, sampleTitles: Array<string>, error?: string | null } } };
+
+export type RssFeedUpdateMutationVariables = Exact<{
+  input: RssFeedUpdateInput;
+}>;
+
+
+export type RssFeedUpdateMutation = { __typename?: 'Mutation', rssFeed: { __typename?: 'RssFeedMutation', update: { __typename?: 'RssFeed', id: string, name: string, url: string, sourceKey: string, enabled: boolean, pollIntervalSeconds: number, fetchMetadata: boolean, defaultContentType?: string | null, defaultTags: Array<string>, headerKeys: Array<string>, hasHeaders: boolean, lastPolledAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, createdAt: string, updatedAt: string } } };
 
 export type SavedSearchCreateMutationVariables = Exact<{
   input: SavedSearchCreateInput;
@@ -1470,6 +1629,11 @@ export type QueueMetricsQueryVariables = Exact<{
 
 export type QueueMetricsQuery = { __typename?: 'Query', queue: { __typename?: 'QueueQuery', metrics: { __typename?: 'QueueMetricsQueryResult', buckets: Array<{ __typename?: 'QueueMetricsBucket', queue: string, status: QueueJobStatus, createdAtBucket: string, ranAtBucket?: string | null, count: number, latency?: string | null }> } } };
 
+export type RssFeedListQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RssFeedListQuery = { __typename?: 'Query', rssFeed: { __typename?: 'RssFeedQuery', list: { __typename?: 'RssFeedListResult', items: Array<{ __typename?: 'RssFeed', id: string, name: string, url: string, sourceKey: string, enabled: boolean, pollIntervalSeconds: number, fetchMetadata: boolean, defaultContentType?: string | null, defaultTags: Array<string>, headerKeys: Array<string>, hasHeaders: boolean, lastPolledAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, createdAt: string, updatedAt: string }> } } };
+
 export type SavedSearchListQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1567,6 +1731,27 @@ export const QueueJobsQueryResultFragmentDoc = gql`
   }
 }
     ${QueueJobFragmentDoc}`;
+export const RssFeedFieldsFragmentDoc = gql`
+    fragment RssFeedFields on RssFeed {
+  id
+  name
+  url
+  sourceKey
+  enabled
+  pollIntervalSeconds
+  fetchMetadata
+  defaultContentType
+  defaultTags
+  headerKeys
+  hasHeaders
+  lastPolledAt
+  lastError
+  lastItemCount
+  totalImported
+  createdAt
+  updatedAt
+}
+    `;
 export const SavedSearchFieldsFragmentDoc = gql`
     fragment SavedSearchFields on SavedSearch {
   id
@@ -2013,6 +2198,114 @@ export const QueuePurgeJobsDocument = gql`
       super(apollo);
     }
   }
+export const RssFeedCreateDocument = gql`
+    mutation RssFeedCreate($input: RssFeedCreateInput!) {
+  rssFeed {
+    create(input: $input) {
+      ...RssFeedFields
+    }
+  }
+}
+    ${RssFeedFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class RssFeedCreateGQL extends Apollo.Mutation<RssFeedCreateMutation, RssFeedCreateMutationVariables> {
+    override document = RssFeedCreateDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const RssFeedDeleteDocument = gql`
+    mutation RssFeedDelete($id: ID!) {
+  rssFeed {
+    delete(id: $id)
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class RssFeedDeleteGQL extends Apollo.Mutation<RssFeedDeleteMutation, RssFeedDeleteMutationVariables> {
+    override document = RssFeedDeleteDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const RssFeedPollNowDocument = gql`
+    mutation RssFeedPollNow($id: ID!) {
+  rssFeed {
+    pollNow(id: $id) {
+      feed {
+        ...RssFeedFields
+      }
+      itemsFound
+      imported
+      failed
+      metadataPending
+      error
+    }
+  }
+}
+    ${RssFeedFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class RssFeedPollNowGQL extends Apollo.Mutation<RssFeedPollNowMutation, RssFeedPollNowMutationVariables> {
+    override document = RssFeedPollNowDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const RssFeedTestUrlDocument = gql`
+    mutation RssFeedTestUrl($input: RssFeedTestUrlInput!) {
+  rssFeed {
+    testUrl(input: $input) {
+      ok
+      itemsFound
+      sampleTitles
+      error
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class RssFeedTestUrlGQL extends Apollo.Mutation<RssFeedTestUrlMutation, RssFeedTestUrlMutationVariables> {
+    override document = RssFeedTestUrlDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const RssFeedUpdateDocument = gql`
+    mutation RssFeedUpdate($input: RssFeedUpdateInput!) {
+  rssFeed {
+    update(input: $input) {
+      ...RssFeedFields
+    }
+  }
+}
+    ${RssFeedFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class RssFeedUpdateGQL extends Apollo.Mutation<RssFeedUpdateMutation, RssFeedUpdateMutationVariables> {
+    override document = RssFeedUpdateDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
 export const SavedSearchCreateDocument = gql`
     mutation SavedSearchCreate($input: SavedSearchCreateInput!) {
   savedSearch {
@@ -2450,6 +2743,28 @@ export const QueueMetricsDocument = gql`
   })
   export class QueueMetricsGQL extends Apollo.Query<QueueMetricsQuery, QueueMetricsQueryVariables> {
     override document = QueueMetricsDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const RssFeedListDocument = gql`
+    query RssFeedList {
+  rssFeed {
+    list {
+      items {
+        ...RssFeedFields
+      }
+    }
+  }
+}
+    ${RssFeedFieldsFragmentDoc}`;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class RssFeedListGQL extends Apollo.Query<RssFeedListQuery, RssFeedListQueryVariables> {
+    override document = RssFeedListDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);

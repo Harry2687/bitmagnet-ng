@@ -1,0 +1,281 @@
+<ng-container *transloco="let t">
+  <app-document-title [parts]="[t('routes.feeds'), t('routes.dashboard')]" />
+
+  <div class="feeds-container">
+    @if (!auth.isAdmin) {
+      <mat-card>
+        <mat-card-content>
+          <p>{{ t("auth.admin_required") }}</p>
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t("dashboard.feeds.title") }}</mat-card-title>
+          <mat-card-subtitle>{{
+            t("dashboard.feeds.subtitle")
+          }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (errorMessage) {
+            <p class="feed-error">{{ errorMessage }}</p>
+          }
+          @if (statusMessage) {
+            <p class="feed-status">{{ statusMessage }}</p>
+          }
+
+          @if (feeds.length === 0 && !loading) {
+            <p>{{ t("dashboard.feeds.empty") }}</p>
+          } @else if (feeds.length > 0) {
+            <div class="feed-table-wrapper">
+              <table class="feed-table">
+                <thead>
+                  <tr>
+                    <th>{{ t("dashboard.feeds.name") }}</th>
+                    <th>{{ t("dashboard.feeds.source_key") }}</th>
+                    <th>{{ t("dashboard.feeds.interval") }}</th>
+                    <th>{{ t("dashboard.feeds.status") }}</th>
+                    <th>{{ t("dashboard.feeds.imported") }}</th>
+                    <th>{{ t("dashboard.feeds.actions") }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (feed of feeds; track feed.id) {
+                    <tr>
+                      <td>
+                        <div class="feed-name">{{ feed.name }}</div>
+                        <div class="feed-url">{{ feed.url }}</div>
+                        @if (feed.hasHeaders) {
+                          <div class="feed-meta">
+                            {{ t("dashboard.feeds.headers_configured") }}:
+                            {{ feed.headerKeys.join(", ") }}
+                          </div>
+                        }
+                        @if (feed.lastError) {
+                          <div class="feed-error">{{ feed.lastError }}</div>
+                        }
+                      </td>
+                      <td>{{ feed.sourceKey }}</td>
+                      <td>{{ feed.pollIntervalSeconds }}s</td>
+                      <td>
+                        <div>
+                          {{
+                            feed.enabled
+                              ? t("dashboard.feeds.enabled")
+                              : t("dashboard.feeds.disabled")
+                          }}
+                        </div>
+                        @if (feed.lastPolledAt) {
+                          <div class="feed-meta">
+                            {{ feed.lastPolledAt | timeAgo }}
+                          </div>
+                        } @else {
+                          <div class="feed-meta">
+                            {{ t("dashboard.feeds.never_polled") }}
+                          </div>
+                        }
+                      </td>
+                      <td>
+                        {{ feed.totalImported }}
+                        <span class="feed-meta"
+                          >({{ feed.lastItemCount }})</span
+                        >
+                      </td>
+                      <td class="feed-actions">
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          [disabled]="pollingFeedId === feed.id"
+                          (click)="pollNow(feed)"
+                        >
+                          {{ t("dashboard.feeds.poll_now") }}
+                        </button>
+                        <button
+                          mat-button
+                          type="button"
+                          (click)="toggleEnabled(feed)"
+                        >
+                          {{
+                            feed.enabled
+                              ? t("dashboard.feeds.disable")
+                              : t("dashboard.feeds.enable")
+                          }}
+                        </button>
+                        <button
+                          mat-button
+                          type="button"
+                          (click)="startEdit(feed)"
+                        >
+                          {{ t("dashboard.feeds.edit") }}
+                        </button>
+                        <button
+                          mat-button
+                          color="warn"
+                          type="button"
+                          (click)="deleteFeed(feed)"
+                        >
+                          {{ t("dashboard.feeds.delete") }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>
+            {{
+              editingFeedId
+                ? t("dashboard.feeds.edit_feed")
+                : t("dashboard.feeds.add_feed")
+            }}
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="feed-form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t("dashboard.feeds.name") }}</mat-label>
+              <input matInput [formControl]="nameControl" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t("dashboard.feeds.url") }}</mat-label>
+              <input
+                matInput
+                type="url"
+                [formControl]="urlControl"
+                placeholder="https://example.com/rss.xml"
+              />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t("dashboard.feeds.source_key") }}</mat-label>
+              <input
+                matInput
+                [formControl]="sourceKeyControl"
+                placeholder="rss:my-tracker"
+              />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t("dashboard.feeds.interval_seconds") }}</mat-label>
+              <input
+                matInput
+                type="number"
+                min="60"
+                max="604800"
+                [formControl]="pollIntervalControl"
+              />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{
+                t("dashboard.feeds.default_content_type")
+              }}</mat-label>
+              <mat-select [formControl]="defaultContentTypeControl">
+                @for (ct of contentTypes; track ct) {
+                  <mat-option [value]="ct">
+                    {{
+                      ct ? t("content_types.singular." + ct) : t("general.auto")
+                    }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t("dashboard.feeds.default_tags") }}</mat-label>
+              <input
+                matInput
+                [formControl]="defaultTagsControl"
+                placeholder="rss-custom, curated"
+              />
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ t("dashboard.feeds.custom_headers") }}</mat-label>
+            <textarea
+              matInput
+              rows="3"
+              [formControl]="headersControl"
+              placeholder="Authorization: Bearer token"
+            ></textarea>
+            @if (editingFeedId) {
+              <mat-hint>{{ t("dashboard.feeds.headers_edit_hint") }}</mat-hint>
+            }
+          </mat-form-field>
+
+          <div class="feed-checkboxes">
+            <mat-checkbox [formControl]="enabledControl">{{
+              t("dashboard.feeds.enabled")
+            }}</mat-checkbox>
+            <mat-checkbox [formControl]="fetchMetadataControl">{{
+              t("dashboard.feeds.fetch_metadata")
+            }}</mat-checkbox>
+            @if (editingFeedId) {
+              <mat-checkbox [formControl]="clearHeadersControl">{{
+                t("dashboard.feeds.clear_headers")
+              }}</mat-checkbox>
+            }
+          </div>
+
+          @if (testResult) {
+            <div class="test-result" [class.test-failed]="!testResult.ok">
+              @if (testResult.ok) {
+                <p>
+                  {{ t("dashboard.feeds.test_ok") }} ({{
+                    testResult.itemsFound
+                  }})
+                </p>
+                @if (testResult.sampleTitles.length > 0) {
+                  <ul>
+                    @for (title of testResult.sampleTitles; track title) {
+                      <li>{{ title }}</li>
+                    }
+                  </ul>
+                }
+              } @else {
+                <p>{{ testResult.error }}</p>
+              }
+            </div>
+          }
+
+          <div class="form-actions">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="testing || !urlControl.value.trim()"
+              (click)="testFeedUrl()"
+            >
+              {{ t("dashboard.feeds.test_url") }}
+            </button>
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              [disabled]="!canSubmit"
+              (click)="saveFeed()"
+            >
+              {{
+                editingFeedId
+                  ? t("dashboard.feeds.save_changes")
+                  : t("dashboard.feeds.create_feed")
+              }}
+            </button>
+            @if (editingFeedId) {
+              <button mat-button type="button" (click)="resetForm()">
+                {{ t("dashboard.feeds.cancel") }}
+              </button>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</ng-container>

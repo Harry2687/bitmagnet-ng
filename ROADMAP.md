@@ -76,7 +76,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 ### Ingestion & Data Exchange
 
 - [ ] Bi-directional Prowlarr crawler (ingest torrents from indexers configured in Prowlarr)
-- [ ] Built-in RSS feed poller with UI configuration
+- [x] Built-in RSS feed poller with UI configuration
 - [x] Improved `/import` endpoint (formal schema, file-list import, async batch progress, optional metadata fetch for bare infohashes — upstream #497)
 - [ ] Incremental database export/import support
 
