@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/keywords"
+	"github.com/Harry2687/bitmagnet-ng/internal/keywords"
 	"github.com/facette/natsort"
 )
 

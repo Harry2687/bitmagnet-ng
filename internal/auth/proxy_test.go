@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/auth"
+	"github.com/Harry2687/bitmagnet-ng/internal/auth"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

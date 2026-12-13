@@ -11,8 +11,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/lexer"
-	"github.com/bitmagnet-io/bitmagnet/internal/maps"
+	"github.com/Harry2687/bitmagnet-ng/internal/lexer"
+	"github.com/Harry2687/bitmagnet-ng/internal/maps"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

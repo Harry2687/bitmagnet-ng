@@ -6,11 +6,11 @@ import (
 	"testing"
 
 	"github.com/99designs/gqlgen/graphql"
-	q "github.com/bitmagnet-io/bitmagnet/internal/database/query"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql/gqlmodel/gen"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	q "github.com/Harry2687/bitmagnet-ng/internal/database/query"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

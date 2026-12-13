@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/netip"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
 )
 
 // responderNodeDiscovery attempts to add nodes and announced infohashes from incoming requests

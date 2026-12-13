@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/importer"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"github.com/Harry2687/bitmagnet-ng/internal/importer"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
 	"go.uber.org/zap"
 )
 

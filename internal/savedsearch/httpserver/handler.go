@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch"
-	"github.com/bitmagnet-io/bitmagnet/internal/torznab/adapter"
+	"github.com/Harry2687/bitmagnet-ng/internal/savedsearch"
+	"github.com/Harry2687/bitmagnet-ng/internal/torznab/adapter"
 	"github.com/gin-gonic/gin"
 )
 

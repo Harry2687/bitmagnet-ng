@@ -1,7 +1,7 @@
 package validationfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/validation"
+	"github.com/Harry2687/bitmagnet-ng/internal/validation"
 	"go.uber.org/fx"
 )
 

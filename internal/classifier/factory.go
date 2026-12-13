@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/classifier/llm"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
-	"github.com/bitmagnet-io/bitmagnet/internal/matchlab"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/omdb"
-	"github.com/bitmagnet-io/bitmagnet/internal/theporndb"
-	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
+	"github.com/Harry2687/bitmagnet-ng/internal/classifier/llm"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/Harry2687/bitmagnet-ng/internal/matchlab"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/omdb"
+	"github.com/Harry2687/bitmagnet-ng/internal/theporndb"
+	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
 	"go.uber.org/fx"
 )
 

@@ -1,14 +1,14 @@
 package databasefx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/database"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/cache"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/healthcheck"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/migrations"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/postgres"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
+	"github.com/Harry2687/bitmagnet-ng/internal/database"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/cache"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/healthcheck"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/migrations"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/postgres"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
 	"go.uber.org/fx"
 )
 

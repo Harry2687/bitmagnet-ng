@@ -5,7 +5,7 @@ package classifier_mocks
 import (
 	context "context"
 
-	model "github.com/bitmagnet-io/bitmagnet/internal/model"
+	model "github.com/Harry2687/bitmagnet-ng/internal/model"
 	mock "github.com/stretchr/testify/mock"
 )
 

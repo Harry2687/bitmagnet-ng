@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/classifier"
-	"github.com/bitmagnet-io/bitmagnet/internal/processor/batch"
+	"github.com/Harry2687/bitmagnet-ng/internal/classifier"
+	"github.com/Harry2687/bitmagnet-ng/internal/processor/batch"
 	"gorm.io/gorm"
 )
 

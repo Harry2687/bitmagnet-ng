@@ -1,9 +1,9 @@
 package httpserver
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/httpserver"
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
-	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch"
+	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
+	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/Harry2687/bitmagnet-ng/internal/savedsearch"
 	"github.com/gin-gonic/gin"
 )
 

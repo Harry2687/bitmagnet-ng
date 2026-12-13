@@ -1,4 +1,4 @@
-module github.com/bitmagnet-io/bitmagnet
+module github.com/Harry2687/bitmagnet-ng
 
 go 1.25.0
 

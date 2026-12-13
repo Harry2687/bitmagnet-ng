@@ -1,8 +1,8 @@
 package health
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/httpserver"
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
+	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
+	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 )

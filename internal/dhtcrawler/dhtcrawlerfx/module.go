@@ -1,9 +1,9 @@
 package dhtcrawlerfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/dhtcrawler"
-	"github.com/bitmagnet-io/bitmagnet/internal/dhtcrawler/dhtcrawlerhealthcheck"
+	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
+	"github.com/Harry2687/bitmagnet-ng/internal/dhtcrawler"
+	"github.com/Harry2687/bitmagnet-ng/internal/dhtcrawler/dhtcrawlerhealthcheck"
 	"go.uber.org/fx"
 )
 

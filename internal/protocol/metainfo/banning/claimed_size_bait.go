@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/metainfo"
 )
 
 var errClaimedSizeBait = errors.New("claimed size bait")

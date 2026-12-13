@@ -3,10 +3,10 @@ package query
 import (
 	"context"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/cache"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/fts"
-	"github.com/bitmagnet-io/bitmagnet/internal/maps"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/cache"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/fts"
+	"github.com/Harry2687/bitmagnet-ng/internal/maps"
 	"gorm.io/gen/field"
 	"gorm.io/gorm/clause"
 	"gorm.io/gorm/schema"

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
-	"github.com/bitmagnet-io/bitmagnet/internal/health"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/server"
+	"github.com/Harry2687/bitmagnet-ng/internal/concurrency"
+	"github.com/Harry2687/bitmagnet-ng/internal/health"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/server"
 )
 
 func NewCheck(

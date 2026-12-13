@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
 	"github.com/anacrolix/torrent/bencode"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	qt "github.com/frankban/quicktest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

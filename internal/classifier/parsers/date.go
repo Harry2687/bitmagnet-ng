@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/lexer"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/lexer"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 )
 
 type dateLexer struct {

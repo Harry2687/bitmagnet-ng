@@ -1,10 +1,10 @@
 package processorfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/processor"
-	batchqueue "github.com/bitmagnet-io/bitmagnet/internal/processor/batch/queue"
-	processorqueue "github.com/bitmagnet-io/bitmagnet/internal/processor/queue"
+	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
+	"github.com/Harry2687/bitmagnet-ng/internal/processor"
+	batchqueue "github.com/Harry2687/bitmagnet-ng/internal/processor/batch/queue"
+	processorqueue "github.com/Harry2687/bitmagnet-ng/internal/processor/queue"
 	"go.uber.org/fx"
 )
 

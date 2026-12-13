@@ -3,9 +3,9 @@ package tmdb
 import (
 	"strconv"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/classifier/classification"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/slice"
+	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/slice"
 )
 
 func MovieDetailsToMovieModel(details MovieDetailsResponse) (movie model.Content, err error) {

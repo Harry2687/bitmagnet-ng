@@ -3,7 +3,7 @@ package model
 import (
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/fts"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/fts"
 )
 
 type ContentRef struct {

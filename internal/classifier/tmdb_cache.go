@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
+	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
 	lru "github.com/hashicorp/golang-lru/v2/expirable"
 	"golang.org/x/sync/singleflight"
 )

@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable/btree"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable/btree"
 )
 
 type ID = protocol.ID

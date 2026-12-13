@@ -1,7 +1,7 @@
 package torznab
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 )
 
 type SearchRequest struct {

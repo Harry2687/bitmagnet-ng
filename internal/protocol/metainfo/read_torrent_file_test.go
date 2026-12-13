@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/metainfo"
 	"github.com/stretchr/testify/assert"
 )
 

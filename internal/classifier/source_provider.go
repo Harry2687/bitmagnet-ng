@@ -3,11 +3,11 @@ package classifier
 import (
 	"os"
 
+	"github.com/Harry2687/bitmagnet-ng/internal/matchlab"
+	"github.com/Harry2687/bitmagnet-ng/internal/omdb"
+	"github.com/Harry2687/bitmagnet-ng/internal/theporndb"
+	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
 	"github.com/adrg/xdg"
-	"github.com/bitmagnet-io/bitmagnet/internal/matchlab"
-	"github.com/bitmagnet-io/bitmagnet/internal/omdb"
-	"github.com/bitmagnet-io/bitmagnet/internal/theporndb"
-	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
 	"gopkg.in/yaml.v3"
 )
 

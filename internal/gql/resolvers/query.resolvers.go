@@ -8,13 +8,13 @@ import (
 	"context"
 	"sort"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/query"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql/gqlmodel"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql/gqlmodel/gen"
-	"github.com/bitmagnet-io/bitmagnet/internal/health"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/version"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/query"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/Harry2687/bitmagnet-ng/internal/health"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/version"
 )
 
 // Version is the resolver for the version field.

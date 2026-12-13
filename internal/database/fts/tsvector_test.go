@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/fts"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/fts"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -1,9 +1,9 @@
 package config
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/gql"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql/resolvers"
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql/resolvers"
+	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
 	"go.uber.org/fx"
 )
 

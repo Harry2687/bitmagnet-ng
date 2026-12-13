@@ -1,8 +1,8 @@
 package importerfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/importer"
-	"github.com/bitmagnet-io/bitmagnet/internal/importer/httpserver"
+	"github.com/Harry2687/bitmagnet-ng/internal/importer"
+	"github.com/Harry2687/bitmagnet-ng/internal/importer/httpserver"
 	"go.uber.org/fx"
 )
 

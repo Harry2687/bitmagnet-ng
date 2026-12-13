@@ -1,8 +1,8 @@
 package classifierfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/classifier"
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
+	"github.com/Harry2687/bitmagnet-ng/internal/classifier"
+	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
 	"go.uber.org/fx"
 )
 

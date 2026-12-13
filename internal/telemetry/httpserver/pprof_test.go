@@ -3,7 +3,7 @@ package httpserver
 import (
 	"testing"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/httpserver"
+	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
 	"github.com/stretchr/testify/assert"
 )
 

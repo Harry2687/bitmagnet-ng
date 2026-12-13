@@ -1,7 +1,7 @@
 package model
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/keywords"
+	"github.com/Harry2687/bitmagnet-ng/internal/keywords"
 )
 
 // VideoModifier represents the modifier of a video

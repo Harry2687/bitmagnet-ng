@@ -1,11 +1,11 @@
 package savedsearchfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
-	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch"
-	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch/httpserver"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/Harry2687/bitmagnet-ng/internal/savedsearch"
+	"github.com/Harry2687/bitmagnet-ng/internal/savedsearch/httpserver"
 	"go.uber.org/fx"
 )
 

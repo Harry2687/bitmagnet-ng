@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/importer"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/rss"
+	"github.com/Harry2687/bitmagnet-ng/internal/importer"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/Harry2687/bitmagnet-ng/internal/rss"
 	"go.uber.org/zap"
 )
 

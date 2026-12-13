@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/classifier/classification"
-	"github.com/bitmagnet-io/bitmagnet/internal/matchlab"
+	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
+	"github.com/Harry2687/bitmagnet-ng/internal/matchlab"
 )
 
 const (

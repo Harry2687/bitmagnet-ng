@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
+	ktable_mocks "github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable/mocks"
 	"github.com/anacrolix/dht/v2/krpc"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
-	ktable_mocks "github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

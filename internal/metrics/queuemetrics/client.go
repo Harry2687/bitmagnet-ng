@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/metrics"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 	"gorm.io/gorm"
 )
 
