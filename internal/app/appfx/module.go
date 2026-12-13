@@ -7,6 +7,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/app/cmd/authcmd"
 	"github.com/bitmagnet-io/bitmagnet/internal/app/cmd/classifiercmd"
 	"github.com/bitmagnet-io/bitmagnet/internal/app/cmd/configcmd"
+	"github.com/bitmagnet-io/bitmagnet/internal/app/cmd/exportcmd"
 	"github.com/bitmagnet-io/bitmagnet/internal/app/cmd/processcmd"
 	"github.com/bitmagnet-io/bitmagnet/internal/app/cmd/reprocesscmd"
 	"github.com/bitmagnet-io/bitmagnet/internal/app/cmd/workercmd"
@@ -82,6 +83,7 @@ func New() fx.Option {
 			authcmd.New,
 			classifiercmd.New,
 			configcmd.New,
+			exportcmd.New,
 			reprocesscmd.New,
 			processcmd.New,
 			workercmd.New,
