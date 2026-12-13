@@ -34,7 +34,7 @@ func (f features) JSONSchema() JSONSchema {
 			"flag_definitions": map[string]any{
 				"type": "object",
 				"additionalProperties": map[string]any{
-					"type": "string",
+					"type":        "string",
 					schemaKeyEnum: FlagTypeValues(),
 				},
 			},
