@@ -51,6 +51,15 @@ func (r *mutationResolver) RssFeed(ctx context.Context) (gqlmodel.RssFeedMutatio
 	return gqlmodel.RssFeedMutation{RssFeed: r.Resolver.RssFeed}, nil
 }
 
+// Prowlarr is the resolver for the prowlarr field.
+func (r *mutationResolver) Prowlarr(ctx context.Context) (gqlmodel.ProwlarrMutation, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.ProwlarrMutation{}, err
+	}
+
+	return gqlmodel.ProwlarrMutation{Prowlarr: r.Resolver.Prowlarr}, nil
+}
+
 // Auth is the resolver for the auth field.
 func (r *mutationResolver) Auth(ctx context.Context) (gqlmodel.AuthMutation, error) {
 	return gqlmodel.AuthMutation{Auth: r.Resolver.Auth}, nil

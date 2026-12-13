@@ -465,6 +465,32 @@ export class GraphQLService {
       })
       .pipe(map((r) => r.data!.rssFeed.testUrl));
   }
+
+  prowlarrStatus(): Observable<
+    generated.ProwlarrStatusQuery["prowlarr"]["status"]
+  > {
+    return this.apollo
+      .query<generated.ProwlarrStatusQuery>({
+        query: generated.ProwlarrStatusDocument,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.prowlarr.status));
+  }
+
+  prowlarrSyncNow(
+    indexerId?: number,
+  ): Observable<generated.ProwlarrSyncNowMutation["prowlarr"]["syncNow"]> {
+    return this.apollo
+      .mutate<
+        generated.ProwlarrSyncNowMutation,
+        generated.ProwlarrSyncNowMutationVariables
+      >({
+        mutation: generated.ProwlarrSyncNowDocument,
+        variables: { indexerId },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.prowlarr.syncNow));
+  }
 }
 
 const fetchPolicy = "no-cache";

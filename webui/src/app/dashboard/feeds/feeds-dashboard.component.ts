@@ -48,6 +48,10 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
   readonly contentTypes = CONTENT_TYPES;
 
   feeds: generated.RssFeedFieldsFragment[] = [];
+  prowlarrStatus?: generated.ProwlarrStatusQuery["prowlarr"]["status"];
+  prowlarrSyncing = false;
+  prowlarrMessage?: string;
+  prowlarrError?: string;
   loading = false;
   saving = false;
   testing = false;
@@ -82,6 +86,7 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
     this.sub = this.auth.state$.subscribe((st) => {
       if (!st.enabled || st.role === "admin") {
         this.loadFeeds();
+        this.loadProwlarrStatus();
       }
       this.cdr.markForCheck();
     });
@@ -332,6 +337,49 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
         if (this.editingFeedId === feed.id) {
           this.resetForm();
         }
+        this.cdr.markForCheck();
+      });
+  }
+
+  loadProwlarrStatus(): void {
+    this.prowlarrError = undefined;
+    this.graphql
+      .prowlarrStatus()
+      .pipe(
+        catchError((err: Error) => {
+          this.prowlarrError = err.message;
+          this.cdr.markForCheck();
+          return EMPTY;
+        }),
+      )
+      .subscribe((st) => {
+        this.prowlarrStatus = st;
+        this.cdr.markForCheck();
+      });
+  }
+
+  syncProwlarr(indexerId?: number): void {
+    this.prowlarrSyncing = true;
+    this.prowlarrError = undefined;
+    this.prowlarrMessage = undefined;
+    this.graphql
+      .prowlarrSyncNow(indexerId)
+      .pipe(
+        catchError((err: Error) => {
+          this.prowlarrError = err.message;
+          this.prowlarrSyncing = false;
+          this.cdr.markForCheck();
+          return EMPTY;
+        }),
+      )
+      .subscribe((res) => {
+        this.prowlarrSyncing = false;
+        if (res.errors.length > 0) {
+          this.prowlarrError = res.errors.join("; ");
+        } else {
+          this.prowlarrMessage = `${res.imported}/${res.itemsFound} (${res.indexersSynced})`;
+        }
+        this.loadProwlarrStatus();
         this.cdr.markForCheck();
       });
   }

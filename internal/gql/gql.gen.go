@@ -223,15 +223,55 @@ type ComplexityRoot struct {
 
 	Mutation struct {
 		Auth        func(childComplexity int) int
+		Prowlarr    func(childComplexity int) int
 		Queue       func(childComplexity int) int
 		RssFeed     func(childComplexity int) int
 		SavedSearch func(childComplexity int) int
 		Torrent     func(childComplexity int) int
 	}
 
+	ProwlarrIndexerState struct {
+		IndexerID     func(childComplexity int) int
+		LastError     func(childComplexity int) int
+		LastGUID      func(childComplexity int) int
+		LastItemCount func(childComplexity int) int
+		LastPubDate   func(childComplexity int) int
+		LastSyncedAt  func(childComplexity int) int
+		Name          func(childComplexity int) int
+		Slug          func(childComplexity int) int
+		TotalImported func(childComplexity int) int
+		UpdatedAt     func(childComplexity int) int
+	}
+
+	ProwlarrMutation struct {
+		SyncNow func(childComplexity int, indexerID *int) int
+	}
+
+	ProwlarrQuery struct {
+		Status func(childComplexity int) int
+	}
+
+	ProwlarrStatus struct {
+		Configured          func(childComplexity int) int
+		Enabled             func(childComplexity int) int
+		Indexers            func(childComplexity int) int
+		PollIntervalSeconds func(childComplexity int) int
+		URL                 func(childComplexity int) int
+	}
+
+	ProwlarrSyncResult struct {
+		Errors         func(childComplexity int) int
+		Failed         func(childComplexity int) int
+		Imported       func(childComplexity int) int
+		IndexersFailed func(childComplexity int) int
+		IndexersSynced func(childComplexity int) int
+		ItemsFound     func(childComplexity int) int
+	}
+
 	Query struct {
 		Auth           func(childComplexity int) int
 		Health         func(childComplexity int) int
+		Prowlarr       func(childComplexity int) int
 		Queue          func(childComplexity int) int
 		RssFeed        func(childComplexity int) int
 		SavedSearch    func(childComplexity int) int
@@ -649,6 +689,7 @@ type MutationResolver interface {
 	Queue(ctx context.Context) (gqlmodel.QueueMutation, error)
 	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchMutation, error)
 	RssFeed(ctx context.Context) (gqlmodel.RssFeedMutation, error)
+	Prowlarr(ctx context.Context) (gqlmodel.ProwlarrMutation, error)
 	Auth(ctx context.Context) (gqlmodel.AuthMutation, error)
 }
 type QueryResolver interface {
@@ -660,6 +701,7 @@ type QueryResolver interface {
 	TorrentContent(ctx context.Context) (gqlmodel.TorrentContentQuery, error)
 	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchQuery, error)
 	RssFeed(ctx context.Context) (gqlmodel.RssFeedQuery, error)
+	Prowlarr(ctx context.Context) (gqlmodel.ProwlarrQuery, error)
 	Auth(ctx context.Context) (gqlmodel.AuthQuery, error)
 }
 type QueueJobResolver interface {
@@ -1456,6 +1498,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.Auth(childComplexity), true
 
+	case "Mutation.prowlarr":
+		if e.complexity.Mutation.Prowlarr == nil {
+			break
+		}
+
+		return e.complexity.Mutation.Prowlarr(childComplexity), true
+
 	case "Mutation.queue":
 		if e.complexity.Mutation.Queue == nil {
 			break
@@ -1484,6 +1533,172 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.Torrent(childComplexity), true
 
+	case "ProwlarrIndexerState.indexerId":
+		if e.complexity.ProwlarrIndexerState.IndexerID == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.IndexerID(childComplexity), true
+
+	case "ProwlarrIndexerState.lastError":
+		if e.complexity.ProwlarrIndexerState.LastError == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.LastError(childComplexity), true
+
+	case "ProwlarrIndexerState.lastGuid":
+		if e.complexity.ProwlarrIndexerState.LastGUID == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.LastGUID(childComplexity), true
+
+	case "ProwlarrIndexerState.lastItemCount":
+		if e.complexity.ProwlarrIndexerState.LastItemCount == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.LastItemCount(childComplexity), true
+
+	case "ProwlarrIndexerState.lastPubDate":
+		if e.complexity.ProwlarrIndexerState.LastPubDate == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.LastPubDate(childComplexity), true
+
+	case "ProwlarrIndexerState.lastSyncedAt":
+		if e.complexity.ProwlarrIndexerState.LastSyncedAt == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.LastSyncedAt(childComplexity), true
+
+	case "ProwlarrIndexerState.name":
+		if e.complexity.ProwlarrIndexerState.Name == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.Name(childComplexity), true
+
+	case "ProwlarrIndexerState.slug":
+		if e.complexity.ProwlarrIndexerState.Slug == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.Slug(childComplexity), true
+
+	case "ProwlarrIndexerState.totalImported":
+		if e.complexity.ProwlarrIndexerState.TotalImported == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.TotalImported(childComplexity), true
+
+	case "ProwlarrIndexerState.updatedAt":
+		if e.complexity.ProwlarrIndexerState.UpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrIndexerState.UpdatedAt(childComplexity), true
+
+	case "ProwlarrMutation.syncNow":
+		if e.complexity.ProwlarrMutation.SyncNow == nil {
+			break
+		}
+
+		args, err := ec.field_ProwlarrMutation_syncNow_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.ProwlarrMutation.SyncNow(childComplexity, args["indexerId"].(*int)), true
+
+	case "ProwlarrQuery.status":
+		if e.complexity.ProwlarrQuery.Status == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrQuery.Status(childComplexity), true
+
+	case "ProwlarrStatus.configured":
+		if e.complexity.ProwlarrStatus.Configured == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrStatus.Configured(childComplexity), true
+
+	case "ProwlarrStatus.enabled":
+		if e.complexity.ProwlarrStatus.Enabled == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrStatus.Enabled(childComplexity), true
+
+	case "ProwlarrStatus.indexers":
+		if e.complexity.ProwlarrStatus.Indexers == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrStatus.Indexers(childComplexity), true
+
+	case "ProwlarrStatus.pollIntervalSeconds":
+		if e.complexity.ProwlarrStatus.PollIntervalSeconds == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrStatus.PollIntervalSeconds(childComplexity), true
+
+	case "ProwlarrStatus.url":
+		if e.complexity.ProwlarrStatus.URL == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrStatus.URL(childComplexity), true
+
+	case "ProwlarrSyncResult.errors":
+		if e.complexity.ProwlarrSyncResult.Errors == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.Errors(childComplexity), true
+
+	case "ProwlarrSyncResult.failed":
+		if e.complexity.ProwlarrSyncResult.Failed == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.Failed(childComplexity), true
+
+	case "ProwlarrSyncResult.imported":
+		if e.complexity.ProwlarrSyncResult.Imported == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.Imported(childComplexity), true
+
+	case "ProwlarrSyncResult.indexersFailed":
+		if e.complexity.ProwlarrSyncResult.IndexersFailed == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.IndexersFailed(childComplexity), true
+
+	case "ProwlarrSyncResult.indexersSynced":
+		if e.complexity.ProwlarrSyncResult.IndexersSynced == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.IndexersSynced(childComplexity), true
+
+	case "ProwlarrSyncResult.itemsFound":
+		if e.complexity.ProwlarrSyncResult.ItemsFound == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.ItemsFound(childComplexity), true
+
 	case "Query.auth":
 		if e.complexity.Query.Auth == nil {
 			break
@@ -1497,6 +1712,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.Health(childComplexity), true
+
+	case "Query.prowlarr":
+		if e.complexity.Query.Prowlarr == nil {
+			break
+		}
+
+		return e.complexity.Query.Prowlarr(childComplexity), true
 
 	case "Query.queue":
 		if e.complexity.Query.Queue == nil {
@@ -3957,6 +4179,7 @@ type ContentCollection {
   queue: QueueMutation!
   savedSearch: SavedSearchMutation!
   rssFeed: RssFeedMutation!
+  prowlarr: ProwlarrMutation!
   auth: AuthMutation!
 }
 
@@ -4019,6 +4242,44 @@ input TorrentReprocessBySearchInput {
   localSearchDisabled: Boolean
 }
 `, BuiltIn: false},
+	{Name: "../../graphql/schema/prowlarr.graphqls", Input: `type ProwlarrQuery {
+  status: ProwlarrStatus!
+}
+
+type ProwlarrMutation {
+  syncNow(indexerId: Int): ProwlarrSyncResult!
+}
+
+type ProwlarrStatus {
+  enabled: Boolean!
+  configured: Boolean!
+  url: String!
+  pollIntervalSeconds: Int!
+  indexers: [ProwlarrIndexerState!]!
+}
+
+type ProwlarrIndexerState {
+  indexerId: Int!
+  name: String!
+  slug: String!
+  lastGuid: String
+  lastPubDate: DateTime
+  lastSyncedAt: DateTime
+  lastError: String
+  lastItemCount: Int!
+  totalImported: Int!
+  updatedAt: DateTime!
+}
+
+type ProwlarrSyncResult {
+  indexersSynced: Int!
+  indexersFailed: Int!
+  itemsFound: Int!
+  imported: Int!
+  failed: Int!
+  errors: [String!]!
+}
+`, BuiltIn: false},
 	{Name: "../../graphql/schema/query.graphqls", Input: `type Query {
   version: String!
   workers: WorkersQuery!
@@ -4028,6 +4289,7 @@ input TorrentReprocessBySearchInput {
   torrentContent: TorrentContentQuery!
   savedSearch: SavedSearchQuery!
   rssFeed: RssFeedQuery!
+  prowlarr: ProwlarrQuery!
   auth: AuthQuery!
 }
 
@@ -4939,6 +5201,34 @@ func (ec *executionContext) field_AuthQuery_apiKeys_argsAllUsers(
 	}
 
 	var zeroVal *bool
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_ProwlarrMutation_syncNow_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_ProwlarrMutation_syncNow_argsIndexerID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["indexerId"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_ProwlarrMutation_syncNow_argsIndexerID(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (*int, error) {
+	if _, ok := rawArgs["indexerId"]; !ok {
+		var zeroVal *int
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("indexerId"))
+	if tmp, ok := rawArgs["indexerId"]; ok {
+		return ec.unmarshalOInt2ᚖint(ctx, tmp)
+	}
+
+	var zeroVal *int
 	return zeroVal, nil
 }
 
@@ -10843,6 +11133,54 @@ func (ec *executionContext) fieldContext_Mutation_rssFeed(_ context.Context, fie
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_prowlarr(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_prowlarr(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().Prowlarr(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.ProwlarrMutation)
+	fc.Result = res
+	return ec.marshalNProwlarrMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrMutation(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_prowlarr(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "syncNow":
+				return ec.fieldContext_ProwlarrMutation_syncNow(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProwlarrMutation", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_auth(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_auth(ctx, field)
 	if err != nil {
@@ -10900,6 +11238,1065 @@ func (ec *executionContext) fieldContext_Mutation_auth(_ context.Context, field 
 				return ec.fieldContext_AuthMutation_deleteAPIKey(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type AuthMutation", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_indexerId(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_indexerId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IndexerID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_indexerId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_name(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_slug(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_slug(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Slug, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_slug(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_lastGuid(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_lastGuid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastGUID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_lastGuid(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_lastPubDate(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_lastPubDate(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastPubDate, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalODateTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_lastPubDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_lastSyncedAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_lastSyncedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastSyncedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalODateTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_lastSyncedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_lastError(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_lastError(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastError, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_lastError(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_lastItemCount(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_lastItemCount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastItemCount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_lastItemCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_totalImported(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_totalImported(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalImported, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_totalImported(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrIndexerState_updatedAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrIndexerState) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrIndexerState_updatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(time.Time)
+	fc.Result = res
+	return ec.marshalNDateTime2timeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrIndexerState_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrIndexerState",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrMutation_syncNow(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrMutation_syncNow(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SyncNow(ctx, fc.Args["indexerId"].(*int))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.ProwlarrSyncResult)
+	fc.Result = res
+	return ec.marshalNProwlarrSyncResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrSyncResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrMutation_syncNow(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "indexersSynced":
+				return ec.fieldContext_ProwlarrSyncResult_indexersSynced(ctx, field)
+			case "indexersFailed":
+				return ec.fieldContext_ProwlarrSyncResult_indexersFailed(ctx, field)
+			case "itemsFound":
+				return ec.fieldContext_ProwlarrSyncResult_itemsFound(ctx, field)
+			case "imported":
+				return ec.fieldContext_ProwlarrSyncResult_imported(ctx, field)
+			case "failed":
+				return ec.fieldContext_ProwlarrSyncResult_failed(ctx, field)
+			case "errors":
+				return ec.fieldContext_ProwlarrSyncResult_errors(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProwlarrSyncResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_ProwlarrMutation_syncNow_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrQuery_status(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrQuery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrQuery_status(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Status(ctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.ProwlarrStatus)
+	fc.Result = res
+	return ec.marshalNProwlarrStatus2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrStatus(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrQuery_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrQuery",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "enabled":
+				return ec.fieldContext_ProwlarrStatus_enabled(ctx, field)
+			case "configured":
+				return ec.fieldContext_ProwlarrStatus_configured(ctx, field)
+			case "url":
+				return ec.fieldContext_ProwlarrStatus_url(ctx, field)
+			case "pollIntervalSeconds":
+				return ec.fieldContext_ProwlarrStatus_pollIntervalSeconds(ctx, field)
+			case "indexers":
+				return ec.fieldContext_ProwlarrStatus_indexers(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProwlarrStatus", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrStatus_enabled(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrStatus_enabled(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Enabled, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrStatus_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrStatus_configured(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrStatus_configured(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Configured, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrStatus_configured(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrStatus_url(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrStatus_url(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.URL, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrStatus_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrStatus_pollIntervalSeconds(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrStatus_pollIntervalSeconds(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PollIntervalSeconds, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrStatus_pollIntervalSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrStatus_indexers(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrStatus_indexers(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Indexers, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]gqlmodel.ProwlarrIndexerState)
+	fc.Result = res
+	return ec.marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerStateᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrStatus_indexers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "indexerId":
+				return ec.fieldContext_ProwlarrIndexerState_indexerId(ctx, field)
+			case "name":
+				return ec.fieldContext_ProwlarrIndexerState_name(ctx, field)
+			case "slug":
+				return ec.fieldContext_ProwlarrIndexerState_slug(ctx, field)
+			case "lastGuid":
+				return ec.fieldContext_ProwlarrIndexerState_lastGuid(ctx, field)
+			case "lastPubDate":
+				return ec.fieldContext_ProwlarrIndexerState_lastPubDate(ctx, field)
+			case "lastSyncedAt":
+				return ec.fieldContext_ProwlarrIndexerState_lastSyncedAt(ctx, field)
+			case "lastError":
+				return ec.fieldContext_ProwlarrIndexerState_lastError(ctx, field)
+			case "lastItemCount":
+				return ec.fieldContext_ProwlarrIndexerState_lastItemCount(ctx, field)
+			case "totalImported":
+				return ec.fieldContext_ProwlarrIndexerState_totalImported(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_ProwlarrIndexerState_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProwlarrIndexerState", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_indexersSynced(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_indexersSynced(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IndexersSynced, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_indexersSynced(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_indexersFailed(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_indexersFailed(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IndexersFailed, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_indexersFailed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_itemsFound(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_itemsFound(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ItemsFound, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_itemsFound(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_imported(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_imported(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Imported, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_imported(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_failed(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_failed(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Failed, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_failed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_errors(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_errors(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Errors, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalNString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_errors(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -11290,6 +12687,54 @@ func (ec *executionContext) fieldContext_Query_rssFeed(_ context.Context, field 
 				return ec.fieldContext_RssFeedQuery_list(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type RssFeedQuery", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_prowlarr(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_prowlarr(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().Prowlarr(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.ProwlarrQuery)
+	fc.Result = res
+	return ec.marshalNProwlarrQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrQuery(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_prowlarr(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "status":
+				return ec.fieldContext_ProwlarrQuery_status(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProwlarrQuery", field.Name)
 		},
 	}
 	return fc, nil
@@ -28418,10 +29863,352 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "prowlarr":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_prowlarr(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "auth":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_auth(ctx, field)
 			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var prowlarrIndexerStateImplementors = []string{"ProwlarrIndexerState"}
+
+func (ec *executionContext) _ProwlarrIndexerState(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.ProwlarrIndexerState) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, prowlarrIndexerStateImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProwlarrIndexerState")
+		case "indexerId":
+			out.Values[i] = ec._ProwlarrIndexerState_indexerId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._ProwlarrIndexerState_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "slug":
+			out.Values[i] = ec._ProwlarrIndexerState_slug(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "lastGuid":
+			out.Values[i] = ec._ProwlarrIndexerState_lastGuid(ctx, field, obj)
+		case "lastPubDate":
+			out.Values[i] = ec._ProwlarrIndexerState_lastPubDate(ctx, field, obj)
+		case "lastSyncedAt":
+			out.Values[i] = ec._ProwlarrIndexerState_lastSyncedAt(ctx, field, obj)
+		case "lastError":
+			out.Values[i] = ec._ProwlarrIndexerState_lastError(ctx, field, obj)
+		case "lastItemCount":
+			out.Values[i] = ec._ProwlarrIndexerState_lastItemCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalImported":
+			out.Values[i] = ec._ProwlarrIndexerState_totalImported(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._ProwlarrIndexerState_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var prowlarrMutationImplementors = []string{"ProwlarrMutation"}
+
+func (ec *executionContext) _ProwlarrMutation(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.ProwlarrMutation) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, prowlarrMutationImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProwlarrMutation")
+		case "syncNow":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._ProwlarrMutation_syncNow(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var prowlarrQueryImplementors = []string{"ProwlarrQuery"}
+
+func (ec *executionContext) _ProwlarrQuery(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.ProwlarrQuery) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, prowlarrQueryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProwlarrQuery")
+		case "status":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._ProwlarrQuery_status(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var prowlarrStatusImplementors = []string{"ProwlarrStatus"}
+
+func (ec *executionContext) _ProwlarrStatus(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.ProwlarrStatus) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, prowlarrStatusImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProwlarrStatus")
+		case "enabled":
+			out.Values[i] = ec._ProwlarrStatus_enabled(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "configured":
+			out.Values[i] = ec._ProwlarrStatus_configured(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "url":
+			out.Values[i] = ec._ProwlarrStatus_url(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pollIntervalSeconds":
+			out.Values[i] = ec._ProwlarrStatus_pollIntervalSeconds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "indexers":
+			out.Values[i] = ec._ProwlarrStatus_indexers(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var prowlarrSyncResultImplementors = []string{"ProwlarrSyncResult"}
+
+func (ec *executionContext) _ProwlarrSyncResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.ProwlarrSyncResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, prowlarrSyncResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProwlarrSyncResult")
+		case "indexersSynced":
+			out.Values[i] = ec._ProwlarrSyncResult_indexersSynced(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "indexersFailed":
+			out.Values[i] = ec._ProwlarrSyncResult_indexersFailed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "itemsFound":
+			out.Values[i] = ec._ProwlarrSyncResult_itemsFound(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "imported":
+			out.Values[i] = ec._ProwlarrSyncResult_imported(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "failed":
+			out.Values[i] = ec._ProwlarrSyncResult_failed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "errors":
+			out.Values[i] = ec._ProwlarrSyncResult_errors(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -28631,6 +30418,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_rssFeed(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "prowlarr":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_prowlarr(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -33318,6 +35127,70 @@ func (ec *executionContext) unmarshalNMetricsBucketDuration2githubᚗcomᚋbitma
 
 func (ec *executionContext) marshalNMetricsBucketDuration2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx context.Context, sel ast.SelectionSet, v gen.MetricsBucketDuration) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) marshalNProwlarrIndexerState2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerState(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrIndexerState) graphql.Marshaler {
+	return ec._ProwlarrIndexerState(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerStateᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.ProwlarrIndexerState) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNProwlarrIndexerState2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerState(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNProwlarrMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrMutation) graphql.Marshaler {
+	return ec._ProwlarrMutation(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNProwlarrQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrQuery) graphql.Marshaler {
+	return ec._ProwlarrQuery(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNProwlarrStatus2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrStatus(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrStatus) graphql.Marshaler {
+	return ec._ProwlarrStatus(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNProwlarrSyncResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐProwlarrSyncResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrSyncResult) graphql.Marshaler {
+	return ec._ProwlarrSyncResult(ctx, sel, &v)
 }
 
 func (ec *executionContext) marshalNQueueJob2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋmodelᚐQueueJob(ctx context.Context, sel ast.SelectionSet, v model.QueueJob) graphql.Marshaler {

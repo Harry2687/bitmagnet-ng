@@ -1,0 +1,22 @@
+query ProwlarrStatus {
+  prowlarr {
+    status {
+      enabled
+      configured
+      url
+      pollIntervalSeconds
+      indexers {
+        indexerId
+        name
+        slug
+        lastGuid
+        lastPubDate
+        lastSyncedAt
+        lastError
+        lastItemCount
+        totalImported
+        updatedAt
+      }
+    }
+  }
+}

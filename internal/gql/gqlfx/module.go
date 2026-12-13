@@ -16,6 +16,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/metrics/queuemetrics"
 	"github.com/bitmagnet-io/bitmagnet/internal/metrics/torrentmetrics"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor"
+	"github.com/bitmagnet-io/bitmagnet/internal/prowlarr"
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/manager"
 	"github.com/bitmagnet-io/bitmagnet/internal/rss"
 	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch"
@@ -86,6 +87,10 @@ func New() fx.Option {
 						if err != nil {
 							return nil, err
 						}
+						pw, err := p.Prowlarr.Get()
+						if err != nil {
+							return nil, err
+						}
 						au, err := p.Auth.Get()
 						if err != nil {
 							return nil, err
@@ -102,6 +107,7 @@ func New() fx.Option {
 							PeerRefresher:        p.PeerRefresher,
 							SavedSearch:          ss,
 							RssFeed:              rf,
+							Prowlarr:             pw,
 							Auth:                 au,
 						}, nil
 					}),
@@ -134,6 +140,7 @@ type Params struct {
 	PeerRefresher        dhtcrawler.PeerRefresher
 	SavedSearch          lazy.Lazy[savedsearch.Service]
 	RssFeed              lazy.Lazy[rss.Service]
+	Prowlarr             lazy.Lazy[prowlarr.Service]
 	Auth                 lazy.Lazy[auth.Service]
 }
 

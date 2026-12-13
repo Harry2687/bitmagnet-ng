@@ -276,6 +276,110 @@
           </div>
         </mat-card-content>
       </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t("dashboard.prowlarr.title") }}</mat-card-title>
+          <mat-card-subtitle>{{
+            t("dashboard.prowlarr.subtitle")
+          }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (prowlarrError) {
+            <p class="feed-error">{{ prowlarrError }}</p>
+          }
+          @if (prowlarrMessage) {
+            <p class="feed-status">{{ prowlarrMessage }}</p>
+          }
+
+          @if (prowlarrStatus) {
+            <p class="feed-meta">
+              {{
+                prowlarrStatus.enabled
+                  ? t("dashboard.feeds.enabled")
+                  : t("dashboard.feeds.disabled")
+              }}
+              @if (prowlarrStatus.configured) {
+                — {{ prowlarrStatus.url }} ({{
+                  prowlarrStatus.pollIntervalSeconds
+                }}s)
+              } @else {
+                — {{ t("dashboard.prowlarr.not_configured") }}
+              }
+            </p>
+
+            @if (prowlarrStatus.configured) {
+              <div class="form-actions">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="prowlarrSyncing"
+                  (click)="syncProwlarr()"
+                >
+                  {{ t("dashboard.prowlarr.sync_all") }}
+                </button>
+              </div>
+            }
+
+            @if (prowlarrStatus.indexers.length > 0) {
+              <div class="feed-table-wrapper">
+                <table class="feed-table">
+                  <thead>
+                    <tr>
+                      <th>{{ t("dashboard.prowlarr.indexer") }}</th>
+                      <th>{{ t("dashboard.feeds.status") }}</th>
+                      <th>{{ t("dashboard.feeds.imported") }}</th>
+                      <th>{{ t("dashboard.feeds.actions") }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (idx of prowlarrStatus.indexers; track idx.indexerId) {
+                      <tr>
+                        <td>
+                          <div class="feed-name">{{ idx.name }}</div>
+                          <div class="feed-meta">prowlarr:{{ idx.slug }}</div>
+                          @if (idx.lastError) {
+                            <div class="feed-error">{{ idx.lastError }}</div>
+                          }
+                        </td>
+                        <td>
+                          @if (idx.lastSyncedAt) {
+                            <div class="feed-meta">
+                              {{ idx.lastSyncedAt | timeAgo }}
+                            </div>
+                          } @else {
+                            <div class="feed-meta">
+                              {{ t("dashboard.feeds.never_polled") }}
+                            </div>
+                          }
+                        </td>
+                        <td>
+                          {{ idx.totalImported }}
+                          <span class="feed-meta"
+                            >({{ idx.lastItemCount }})</span
+                          >
+                        </td>
+                        <td>
+                          <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="
+                              prowlarrSyncing || !prowlarrStatus.configured
+                            "
+                            (click)="syncProwlarr(idx.indexerId)"
+                          >
+                            {{ t("dashboard.prowlarr.sync_now") }}
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+        </mat-card-content>
+      </mat-card>
     }
   </div>
 </ng-container>
