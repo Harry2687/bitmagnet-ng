@@ -365,11 +365,13 @@ func (s *service) syncSingleIndexer(
 		return 0, 0, 0, nil
 	}
 
-	items, buildFailed, breakerErr := s.entriesToImportItems(ctx, client, slug, newEntries)
+	items, buildFailed, firstErr, breakerErr := s.entriesToImportItems(ctx, client, slug, newEntries)
 	if len(items) == 0 {
 		errMsg := fmt.Sprintf("all %d items failed to resolve torrent metadata", buildFailed)
 		if breakerErr != nil {
 			errMsg = breakerErr.Error()
+		} else if firstErr != nil {
+			errMsg = fmt.Sprintf("%s (%s)", errMsg, firstErr.Error())
 		}
 
 		state.LastError = &errMsg
@@ -434,15 +436,35 @@ func (s *service) entriesToImportItems(
 	client *Client,
 	slug string,
 	entries []rss.ParsedEntry,
-) ([]importer.Item, int, error) {
-	items := make([]importer.Item, 0, len(entries))
-	failed := 0
+) (items []importer.Item, failed int, firstErr error, breakerErr error) {
+	items = make([]importer.Item, 0, len(entries))
 	consecutiveDownloadFailures := 0
 	sourceKey := "prowlarr:" + slug
 
+	recordItemError := func(stage, title string, err error) {
+		if firstErr == nil {
+			firstErr = err
+			s.logger.Warnw(
+				"failed to resolve Prowlarr item",
+				"source", sourceKey,
+				"stage", stage,
+				"title", title,
+				"error", err,
+			)
+		} else {
+			s.logger.Debugw(
+				"failed to resolve Prowlarr item",
+				"source", sourceKey,
+				"stage", stage,
+				"title", title,
+				"error", err,
+			)
+		}
+	}
+
 	for i, entry := range entries {
 		if ctx.Err() != nil {
-			return items, failed + (len(entries) - i), ctx.Err()
+			return items, failed + (len(entries) - i), firstErr, ctx.Err()
 		}
 
 		item := importer.Item{
@@ -466,6 +488,8 @@ func (s *service) entriesToImportItems(
 				failed++
 				consecutiveDownloadFailures++
 
+				recordItemError("download", entry.Title, dlErr)
+
 				if consecutiveDownloadFailures >= maxConsecutiveDownloadFailures {
 					remaining := len(entries) - i - 1
 					breakerErr := fmt.Errorf(
@@ -474,7 +498,7 @@ func (s *service) entriesToImportItems(
 						dlErr,
 					)
 
-					return items, failed + remaining, breakerErr
+					return items, failed + remaining, firstErr, breakerErr
 				}
 
 				continue
@@ -489,6 +513,8 @@ func (s *service) entriesToImportItems(
 					failed++
 					consecutiveDownloadFailures++
 
+					recordItemError("parse_torrent", entry.Title, parseErr)
+
 					if consecutiveDownloadFailures >= maxConsecutiveDownloadFailures {
 						remaining := len(entries) - i - 1
 						breakerErr := fmt.Errorf(
@@ -497,7 +523,7 @@ func (s *service) entriesToImportItems(
 							parseErr,
 						)
 
-						return items, failed + remaining, breakerErr
+						return items, failed + remaining, firstErr, breakerErr
 					}
 
 					continue
@@ -526,13 +552,16 @@ func (s *service) entriesToImportItems(
 
 		if err := item.NormalizeAndValidate(); err != nil {
 			failed++
+
+			recordItemError("validate", entry.Title, err)
+
 			continue
 		}
 
 		items = append(items, item)
 	}
 
-	return items, failed, nil
+	return items, failed, firstErr, nil
 }
 
 func selectIncrementalEntries(

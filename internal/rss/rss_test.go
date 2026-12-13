@@ -17,6 +17,9 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
@@ -353,4 +356,78 @@ func TestFeedIsDue(t *testing.T) {
 	assert.False(t, Feed{Enabled: false, PollIntervalSeconds: 900}.IsDue(now))
 	assert.True(t, Feed{Enabled: true, PollIntervalSeconds: 900, LastPolledAt: &past}.IsDue(now))
 	assert.False(t, Feed{Enabled: true, PollIntervalSeconds: 900, LastPolledAt: &recent}.IsDue(now))
+}
+
+func TestServicePollNowHandlesMagnetRedirectAndLogsFirstFailure(t *testing.T) {
+	t.Parallel()
+
+	magnet := "magnet:?xt=urn:btih:cccccccccccccccccccccccccccccccccccccccc&dn=100%_Linux_ISO"
+	feedXML := `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Redirect Feed</title>
+    <item>
+      <title>Redirected.Magnet.Release</title>
+      <enclosure url="https://feeds.example.com/dl/1" type="application/x-bittorrent"/>
+    </item>
+    <item>
+      <title>Broken.Release</title>
+      <enclosure url="https://feeds.example.com/dl/broken" type="application/x-bittorrent"/>
+    </item>
+  </channel>
+</rss>`
+
+	client := NewHTTPClient(NewDefaultConfig())
+	client.Transport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.String() {
+		case "https://feeds.example.com/redirect-rss.xml":
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(bytes.NewBufferString(feedXML)),
+				Header:     make(http.Header),
+			}, nil
+		case "https://feeds.example.com/dl/1":
+			h := make(http.Header)
+			h.Set("Location", magnet)
+
+			return &http.Response{
+				StatusCode: http.StatusMovedPermanently,
+				Body:       io.NopCloser(bytes.NewBuffer(nil)),
+				Header:     h,
+			}, nil
+		case "https://feeds.example.com/dl/broken":
+			return &http.Response{
+				StatusCode: http.StatusNotFound,
+				Body:       io.NopCloser(bytes.NewBufferString("not found")),
+				Header:     make(http.Header),
+			}, nil
+		default:
+			return nil, errors.New("unexpected URL: " + r.URL.String())
+		}
+	})
+
+	core, logs := observer.New(zapcore.DebugLevel)
+	store := NewMemoryStore()
+	imp := &fakeImporter{}
+	svc := NewService(NewDefaultConfig(), store, imp, client, zap.New(core).Sugar())
+	ctx := context.Background()
+
+	feed, err := svc.Create(ctx, CreateInput{
+		Name: "Redirect Tracker",
+		URL:  "https://feeds.example.com/redirect-rss.xml",
+	})
+	require.NoError(t, err)
+
+	res, err := svc.PollNow(ctx, feed.ID)
+	require.NoError(t, err)
+	require.NoError(t, res.Err)
+	assert.Equal(t, 2, res.ItemsFound)
+	assert.Equal(t, 1, res.Imported)
+	assert.Equal(t, 1, res.Failed)
+	require.Len(t, imp.items, 1)
+	assert.Equal(t, "cccccccccccccccccccccccccccccccccccccccc", imp.items[0].InfoHash.String())
+
+	warnEntries := logs.FilterLevelExact(zapcore.WarnLevel).All()
+	require.Len(t, warnEntries, 1)
+	assert.Equal(t, "failed to resolve RSS feed item", warnEntries[0].Message)
 }

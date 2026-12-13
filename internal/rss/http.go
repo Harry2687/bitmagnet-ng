@@ -108,6 +108,10 @@ func NewHTTPClient(cfg Config) *http.Client {
 		Timeout:   cfg.DefaultTimeout,
 		Transport: transport,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if strings.EqualFold(req.URL.Scheme, "magnet") {
+				return http.ErrUseLastResponse
+			}
+
 			if len(via) >= maxHTTPRedirects {
 				return errors.New("exceeded maximum redirects")
 			}
@@ -171,4 +175,98 @@ func fetchBoundedBytes(
 	}
 
 	return body, nil
+}
+
+type torrentDownloadResult struct {
+	TorrentBytes []byte
+	MagnetURI    string
+}
+
+func fetchTorrentOrMagnet(
+	ctx context.Context,
+	client *http.Client,
+	rawURL string,
+	headers map[string]string,
+	maxBytes int64,
+	allowPrivate bool,
+) (torrentDownloadResult, error) {
+	parsedURL, err := ValidateHTTPURL(rawURL, allowPrivate)
+	if err != nil {
+		return torrentDownloadResult{}, err
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsedURL.String(), nil)
+	if err != nil {
+		return torrentDownloadResult{}, fmt.Errorf("create HTTP request: %w", err)
+	}
+
+	req.Header.Set("User-Agent", rssUserAgent)
+
+	for k, v := range headers {
+		trimmedKey := strings.TrimSpace(k)
+		if trimmedKey == "" {
+			continue
+		}
+
+		req.Header.Set(trimmedKey, v)
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		if resp != nil {
+			defer func() {
+				_ = resp.Body.Close()
+			}()
+
+			if magnet, ok := magnetRedirectFromResponse(resp); ok {
+				return torrentDownloadResult{MagnetURI: magnet}, nil
+			}
+		}
+
+		return torrentDownloadResult{}, fmt.Errorf("fetch %s: %w", parsedURL.Redacted(), err)
+	}
+
+	defer func() {
+		_ = resp.Body.Close()
+	}()
+
+	if magnet, ok := magnetRedirectFromResponse(resp); ok {
+		return torrentDownloadResult{MagnetURI: magnet}, nil
+	}
+
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		return torrentDownloadResult{}, fmt.Errorf("HTTP %d from %s", resp.StatusCode, parsedURL.Redacted())
+	}
+
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
+	if err != nil {
+		return torrentDownloadResult{}, fmt.Errorf("read response body: %w", err)
+	}
+
+	if int64(len(body)) > maxBytes {
+		return torrentDownloadResult{}, fmt.Errorf("response body exceeded maximum size of %d bytes", maxBytes)
+	}
+
+	return torrentDownloadResult{TorrentBytes: body}, nil
+}
+
+func magnetRedirectFromResponse(resp *http.Response) (string, bool) {
+	if resp == nil || !isRedirectStatus(resp.StatusCode) {
+		return "", false
+	}
+
+	loc := strings.TrimSpace(resp.Header.Get("Location"))
+	if strings.HasPrefix(strings.ToLower(loc), "magnet:") {
+		return loc, true
+	}
+
+	return "", false
+}
+
+func isRedirectStatus(code int) bool {
+	return code == http.StatusMovedPermanently ||
+		code == http.StatusFound ||
+		code == http.StatusSeeOther ||
+		code == http.StatusTemporaryRedirect ||
+		code == http.StatusPermanentRedirect
 }
