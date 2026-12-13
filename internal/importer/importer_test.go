@@ -124,7 +124,7 @@ func TestItemNormalizeValidateAndCreateTorrentModel(t *testing.T) {
 func TestImportJSONSchema(t *testing.T) {
 	t.Parallel()
 
-	schemaBytes, err := os.ReadFile(filepath.Join("..", "..", "bitmagnet.io", "schemas", "import-0.1.json"))
+	schemaBytes, err := os.ReadFile(filepath.Join("..", "..", "docs", "public", "schemas", "import-0.1.json"))
 	require.NoError(t, err)
 
 	sample := map[string]any{

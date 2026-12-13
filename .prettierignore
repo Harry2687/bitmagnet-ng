@@ -1,4 +1,7 @@
-bitmagnet.io/schemas/**/*.*
+docs/public/schemas/**/*.*
+docs/.vitepress/dist/**/*.*
+docs/.vitepress/cache/**/*.*
+docs/bun.lock
 webui/dist/**/*.*
 webui/src/app/graphql/generated/**/*.*
 webui/src/app/i18n/translations/*.json
