@@ -31,7 +31,7 @@ type TransmissionConfig struct {
 // Config configures optional BitTorrent download client integrations.
 type Config struct {
 	Timeout      time.Duration
-	QBittorrent  QBittorrentConfig
+	QBittorrent  QBittorrentConfig `config:"qbittorrent,q_bittorrent"`
 	Transmission TransmissionConfig
 }
 
