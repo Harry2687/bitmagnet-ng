@@ -135,6 +135,12 @@ func (c configSourceProvider) source() (Source, error) {
 		fs["tmdb_enabled"] = false
 	}
 
+	if !c.config.LLM.Enabled {
+		fs[flagLLMEnabled] = false
+	} else if _, hasExplicit := fs[flagLLMEnabled]; !hasExplicit {
+		fs[flagLLMEnabled] = true
+	}
+
 	return Source{
 		Keywords:   c.config.Keywords,
 		Extensions: c.config.Extensions,

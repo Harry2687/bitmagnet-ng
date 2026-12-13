@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/bitmagnet-io/bitmagnet/internal/classifier/llm"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
@@ -43,6 +44,11 @@ func New(params Params) Result {
 			tmdbLanguage = model.NewNullString(lang)
 		}
 
+		var llmClassifier llm.Classifier
+		if params.Config.LLM.Enabled {
+			llmClassifier = llm.NewClient(params.Config.LLM, nil)
+		}
+
 		return compiler{
 			options: []compilerOption{
 				compilerFeatures(defaultFeatures),
@@ -53,10 +59,12 @@ func New(params Params) Result {
 					search:    localSearch{s},
 					semaphore: make(chan struct{}, 1),
 				},
-				tmdbClient:    newCachedTMDBClient(tmdbClient),
-				tmdbLanguage:  tmdbLanguage,
-				webhookClient: newWebhookHTTPClient(params.Config.Webhook),
-				webhookConfig: params.Config.Webhook,
+				tmdbClient:       newCachedTMDBClient(tmdbClient),
+				tmdbLanguage:     tmdbLanguage,
+				webhookClient:    newWebhookHTTPClient(params.Config.Webhook),
+				webhookConfig:    params.Config.Webhook,
+				llmClassifier:    llmClassifier,
+				llmMinConfidence: params.Config.LLM.MinConfidence,
 			},
 		}, nil
 	})

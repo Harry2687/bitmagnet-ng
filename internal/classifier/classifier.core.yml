@@ -153,6 +153,33 @@ workflows:
                 condition: "flags.apis_enabled && flags.tmdb_enabled"
                 if_action: attach_tmdb_content_by_search
                 else_action: unmatched
+    # optional opt-in LLM fallback for unknown or unattached video torrents:
+    - if_else:
+        condition:
+          and:
+            - "flags.apis_enabled"
+            - "flags.llm_enabled"
+            - or:
+                - "result.contentType == contentType.unknown"
+                - "!result.hasAttachedContent && result.contentType in [contentType.movie, contentType.tv_show]"
+        if_action:
+          find_match:
+            - if_else:
+                condition: "true"
+                if_action:
+                  - classify_llm
+                  - if_else:
+                      condition: "!result.hasAttachedContent && result.hasBaseTitle && result.contentType in [contentType.movie, contentType.tv_show]"
+                      if_action:
+                        find_match:
+                          - if_else:
+                              condition: "flags.local_search_enabled"
+                              if_action: attach_local_content_by_search
+                              else_action: unmatched
+                          - if_else:
+                              condition: "flags.apis_enabled && flags.tmdb_enabled"
+                              if_action: attach_tmdb_content_by_search
+                              else_action: unmatched
     # delete specific content types based on the configured flags:
     - if_else:
         condition:
@@ -349,11 +376,13 @@ flag_definitions:
   local_search_enabled: bool
   apis_enabled: bool
   tmdb_enabled: bool
+  llm_enabled: bool
   delete_content_types: content_type_list
   delete_xxx: bool
 flags:
   local_search_enabled: true
   apis_enabled: true
   tmdb_enabled: true
+  llm_enabled: false
   delete_content_types: []
   delete_xxx: false
