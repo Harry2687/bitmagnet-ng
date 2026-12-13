@@ -7,7 +7,7 @@ import {
   OnInit,
 } from "@angular/core";
 import { AbstractControl, FormControl, Validators } from "@angular/forms";
-import { catchError, EMPTY, Subscription } from "rxjs";
+import { catchError, EMPTY, interval, Subscription } from "rxjs";
 import { AppModule } from "../../app.module";
 import { AuthService } from "../../auth/auth.service";
 import * as generated from "../../graphql/generated";
@@ -44,6 +44,7 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
   private graphql = inject(GraphQLService);
   private cdr = inject(ChangeDetectorRef);
   private sub?: Subscription;
+  private prowlarrPollSub?: Subscription;
 
   readonly contentTypes = CONTENT_TYPES;
 
@@ -101,6 +102,7 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.stopProwlarrPolling();
   }
 
   get canSubmit(): boolean {
@@ -355,12 +357,19 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
       .pipe(
         catchError((err: Error) => {
           this.prowlarrError = err.message;
+          this.stopProwlarrPolling();
           this.cdr.markForCheck();
           return EMPTY;
         }),
       )
       .subscribe((st) => {
         this.prowlarrStatus = st;
+        this.prowlarrSyncing = st.syncing;
+        if (st.syncing) {
+          this.startProwlarrPolling();
+        } else {
+          this.stopProwlarrPolling();
+        }
         this.cdr.markForCheck();
       });
   }
@@ -380,15 +389,35 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
         }),
       )
       .subscribe((res) => {
-        this.prowlarrSyncing = false;
         if (res.errors.length > 0) {
           this.prowlarrError = res.errors.join("; ");
+          this.prowlarrSyncing = false;
+        } else if (res.started || res.alreadyRunning) {
+          this.prowlarrSyncing = true;
+          this.prowlarrMessage = res.alreadyRunning
+            ? "already_running"
+            : "started";
+          this.startProwlarrPolling();
         } else {
-          this.prowlarrMessage = `${res.imported}/${res.itemsFound} (${res.indexersSynced})`;
+          this.prowlarrSyncing = false;
         }
         this.loadProwlarrStatus();
         this.cdr.markForCheck();
       });
+  }
+
+  private startProwlarrPolling(): void {
+    if (this.prowlarrPollSub) {
+      return;
+    }
+    this.prowlarrPollSub = interval(3000).subscribe(() => {
+      this.loadProwlarrStatus();
+    });
+  }
+
+  private stopProwlarrPolling(): void {
+    this.prowlarrPollSub?.unsubscribe();
+    this.prowlarrPollSub = undefined;
   }
 
   loadBittorrentClients(): void {

@@ -20,6 +20,7 @@ type ProwlarrStatus struct {
 	Configured          bool
 	URL                 string
 	PollIntervalSeconds int
+	Syncing             bool
 	Indexers            []ProwlarrIndexerState
 }
 
@@ -37,6 +38,8 @@ type ProwlarrIndexerState struct {
 }
 
 type ProwlarrSyncResult struct {
+	Started        bool
+	AlreadyRunning bool
 	IndexersSynced int
 	IndexersFailed int
 	ItemsFound     int
@@ -72,32 +75,20 @@ func (q ProwlarrQuery) Status(ctx context.Context) (ProwlarrStatus, error) {
 		Configured:          st.Configured,
 		URL:                 st.URL,
 		PollIntervalSeconds: st.PollIntervalSeconds,
+		Syncing:             st.Syncing,
 		Indexers:            indexers,
 	}, nil
 }
 
-func (m ProwlarrMutation) SyncNow(ctx context.Context, indexerID *int) (ProwlarrSyncResult, error) {
-	var (
-		res prowlarr.SyncResult
-		err error
-	)
-
-	if indexerID != nil {
-		res, err = m.Prowlarr.SyncIndexer(ctx, *indexerID)
-	} else {
-		res, err = m.Prowlarr.SyncAll(ctx)
-	}
-
+func (m ProwlarrMutation) SyncNow(_ context.Context, indexerID *int) (ProwlarrSyncResult, error) {
+	res, err := m.Prowlarr.TriggerSync(indexerID)
 	if err != nil {
 		return ProwlarrSyncResult{}, err
 	}
 
 	return ProwlarrSyncResult{
-		IndexersSynced: res.IndexersSynced,
-		IndexersFailed: res.IndexersFailed,
-		ItemsFound:     res.ItemsFound,
-		Imported:       res.Imported,
-		Failed:         res.Failed,
-		Errors:         res.Errors,
+		Started:        res.Started,
+		AlreadyRunning: res.AlreadyRunning,
+		Errors:         []string{},
 	}, nil
 }

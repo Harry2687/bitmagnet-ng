@@ -5,10 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/importer"
 	"github.com/stretchr/testify/assert"
@@ -209,4 +212,213 @@ func TestServiceSyncIncrementalAndSelfLoopGuard(t *testing.T) {
 	assert.Equal(t, 3, st.Indexers[0].TotalImported)
 	require.NotNil(t, st.Indexers[0].LastGUID)
 	assert.Equal(t, "guid-3", *st.Indexers[0].LastGUID)
+}
+
+func TestDownloadTorrentMagnetRedirect(t *testing.T) {
+	t.Parallel()
+
+	magnet := "magnet:?xt=urn:btih:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&dn=Linux.ISO"
+
+	cfg := NewDefaultConfig()
+	cfg.URL = "http://prowlarr.local:9696"
+	cfg.APIKey = "secret-key"
+
+	httpClient := &http.Client{
+		CheckRedirect: func(req *http.Request, _ []*http.Request) error {
+			if req.URL.Scheme == "magnet" {
+				return http.ErrUseLastResponse
+			}
+
+			return nil
+		},
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			assert.Equal(t, "secret-key", r.Header.Get("X-Api-Key"))
+
+			h := make(http.Header)
+			h.Set("Location", magnet)
+
+			return &http.Response{
+				StatusCode: http.StatusFound,
+				Header:     h,
+				Body:       io.NopCloser(bytes.NewBuffer(nil)),
+			}, nil
+		}),
+	}
+
+	cl, err := NewClient(cfg, httpClient)
+	require.NoError(t, err)
+
+	res, err := cl.DownloadTorrent(context.Background(), "http://prowlarr.local:9696/4/download?id=1")
+	require.NoError(t, err)
+	assert.Equal(t, magnet, res.MagnetURI)
+	assert.Empty(t, res.TorrentBytes)
+}
+
+func TestServiceCircuitBreakerOnConsecutiveDownloadFailures(t *testing.T) {
+	t.Parallel()
+
+	indexers := []Indexer{
+		{ID: 7, Name: "Broken Tracker", DefinitionName: "broken", Protocol: protocolTorrent, Enable: true},
+	}
+
+	indexersJSON, err := json.Marshal(indexers)
+	require.NoError(t, err)
+
+	var itemsBuf bytes.Buffer
+	_, _ = itemsBuf.WriteString(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>`)
+
+	for i := range 20 {
+		fmt.Fprintf(
+			&itemsBuf,
+			`<item><title>Item %d</title><guid>g-%d</guid>`+
+				`<enclosure url="http://prowlarr.local:9696/7/download?id=%d" `+
+				`type="application/x-bittorrent"/></item>`,
+			i,
+			i,
+			i,
+		)
+	}
+
+	_, _ = itemsBuf.WriteString(`</channel></rss>`)
+	rssBody := itemsBuf.String()
+
+	var downloadCalls atomic.Int32
+
+	httpClient := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			switch r.URL.Path {
+			case "/api/v1/indexer":
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewReader(indexersJSON)),
+					Header:     make(http.Header),
+				}, nil
+			case "/7/api":
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewBufferString(rssBody)),
+					Header:     make(http.Header),
+				}, nil
+			case "/7/download":
+				downloadCalls.Add(1)
+
+				return &http.Response{
+					StatusCode: http.StatusServiceUnavailable,
+					Body:       io.NopCloser(bytes.NewBufferString("blocked")),
+					Header:     make(http.Header),
+				}, nil
+			default:
+				return nil, errors.New("unexpected path: " + r.URL.Path)
+			}
+		}),
+	}
+
+	cfg := NewDefaultConfig()
+	cfg.Enabled = true
+	cfg.URL = "http://prowlarr.local:9696"
+	cfg.APIKey = "secret-key"
+	cfg.RateLimit = 0
+
+	store := NewMemoryStore()
+	imp := &fakeImporter{}
+
+	svc := NewService(cfg, store, imp, httpClient, nil)
+	defer svc.Close()
+
+	res, err := svc.SyncAll(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 0, res.IndexersSynced)
+	assert.Equal(t, 1, res.IndexersFailed)
+	assert.Equal(t, int32(maxConsecutiveDownloadFailures), downloadCalls.Load())
+	assert.Equal(t, 20, res.Failed)
+	require.Len(t, res.Errors, 1)
+	assert.Contains(t, res.Errors[0], "consecutive torrent download failures")
+}
+
+func TestServiceTriggerSyncAsyncAndConcurrencyGuard(t *testing.T) {
+	t.Parallel()
+
+	indexers := []Indexer{
+		{ID: 4, Name: "Slow Tracker", DefinitionName: "slow", Protocol: protocolTorrent, Enable: true},
+	}
+
+	indexersJSON, err := json.Marshal(indexers)
+	require.NoError(t, err)
+
+	rssBody := `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:torznab="http://torznab.com/schemas/2015/feed">
+  <channel>
+    <item>
+      <title>Ubuntu.24.04.ISO</title>
+      <guid>guid-1</guid>
+      <torznab:attr name="infohash" value="4444444444444444444444444444444444444444"/>
+    </item>
+  </channel>
+</rss>`
+
+	startedCh := make(chan struct{})
+	releaseCh := make(chan struct{})
+
+	httpClient := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			switch r.URL.Path {
+			case "/api/v1/indexer":
+				close(startedCh)
+				<-releaseCh
+
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewReader(indexersJSON)),
+					Header:     make(http.Header),
+				}, nil
+			case "/4/api":
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewBufferString(rssBody)),
+					Header:     make(http.Header),
+				}, nil
+			default:
+				return nil, errors.New("unexpected path: " + r.URL.Path)
+			}
+		}),
+	}
+
+	cfg := NewDefaultConfig()
+	cfg.Enabled = true
+	cfg.URL = "http://prowlarr.local:9696"
+	cfg.APIKey = "secret-key"
+	cfg.RateLimit = 0
+
+	store := NewMemoryStore()
+	imp := &fakeImporter{}
+
+	svc := NewService(cfg, store, imp, httpClient, nil)
+	defer svc.Close()
+
+	first, err := svc.TriggerSync(nil)
+	require.NoError(t, err)
+	assert.True(t, first.Started)
+	assert.False(t, first.AlreadyRunning)
+
+	select {
+	case <-startedCh:
+	case <-time.After(2 * time.Second):
+		t.Fatal("timed out waiting for async sync to start")
+	}
+
+	stRunning, err := svc.Status(context.Background())
+	require.NoError(t, err)
+	assert.True(t, stRunning.Syncing)
+
+	second, err := svc.TriggerSync(nil)
+	require.NoError(t, err)
+	assert.False(t, second.Started)
+	assert.True(t, second.AlreadyRunning)
+
+	close(releaseCh)
+
+	require.Eventually(t, func() bool {
+		st, stErr := svc.Status(context.Background())
+		return stErr == nil && !st.Syncing && len(st.Indexers) == 1 && st.Indexers[0].TotalImported == 1
+	}, 2*time.Second, 10*time.Millisecond)
 }

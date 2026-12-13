@@ -5,6 +5,7 @@ query ProwlarrStatus {
       configured
       url
       pollIntervalSeconds
+      syncing
       indexers {
         indexerId
         name

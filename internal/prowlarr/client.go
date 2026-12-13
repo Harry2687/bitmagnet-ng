@@ -75,6 +75,12 @@ func IsBitmagnetSelf(idx Indexer) bool {
 	return false
 }
 
+// DownloadResult contains either a downloaded .torrent payload or a magnet URI returned via redirect.
+type DownloadResult struct {
+	TorrentBytes []byte
+	MagnetURI    string
+}
+
 // Client communicates with Prowlarr's v1 API and per-indexer Torznab endpoints.
 type Client struct {
 	baseURL         *url.URL
@@ -100,6 +106,10 @@ func NewClient(cfg Config, httpClient *http.Client) (*Client, error) {
 		httpClient = &http.Client{
 			Timeout: cfg.Timeout,
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if strings.EqualFold(req.URL.Scheme, "magnet") {
+					return http.ErrUseLastResponse
+				}
+
 				if len(via) >= maxRedirects {
 					return errors.New("prowlarr client exceeded maximum redirects")
 				}
@@ -181,16 +191,68 @@ func (c *Client) FetchIndexerRSS(
 	return c.getBytes(ctx, endpoint, c.maxFeedBytes, true)
 }
 
-// DownloadTorrent downloads a .torrent payload, attaching X-Api-Key only for same-host Prowlarr links.
-func (c *Client) DownloadTorrent(ctx context.Context, rawURL string) ([]byte, error) {
+// DownloadTorrent downloads a .torrent payload or captures a magnet: redirect,
+// attaching X-Api-Key only for same-host Prowlarr links.
+func (c *Client) DownloadTorrent(ctx context.Context, rawURL string) (DownloadResult, error) {
 	parsed, err := validateBaseURL(rawURL)
 	if err != nil {
-		return nil, err
+		return DownloadResult{}, err
 	}
 
 	sameHost := strings.EqualFold(parsed.Host, c.baseURL.Host)
 
-	return c.getBytes(ctx, parsed.String(), c.maxTorrentBytes, sameHost)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
+	if err != nil {
+		return DownloadResult{}, fmt.Errorf("create prowlarr request: %w", err)
+	}
+
+	req.Header.Set("User-Agent", prowlarrUserAgent)
+
+	if sameHost {
+		req.Header.Set("X-Api-Key", c.apiKey)
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return DownloadResult{}, fmt.Errorf("prowlarr request failed: %w", err)
+	}
+
+	defer func() {
+		_ = resp.Body.Close()
+	}()
+
+	if isRedirectStatus(resp.StatusCode) {
+		loc := strings.TrimSpace(resp.Header.Get("Location"))
+		if strings.HasPrefix(strings.ToLower(loc), "magnet:") {
+			return DownloadResult{MagnetURI: loc}, nil
+		}
+	}
+
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		return DownloadResult{}, fmt.Errorf("prowlarr returned HTTP %d", resp.StatusCode)
+	}
+
+	body, err := io.ReadAll(io.LimitReader(resp.Body, c.maxTorrentBytes+1))
+	if err != nil {
+		return DownloadResult{}, fmt.Errorf("read prowlarr response: %w", err)
+	}
+
+	if int64(len(body)) > c.maxTorrentBytes {
+		return DownloadResult{}, fmt.Errorf(
+			"prowlarr response exceeded maximum size of %d bytes",
+			c.maxTorrentBytes,
+		)
+	}
+
+	return DownloadResult{TorrentBytes: body}, nil
+}
+
+func isRedirectStatus(code int) bool {
+	return code == http.StatusMovedPermanently ||
+		code == http.StatusFound ||
+		code == http.StatusSeeOther ||
+		code == http.StatusTemporaryRedirect ||
+		code == http.StatusPermanentRedirect
 }
 
 func (c *Client) getBytes(ctx context.Context, rawURL string, maxBytes int64, sendAPIKey bool) ([]byte, error) {

@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/importer"
@@ -17,11 +18,16 @@ import (
 )
 
 const (
-	maxSlugLength   = 48
-	protocolTorrent = "torrent"
+	maxSlugLength                  = 48
+	protocolTorrent                = "torrent"
+	maxConsecutiveDownloadFailures = 5
 )
 
-var nonSlugChars = regexp.MustCompile(`[^a-z0-9]+`)
+var (
+	nonSlugChars = regexp.MustCompile(`[^a-z0-9]+`)
+	// ErrSyncAlreadyRunning indicates that another Prowlarr sync pass is currently executing.
+	ErrSyncAlreadyRunning = errors.New("prowlarr sync already in progress")
+)
 
 // Status reports Prowlarr crawler configuration status and per-indexer sync history.
 type Status struct {
@@ -29,7 +35,14 @@ type Status struct {
 	Configured          bool
 	URL                 string
 	PollIntervalSeconds int
+	Syncing             bool
 	Indexers            []IndexerState
+}
+
+// TriggerResult reports the immediate outcome of starting an asynchronous sync.
+type TriggerResult struct {
+	Started        bool
+	AlreadyRunning bool
 }
 
 // SyncResult summarizes one Prowlarr sync pass across one or all eligible indexers.
@@ -47,6 +60,8 @@ type Service interface {
 	Status(ctx context.Context) (Status, error)
 	SyncAll(ctx context.Context) (SyncResult, error)
 	SyncIndexer(ctx context.Context, indexerID int) (SyncResult, error)
+	TriggerSync(indexerID *int) (TriggerResult, error)
+	Close()
 }
 
 type service struct {
@@ -56,6 +71,12 @@ type service struct {
 	httpClient *http.Client
 	logger     *zap.SugaredLogger
 	now        func() time.Time
+
+	syncMu    sync.Mutex
+	syncing   bool
+	runCtx    context.Context
+	runCancel context.CancelFunc
+	wg        sync.WaitGroup
 }
 
 func NewService(
@@ -69,6 +90,8 @@ func NewService(
 		logger = zap.NewNop().Sugar()
 	}
 
+	runCtx, runCancel := context.WithCancel(context.Background())
+
 	return &service{
 		cfg:        cfg.normalized(),
 		store:      store,
@@ -76,7 +99,40 @@ func NewService(
 		httpClient: httpClient,
 		logger:     logger,
 		now:        func() time.Time { return time.Now().UTC() },
+		runCtx:     runCtx,
+		runCancel:  runCancel,
 	}
+}
+
+func (s *service) tryBeginSync() bool {
+	s.syncMu.Lock()
+	defer s.syncMu.Unlock()
+
+	if s.syncing {
+		return false
+	}
+
+	s.syncing = true
+
+	return true
+}
+
+func (s *service) endSync() {
+	s.syncMu.Lock()
+	s.syncing = false
+	s.syncMu.Unlock()
+}
+
+func (s *service) isSyncing() bool {
+	s.syncMu.Lock()
+	defer s.syncMu.Unlock()
+
+	return s.syncing
+}
+
+func (s *service) Close() {
+	s.runCancel()
+	s.wg.Wait()
 }
 
 func (s *service) Status(ctx context.Context) (Status, error) {
@@ -90,19 +146,75 @@ func (s *service) Status(ctx context.Context) (Status, error) {
 		Configured:          s.cfg.IsConfigured(),
 		URL:                 s.cfg.URL,
 		PollIntervalSeconds: int(s.cfg.PollInterval.Seconds()),
+		Syncing:             s.isSyncing(),
 		Indexers:            states,
 	}, nil
 }
 
 func (s *service) SyncAll(ctx context.Context) (SyncResult, error) {
-	return s.sync(ctx, nil)
+	if !s.tryBeginSync() {
+		return SyncResult{}, ErrSyncAlreadyRunning
+	}
+	defer s.endSync()
+
+	return s.syncLocked(ctx, nil)
 }
 
 func (s *service) SyncIndexer(ctx context.Context, indexerID int) (SyncResult, error) {
-	return s.sync(ctx, &indexerID)
+	if !s.tryBeginSync() {
+		return SyncResult{}, ErrSyncAlreadyRunning
+	}
+	defer s.endSync()
+
+	return s.syncLocked(ctx, &indexerID)
 }
 
-func (s *service) sync(ctx context.Context, onlyIndexerID *int) (SyncResult, error) {
+func (s *service) TriggerSync(indexerID *int) (TriggerResult, error) {
+	if !s.cfg.IsConfigured() {
+		return TriggerResult{}, errors.New("prowlarr URL and API key must be configured")
+	}
+
+	if s.runCtx.Err() != nil {
+		return TriggerResult{}, s.runCtx.Err()
+	}
+
+	if !s.tryBeginSync() {
+		return TriggerResult{Started: false, AlreadyRunning: true}, nil
+	}
+
+	var targetID *int
+
+	if indexerID != nil {
+		id := *indexerID
+		targetID = &id
+	}
+
+	s.wg.Add(1)
+
+	go func() {
+		defer s.wg.Done()
+		defer s.endSync()
+
+		res, syncErr := s.syncLocked(s.runCtx, targetID)
+		if syncErr != nil && s.runCtx.Err() == nil {
+			s.logger.Warnw("Prowlarr manual sync failed", "error", syncErr)
+			return
+		}
+
+		s.logger.Infow(
+			"Prowlarr manual sync complete",
+			"indexersSynced", res.IndexersSynced,
+			"indexersFailed", res.IndexersFailed,
+			"itemsFound", res.ItemsFound,
+			"imported", res.Imported,
+			"failed", res.Failed,
+		)
+	}()
+
+	return TriggerResult{Started: true, AlreadyRunning: false}, nil
+}
+
+func (s *service) syncLocked(ctx context.Context, onlyIndexerID *int) (SyncResult, error) {
 	if !s.cfg.IsConfigured() {
 		return SyncResult{}, errors.New("prowlarr URL and API key must be configured")
 	}
@@ -253,9 +365,13 @@ func (s *service) syncSingleIndexer(
 		return 0, 0, 0, nil
 	}
 
-	items, buildFailed := s.entriesToImportItems(ctx, client, slug, newEntries)
+	items, buildFailed, breakerErr := s.entriesToImportItems(ctx, client, slug, newEntries)
 	if len(items) == 0 {
 		errMsg := fmt.Sprintf("all %d items failed to resolve torrent metadata", buildFailed)
+		if breakerErr != nil {
+			errMsg = breakerErr.Error()
+		}
+
 		state.LastError = &errMsg
 		_ = s.store.Upsert(ctx, state)
 
@@ -282,20 +398,27 @@ func (s *service) syncSingleIndexer(
 	closeErr := active.Close()
 	stats := active.Stats()
 
-	newestGUID, newestPubDate := extractWatermark(newEntries)
-	if newestGUID != "" {
-		state.LastGUID = &newestGUID
-	}
+	if breakerErr == nil {
+		newestGUID, newestPubDate := extractWatermark(newEntries)
+		if newestGUID != "" {
+			state.LastGUID = &newestGUID
+		}
 
-	if !newestPubDate.IsZero() {
-		t := newestPubDate
-		state.LastPubDate = &t
+		if !newestPubDate.IsZero() {
+			t := newestPubDate
+			state.LastPubDate = &t
+		}
 	}
 
 	state.TotalImported += stats.ImportedItems
 
-	if closeErr != nil {
-		errMsg := closeErr.Error()
+	finalErr := closeErr
+	if finalErr == nil {
+		finalErr = breakerErr
+	}
+
+	if finalErr != nil {
+		errMsg := finalErr.Error()
 		state.LastError = &errMsg
 	} else {
 		state.LastError = nil
@@ -303,7 +426,7 @@ func (s *service) syncSingleIndexer(
 
 	_ = s.store.Upsert(ctx, state)
 
-	return len(newEntries), stats.ImportedItems, stats.FailedItems + buildFailed, closeErr
+	return len(newEntries), stats.ImportedItems, stats.FailedItems + buildFailed, finalErr
 }
 
 func (s *service) entriesToImportItems(
@@ -311,12 +434,17 @@ func (s *service) entriesToImportItems(
 	client *Client,
 	slug string,
 	entries []rss.ParsedEntry,
-) ([]importer.Item, int) {
+) ([]importer.Item, int, error) {
 	items := make([]importer.Item, 0, len(entries))
 	failed := 0
+	consecutiveDownloadFailures := 0
 	sourceKey := "prowlarr:" + slug
 
-	for _, entry := range entries {
+	for i, entry := range entries {
+		if ctx.Err() != nil {
+			return items, failed + (len(entries) - i), ctx.Err()
+		}
+
 		item := importer.Item{
 			Source:        sourceKey,
 			InfoHash:      entry.InfoHash,
@@ -333,29 +461,62 @@ func (s *service) entriesToImportItems(
 		}
 
 		if item.InfoHash == (protocol.ID{}) && item.MagnetURI == "" && entry.TorrentURL != "" {
-			rawTorrent, err := client.DownloadTorrent(ctx, entry.TorrentURL)
-			if err != nil {
+			dlRes, dlErr := client.DownloadTorrent(ctx, entry.TorrentURL)
+			if dlErr != nil {
 				failed++
+				consecutiveDownloadFailures++
+
+				if consecutiveDownloadFailures >= maxConsecutiveDownloadFailures {
+					remaining := len(entries) - i - 1
+					breakerErr := fmt.Errorf(
+						"aborted after %d consecutive torrent download failures (%w)",
+						consecutiveDownloadFailures,
+						dlErr,
+					)
+
+					return items, failed + remaining, breakerErr
+				}
+
 				continue
 			}
 
-			meta, err := rss.ParseTorrentBytes(rawTorrent)
-			if err != nil {
-				failed++
-				continue
-			}
+			if dlRes.MagnetURI != "" {
+				item.MagnetURI = dlRes.MagnetURI
+				consecutiveDownloadFailures = 0
+			} else {
+				meta, parseErr := rss.ParseTorrentBytes(dlRes.TorrentBytes)
+				if parseErr != nil {
+					failed++
+					consecutiveDownloadFailures++
 
-			item.InfoHash = meta.InfoHash
-			if item.Name == "" {
-				item.Name = meta.Name
-			}
+					if consecutiveDownloadFailures >= maxConsecutiveDownloadFailures {
+						remaining := len(entries) - i - 1
+						breakerErr := fmt.Errorf(
+							"aborted after %d consecutive torrent download failures (%w)",
+							consecutiveDownloadFailures,
+							parseErr,
+						)
 
-			if meta.Size > 0 {
-				item.Size = meta.Size
-			}
+						return items, failed + remaining, breakerErr
+					}
 
-			item.Private = meta.Private
-			item.Files = meta.Files
+					continue
+				}
+
+				consecutiveDownloadFailures = 0
+				item.InfoHash = meta.InfoHash
+
+				if item.Name == "" {
+					item.Name = meta.Name
+				}
+
+				if meta.Size > 0 {
+					item.Size = meta.Size
+				}
+
+				item.Private = meta.Private
+				item.Files = meta.Files
+			}
 		}
 
 		tags := make([]string, 0, len(entry.Tags)+1)
@@ -371,7 +532,7 @@ func (s *service) entriesToImportItems(
 		items = append(items, item)
 	}
 
-	return items, failed
+	return items, failed, nil
 }
 
 func selectIncrementalEntries(
