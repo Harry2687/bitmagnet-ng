@@ -1,6 +1,10 @@
 package classifier
 
-import "time"
+import (
+	"time"
+
+	"github.com/bitmagnet-io/bitmagnet/internal/classifier/llm"
+)
 
 const (
 	defaultWebhookTimeout      = 5 * time.Second
@@ -23,6 +27,7 @@ type Config struct {
 	DeleteXxx   bool
 	Concurrency int
 	Webhook     WebhookConfig
+	LLM         llm.Config
 }
 
 func NewDefaultConfig() Config {
@@ -34,5 +39,6 @@ func NewDefaultConfig() Config {
 			Timeout:      defaultWebhookTimeout,
 			MaxBodyBytes: defaultWebhookMaxBodyBytes,
 		},
+		LLM: llm.NewDefaultConfig(),
 	}
 }

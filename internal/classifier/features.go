@@ -36,6 +36,7 @@ var defaultFeatures = newFeatures(
 		attachLocalContentBySearchAction{},
 		attachTMDBContentByIDAction{},
 		attachTmdbContentBySearchAction{},
+		classifyLLMAction{},
 		deleteAction{},
 		findMatchAction{},
 		ifElseAction{},

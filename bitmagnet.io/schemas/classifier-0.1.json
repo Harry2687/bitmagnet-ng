@@ -45,6 +45,10 @@
       "const": "attach_tmdb_content_by_search",
       "description": "Attempt to attach content from the TMDB API with a search on the torrent name"
     },
+    "action__classify_llm": {
+      "const": "classify_llm",
+      "description": "Classify unknown or unattached torrents using the configured OpenAI-compatible/Ollama LLM endpoint"
+    },
     "action__delete": {
       "const": "delete",
       "description": "Delete the current torrent"
@@ -225,6 +229,9 @@
         },
         {
           "$ref": "#/definitions/action__attach_tmdb_content_by_search"
+        },
+        {
+          "$ref": "#/definitions/action__classify_llm"
         },
         {
           "$ref": "#/definitions/action__delete"
