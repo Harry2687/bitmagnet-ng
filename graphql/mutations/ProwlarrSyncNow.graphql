@@ -1,6 +1,8 @@
 mutation ProwlarrSyncNow($indexerId: Int) {
   prowlarr {
     syncNow(indexerId: $indexerId) {
+      started
+      alreadyRunning
       indexersSynced
       indexersFailed
       itemsFound

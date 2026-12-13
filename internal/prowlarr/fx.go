@@ -1,6 +1,9 @@
 package prowlarr
 
 import (
+	"context"
+	"sync"
+
 	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/importer"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
@@ -11,10 +14,11 @@ import (
 
 type ServiceParams struct {
 	fx.In
-	Config   Config
-	DB       lazy.Lazy[*gorm.DB]
-	Importer lazy.Lazy[importer.Importer]
-	Logger   *zap.SugaredLogger
+	Lifecycle fx.Lifecycle
+	Config    Config
+	DB        lazy.Lazy[*gorm.DB]
+	Importer  lazy.Lazy[importer.Importer]
+	Logger    *zap.SugaredLogger
 }
 
 type ServiceResult struct {
@@ -23,6 +27,25 @@ type ServiceResult struct {
 }
 
 func NewServiceProvider(p ServiceParams) ServiceResult {
+	var (
+		mu      sync.Mutex
+		created Service
+	)
+
+	p.Lifecycle.Append(fx.Hook{
+		OnStop: func(_ context.Context) error {
+			mu.Lock()
+			svc := created
+			mu.Unlock()
+
+			if svc != nil {
+				svc.Close()
+			}
+
+			return nil
+		},
+	})
+
 	return ServiceResult{
 		Service: lazy.New(func() (Service, error) {
 			db, err := p.DB.Get()
@@ -35,7 +58,13 @@ func NewServiceProvider(p ServiceParams) ServiceResult {
 				return nil, err
 			}
 
-			return NewService(p.Config, NewStore(db), imp, nil, p.Logger), nil
+			svc := NewService(p.Config, NewStore(db), imp, nil, p.Logger)
+
+			mu.Lock()
+			created = svc
+			mu.Unlock()
+
+			return svc, nil
 		}),
 	}
 }

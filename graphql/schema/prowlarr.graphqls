@@ -11,6 +11,7 @@ type ProwlarrStatus {
   configured: Boolean!
   url: String!
   pollIntervalSeconds: Int!
+  syncing: Boolean!
   indexers: [ProwlarrIndexerState!]!
 }
 
@@ -28,6 +29,8 @@ type ProwlarrIndexerState {
 }
 
 type ProwlarrSyncResult {
+  started: Boolean!
+  alreadyRunning: Boolean!
   indexersSynced: Int!
   indexersFailed: Int!
   itemsFound: Int!

@@ -296,16 +296,19 @@ type ComplexityRoot struct {
 		Enabled             func(childComplexity int) int
 		Indexers            func(childComplexity int) int
 		PollIntervalSeconds func(childComplexity int) int
+		Syncing             func(childComplexity int) int
 		URL                 func(childComplexity int) int
 	}
 
 	ProwlarrSyncResult struct {
+		AlreadyRunning func(childComplexity int) int
 		Errors         func(childComplexity int) int
 		Failed         func(childComplexity int) int
 		Imported       func(childComplexity int) int
 		IndexersFailed func(childComplexity int) int
 		IndexersSynced func(childComplexity int) int
 		ItemsFound     func(childComplexity int) int
+		Started        func(childComplexity int) int
 	}
 
 	Query struct {
@@ -1857,12 +1860,26 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.ProwlarrStatus.PollIntervalSeconds(childComplexity), true
 
+	case "ProwlarrStatus.syncing":
+		if e.complexity.ProwlarrStatus.Syncing == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrStatus.Syncing(childComplexity), true
+
 	case "ProwlarrStatus.url":
 		if e.complexity.ProwlarrStatus.URL == nil {
 			break
 		}
 
 		return e.complexity.ProwlarrStatus.URL(childComplexity), true
+
+	case "ProwlarrSyncResult.alreadyRunning":
+		if e.complexity.ProwlarrSyncResult.AlreadyRunning == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.AlreadyRunning(childComplexity), true
 
 	case "ProwlarrSyncResult.errors":
 		if e.complexity.ProwlarrSyncResult.Errors == nil {
@@ -1905,6 +1922,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.ProwlarrSyncResult.ItemsFound(childComplexity), true
+
+	case "ProwlarrSyncResult.started":
+		if e.complexity.ProwlarrSyncResult.Started == nil {
+			break
+		}
+
+		return e.complexity.ProwlarrSyncResult.Started(childComplexity), true
 
 	case "Query.auth":
 		if e.complexity.Query.Auth == nil {
@@ -4518,6 +4542,7 @@ type ProwlarrStatus {
   configured: Boolean!
   url: String!
   pollIntervalSeconds: Int!
+  syncing: Boolean!
   indexers: [ProwlarrIndexerState!]!
 }
 
@@ -4535,6 +4560,8 @@ type ProwlarrIndexerState {
 }
 
 type ProwlarrSyncResult {
+  started: Boolean!
+  alreadyRunning: Boolean!
   indexersSynced: Int!
   indexersFailed: Int!
   itemsFound: Int!
@@ -13064,6 +13091,10 @@ func (ec *executionContext) fieldContext_ProwlarrMutation_syncNow(ctx context.Co
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
+			case "started":
+				return ec.fieldContext_ProwlarrSyncResult_started(ctx, field)
+			case "alreadyRunning":
+				return ec.fieldContext_ProwlarrSyncResult_alreadyRunning(ctx, field)
 			case "indexersSynced":
 				return ec.fieldContext_ProwlarrSyncResult_indexersSynced(ctx, field)
 			case "indexersFailed":
@@ -13141,6 +13172,8 @@ func (ec *executionContext) fieldContext_ProwlarrQuery_status(_ context.Context,
 				return ec.fieldContext_ProwlarrStatus_url(ctx, field)
 			case "pollIntervalSeconds":
 				return ec.fieldContext_ProwlarrStatus_pollIntervalSeconds(ctx, field)
+			case "syncing":
+				return ec.fieldContext_ProwlarrStatus_syncing(ctx, field)
 			case "indexers":
 				return ec.fieldContext_ProwlarrStatus_indexers(ctx, field)
 			}
@@ -13326,6 +13359,50 @@ func (ec *executionContext) fieldContext_ProwlarrStatus_pollIntervalSeconds(_ co
 	return fc, nil
 }
 
+func (ec *executionContext) _ProwlarrStatus_syncing(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrStatus_syncing(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Syncing, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrStatus_syncing(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _ProwlarrStatus_indexers(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrStatus) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_ProwlarrStatus_indexers(ctx, field)
 	if err != nil {
@@ -13387,6 +13464,94 @@ func (ec *executionContext) fieldContext_ProwlarrStatus_indexers(_ context.Conte
 				return ec.fieldContext_ProwlarrIndexerState_updatedAt(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ProwlarrIndexerState", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_started(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_started(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Started, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_started(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProwlarrSyncResult_alreadyRunning(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.ProwlarrSyncResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProwlarrSyncResult_alreadyRunning(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.AlreadyRunning, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProwlarrSyncResult_alreadyRunning(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProwlarrSyncResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
 		},
 	}
 	return fc, nil
@@ -32003,6 +32168,11 @@ func (ec *executionContext) _ProwlarrStatus(ctx context.Context, sel ast.Selecti
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "syncing":
+			out.Values[i] = ec._ProwlarrStatus_syncing(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "indexers":
 			out.Values[i] = ec._ProwlarrStatus_indexers(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -32042,6 +32212,16 @@ func (ec *executionContext) _ProwlarrSyncResult(ctx context.Context, sel ast.Sel
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("ProwlarrSyncResult")
+		case "started":
+			out.Values[i] = ec._ProwlarrSyncResult_started(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "alreadyRunning":
+			out.Values[i] = ec._ProwlarrSyncResult_alreadyRunning(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "indexersSynced":
 			out.Values[i] = ec._ProwlarrSyncResult_indexersSynced(ctx, field, obj)
 			if out.Values[i] == graphql.Null {

@@ -515,17 +515,20 @@ export type ProwlarrStatus = {
   enabled: Scalars['Boolean']['output'];
   indexers: Array<ProwlarrIndexerState>;
   pollIntervalSeconds: Scalars['Int']['output'];
+  syncing: Scalars['Boolean']['output'];
   url: Scalars['String']['output'];
 };
 
 export type ProwlarrSyncResult = {
   __typename?: 'ProwlarrSyncResult';
+  alreadyRunning: Scalars['Boolean']['output'];
   errors: Array<Scalars['String']['output']>;
   failed: Scalars['Int']['output'];
   imported: Scalars['Int']['output'];
   indexersFailed: Scalars['Int']['output'];
   indexersSynced: Scalars['Int']['output'];
   itemsFound: Scalars['Int']['output'];
+  started: Scalars['Boolean']['output'];
 };
 
 export type Query = {
@@ -1569,7 +1572,7 @@ export type ProwlarrSyncNowMutationVariables = Exact<{
 }>;
 
 
-export type ProwlarrSyncNowMutation = { __typename?: 'Mutation', prowlarr: { __typename?: 'ProwlarrMutation', syncNow: { __typename?: 'ProwlarrSyncResult', indexersSynced: number, indexersFailed: number, itemsFound: number, imported: number, failed: number, errors: Array<string> } } };
+export type ProwlarrSyncNowMutation = { __typename?: 'Mutation', prowlarr: { __typename?: 'ProwlarrMutation', syncNow: { __typename?: 'ProwlarrSyncResult', started: boolean, alreadyRunning: boolean, indexersSynced: number, indexersFailed: number, itemsFound: number, imported: number, failed: number, errors: Array<string> } } };
 
 export type QueueEnqueueReprocessTorrentsBatchMutationVariables = Exact<{
   input: QueueEnqueueReprocessTorrentsBatchInput;
@@ -1759,7 +1762,7 @@ export type HealthCheckQuery = { __typename?: 'Query', health: { __typename?: 'H
 export type ProwlarrStatusQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ProwlarrStatusQuery = { __typename?: 'Query', prowlarr: { __typename?: 'ProwlarrQuery', status: { __typename?: 'ProwlarrStatus', enabled: boolean, configured: boolean, url: string, pollIntervalSeconds: number, indexers: Array<{ __typename?: 'ProwlarrIndexerState', indexerId: number, name: string, slug: string, lastGuid?: string | null, lastPubDate?: string | null, lastSyncedAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, updatedAt: string }> } } };
+export type ProwlarrStatusQuery = { __typename?: 'Query', prowlarr: { __typename?: 'ProwlarrQuery', status: { __typename?: 'ProwlarrStatus', enabled: boolean, configured: boolean, url: string, pollIntervalSeconds: number, syncing: boolean, indexers: Array<{ __typename?: 'ProwlarrIndexerState', indexerId: number, name: string, slug: string, lastGuid?: string | null, lastPubDate?: string | null, lastSyncedAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, updatedAt: string }> } } };
 
 export type QueueJobsQueryVariables = Exact<{
   input: QueueJobsQueryInput;
@@ -2361,6 +2364,8 @@ export const ProwlarrSyncNowDocument = gql`
     mutation ProwlarrSyncNow($indexerId: Int) {
   prowlarr {
     syncNow(indexerId: $indexerId) {
+      started
+      alreadyRunning
       indexersSynced
       indexersFailed
       itemsFound
@@ -2956,6 +2961,7 @@ export const ProwlarrStatusDocument = gql`
       configured
       url
       pollIntervalSeconds
+      syncing
       indexers {
         indexerId
         name

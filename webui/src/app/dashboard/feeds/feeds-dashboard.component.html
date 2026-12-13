@@ -288,7 +288,15 @@
           @if (prowlarrError) {
             <p class="feed-error">{{ prowlarrError }}</p>
           }
-          @if (prowlarrMessage) {
+          @if (prowlarrMessage === "started") {
+            <p class="feed-status">
+              {{ t("dashboard.prowlarr.sync_started") }}
+            </p>
+          } @else if (prowlarrMessage === "already_running") {
+            <p class="feed-status">
+              {{ t("dashboard.prowlarr.sync_in_progress") }}
+            </p>
+          } @else if (prowlarrMessage) {
             <p class="feed-status">{{ prowlarrMessage }}</p>
           }
 

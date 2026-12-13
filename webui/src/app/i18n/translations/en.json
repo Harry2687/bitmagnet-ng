@@ -153,7 +153,9 @@
       "not_configured": "Set PROWLARR_ENABLED=true, PROWLARR_URL, and PROWLARR_API_KEY to enable.",
       "subtitle": "Ingest torrents incrementally from torrent indexers configured in Prowlarr (configured via YAML/env).",
       "sync_all": "Sync all indexers",
+      "sync_in_progress": "A Prowlarr sync is already in progress. Indexer status will refresh automatically.",
       "sync_now": "Sync now",
+      "sync_started": "Prowlarr sync started in the background. Indexer status will refresh automatically.",
       "title": "Prowlarr Crawler"
     },
     "queues": {

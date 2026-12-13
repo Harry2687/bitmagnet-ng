@@ -2,6 +2,7 @@ package prowlarr
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -64,6 +65,13 @@ func NewWorker(params WorkerParams) WorkerResult {
 
 						runSync := func() {
 							res, syncErr := svc.SyncAll(runCtx)
+							if errors.Is(syncErr, ErrSyncAlreadyRunning) {
+								params.Logger.Debug(
+									"skipping scheduled Prowlarr sync; sync already in progress",
+								)
+								return
+							}
+
 							if syncErr != nil && runCtx.Err() == nil {
 								params.Logger.Warnw(
 									"Prowlarr crawler sync failed",
