@@ -41,6 +41,6 @@ services:
 
 ## Documentation & Attribution
 
-Core usage, configuration, classifier DSL, and Servarr integration follow the original [bitmagnet documentation](https://bitmagnet.io) (also included in [`bitmagnet.io/`](bitmagnet.io/)).
+Full documentation for **bitmagnet-ng** (installation, configuration, authentication, classifier, ingestion, Servarr/BitTorrent integrations, and export/restore) is available at [harry2687.github.io/bitmagnet-ng](https://harry2687.github.io/bitmagnet-ng/) (source in [`docs/`](docs/)).
 
 `bitmagnet-ng` is derived from [bitmagnet-io/bitmagnet](https://github.com/bitmagnet-io/bitmagnet) and remains licensed under the [MIT License](LICENSE). All original copyright notices and contributor attribution are preserved.

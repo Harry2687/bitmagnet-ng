@@ -10,7 +10,11 @@ func (s JSONSchema) MarshalJSON() ([]byte, error) {
 	return json.MarshalIndent(map[string]any(s), "", "  ")
 }
 
-const schemaID = "https://bitmagnet.io/schemas/classifier-0.1.json"
+const (
+	schemaID       = "https://harry2687.github.io/bitmagnet-ng/schemas/classifier-0.1.json"
+	legacySchemaID = "https://bitmagnet.io/schemas/classifier-0.1.json"
+	schemaKeyEnum  = "enum"
+)
 
 func (f features) JSONSchema() JSONSchema {
 	return map[string]any{
@@ -19,7 +23,7 @@ func (f features) JSONSchema() JSONSchema {
 		"type":    "object",
 		"properties": map[string]any{
 			"$schema": map[string]any{
-				"const": schemaID,
+				schemaKeyEnum: []string{schemaID, legacySchemaID},
 			},
 			"workflows": map[string]any{
 				"type": "object",
@@ -31,7 +35,7 @@ func (f features) JSONSchema() JSONSchema {
 				"type": "object",
 				"additionalProperties": map[string]any{
 					"type": "string",
-					"enum": FlagTypeValues(),
+					schemaKeyEnum: FlagTypeValues(),
 				},
 			},
 			"flags": map[string]any{

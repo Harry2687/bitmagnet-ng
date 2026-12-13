@@ -4,11 +4,11 @@
 .idea
 /data
 /bitmagnet
-/bitmagnet.io/_site
+/docs/node_modules
+/docs/.vitepress/dist
+/docs/.vitepress/cache
 /export.sql
 dump.rdb
-.jekyll-cache
-.sass-cache
 
 # Node / Bun
 /webui/node_modules
@@ -36,7 +36,6 @@ yarn-error.log
 
 # Miscellaneous
 /webui/.angular/cache
-.sass-cache/
 testem.log
 
 # System files
