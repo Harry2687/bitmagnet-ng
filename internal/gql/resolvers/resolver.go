@@ -10,6 +10,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/metrics/queuemetrics"
 	"github.com/bitmagnet-io/bitmagnet/internal/metrics/torrentmetrics"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor"
+	"github.com/bitmagnet-io/bitmagnet/internal/prowlarr"
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/manager"
 	"github.com/bitmagnet-io/bitmagnet/internal/rss"
 	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch"
@@ -33,5 +34,6 @@ type Resolver struct {
 	PeerRefresher        dhtcrawler.PeerRefresher
 	SavedSearch          savedsearch.Service
 	RssFeed              rss.Service
+	Prowlarr             prowlarr.Service
 	Auth                 auth.Service
 }

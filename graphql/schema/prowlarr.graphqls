@@ -1,0 +1,37 @@
+type ProwlarrQuery {
+  status: ProwlarrStatus!
+}
+
+type ProwlarrMutation {
+  syncNow(indexerId: Int): ProwlarrSyncResult!
+}
+
+type ProwlarrStatus {
+  enabled: Boolean!
+  configured: Boolean!
+  url: String!
+  pollIntervalSeconds: Int!
+  indexers: [ProwlarrIndexerState!]!
+}
+
+type ProwlarrIndexerState {
+  indexerId: Int!
+  name: String!
+  slug: String!
+  lastGuid: String
+  lastPubDate: DateTime
+  lastSyncedAt: DateTime
+  lastError: String
+  lastItemCount: Int!
+  totalImported: Int!
+  updatedAt: DateTime!
+}
+
+type ProwlarrSyncResult {
+  indexersSynced: Int!
+  indexersFailed: Int!
+  itemsFound: Int!
+  imported: Int!
+  failed: Int!
+  errors: [String!]!
+}

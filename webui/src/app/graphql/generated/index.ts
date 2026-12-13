@@ -409,16 +409,66 @@ export type MetricsBucketDuration =
 export type Mutation = {
   __typename?: 'Mutation';
   auth: AuthMutation;
+  prowlarr: ProwlarrMutation;
   queue: QueueMutation;
   rssFeed: RssFeedMutation;
   savedSearch: SavedSearchMutation;
   torrent: TorrentMutation;
 };
 
+export type ProwlarrIndexerState = {
+  __typename?: 'ProwlarrIndexerState';
+  indexerId: Scalars['Int']['output'];
+  lastError?: Maybe<Scalars['String']['output']>;
+  lastGuid?: Maybe<Scalars['String']['output']>;
+  lastItemCount: Scalars['Int']['output'];
+  lastPubDate?: Maybe<Scalars['DateTime']['output']>;
+  lastSyncedAt?: Maybe<Scalars['DateTime']['output']>;
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+  totalImported: Scalars['Int']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type ProwlarrMutation = {
+  __typename?: 'ProwlarrMutation';
+  syncNow: ProwlarrSyncResult;
+};
+
+
+export type ProwlarrMutationSyncNowArgs = {
+  indexerId?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type ProwlarrQuery = {
+  __typename?: 'ProwlarrQuery';
+  status: ProwlarrStatus;
+};
+
+export type ProwlarrStatus = {
+  __typename?: 'ProwlarrStatus';
+  configured: Scalars['Boolean']['output'];
+  enabled: Scalars['Boolean']['output'];
+  indexers: Array<ProwlarrIndexerState>;
+  pollIntervalSeconds: Scalars['Int']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type ProwlarrSyncResult = {
+  __typename?: 'ProwlarrSyncResult';
+  errors: Array<Scalars['String']['output']>;
+  failed: Scalars['Int']['output'];
+  imported: Scalars['Int']['output'];
+  indexersFailed: Scalars['Int']['output'];
+  indexersSynced: Scalars['Int']['output'];
+  itemsFound: Scalars['Int']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
   auth: AuthQuery;
   health: HealthQuery;
+  prowlarr: ProwlarrQuery;
   queue: QueueQuery;
   rssFeed: RssFeedQuery;
   savedSearch: SavedSearchQuery;
@@ -1435,6 +1485,13 @@ export type AuthUpdateUserMutationVariables = Exact<{
 
 export type AuthUpdateUserMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', updateUser: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } } };
 
+export type ProwlarrSyncNowMutationVariables = Exact<{
+  indexerId?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type ProwlarrSyncNowMutation = { __typename?: 'Mutation', prowlarr: { __typename?: 'ProwlarrMutation', syncNow: { __typename?: 'ProwlarrSyncResult', indexersSynced: number, indexersFailed: number, itemsFound: number, imported: number, failed: number, errors: Array<string> } } };
+
 export type QueueEnqueueReprocessTorrentsBatchMutationVariables = Exact<{
   input: QueueEnqueueReprocessTorrentsBatchInput;
 }>;
@@ -1614,6 +1671,11 @@ export type HealthCheckQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type HealthCheckQuery = { __typename?: 'Query', health: { __typename?: 'HealthQuery', status: HealthStatus, checks: Array<{ __typename?: 'HealthCheck', key: string, status: HealthStatus, timestamp: string, error?: string | null }> }, workers: { __typename?: 'WorkersQuery', listAll: { __typename?: 'WorkersListAllQueryResult', workers: Array<{ __typename?: 'Worker', key: string, started: boolean }> } } };
+
+export type ProwlarrStatusQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ProwlarrStatusQuery = { __typename?: 'Query', prowlarr: { __typename?: 'ProwlarrQuery', status: { __typename?: 'ProwlarrStatus', enabled: boolean, configured: boolean, url: string, pollIntervalSeconds: number, indexers: Array<{ __typename?: 'ProwlarrIndexerState', indexerId: number, name: string, slug: string, lastGuid?: string | null, lastPubDate?: string | null, lastSyncedAt?: string | null, lastError?: string | null, lastItemCount: number, totalImported: number, updatedAt: string }> } } };
 
 export type QueueJobsQueryVariables = Exact<{
   input: QueueJobsQueryInput;
@@ -2162,6 +2224,31 @@ export const AuthUpdateUserDocument = gql`
       super(apollo);
     }
   }
+export const ProwlarrSyncNowDocument = gql`
+    mutation ProwlarrSyncNow($indexerId: Int) {
+  prowlarr {
+    syncNow(indexerId: $indexerId) {
+      indexersSynced
+      indexersFailed
+      itemsFound
+      imported
+      failed
+      errors
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class ProwlarrSyncNowGQL extends Apollo.Mutation<ProwlarrSyncNowMutation, ProwlarrSyncNowMutationVariables> {
+    override document = ProwlarrSyncNowDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
 export const QueueEnqueueReprocessTorrentsBatchDocument = gql`
     mutation QueueEnqueueReprocessTorrentsBatch($input: QueueEnqueueReprocessTorrentsBatchInput!) {
   queue {
@@ -2696,6 +2783,41 @@ export const HealthCheckDocument = gql`
   })
   export class HealthCheckGQL extends Apollo.Query<HealthCheckQuery, HealthCheckQueryVariables> {
     override document = HealthCheckDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const ProwlarrStatusDocument = gql`
+    query ProwlarrStatus {
+  prowlarr {
+    status {
+      enabled
+      configured
+      url
+      pollIntervalSeconds
+      indexers {
+        indexerId
+        name
+        slug
+        lastGuid
+        lastPubDate
+        lastSyncedAt
+        lastError
+        lastItemCount
+        totalImported
+        updatedAt
+      }
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class ProwlarrStatusGQL extends Apollo.Query<ProwlarrStatusQuery, ProwlarrStatusQueryVariables> {
+    override document = ProwlarrStatusDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);

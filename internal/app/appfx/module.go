@@ -28,6 +28,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/processor/processorfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/dhtfx"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainfofx"
+	"github.com/bitmagnet-io/bitmagnet/internal/prowlarr"
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/queuefx"
 	"github.com/bitmagnet-io/bitmagnet/internal/rss"
 	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch/savedsearchfx"
@@ -62,6 +63,7 @@ func New() fx.Option {
 		metricsfx.New(),
 		omdb.NewFX(),
 		processorfx.New(),
+		prowlarr.NewFX(),
 		queuefx.New(),
 		rss.NewFX(),
 		savedsearchfx.New(),

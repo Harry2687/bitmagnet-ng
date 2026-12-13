@@ -137,6 +137,14 @@
       "timeframe": "期間",
       "toggle_legend": "凡例を切り替え"
     },
+    "prowlarr": {
+      "indexer": "__missing__",
+      "not_configured": "__missing__",
+      "subtitle": "__missing__",
+      "sync_all": "__missing__",
+      "sync_now": "__missing__",
+      "title": "__missing__"
+    },
     "queues": {
       "created": "作成済み",
       "created_at": "作成日時",

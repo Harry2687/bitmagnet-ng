@@ -137,6 +137,14 @@
       "timeframe": "Période",
       "toggle_legend": "Basculer la légende"
     },
+    "prowlarr": {
+      "indexer": "__missing__",
+      "not_configured": "__missing__",
+      "subtitle": "__missing__",
+      "sync_all": "__missing__",
+      "sync_now": "__missing__",
+      "title": "__missing__"
+    },
     "queues": {
       "created": "Créé",
       "created_at": "Créé à",

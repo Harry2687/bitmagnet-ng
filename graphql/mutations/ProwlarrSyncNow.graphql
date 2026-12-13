@@ -1,0 +1,12 @@
+mutation ProwlarrSyncNow($indexerId: Int) {
+  prowlarr {
+    syncNow(indexerId: $indexerId) {
+      indexersSynced
+      indexersFailed
+      itemsFound
+      imported
+      failed
+      errors
+    }
+  }
+}

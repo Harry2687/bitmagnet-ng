@@ -143,6 +143,15 @@ func (r *queryResolver) RssFeed(ctx context.Context) (gqlmodel.RssFeedQuery, err
 	return gqlmodel.RssFeedQuery{RssFeed: r.Resolver.RssFeed}, nil
 }
 
+// Prowlarr is the resolver for the prowlarr field.
+func (r *queryResolver) Prowlarr(ctx context.Context) (gqlmodel.ProwlarrQuery, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.ProwlarrQuery{}, err
+	}
+
+	return gqlmodel.ProwlarrQuery{Prowlarr: r.Resolver.Prowlarr}, nil
+}
+
 // Auth is the resolver for the auth field.
 func (r *queryResolver) Auth(ctx context.Context) (gqlmodel.AuthQuery, error) {
 	return gqlmodel.AuthQuery{Auth: r.Resolver.Auth}, nil

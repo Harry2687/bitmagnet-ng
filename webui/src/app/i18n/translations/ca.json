@@ -128,6 +128,14 @@
       "timeframe": "Període de temps",
       "toggle_legend": "Mostra o oculta la llegenda"
     },
+    "prowlarr": {
+      "indexer": "__missing__",
+      "not_configured": "__missing__",
+      "subtitle": "__missing__",
+      "sync_all": "__missing__",
+      "sync_now": "__missing__",
+      "title": "__missing__"
+    },
     "queues": {
       "created": "Creat",
       "created_at": "Creació",

@@ -3,6 +3,7 @@ type Mutation {
   queue: QueueMutation!
   savedSearch: SavedSearchMutation!
   rssFeed: RssFeedMutation!
+  prowlarr: ProwlarrMutation!
   auth: AuthMutation!
 }
 
