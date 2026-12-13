@@ -138,6 +138,88 @@ func TestQBittorrentLoginAddAndReauth(t *testing.T) {
 	assert.Equal(t, "true", lastForm.Get("paused"))
 }
 
+func TestQBittorrentLoginAcceptsNoContentAndRejectsFails(t *testing.T) {
+	t.Parallel()
+
+	hash, err := protocol.ParseID("0123456789abcdef0123456789abcdef01234567")
+	require.NoError(t, err)
+
+	cfg := NewDefaultConfig()
+	cfg.QBittorrent = QBittorrentConfig{
+		Enabled:  true,
+		URL:      "http://qbittorrent.local:8080",
+		Username: "admin",
+		Password: "secret",
+	}
+
+	t.Run("accepts HTTP 204 No Content from subnet whitelist", func(t *testing.T) {
+		t.Parallel()
+
+		transport := roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			switch r.URL.Path {
+			case "/api/v2/auth/login":
+				return &http.Response{
+					StatusCode: http.StatusNoContent,
+					Body:       io.NopCloser(bytes.NewBuffer(nil)),
+					Header:     make(http.Header),
+				}, nil
+			case "/api/v2/app/version":
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewBufferString("v5.1.0")),
+					Header:     make(http.Header),
+				}, nil
+			case "/api/v2/torrents/add":
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewBufferString("Ok.")),
+					Header:     make(http.Header),
+				}, nil
+			default:
+				return &http.Response{
+					StatusCode: http.StatusNotFound,
+					Body:       io.NopCloser(bytes.NewBufferString("not found")),
+					Header:     make(http.Header),
+				}, nil
+			}
+		})
+
+		svc := NewService(cfg, staticNameLookup{hash: "Example Movie"}, transport)
+		ctx := context.Background()
+
+		testRes, testErr := svc.TestClient(ctx, ClientIDQBittorrent)
+		require.NoError(t, testErr)
+		assert.True(t, testRes.OK)
+		assert.Equal(t, "v5.1.0", testRes.Version)
+
+		sendRes, sendErr := svc.SendTorrents(ctx, SendInput{
+			ClientID:   ClientIDQBittorrent,
+			InfoHashes: []protocol.ID{hash},
+		})
+		require.NoError(t, sendErr)
+		assert.Equal(t, 1, sendRes.Sent)
+		assert.Equal(t, 0, sendRes.Failed)
+	})
+
+	t.Run("still rejects HTTP 200 Fails", func(t *testing.T) {
+		t.Parallel()
+
+		transport := roundTripFunc(func(_ *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(bytes.NewBufferString("Fails.")),
+				Header:     make(http.Header),
+			}, nil
+		})
+
+		svc := NewService(cfg, nil, transport)
+		testRes, testErr := svc.TestClient(context.Background(), ClientIDQBittorrent)
+		require.NoError(t, testErr)
+		assert.False(t, testRes.OK)
+		assert.Contains(t, testRes.Error, "HTTP 200")
+	})
+}
+
 func TestTransmissionHandshakeAndAdd(t *testing.T) {
 	t.Parallel()
 
