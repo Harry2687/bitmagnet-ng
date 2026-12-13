@@ -13,6 +13,10 @@ func (pprofBuilder) Key() string {
 	return "pprof"
 }
 
+func (pprofBuilder) OptIn() bool {
+	return true
+}
+
 func (pprofBuilder) Apply(e *gin.Engine) error {
 	e.Any("/debug/pprof/", func(c *gin.Context) {
 		pprof.Index(c.Writer, c.Request)

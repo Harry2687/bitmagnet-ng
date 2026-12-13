@@ -27,7 +27,7 @@ The example integration includes:
 
 # Profiling with pprof
 
-**bitmagnet** exposes [Go pprof](https://golang.org/pkg/net/http/pprof/) profiling endpoints at `/debug/pprof/*`, for example:
+**bitmagnet** can expose [Go pprof](https://golang.org/pkg/net/http/pprof/) profiling endpoints at `/debug/pprof/*`. Because profiling endpoints are disabled by default, enable the `pprof` HTTP server option first (for example `HTTP_SERVER_OPTIONS=*,pprof` or `http_server.options: ["*", "pprof"]`), then run:
 
 ```sh
 go tool pprof http://localhost:3333/debug/pprof/heap
