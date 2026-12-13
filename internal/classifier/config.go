@@ -1,5 +1,20 @@
 package classifier
 
+import "time"
+
+const (
+	defaultWebhookTimeout      = 5 * time.Second
+	maxWebhookTimeout          = 60 * time.Second
+	defaultWebhookMaxBodyBytes = 64 * 1024
+)
+
+type WebhookConfig struct {
+	AllowedHosts []string
+	AllowPrivate bool
+	Timeout      time.Duration
+	MaxBodyBytes int64
+}
+
 type Config struct {
 	Workflow    string
 	Keywords    map[string][]string
@@ -7,11 +22,17 @@ type Config struct {
 	Flags       map[string]any
 	DeleteXxx   bool
 	Concurrency int
+	Webhook     WebhookConfig
 }
 
 func NewDefaultConfig() Config {
 	return Config{
 		Workflow:    "default",
 		Concurrency: 10,
+		Webhook: WebhookConfig{
+			AllowPrivate: true,
+			Timeout:      defaultWebhookTimeout,
+			MaxBodyBytes: defaultWebhookMaxBodyBytes,
+		},
 	}
 }
