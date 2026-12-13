@@ -397,13 +397,17 @@ func (s *service) pollFeed(ctx context.Context, feed Feed) PollResult {
 		return s.recordPollFailure(ctx, feed, polledAt, 0, err)
 	}
 
-	items, buildFailed := s.entriesToImportItems(ctx, feed, entries)
+	items, buildFailed, firstErr := s.entriesToImportItems(ctx, feed, entries)
 
 	if len(items) == 0 {
 		var lastErr *string
 
 		if buildFailed > 0 {
 			msg := fmt.Sprintf("all %d feed items failed to resolve torrent metadata", buildFailed)
+			if firstErr != nil {
+				msg = fmt.Sprintf("%s (%s)", msg, firstErr.Error())
+			}
+
 			lastErr = &msg
 		}
 
@@ -496,11 +500,14 @@ func (s *service) entriesToImportItems(
 	ctx context.Context,
 	feed Feed,
 	entries []ParsedEntry,
-) ([]importer.Item, int) {
+) ([]importer.Item, int, error) {
 	items := make([]importer.Item, 0, len(entries))
 	failed := 0
 
-	var defaultContentType model.NullContentType
+	var (
+		firstErr           error
+		defaultContentType model.NullContentType
+	)
 
 	if feed.DefaultContentType != nil {
 		if ct, err := model.ParseContentType(*feed.DefaultContentType); err == nil {
@@ -509,16 +516,36 @@ func (s *service) entriesToImportItems(
 	}
 
 	for _, entry := range entries {
-		item, ok := s.entryToImportItem(ctx, feed, entry, defaultContentType)
-		if !ok {
+		item, err := s.entryToImportItem(ctx, feed, entry, defaultContentType)
+		if err != nil {
 			failed++
+
+			if firstErr == nil {
+				firstErr = err
+				s.logger.Warnw(
+					"failed to resolve RSS feed item",
+					"feedId", feed.ID,
+					"name", feed.Name,
+					"title", entry.Title,
+					"error", err,
+				)
+			} else {
+				s.logger.Debugw(
+					"failed to resolve RSS feed item",
+					"feedId", feed.ID,
+					"name", feed.Name,
+					"title", entry.Title,
+					"error", err,
+				)
+			}
+
 			continue
 		}
 
 		items = append(items, item)
 	}
 
-	return items, failed
+	return items, failed, firstErr
 }
 
 func (s *service) entryToImportItem(
@@ -526,7 +553,7 @@ func (s *service) entryToImportItem(
 	feed Feed,
 	entry ParsedEntry,
 	defaultContentType model.NullContentType,
-) (importer.Item, bool) {
+) (importer.Item, error) {
 	item := importer.Item{
 		Source:        feed.SourceKey,
 		InfoHash:      entry.InfoHash,
@@ -543,7 +570,7 @@ func (s *service) entryToImportItem(
 	}
 
 	if item.InfoHash == (protocol.ID{}) && item.MagnetURI == "" && entry.TorrentURL != "" {
-		rawTorrent, err := fetchBoundedBytes(
+		dlRes, err := fetchTorrentOrMagnet(
 			ctx,
 			s.httpClient,
 			entry.TorrentURL,
@@ -552,34 +579,29 @@ func (s *service) entryToImportItem(
 			s.cfg.AllowPrivate,
 		)
 		if err != nil {
-			s.logger.Debugw(
-				"failed to download RSS .torrent enclosure",
-				"url",
-				entry.TorrentURL,
-				"error",
-				err,
-			)
-
-			return importer.Item{}, false
+			return importer.Item{}, fmt.Errorf("download enclosure: %w", err)
 		}
 
-		meta, err := ParseTorrentBytes(rawTorrent)
-		if err != nil {
-			s.logger.Debugw("failed to parse RSS .torrent enclosure", "url", entry.TorrentURL, "error", err)
-			return importer.Item{}, false
-		}
+		if dlRes.MagnetURI != "" {
+			item.MagnetURI = dlRes.MagnetURI
+		} else {
+			meta, parseErr := ParseTorrentBytes(dlRes.TorrentBytes)
+			if parseErr != nil {
+				return importer.Item{}, fmt.Errorf("parse .torrent enclosure: %w", parseErr)
+			}
 
-		item.InfoHash = meta.InfoHash
-		if item.Name == "" {
-			item.Name = meta.Name
-		}
+			item.InfoHash = meta.InfoHash
+			if item.Name == "" {
+				item.Name = meta.Name
+			}
 
-		if meta.Size > 0 {
-			item.Size = meta.Size
-		}
+			if meta.Size > 0 {
+				item.Size = meta.Size
+			}
 
-		item.Private = meta.Private
-		item.Files = meta.Files
+			item.Private = meta.Private
+			item.Files = meta.Files
+		}
 	}
 
 	if !item.ContentType.Valid && defaultContentType.Valid {
@@ -593,10 +615,10 @@ func (s *service) entryToImportItem(
 	item.Tags = mergedTags
 
 	if err := item.NormalizeAndValidate(); err != nil {
-		return importer.Item{}, false
+		return importer.Item{}, fmt.Errorf("validate item: %w", err)
 	}
 
-	return item, true
+	return item, nil
 }
 
 func normalizeSourceKey(raw, fallbackName string) (string, error) {

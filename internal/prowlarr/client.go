@@ -214,6 +214,16 @@ func (c *Client) DownloadTorrent(ctx context.Context, rawURL string) (DownloadRe
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
+		if resp != nil {
+			defer func() {
+				_ = resp.Body.Close()
+			}()
+
+			if magnet, ok := magnetRedirectFromResponse(resp); ok {
+				return DownloadResult{MagnetURI: magnet}, nil
+			}
+		}
+
 		return DownloadResult{}, fmt.Errorf("prowlarr request failed: %w", err)
 	}
 
@@ -221,11 +231,8 @@ func (c *Client) DownloadTorrent(ctx context.Context, rawURL string) (DownloadRe
 		_ = resp.Body.Close()
 	}()
 
-	if isRedirectStatus(resp.StatusCode) {
-		loc := strings.TrimSpace(resp.Header.Get("Location"))
-		if strings.HasPrefix(strings.ToLower(loc), "magnet:") {
-			return DownloadResult{MagnetURI: loc}, nil
-		}
+	if magnet, ok := magnetRedirectFromResponse(resp); ok {
+		return DownloadResult{MagnetURI: magnet}, nil
 	}
 
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
@@ -245,6 +252,19 @@ func (c *Client) DownloadTorrent(ctx context.Context, rawURL string) (DownloadRe
 	}
 
 	return DownloadResult{TorrentBytes: body}, nil
+}
+
+func magnetRedirectFromResponse(resp *http.Response) (string, bool) {
+	if resp == nil || !isRedirectStatus(resp.StatusCode) {
+		return "", false
+	}
+
+	loc := strings.TrimSpace(resp.Header.Get("Location"))
+	if strings.HasPrefix(strings.ToLower(loc), "magnet:") {
+		return loc, true
+	}
+
+	return "", false
 }
 
 func isRedirectStatus(code int) bool {

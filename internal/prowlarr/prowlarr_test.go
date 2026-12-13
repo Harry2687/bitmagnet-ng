@@ -16,6 +16,9 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/importer"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 )
 
 const (
@@ -258,6 +261,109 @@ func TestDownloadTorrentMagnetRedirect(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, magnet, res.MagnetURI)
 	assert.Empty(t, res.TorrentBytes)
+
+	// Also verify 301 magnet redirect with an unescaped '%' in dn that causes net/http's url.Parse to fail.
+	magnetMalformedDN := "magnet:?xt=urn:btih:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&dn=100%_Complete"
+	malformedClient := &http.Client{
+		Transport: roundTripFunc(func(_ *http.Request) (*http.Response, error) {
+			h := make(http.Header)
+			h.Set("Location", magnetMalformedDN)
+
+			return &http.Response{
+				StatusCode: http.StatusMovedPermanently,
+				Header:     h,
+				Body:       io.NopCloser(bytes.NewBuffer(nil)),
+			}, nil
+		}),
+	}
+
+	clMalformed, err := NewClient(cfg, malformedClient)
+	require.NoError(t, err)
+
+	resMalformed, err := clMalformed.DownloadTorrent(
+		context.Background(),
+		"http://prowlarr.local:9696/4/download?id=2",
+	)
+	require.NoError(t, err)
+	assert.Equal(t, magnetMalformedDN, resMalformed.MagnetURI)
+}
+
+func TestServiceLogsFirstFailureAndIncludesReason(t *testing.T) {
+	t.Parallel()
+
+	indexers := []Indexer{
+		{ID: 8, Name: "LimeTorrents", DefinitionName: "limetorrents", Protocol: protocolTorrent, Enable: true},
+	}
+
+	indexersJSON, err := json.Marshal(indexers)
+	require.NoError(t, err)
+
+	rssBody := `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <item>
+    <title>Item.One</title>
+    <guid>g-1</guid>
+    <enclosure url="http://prowlarr.local:9696/8/download?id=1" type="application/x-bittorrent"/>
+  </item>
+  <item>
+    <title>Item.Two</title>
+    <guid>g-2</guid>
+    <enclosure url="http://prowlarr.local:9696/8/download?id=2" type="application/x-bittorrent"/>
+  </item>
+</channel></rss>`
+
+	httpClient := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			switch r.URL.Path {
+			case testIndexersPath:
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewReader(indexersJSON)),
+					Header:     make(http.Header),
+				}, nil
+			case "/8/api":
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewBufferString(rssBody)),
+					Header:     make(http.Header),
+				}, nil
+			case "/8/download":
+				return &http.Response{
+					StatusCode: http.StatusBadGateway,
+					Body:       io.NopCloser(bytes.NewBufferString("bad gateway")),
+					Header:     make(http.Header),
+				}, nil
+			default:
+				return nil, errors.New("unexpected path: " + r.URL.Path)
+			}
+		}),
+	}
+
+	cfg := NewDefaultConfig()
+	cfg.Enabled = true
+	cfg.URL = testProwlarrURL
+	cfg.APIKey = testProwlarrAPIKey
+	cfg.RateLimit = 0
+
+	core, logs := observer.New(zapcore.DebugLevel)
+	store := NewMemoryStore()
+	imp := &fakeImporter{}
+
+	svc := NewService(cfg, store, imp, httpClient, zap.New(core).Sugar())
+	defer svc.Close()
+
+	res, err := svc.SyncAll(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 1, res.IndexersFailed)
+	require.Len(t, res.Errors, 1)
+	assert.Contains(t, res.Errors[0], "HTTP 502")
+
+	warnEntries := logs.FilterLevelExact(zapcore.WarnLevel).All()
+	require.Len(t, warnEntries, 1)
+	assert.Equal(t, "failed to resolve Prowlarr item", warnEntries[0].Message)
+
+	debugEntries := logs.FilterLevelExact(zapcore.DebugLevel).All()
+	require.Len(t, debugEntries, 1)
 }
 
 func TestServiceCircuitBreakerOnConsecutiveDownloadFailures(t *testing.T) {
