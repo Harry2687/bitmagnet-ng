@@ -10,14 +10,14 @@
 
 - Keep the binary name `bitmagnet`, CLI flags, XDG config/data paths (`~/.config/bitmagnet`, `~/.local/share/bitmagnet`), environment variable names, and HTTP endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`).
 - Keep PostgreSQL migrations forward-compatible from upstream `v0.10.x`.
-- Keep `module github.com/bitmagnet-io/bitmagnet` in `go.mod` during initial consolidation so upstream PRs and fork patches cherry-pick cleanly without import-path conflicts.
+- Go module path is `github.com/Harry2687/bitmagnet-ng` (renamed from `github.com/bitmagnet-io/bitmagnet` in Phase 4); binary name remains `bitmagnet`.
 - Keep `REGISTRY_IMAGE` in `.github/workflows/ghcr.yml` explicitly lowercase (`ghcr.io/harry2687/bitmagnet-ng`).
 
 ## Architecture & Scope Decisions
 
 - **Database:** PostgreSQL only (do not add SQLite).
-- **Web UI:** Keep Angular for now (CI tests and builds it); a rewrite is deferred to Phase 4.
-- **Plugins:** Stay on native Go modules (`main` architecture). Do not rebase onto `upstream/next`'s WASM (`wazero`) rewrite; selectively adapt standalone improvements (e.g., auth/RBAC) as native Go packages instead.
+- **Web UI:** Currently Angular 21 (CI tests and builds it); Phase 4 rewrites it with React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack.
+- **Plugins:** Stay on native Go modules (`main` architecture) with YAML/CEL workflows and webhook actions. WASM (`wazero`) plugin hosting is deferred indefinitely.
 - **Out of scope:** SQLite, Real-Debrid `/instantAvailability` (disabled upstream by RD), I2P overlay transport.
 - **AI / LLM classifiers:** Opt-in Phase 3 fallback action (OpenAI-compatible / Ollama) scoped to `unknown`/low-confidence torrents, never on the hot path of every crawled torrent.
 
