@@ -60,6 +60,8 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 					Columns: []clause.Column{{Name: string(c.dao.Torrent.InfoHash.ColumnName())}},
 					DoUpdates: clause.AssignmentColumns([]string{
 						string(c.dao.Torrent.Name.ColumnName()),
+						string(c.dao.Torrent.Size.ColumnName()),
+						string(c.dao.Torrent.Private.ColumnName()),
 						string(c.dao.Torrent.FilesStatus.ColumnName()),
 						string(c.dao.Torrent.FilesCount.ColumnName()),
 						string(c.dao.Torrent.UpdatedAt.ColumnName()),

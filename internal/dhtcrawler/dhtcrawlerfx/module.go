@@ -14,6 +14,8 @@ func New() fx.Option {
 		fx.Provide(
 			dhtcrawler.New,
 			dhtcrawler.NewPeerRefresher,
+			dhtcrawler.NewMetadataFetcher,
+			dhtcrawler.NewFetchMetadataQueueHandler,
 			dhtcrawler.NewDiscoveredNodes,
 			dhtcrawler.NewDiscoveredHashes,
 			dhtcrawlerhealthcheck.New,
