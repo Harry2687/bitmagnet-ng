@@ -384,7 +384,7 @@ func (h *serverHandler) executeClaimedJob(
 	job.RanAt = sql.NullTime{Time: time.Now(), Valid: true}
 
 	if jobErr != nil {
-		h.logger.Errorw("job failed", "error", jobErr)
+		h.logJobFailure(job, jobErr)
 
 		if job.Retries < job.MaxRetries {
 			job.Status = model.QueueJobStatusRetry
@@ -429,6 +429,32 @@ func (h *serverHandler) executeClaimedJob(
 	}
 
 	return
+}
+
+func (h *serverHandler) logJobFailure(job *model.QueueJob, jobErr error) {
+	if handler.IsTransient(jobErr) {
+		if job.Retries < job.MaxRetries {
+			h.logger.Debugw(
+				"job failed (transient, will retry)",
+				"job_id", job.ID,
+				"retries", job.Retries,
+				"max_retries", job.MaxRetries,
+				"error", jobErr,
+			)
+		} else {
+			h.logger.Warnw(
+				"job failed after retries",
+				"job_id", job.ID,
+				"retries", job.Retries,
+				"max_retries", job.MaxRetries,
+				"error", jobErr,
+			)
+		}
+
+		return
+	}
+
+	h.logger.Errorw("job failed", "job_id", job.ID, "error", jobErr)
 }
 
 var ErrJobExceededDeadline = errors.New("the job did not complete before its deadline")

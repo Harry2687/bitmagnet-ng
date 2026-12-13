@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/netip"
 	"sync"
 	"time"
@@ -130,6 +131,7 @@ func NewFetchMetadataQueueHandler(params FetchMetadataHandlerParams) FetchMetada
 				},
 				handler.JobTimeout(metadataFetchHandlerTimeout),
 				handler.Concurrency(metadataFetchHandlerConcurrent),
+				handler.TransientTimeouts(),
 			), nil
 		}),
 	}
@@ -175,6 +177,10 @@ func (f *metadataFetcher) FetchMetadata(
 					fallbackErr,
 				)
 			}
+		}
+
+		if isTransientMetadataFetchError(fetchErr) {
+			return handler.Transient(fetchErr)
 		}
 
 		return fetchErr
@@ -461,6 +467,19 @@ func (f *metadataFetcher) enqueueFallbackClassify(
 	f.decrementBatchPending(ctx, batchID)
 
 	return nil
+}
+
+func isTransientMetadataFetchError(err error) bool {
+	if errors.Is(err, errNoMetadataPeersFound) ||
+		errors.Is(err, errMetadataFetchFailed) ||
+		errors.Is(err, errNoDHTNodesAvailable) ||
+		errors.Is(err, context.DeadlineExceeded) {
+		return true
+	}
+
+	var netErr net.Error
+
+	return errors.As(err, &netErr)
 }
 
 func (f *metadataFetcher) isBanned(info metainfo.Info) bool {

@@ -13,6 +13,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainforequester"
+	"github.com/bitmagnet-io/bitmagnet/internal/queue/handler"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
@@ -173,6 +174,7 @@ func TestMetadataFetcher_FallbackOnFinalAttemptAndBanning(t *testing.T) {
 			true,
 		)
 		require.Error(t, err)
+		assert.True(t, handler.IsTransient(err))
 		assert.True(t, fallbackCalled)
 	})
 

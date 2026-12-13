@@ -12,6 +12,9 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/queue/handler"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -78,4 +81,24 @@ func TestServerHandler_ClaimJobQuerySQL(t *testing.T) {
 	assert.Contains(t, sqlStr, expectedOrder)
 	assert.Contains(t, sqlStr, `LIMIT 1 FOR UPDATE SKIP LOCKED`)
 	assert.NotContains(t, sqlStr, `"queue_jobs"."id","queue_jobs"."id"`)
+}
+
+func TestServerHandler_LogJobFailureLevels(t *testing.T) {
+	t.Parallel()
+
+	core, logs := observer.New(zapcore.DebugLevel)
+	h := serverHandler{
+		logger: zap.New(core).Sugar(),
+	}
+
+	transientErr := handler.Transient(errors.New("no peers discovered"))
+	h.logJobFailure(&model.QueueJob{ID: "j1", Retries: 0, MaxRetries: 3}, transientErr)
+	h.logJobFailure(&model.QueueJob{ID: "j2", Retries: 3, MaxRetries: 3}, transientErr)
+	h.logJobFailure(&model.QueueJob{ID: "j3", Retries: 0, MaxRetries: 3}, errors.New("db failure"))
+
+	entries := logs.All()
+	require.Len(t, entries, 3)
+	assert.Equal(t, zapcore.DebugLevel, entries[0].Level)
+	assert.Equal(t, zapcore.WarnLevel, entries[1].Level)
+	assert.Equal(t, zapcore.ErrorLevel, entries[2].Level)
 }
