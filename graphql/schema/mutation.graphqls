@@ -2,6 +2,7 @@ type Mutation {
   torrent: TorrentMutation!
   queue: QueueMutation!
   savedSearch: SavedSearchMutation!
+  rssFeed: RssFeedMutation!
   auth: AuthMutation!
 }
 

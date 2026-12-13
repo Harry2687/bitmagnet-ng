@@ -6,6 +6,7 @@ type Query {
   torrent: TorrentQuery!
   torrentContent: TorrentContentQuery!
   savedSearch: SavedSearchQuery!
+  rssFeed: RssFeedQuery!
   auth: AuthQuery!
 }
 

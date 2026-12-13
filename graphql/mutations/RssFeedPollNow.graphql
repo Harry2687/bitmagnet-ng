@@ -1,0 +1,14 @@
+mutation RssFeedPollNow($id: ID!) {
+  rssFeed {
+    pollNow(id: $id) {
+      feed {
+        ...RssFeedFields
+      }
+      itemsFound
+      imported
+      failed
+      metadataPending
+      error
+    }
+  }
+}

@@ -1,0 +1,86 @@
+.feeds-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.feed-table-wrapper {
+  overflow-x: auto;
+}
+
+.feed-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    vertical-align: top;
+  }
+}
+
+.feed-name {
+  font-weight: 500;
+}
+
+.feed-url,
+.feed-meta {
+  font-size: 12px;
+  opacity: 0.75;
+  word-break: break-all;
+}
+
+.feed-error {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.feed-status {
+  color: #66bb6a;
+  font-size: 13px;
+}
+
+.feed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feed-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.feed-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.test-result {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 4px;
+  background: rgba(102, 187, 106, 0.12);
+
+  &.test-failed {
+    background: rgba(244, 67, 54, 0.12);
+  }
+}

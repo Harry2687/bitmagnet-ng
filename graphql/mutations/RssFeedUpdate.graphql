@@ -1,0 +1,7 @@
+mutation RssFeedUpdate($input: RssFeedUpdateInput!) {
+  rssFeed {
+    update(input: $input) {
+      ...RssFeedFields
+    }
+  }
+}

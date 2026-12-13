@@ -1,0 +1,19 @@
+fragment RssFeedFields on RssFeed {
+  id
+  name
+  url
+  sourceKey
+  enabled
+  pollIntervalSeconds
+  fetchMetadata
+  defaultContentType
+  defaultTags
+  headerKeys
+  hasHeaders
+  lastPolledAt
+  lastError
+  lastItemCount
+  totalImported
+  createdAt
+  updatedAt
+}

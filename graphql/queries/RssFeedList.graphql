@@ -1,0 +1,9 @@
+query RssFeedList {
+  rssFeed {
+    list {
+      items {
+        ...RssFeedFields
+      }
+    }
+  }
+}

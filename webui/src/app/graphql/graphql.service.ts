@@ -383,6 +383,88 @@ export class GraphQLService {
       })
       .pipe(map(() => void 0));
   }
+
+  rssFeedList(): Observable<generated.RssFeedFieldsFragment[]> {
+    return this.apollo
+      .query<generated.RssFeedListQuery>({
+        query: generated.RssFeedListDocument,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.rssFeed.list.items));
+  }
+
+  rssFeedCreate(
+    input: generated.RssFeedCreateInput,
+  ): Observable<generated.RssFeedFieldsFragment> {
+    return this.apollo
+      .mutate<
+        generated.RssFeedCreateMutation,
+        generated.RssFeedCreateMutationVariables
+      >({
+        mutation: generated.RssFeedCreateDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.rssFeed.create));
+  }
+
+  rssFeedUpdate(
+    input: generated.RssFeedUpdateInput,
+  ): Observable<generated.RssFeedFieldsFragment> {
+    return this.apollo
+      .mutate<
+        generated.RssFeedUpdateMutation,
+        generated.RssFeedUpdateMutationVariables
+      >({
+        mutation: generated.RssFeedUpdateDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.rssFeed.update));
+  }
+
+  rssFeedDelete(id: string): Observable<void> {
+    return this.apollo
+      .mutate<
+        generated.RssFeedDeleteMutation,
+        generated.RssFeedDeleteMutationVariables
+      >({
+        mutation: generated.RssFeedDeleteDocument,
+        variables: { id },
+        fetchPolicy,
+      })
+      .pipe(map(() => void 0));
+  }
+
+  rssFeedPollNow(
+    id: string,
+  ): Observable<generated.RssFeedPollNowMutation["rssFeed"]["pollNow"]> {
+    return this.apollo
+      .mutate<
+        generated.RssFeedPollNowMutation,
+        generated.RssFeedPollNowMutationVariables
+      >({
+        mutation: generated.RssFeedPollNowDocument,
+        variables: { id },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.rssFeed.pollNow));
+  }
+
+  rssFeedTestUrl(
+    input: generated.RssFeedTestUrlInput,
+  ): Observable<generated.RssFeedTestUrlMutation["rssFeed"]["testUrl"]> {
+    return this.apollo
+      .mutate<
+        generated.RssFeedTestUrlMutation,
+        generated.RssFeedTestUrlMutationVariables
+      >({
+        mutation: generated.RssFeedTestUrlDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.rssFeed.testUrl));
+  }
 }
 
 const fetchPolicy = "no-cache";

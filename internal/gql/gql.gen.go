@@ -224,6 +224,7 @@ type ComplexityRoot struct {
 	Mutation struct {
 		Auth        func(childComplexity int) int
 		Queue       func(childComplexity int) int
+		RssFeed     func(childComplexity int) int
 		SavedSearch func(childComplexity int) int
 		Torrent     func(childComplexity int) int
 	}
@@ -232,6 +233,7 @@ type ComplexityRoot struct {
 		Auth           func(childComplexity int) int
 		Health         func(childComplexity int) int
 		Queue          func(childComplexity int) int
+		RssFeed        func(childComplexity int) int
 		SavedSearch    func(childComplexity int) int
 		Torrent        func(childComplexity int) int
 		TorrentContent func(childComplexity int) int
@@ -305,6 +307,58 @@ type ComplexityRoot struct {
 		IsEstimate func(childComplexity int) int
 		Label      func(childComplexity int) int
 		Value      func(childComplexity int) int
+	}
+
+	RssFeed struct {
+		CreatedAt           func(childComplexity int) int
+		DefaultContentType  func(childComplexity int) int
+		DefaultTags         func(childComplexity int) int
+		Enabled             func(childComplexity int) int
+		FetchMetadata       func(childComplexity int) int
+		HasHeaders          func(childComplexity int) int
+		HeaderKeys          func(childComplexity int) int
+		ID                  func(childComplexity int) int
+		LastError           func(childComplexity int) int
+		LastItemCount       func(childComplexity int) int
+		LastPolledAt        func(childComplexity int) int
+		Name                func(childComplexity int) int
+		PollIntervalSeconds func(childComplexity int) int
+		SourceKey           func(childComplexity int) int
+		TotalImported       func(childComplexity int) int
+		URL                 func(childComplexity int) int
+		UpdatedAt           func(childComplexity int) int
+	}
+
+	RssFeedListResult struct {
+		Items func(childComplexity int) int
+	}
+
+	RssFeedMutation struct {
+		Create  func(childComplexity int, input gen.RssFeedCreateInput) int
+		Delete  func(childComplexity int, id string) int
+		PollNow func(childComplexity int, id string) int
+		TestURL func(childComplexity int, input gen.RssFeedTestURLInput) int
+		Update  func(childComplexity int, input gen.RssFeedUpdateInput) int
+	}
+
+	RssFeedPollResult struct {
+		Error           func(childComplexity int) int
+		Failed          func(childComplexity int) int
+		Feed            func(childComplexity int) int
+		Imported        func(childComplexity int) int
+		ItemsFound      func(childComplexity int) int
+		MetadataPending func(childComplexity int) int
+	}
+
+	RssFeedQuery struct {
+		List func(childComplexity int) int
+	}
+
+	RssFeedTestResult struct {
+		Error        func(childComplexity int) int
+		ItemsFound   func(childComplexity int) int
+		OK           func(childComplexity int) int
+		SampleTitles func(childComplexity int) int
 	}
 
 	SavedSearch struct {
@@ -594,6 +648,7 @@ type MutationResolver interface {
 	Torrent(ctx context.Context) (gqlmodel.TorrentMutation, error)
 	Queue(ctx context.Context) (gqlmodel.QueueMutation, error)
 	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchMutation, error)
+	RssFeed(ctx context.Context) (gqlmodel.RssFeedMutation, error)
 	Auth(ctx context.Context) (gqlmodel.AuthMutation, error)
 }
 type QueryResolver interface {
@@ -604,6 +659,7 @@ type QueryResolver interface {
 	Torrent(ctx context.Context) (gqlmodel.TorrentQuery, error)
 	TorrentContent(ctx context.Context) (gqlmodel.TorrentContentQuery, error)
 	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchQuery, error)
+	RssFeed(ctx context.Context) (gqlmodel.RssFeedQuery, error)
 	Auth(ctx context.Context) (gqlmodel.AuthQuery, error)
 }
 type QueueJobResolver interface {
@@ -1407,6 +1463,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.Queue(childComplexity), true
 
+	case "Mutation.rssFeed":
+		if e.complexity.Mutation.RssFeed == nil {
+			break
+		}
+
+		return e.complexity.Mutation.RssFeed(childComplexity), true
+
 	case "Mutation.savedSearch":
 		if e.complexity.Mutation.SavedSearch == nil {
 			break
@@ -1441,6 +1504,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.Queue(childComplexity), true
+
+	case "Query.rssFeed":
+		if e.complexity.Query.RssFeed == nil {
+			break
+		}
+
+		return e.complexity.Query.RssFeed(childComplexity), true
 
 	case "Query.savedSearch":
 		if e.complexity.Query.SavedSearch == nil {
@@ -1762,6 +1832,269 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.ReleaseYearAgg.Value(childComplexity), true
+
+	case "RssFeed.createdAt":
+		if e.complexity.RssFeed.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.CreatedAt(childComplexity), true
+
+	case "RssFeed.defaultContentType":
+		if e.complexity.RssFeed.DefaultContentType == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.DefaultContentType(childComplexity), true
+
+	case "RssFeed.defaultTags":
+		if e.complexity.RssFeed.DefaultTags == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.DefaultTags(childComplexity), true
+
+	case "RssFeed.enabled":
+		if e.complexity.RssFeed.Enabled == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.Enabled(childComplexity), true
+
+	case "RssFeed.fetchMetadata":
+		if e.complexity.RssFeed.FetchMetadata == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.FetchMetadata(childComplexity), true
+
+	case "RssFeed.hasHeaders":
+		if e.complexity.RssFeed.HasHeaders == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.HasHeaders(childComplexity), true
+
+	case "RssFeed.headerKeys":
+		if e.complexity.RssFeed.HeaderKeys == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.HeaderKeys(childComplexity), true
+
+	case "RssFeed.id":
+		if e.complexity.RssFeed.ID == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.ID(childComplexity), true
+
+	case "RssFeed.lastError":
+		if e.complexity.RssFeed.LastError == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.LastError(childComplexity), true
+
+	case "RssFeed.lastItemCount":
+		if e.complexity.RssFeed.LastItemCount == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.LastItemCount(childComplexity), true
+
+	case "RssFeed.lastPolledAt":
+		if e.complexity.RssFeed.LastPolledAt == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.LastPolledAt(childComplexity), true
+
+	case "RssFeed.name":
+		if e.complexity.RssFeed.Name == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.Name(childComplexity), true
+
+	case "RssFeed.pollIntervalSeconds":
+		if e.complexity.RssFeed.PollIntervalSeconds == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.PollIntervalSeconds(childComplexity), true
+
+	case "RssFeed.sourceKey":
+		if e.complexity.RssFeed.SourceKey == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.SourceKey(childComplexity), true
+
+	case "RssFeed.totalImported":
+		if e.complexity.RssFeed.TotalImported == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.TotalImported(childComplexity), true
+
+	case "RssFeed.url":
+		if e.complexity.RssFeed.URL == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.URL(childComplexity), true
+
+	case "RssFeed.updatedAt":
+		if e.complexity.RssFeed.UpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.RssFeed.UpdatedAt(childComplexity), true
+
+	case "RssFeedListResult.items":
+		if e.complexity.RssFeedListResult.Items == nil {
+			break
+		}
+
+		return e.complexity.RssFeedListResult.Items(childComplexity), true
+
+	case "RssFeedMutation.create":
+		if e.complexity.RssFeedMutation.Create == nil {
+			break
+		}
+
+		args, err := ec.field_RssFeedMutation_create_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.RssFeedMutation.Create(childComplexity, args["input"].(gen.RssFeedCreateInput)), true
+
+	case "RssFeedMutation.delete":
+		if e.complexity.RssFeedMutation.Delete == nil {
+			break
+		}
+
+		args, err := ec.field_RssFeedMutation_delete_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.RssFeedMutation.Delete(childComplexity, args["id"].(string)), true
+
+	case "RssFeedMutation.pollNow":
+		if e.complexity.RssFeedMutation.PollNow == nil {
+			break
+		}
+
+		args, err := ec.field_RssFeedMutation_pollNow_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.RssFeedMutation.PollNow(childComplexity, args["id"].(string)), true
+
+	case "RssFeedMutation.testUrl":
+		if e.complexity.RssFeedMutation.TestURL == nil {
+			break
+		}
+
+		args, err := ec.field_RssFeedMutation_testUrl_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.RssFeedMutation.TestURL(childComplexity, args["input"].(gen.RssFeedTestURLInput)), true
+
+	case "RssFeedMutation.update":
+		if e.complexity.RssFeedMutation.Update == nil {
+			break
+		}
+
+		args, err := ec.field_RssFeedMutation_update_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.RssFeedMutation.Update(childComplexity, args["input"].(gen.RssFeedUpdateInput)), true
+
+	case "RssFeedPollResult.error":
+		if e.complexity.RssFeedPollResult.Error == nil {
+			break
+		}
+
+		return e.complexity.RssFeedPollResult.Error(childComplexity), true
+
+	case "RssFeedPollResult.failed":
+		if e.complexity.RssFeedPollResult.Failed == nil {
+			break
+		}
+
+		return e.complexity.RssFeedPollResult.Failed(childComplexity), true
+
+	case "RssFeedPollResult.feed":
+		if e.complexity.RssFeedPollResult.Feed == nil {
+			break
+		}
+
+		return e.complexity.RssFeedPollResult.Feed(childComplexity), true
+
+	case "RssFeedPollResult.imported":
+		if e.complexity.RssFeedPollResult.Imported == nil {
+			break
+		}
+
+		return e.complexity.RssFeedPollResult.Imported(childComplexity), true
+
+	case "RssFeedPollResult.itemsFound":
+		if e.complexity.RssFeedPollResult.ItemsFound == nil {
+			break
+		}
+
+		return e.complexity.RssFeedPollResult.ItemsFound(childComplexity), true
+
+	case "RssFeedPollResult.metadataPending":
+		if e.complexity.RssFeedPollResult.MetadataPending == nil {
+			break
+		}
+
+		return e.complexity.RssFeedPollResult.MetadataPending(childComplexity), true
+
+	case "RssFeedQuery.list":
+		if e.complexity.RssFeedQuery.List == nil {
+			break
+		}
+
+		return e.complexity.RssFeedQuery.List(childComplexity), true
+
+	case "RssFeedTestResult.error":
+		if e.complexity.RssFeedTestResult.Error == nil {
+			break
+		}
+
+		return e.complexity.RssFeedTestResult.Error(childComplexity), true
+
+	case "RssFeedTestResult.itemsFound":
+		if e.complexity.RssFeedTestResult.ItemsFound == nil {
+			break
+		}
+
+		return e.complexity.RssFeedTestResult.ItemsFound(childComplexity), true
+
+	case "RssFeedTestResult.ok":
+		if e.complexity.RssFeedTestResult.OK == nil {
+			break
+		}
+
+		return e.complexity.RssFeedTestResult.OK(childComplexity), true
+
+	case "RssFeedTestResult.sampleTitles":
+		if e.complexity.RssFeedTestResult.SampleTitles == nil {
+			break
+		}
+
+		return e.complexity.RssFeedTestResult.SampleTitles(childComplexity), true
 
 	case "SavedSearch.createdAt":
 		if e.complexity.SavedSearch.CreatedAt == nil {
@@ -3054,6 +3387,10 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputQueueMetricsQueryInput,
 		ec.unmarshalInputQueuePurgeJobsInput,
 		ec.unmarshalInputReleaseYearFacetInput,
+		ec.unmarshalInputRssFeedCreateInput,
+		ec.unmarshalInputRssFeedHeaderInput,
+		ec.unmarshalInputRssFeedTestUrlInput,
+		ec.unmarshalInputRssFeedUpdateInput,
 		ec.unmarshalInputSavedSearchCreateInput,
 		ec.unmarshalInputSavedSearchFacetsInput,
 		ec.unmarshalInputSavedSearchParamsInput,
@@ -3619,6 +3956,7 @@ type ContentCollection {
   torrent: TorrentMutation!
   queue: QueueMutation!
   savedSearch: SavedSearchMutation!
+  rssFeed: RssFeedMutation!
   auth: AuthMutation!
 }
 
@@ -3689,6 +4027,7 @@ input TorrentReprocessBySearchInput {
   torrent: TorrentQuery!
   torrentContent: TorrentContentQuery!
   savedSearch: SavedSearchQuery!
+  rssFeed: RssFeedQuery!
   auth: AuthQuery!
 }
 
@@ -3857,6 +4196,95 @@ type QueueMutation {
 input QueuePurgeJobsInput {
   queues: [String!]
   statuses: [QueueJobStatus!]
+}
+`, BuiltIn: false},
+	{Name: "../../graphql/schema/rss_feeds.graphqls", Input: `type RssFeedQuery {
+  list: RssFeedListResult!
+}
+
+type RssFeedListResult {
+  items: [RssFeed!]!
+}
+
+type RssFeedMutation {
+  create(input: RssFeedCreateInput!): RssFeed!
+  update(input: RssFeedUpdateInput!): RssFeed!
+  delete(id: ID!): Void
+  pollNow(id: ID!): RssFeedPollResult!
+  testUrl(input: RssFeedTestUrlInput!): RssFeedTestResult!
+}
+
+type RssFeed {
+  id: ID!
+  name: String!
+  url: String!
+  sourceKey: String!
+  enabled: Boolean!
+  pollIntervalSeconds: Int!
+  fetchMetadata: Boolean!
+  defaultContentType: String
+  defaultTags: [String!]!
+  headerKeys: [String!]!
+  hasHeaders: Boolean!
+  lastPolledAt: DateTime
+  lastError: String
+  lastItemCount: Int!
+  totalImported: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type RssFeedPollResult {
+  feed: RssFeed!
+  itemsFound: Int!
+  imported: Int!
+  failed: Int!
+  metadataPending: Int!
+  error: String
+}
+
+type RssFeedTestResult {
+  ok: Boolean!
+  itemsFound: Int!
+  sampleTitles: [String!]!
+  error: String
+}
+
+input RssFeedHeaderInput {
+  key: String!
+  value: String!
+}
+
+input RssFeedCreateInput {
+  name: String!
+  url: String!
+  sourceKey: String
+  enabled: Boolean
+  pollIntervalSeconds: Int
+  fetchMetadata: Boolean
+  defaultContentType: String
+  defaultTags: [String!]
+  headers: [RssFeedHeaderInput!]
+}
+
+input RssFeedUpdateInput {
+  id: ID!
+  name: String
+  url: String
+  sourceKey: String
+  enabled: Boolean
+  pollIntervalSeconds: Int
+  fetchMetadata: Boolean
+  defaultContentType: String
+  clearContentType: Boolean
+  defaultTags: [String!]
+  headers: [RssFeedHeaderInput!]
+  clearHeaders: Boolean
+}
+
+input RssFeedTestUrlInput {
+  url: String!
+  headers: [RssFeedHeaderInput!]
 }
 `, BuiltIn: false},
 	{Name: "../../graphql/schema/saved_searches.graphqls", Input: `type SavedSearchQuery {
@@ -4651,6 +5079,146 @@ func (ec *executionContext) field_QueueQuery_metrics_argsInput(
 	}
 
 	var zeroVal gen.QueueMetricsQueryInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_RssFeedMutation_create_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_RssFeedMutation_create_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_RssFeedMutation_create_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gen.RssFeedCreateInput, error) {
+	if _, ok := rawArgs["input"]; !ok {
+		var zeroVal gen.RssFeedCreateInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNRssFeedCreateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedCreateInput(ctx, tmp)
+	}
+
+	var zeroVal gen.RssFeedCreateInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_RssFeedMutation_delete_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_RssFeedMutation_delete_argsID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_RssFeedMutation_delete_argsID(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (string, error) {
+	if _, ok := rawArgs["id"]; !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+	if tmp, ok := rawArgs["id"]; ok {
+		return ec.unmarshalNID2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_RssFeedMutation_pollNow_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_RssFeedMutation_pollNow_argsID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_RssFeedMutation_pollNow_argsID(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (string, error) {
+	if _, ok := rawArgs["id"]; !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+	if tmp, ok := rawArgs["id"]; ok {
+		return ec.unmarshalNID2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_RssFeedMutation_testUrl_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_RssFeedMutation_testUrl_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_RssFeedMutation_testUrl_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gen.RssFeedTestURLInput, error) {
+	if _, ok := rawArgs["input"]; !ok {
+		var zeroVal gen.RssFeedTestURLInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNRssFeedTestUrlInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedTestURLInput(ctx, tmp)
+	}
+
+	var zeroVal gen.RssFeedTestURLInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_RssFeedMutation_update_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_RssFeedMutation_update_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_RssFeedMutation_update_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gen.RssFeedUpdateInput, error) {
+	if _, ok := rawArgs["input"]; !ok {
+		var zeroVal gen.RssFeedUpdateInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNRssFeedUpdateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedUpdateInput(ctx, tmp)
+	}
+
+	var zeroVal gen.RssFeedUpdateInput
 	return zeroVal, nil
 }
 
@@ -10219,6 +10787,62 @@ func (ec *executionContext) fieldContext_Mutation_savedSearch(_ context.Context,
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_rssFeed(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_rssFeed(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().RssFeed(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeedMutation)
+	fc.Result = res
+	return ec.marshalNRssFeedMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedMutation(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_rssFeed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "create":
+				return ec.fieldContext_RssFeedMutation_create(ctx, field)
+			case "update":
+				return ec.fieldContext_RssFeedMutation_update(ctx, field)
+			case "delete":
+				return ec.fieldContext_RssFeedMutation_delete(ctx, field)
+			case "pollNow":
+				return ec.fieldContext_RssFeedMutation_pollNow(ctx, field)
+			case "testUrl":
+				return ec.fieldContext_RssFeedMutation_testUrl(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeedMutation", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_auth(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_auth(ctx, field)
 	if err != nil {
@@ -10618,6 +11242,54 @@ func (ec *executionContext) fieldContext_Query_savedSearch(_ context.Context, fi
 				return ec.fieldContext_SavedSearchQuery_list(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type SavedSearchQuery", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_rssFeed(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_rssFeed(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().RssFeed(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeedQuery)
+	fc.Result = res
+	return ec.marshalNRssFeedQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedQuery(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_rssFeed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "list":
+				return ec.fieldContext_RssFeedQuery_list(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeedQuery", field.Name)
 		},
 	}
 	return fc, nil
@@ -12563,6 +13235,1711 @@ func (ec *executionContext) fieldContext_ReleaseYearAgg_isEstimate(_ context.Con
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_id(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_name(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_url(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_url(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.URL, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_sourceKey(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_sourceKey(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SourceKey, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_sourceKey(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_enabled(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_enabled(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Enabled, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_pollIntervalSeconds(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_pollIntervalSeconds(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PollIntervalSeconds, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_pollIntervalSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_fetchMetadata(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_fetchMetadata(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FetchMetadata, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_fetchMetadata(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_defaultContentType(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_defaultContentType(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DefaultContentType, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_defaultContentType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_defaultTags(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_defaultTags(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DefaultTags, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalNString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_defaultTags(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_headerKeys(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_headerKeys(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HeaderKeys, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalNString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_headerKeys(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_hasHeaders(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_hasHeaders(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HasHeaders, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_hasHeaders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_lastPolledAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_lastPolledAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastPolledAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalODateTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_lastPolledAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_lastError(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_lastError(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastError, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_lastError(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_lastItemCount(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_lastItemCount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastItemCount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_lastItemCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_totalImported(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_totalImported(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalImported, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_totalImported(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_createdAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(time.Time)
+	fc.Result = res
+	return ec.marshalNDateTime2timeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeed_updatedAt(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeed) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeed_updatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(time.Time)
+	fc.Result = res
+	return ec.marshalNDateTime2timeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeed_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeed",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedListResult_items(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedListResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedListResult_items(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Items, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]gqlmodel.RssFeed)
+	fc.Result = res
+	return ec.marshalNRssFeed2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedListResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedListResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_RssFeed_id(ctx, field)
+			case "name":
+				return ec.fieldContext_RssFeed_name(ctx, field)
+			case "url":
+				return ec.fieldContext_RssFeed_url(ctx, field)
+			case "sourceKey":
+				return ec.fieldContext_RssFeed_sourceKey(ctx, field)
+			case "enabled":
+				return ec.fieldContext_RssFeed_enabled(ctx, field)
+			case "pollIntervalSeconds":
+				return ec.fieldContext_RssFeed_pollIntervalSeconds(ctx, field)
+			case "fetchMetadata":
+				return ec.fieldContext_RssFeed_fetchMetadata(ctx, field)
+			case "defaultContentType":
+				return ec.fieldContext_RssFeed_defaultContentType(ctx, field)
+			case "defaultTags":
+				return ec.fieldContext_RssFeed_defaultTags(ctx, field)
+			case "headerKeys":
+				return ec.fieldContext_RssFeed_headerKeys(ctx, field)
+			case "hasHeaders":
+				return ec.fieldContext_RssFeed_hasHeaders(ctx, field)
+			case "lastPolledAt":
+				return ec.fieldContext_RssFeed_lastPolledAt(ctx, field)
+			case "lastError":
+				return ec.fieldContext_RssFeed_lastError(ctx, field)
+			case "lastItemCount":
+				return ec.fieldContext_RssFeed_lastItemCount(ctx, field)
+			case "totalImported":
+				return ec.fieldContext_RssFeed_totalImported(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_RssFeed_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_RssFeed_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeed", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedMutation_create(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedMutation_create(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Create(ctx, fc.Args["input"].(gen.RssFeedCreateInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeed)
+	fc.Result = res
+	return ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedMutation_create(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_RssFeed_id(ctx, field)
+			case "name":
+				return ec.fieldContext_RssFeed_name(ctx, field)
+			case "url":
+				return ec.fieldContext_RssFeed_url(ctx, field)
+			case "sourceKey":
+				return ec.fieldContext_RssFeed_sourceKey(ctx, field)
+			case "enabled":
+				return ec.fieldContext_RssFeed_enabled(ctx, field)
+			case "pollIntervalSeconds":
+				return ec.fieldContext_RssFeed_pollIntervalSeconds(ctx, field)
+			case "fetchMetadata":
+				return ec.fieldContext_RssFeed_fetchMetadata(ctx, field)
+			case "defaultContentType":
+				return ec.fieldContext_RssFeed_defaultContentType(ctx, field)
+			case "defaultTags":
+				return ec.fieldContext_RssFeed_defaultTags(ctx, field)
+			case "headerKeys":
+				return ec.fieldContext_RssFeed_headerKeys(ctx, field)
+			case "hasHeaders":
+				return ec.fieldContext_RssFeed_hasHeaders(ctx, field)
+			case "lastPolledAt":
+				return ec.fieldContext_RssFeed_lastPolledAt(ctx, field)
+			case "lastError":
+				return ec.fieldContext_RssFeed_lastError(ctx, field)
+			case "lastItemCount":
+				return ec.fieldContext_RssFeed_lastItemCount(ctx, field)
+			case "totalImported":
+				return ec.fieldContext_RssFeed_totalImported(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_RssFeed_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_RssFeed_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeed", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_RssFeedMutation_create_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedMutation_update(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedMutation_update(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Update(ctx, fc.Args["input"].(gen.RssFeedUpdateInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeed)
+	fc.Result = res
+	return ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedMutation_update(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_RssFeed_id(ctx, field)
+			case "name":
+				return ec.fieldContext_RssFeed_name(ctx, field)
+			case "url":
+				return ec.fieldContext_RssFeed_url(ctx, field)
+			case "sourceKey":
+				return ec.fieldContext_RssFeed_sourceKey(ctx, field)
+			case "enabled":
+				return ec.fieldContext_RssFeed_enabled(ctx, field)
+			case "pollIntervalSeconds":
+				return ec.fieldContext_RssFeed_pollIntervalSeconds(ctx, field)
+			case "fetchMetadata":
+				return ec.fieldContext_RssFeed_fetchMetadata(ctx, field)
+			case "defaultContentType":
+				return ec.fieldContext_RssFeed_defaultContentType(ctx, field)
+			case "defaultTags":
+				return ec.fieldContext_RssFeed_defaultTags(ctx, field)
+			case "headerKeys":
+				return ec.fieldContext_RssFeed_headerKeys(ctx, field)
+			case "hasHeaders":
+				return ec.fieldContext_RssFeed_hasHeaders(ctx, field)
+			case "lastPolledAt":
+				return ec.fieldContext_RssFeed_lastPolledAt(ctx, field)
+			case "lastError":
+				return ec.fieldContext_RssFeed_lastError(ctx, field)
+			case "lastItemCount":
+				return ec.fieldContext_RssFeed_lastItemCount(ctx, field)
+			case "totalImported":
+				return ec.fieldContext_RssFeed_totalImported(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_RssFeed_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_RssFeed_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeed", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_RssFeedMutation_update_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedMutation_delete(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedMutation_delete(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Delete(ctx, fc.Args["id"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOVoid2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedMutation_delete(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Void does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_RssFeedMutation_delete_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedMutation_pollNow(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedMutation_pollNow(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PollNow(ctx, fc.Args["id"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeedPollResult)
+	fc.Result = res
+	return ec.marshalNRssFeedPollResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedPollResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedMutation_pollNow(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "feed":
+				return ec.fieldContext_RssFeedPollResult_feed(ctx, field)
+			case "itemsFound":
+				return ec.fieldContext_RssFeedPollResult_itemsFound(ctx, field)
+			case "imported":
+				return ec.fieldContext_RssFeedPollResult_imported(ctx, field)
+			case "failed":
+				return ec.fieldContext_RssFeedPollResult_failed(ctx, field)
+			case "metadataPending":
+				return ec.fieldContext_RssFeedPollResult_metadataPending(ctx, field)
+			case "error":
+				return ec.fieldContext_RssFeedPollResult_error(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeedPollResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_RssFeedMutation_pollNow_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedMutation_testUrl(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedMutation_testUrl(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TestURL(ctx, fc.Args["input"].(gen.RssFeedTestURLInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeedTestResult)
+	fc.Result = res
+	return ec.marshalNRssFeedTestResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedTestResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedMutation_testUrl(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "ok":
+				return ec.fieldContext_RssFeedTestResult_ok(ctx, field)
+			case "itemsFound":
+				return ec.fieldContext_RssFeedTestResult_itemsFound(ctx, field)
+			case "sampleTitles":
+				return ec.fieldContext_RssFeedTestResult_sampleTitles(ctx, field)
+			case "error":
+				return ec.fieldContext_RssFeedTestResult_error(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeedTestResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_RssFeedMutation_testUrl_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedPollResult_feed(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedPollResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedPollResult_feed(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Feed, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeed)
+	fc.Result = res
+	return ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedPollResult_feed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedPollResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_RssFeed_id(ctx, field)
+			case "name":
+				return ec.fieldContext_RssFeed_name(ctx, field)
+			case "url":
+				return ec.fieldContext_RssFeed_url(ctx, field)
+			case "sourceKey":
+				return ec.fieldContext_RssFeed_sourceKey(ctx, field)
+			case "enabled":
+				return ec.fieldContext_RssFeed_enabled(ctx, field)
+			case "pollIntervalSeconds":
+				return ec.fieldContext_RssFeed_pollIntervalSeconds(ctx, field)
+			case "fetchMetadata":
+				return ec.fieldContext_RssFeed_fetchMetadata(ctx, field)
+			case "defaultContentType":
+				return ec.fieldContext_RssFeed_defaultContentType(ctx, field)
+			case "defaultTags":
+				return ec.fieldContext_RssFeed_defaultTags(ctx, field)
+			case "headerKeys":
+				return ec.fieldContext_RssFeed_headerKeys(ctx, field)
+			case "hasHeaders":
+				return ec.fieldContext_RssFeed_hasHeaders(ctx, field)
+			case "lastPolledAt":
+				return ec.fieldContext_RssFeed_lastPolledAt(ctx, field)
+			case "lastError":
+				return ec.fieldContext_RssFeed_lastError(ctx, field)
+			case "lastItemCount":
+				return ec.fieldContext_RssFeed_lastItemCount(ctx, field)
+			case "totalImported":
+				return ec.fieldContext_RssFeed_totalImported(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_RssFeed_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_RssFeed_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeed", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedPollResult_itemsFound(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedPollResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedPollResult_itemsFound(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ItemsFound, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedPollResult_itemsFound(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedPollResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedPollResult_imported(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedPollResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedPollResult_imported(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Imported, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedPollResult_imported(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedPollResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedPollResult_failed(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedPollResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedPollResult_failed(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Failed, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedPollResult_failed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedPollResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedPollResult_metadataPending(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedPollResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedPollResult_metadataPending(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.MetadataPending, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedPollResult_metadataPending(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedPollResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedPollResult_error(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedPollResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedPollResult_error(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Error, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedPollResult_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedPollResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedQuery_list(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedQuery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedQuery_list(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.List(ctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.RssFeedListResult)
+	fc.Result = res
+	return ec.marshalNRssFeedListResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedListResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedQuery_list(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedQuery",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "items":
+				return ec.fieldContext_RssFeedListResult_items(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RssFeedListResult", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedTestResult_ok(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedTestResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedTestResult_ok(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.OK, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedTestResult_ok(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedTestResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedTestResult_itemsFound(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedTestResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedTestResult_itemsFound(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ItemsFound, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedTestResult_itemsFound(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedTestResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedTestResult_sampleTitles(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedTestResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedTestResult_sampleTitles(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SampleTitles, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalNString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedTestResult_sampleTitles(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedTestResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RssFeedTestResult_error(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.RssFeedTestResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_RssFeedTestResult_error(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Error, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_RssFeedTestResult_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RssFeedTestResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -23155,6 +25532,261 @@ func (ec *executionContext) unmarshalInputReleaseYearFacetInput(ctx context.Cont
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputRssFeedCreateInput(ctx context.Context, obj any) (gen.RssFeedCreateInput, error) {
+	var it gen.RssFeedCreateInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"name", "url", "sourceKey", "enabled", "pollIntervalSeconds", "fetchMetadata", "defaultContentType", "defaultTags", "headers"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "url":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("url"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.URL = data
+		case "sourceKey":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sourceKey"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SourceKey = graphql.OmittableOf(data)
+		case "enabled":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("enabled"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Enabled = graphql.OmittableOf(data)
+		case "pollIntervalSeconds":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pollIntervalSeconds"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PollIntervalSeconds = graphql.OmittableOf(data)
+		case "fetchMetadata":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("fetchMetadata"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FetchMetadata = graphql.OmittableOf(data)
+		case "defaultContentType":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("defaultContentType"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DefaultContentType = graphql.OmittableOf(data)
+		case "defaultTags":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("defaultTags"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DefaultTags = graphql.OmittableOf(data)
+		case "headers":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("headers"))
+			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Headers = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputRssFeedHeaderInput(ctx context.Context, obj any) (gen.RssFeedHeaderInput, error) {
+	var it gen.RssFeedHeaderInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"key", "value"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "key":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("key"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Key = data
+		case "value":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("value"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Value = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputRssFeedTestUrlInput(ctx context.Context, obj any) (gen.RssFeedTestURLInput, error) {
+	var it gen.RssFeedTestURLInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"url", "headers"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "url":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("url"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.URL = data
+		case "headers":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("headers"))
+			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Headers = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputRssFeedUpdateInput(ctx context.Context, obj any) (gen.RssFeedUpdateInput, error) {
+	var it gen.RssFeedUpdateInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "name", "url", "sourceKey", "enabled", "pollIntervalSeconds", "fetchMetadata", "defaultContentType", "clearContentType", "defaultTags", "headers", "clearHeaders"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = graphql.OmittableOf(data)
+		case "url":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("url"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.URL = graphql.OmittableOf(data)
+		case "sourceKey":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sourceKey"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SourceKey = graphql.OmittableOf(data)
+		case "enabled":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("enabled"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Enabled = graphql.OmittableOf(data)
+		case "pollIntervalSeconds":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pollIntervalSeconds"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PollIntervalSeconds = graphql.OmittableOf(data)
+		case "fetchMetadata":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("fetchMetadata"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FetchMetadata = graphql.OmittableOf(data)
+		case "defaultContentType":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("defaultContentType"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DefaultContentType = graphql.OmittableOf(data)
+		case "clearContentType":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearContentType"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ClearContentType = graphql.OmittableOf(data)
+		case "defaultTags":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("defaultTags"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DefaultTags = graphql.OmittableOf(data)
+		case "headers":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("headers"))
+			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Headers = graphql.OmittableOf(data)
+		case "clearHeaders":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearHeaders"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ClearHeaders = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputSavedSearchCreateInput(ctx context.Context, obj any) (gen.SavedSearchCreateInput, error) {
 	var it gen.SavedSearchCreateInput
 	asMap := map[string]any{}
@@ -25779,6 +28411,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "rssFeed":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_rssFeed(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "auth":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_auth(ctx, field)
@@ -25970,6 +28609,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_savedSearch(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "rssFeed":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_rssFeed(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -26667,6 +29328,548 @@ func (ec *executionContext) _ReleaseYearAgg(ctx context.Context, sel ast.Selecti
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var rssFeedImplementors = []string{"RssFeed"}
+
+func (ec *executionContext) _RssFeed(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.RssFeed) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, rssFeedImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RssFeed")
+		case "id":
+			out.Values[i] = ec._RssFeed_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._RssFeed_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "url":
+			out.Values[i] = ec._RssFeed_url(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "sourceKey":
+			out.Values[i] = ec._RssFeed_sourceKey(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "enabled":
+			out.Values[i] = ec._RssFeed_enabled(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pollIntervalSeconds":
+			out.Values[i] = ec._RssFeed_pollIntervalSeconds(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "fetchMetadata":
+			out.Values[i] = ec._RssFeed_fetchMetadata(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "defaultContentType":
+			out.Values[i] = ec._RssFeed_defaultContentType(ctx, field, obj)
+		case "defaultTags":
+			out.Values[i] = ec._RssFeed_defaultTags(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "headerKeys":
+			out.Values[i] = ec._RssFeed_headerKeys(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "hasHeaders":
+			out.Values[i] = ec._RssFeed_hasHeaders(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "lastPolledAt":
+			out.Values[i] = ec._RssFeed_lastPolledAt(ctx, field, obj)
+		case "lastError":
+			out.Values[i] = ec._RssFeed_lastError(ctx, field, obj)
+		case "lastItemCount":
+			out.Values[i] = ec._RssFeed_lastItemCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalImported":
+			out.Values[i] = ec._RssFeed_totalImported(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createdAt":
+			out.Values[i] = ec._RssFeed_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._RssFeed_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var rssFeedListResultImplementors = []string{"RssFeedListResult"}
+
+func (ec *executionContext) _RssFeedListResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.RssFeedListResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, rssFeedListResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RssFeedListResult")
+		case "items":
+			out.Values[i] = ec._RssFeedListResult_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var rssFeedMutationImplementors = []string{"RssFeedMutation"}
+
+func (ec *executionContext) _RssFeedMutation(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.RssFeedMutation) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, rssFeedMutationImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RssFeedMutation")
+		case "create":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._RssFeedMutation_create(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "update":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._RssFeedMutation_update(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "delete":
+			field := field
+
+			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._RssFeedMutation_delete(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "pollNow":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._RssFeedMutation_pollNow(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "testUrl":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._RssFeedMutation_testUrl(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var rssFeedPollResultImplementors = []string{"RssFeedPollResult"}
+
+func (ec *executionContext) _RssFeedPollResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.RssFeedPollResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, rssFeedPollResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RssFeedPollResult")
+		case "feed":
+			out.Values[i] = ec._RssFeedPollResult_feed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "itemsFound":
+			out.Values[i] = ec._RssFeedPollResult_itemsFound(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "imported":
+			out.Values[i] = ec._RssFeedPollResult_imported(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "failed":
+			out.Values[i] = ec._RssFeedPollResult_failed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "metadataPending":
+			out.Values[i] = ec._RssFeedPollResult_metadataPending(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "error":
+			out.Values[i] = ec._RssFeedPollResult_error(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var rssFeedQueryImplementors = []string{"RssFeedQuery"}
+
+func (ec *executionContext) _RssFeedQuery(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.RssFeedQuery) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, rssFeedQueryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RssFeedQuery")
+		case "list":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._RssFeedQuery_list(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var rssFeedTestResultImplementors = []string{"RssFeedTestResult"}
+
+func (ec *executionContext) _RssFeedTestResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.RssFeedTestResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, rssFeedTestResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RssFeedTestResult")
+		case "ok":
+			out.Values[i] = ec._RssFeedTestResult_ok(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "itemsFound":
+			out.Values[i] = ec._RssFeedTestResult_itemsFound(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "sampleTitles":
+			out.Values[i] = ec._RssFeedTestResult_sampleTitles(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "error":
+			out.Values[i] = ec._RssFeedTestResult_error(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -30297,6 +33500,94 @@ func (ec *executionContext) marshalNReleaseYearAgg2githubᚗcomᚋbitmagnetᚑio
 	return ec._ReleaseYearAgg(ctx, sel, &v)
 }
 
+func (ec *executionContext) marshalNRssFeed2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeed) graphql.Marshaler {
+	return ec._RssFeed(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRssFeed2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.RssFeed) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalNRssFeedCreateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedCreateInput(ctx context.Context, v any) (gen.RssFeedCreateInput, error) {
+	res, err := ec.unmarshalInputRssFeedCreateInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNRssFeedHeaderInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInput(ctx context.Context, v any) (gen.RssFeedHeaderInput, error) {
+	res, err := ec.unmarshalInputRssFeedHeaderInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNRssFeedListResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedListResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedListResult) graphql.Marshaler {
+	return ec._RssFeedListResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRssFeedMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedMutation) graphql.Marshaler {
+	return ec._RssFeedMutation(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRssFeedPollResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedPollResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedPollResult) graphql.Marshaler {
+	return ec._RssFeedPollResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRssFeedQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedQuery) graphql.Marshaler {
+	return ec._RssFeedQuery(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRssFeedTestResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐRssFeedTestResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedTestResult) graphql.Marshaler {
+	return ec._RssFeedTestResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) unmarshalNRssFeedTestUrlInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedTestURLInput(ctx context.Context, v any) (gen.RssFeedTestURLInput, error) {
+	res, err := ec.unmarshalInputRssFeedTestUrlInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNRssFeedUpdateInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedUpdateInput(ctx context.Context, v any) (gen.RssFeedUpdateInput, error) {
+	res, err := ec.unmarshalInputRssFeedUpdateInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearch) graphql.Marshaler {
 	return ec._SavedSearch(ctx, sel, &v)
 }
@@ -32332,6 +35623,26 @@ func (ec *executionContext) unmarshalOReleaseYearFacetInput2ᚖgithubᚗcomᚋbi
 	}
 	res, err := ec.unmarshalInputReleaseYearFacetInput(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx context.Context, v any) ([]gen.RssFeedHeaderInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var vSlice []any
+	if v != nil {
+		vSlice = graphql.CoerceList(v)
+	}
+	var err error
+	res := make([]gen.RssFeedHeaderInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNRssFeedHeaderInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
 }
 
 func (ec *executionContext) unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacetsInput(ctx context.Context, v any) (*gen.SavedSearchFacetsInput, error) {
