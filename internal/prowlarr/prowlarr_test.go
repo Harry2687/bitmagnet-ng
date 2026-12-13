@@ -18,6 +18,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const (
+	testProwlarrURL    = "http://prowlarr.local:9696"
+	testProwlarrAPIKey = "secret-key"
+	testIndexersPath   = "/api/v1/indexer"
+)
+
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -147,10 +153,10 @@ func TestServiceSyncIncrementalAndSelfLoopGuard(t *testing.T) {
 	rssCalls := 0
 	client := &http.Client{
 		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-			assert.Equal(t, "secret-key", r.Header.Get("X-Api-Key"))
+			assert.Equal(t, testProwlarrAPIKey, r.Header.Get("X-Api-Key"))
 
 			switch r.URL.Path {
-			case "/api/v1/indexer":
+			case testIndexersPath:
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(bytes.NewReader(indexersJSON)),
@@ -176,8 +182,8 @@ func TestServiceSyncIncrementalAndSelfLoopGuard(t *testing.T) {
 
 	cfg := NewDefaultConfig()
 	cfg.Enabled = true
-	cfg.URL = "http://prowlarr.local:9696"
-	cfg.APIKey = "secret-key"
+	cfg.URL = testProwlarrURL
+	cfg.APIKey = testProwlarrAPIKey
 	cfg.RateLimit = 0
 
 	store := NewMemoryStore()
@@ -220,8 +226,8 @@ func TestDownloadTorrentMagnetRedirect(t *testing.T) {
 	magnet := "magnet:?xt=urn:btih:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&dn=Linux.ISO"
 
 	cfg := NewDefaultConfig()
-	cfg.URL = "http://prowlarr.local:9696"
-	cfg.APIKey = "secret-key"
+	cfg.URL = testProwlarrURL
+	cfg.APIKey = testProwlarrAPIKey
 
 	httpClient := &http.Client{
 		CheckRedirect: func(req *http.Request, _ []*http.Request) error {
@@ -232,7 +238,7 @@ func TestDownloadTorrentMagnetRedirect(t *testing.T) {
 			return nil
 		},
 		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-			assert.Equal(t, "secret-key", r.Header.Get("X-Api-Key"))
+			assert.Equal(t, testProwlarrAPIKey, r.Header.Get("X-Api-Key"))
 
 			h := make(http.Header)
 			h.Set("Location", magnet)
@@ -287,7 +293,7 @@ func TestServiceCircuitBreakerOnConsecutiveDownloadFailures(t *testing.T) {
 	httpClient := &http.Client{
 		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 			switch r.URL.Path {
-			case "/api/v1/indexer":
+			case testIndexersPath:
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(bytes.NewReader(indexersJSON)),
@@ -315,8 +321,8 @@ func TestServiceCircuitBreakerOnConsecutiveDownloadFailures(t *testing.T) {
 
 	cfg := NewDefaultConfig()
 	cfg.Enabled = true
-	cfg.URL = "http://prowlarr.local:9696"
-	cfg.APIKey = "secret-key"
+	cfg.URL = testProwlarrURL
+	cfg.APIKey = testProwlarrAPIKey
 	cfg.RateLimit = 0
 
 	store := NewMemoryStore()
@@ -362,7 +368,7 @@ func TestServiceTriggerSyncAsyncAndConcurrencyGuard(t *testing.T) {
 	httpClient := &http.Client{
 		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 			switch r.URL.Path {
-			case "/api/v1/indexer":
+			case testIndexersPath:
 				close(startedCh)
 				<-releaseCh
 
@@ -385,8 +391,8 @@ func TestServiceTriggerSyncAsyncAndConcurrencyGuard(t *testing.T) {
 
 	cfg := NewDefaultConfig()
 	cfg.Enabled = true
-	cfg.URL = "http://prowlarr.local:9696"
-	cfg.APIKey = "secret-key"
+	cfg.URL = testProwlarrURL
+	cfg.APIKey = testProwlarrAPIKey
 	cfg.RateLimit = 0
 
 	store := NewMemoryStore()
