@@ -3,6 +3,7 @@ package gqlfx
 import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/bitmagnet-io/bitmagnet/internal/auth"
+	"github.com/bitmagnet-io/bitmagnet/internal/bittorrent"
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
@@ -91,6 +92,10 @@ func New() fx.Option {
 						if err != nil {
 							return nil, err
 						}
+						bt, err := p.Bittorrent.Get()
+						if err != nil {
+							return nil, err
+						}
 						au, err := p.Auth.Get()
 						if err != nil {
 							return nil, err
@@ -108,6 +113,7 @@ func New() fx.Option {
 							SavedSearch:          ss,
 							RssFeed:              rf,
 							Prowlarr:             pw,
+							Bittorrent:           bt,
 							Auth:                 au,
 						}, nil
 					}),
@@ -141,6 +147,7 @@ type Params struct {
 	SavedSearch          lazy.Lazy[savedsearch.Service]
 	RssFeed              lazy.Lazy[rss.Service]
 	Prowlarr             lazy.Lazy[prowlarr.Service]
+	Bittorrent           lazy.Lazy[bittorrent.Service]
 	Auth                 lazy.Lazy[auth.Service]
 }
 

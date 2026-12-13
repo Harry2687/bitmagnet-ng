@@ -4,6 +4,7 @@ type Mutation {
   savedSearch: SavedSearchMutation!
   rssFeed: RssFeedMutation!
   prowlarr: ProwlarrMutation!
+  bittorrent: BittorrentMutation!
   auth: AuthMutation!
 }
 

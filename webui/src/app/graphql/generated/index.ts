@@ -167,6 +167,69 @@ export type AuthUser = {
   username: Scalars['String']['output'];
 };
 
+export type BittorrentClientInfo = {
+  __typename?: 'BittorrentClientInfo';
+  configured: Scalars['Boolean']['output'];
+  defaultCategory: Scalars['String']['output'];
+  defaultPaused: Scalars['Boolean']['output'];
+  defaultSavePath: Scalars['String']['output'];
+  enabled: Scalars['Boolean']['output'];
+  id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type BittorrentMutation = {
+  __typename?: 'BittorrentMutation';
+  sendTorrents: BittorrentSendResult;
+  testClient: BittorrentTestResult;
+};
+
+
+export type BittorrentMutationSendTorrentsArgs = {
+  input: BittorrentSendInput;
+};
+
+
+export type BittorrentMutationTestClientArgs = {
+  clientId: Scalars['String']['input'];
+};
+
+export type BittorrentQuery = {
+  __typename?: 'BittorrentQuery';
+  clients: Array<BittorrentClientInfo>;
+};
+
+export type BittorrentSendInput = {
+  category?: InputMaybe<Scalars['String']['input']>;
+  clientId: Scalars['String']['input'];
+  infoHashes: Array<Scalars['Hash20']['input']>;
+  paused?: InputMaybe<Scalars['Boolean']['input']>;
+  savePath?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type BittorrentSendItemResult = {
+  __typename?: 'BittorrentSendItemResult';
+  error?: Maybe<Scalars['String']['output']>;
+  infoHash: Scalars['Hash20']['output'];
+  ok: Scalars['Boolean']['output'];
+};
+
+export type BittorrentSendResult = {
+  __typename?: 'BittorrentSendResult';
+  client: Scalars['String']['output'];
+  failed: Scalars['Int']['output'];
+  items: Array<BittorrentSendItemResult>;
+  sent: Scalars['Int']['output'];
+};
+
+export type BittorrentTestResult = {
+  __typename?: 'BittorrentTestResult';
+  error?: Maybe<Scalars['String']['output']>;
+  ok: Scalars['Boolean']['output'];
+  version: Scalars['String']['output'];
+};
+
 export type Content = {
   __typename?: 'Content';
   adult?: Maybe<Scalars['Boolean']['output']>;
@@ -409,6 +472,7 @@ export type MetricsBucketDuration =
 export type Mutation = {
   __typename?: 'Mutation';
   auth: AuthMutation;
+  bittorrent: BittorrentMutation;
   prowlarr: ProwlarrMutation;
   queue: QueueMutation;
   rssFeed: RssFeedMutation;
@@ -467,6 +531,7 @@ export type ProwlarrSyncResult = {
 export type Query = {
   __typename?: 'Query';
   auth: AuthQuery;
+  bittorrent: BittorrentQuery;
   health: HealthQuery;
   prowlarr: ProwlarrQuery;
   queue: QueueQuery;
@@ -1485,6 +1550,20 @@ export type AuthUpdateUserMutationVariables = Exact<{
 
 export type AuthUpdateUserMutation = { __typename?: 'Mutation', auth: { __typename?: 'AuthMutation', updateUser: { __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string } } };
 
+export type BittorrentSendTorrentsMutationVariables = Exact<{
+  input: BittorrentSendInput;
+}>;
+
+
+export type BittorrentSendTorrentsMutation = { __typename?: 'Mutation', bittorrent: { __typename?: 'BittorrentMutation', sendTorrents: { __typename?: 'BittorrentSendResult', client: string, sent: number, failed: number, items: Array<{ __typename?: 'BittorrentSendItemResult', infoHash: string, ok: boolean, error?: string | null }> } } };
+
+export type BittorrentTestClientMutationVariables = Exact<{
+  clientId: Scalars['String']['input'];
+}>;
+
+
+export type BittorrentTestClientMutation = { __typename?: 'Mutation', bittorrent: { __typename?: 'BittorrentMutation', testClient: { __typename?: 'BittorrentTestResult', ok: boolean, version: string, error?: string | null } } };
+
 export type ProwlarrSyncNowMutationVariables = Exact<{
   indexerId?: InputMaybe<Scalars['Int']['input']>;
 }>;
@@ -1666,6 +1745,11 @@ export type AuthUsersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type AuthUsersQuery = { __typename?: 'Query', auth: { __typename?: 'AuthQuery', users: Array<{ __typename?: 'AuthUser', id: string, username: string, role: AuthRole, enabled: boolean, createdAt: string, updatedAt: string }> } };
+
+export type BittorrentClientsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type BittorrentClientsQuery = { __typename?: 'Query', bittorrent: { __typename?: 'BittorrentQuery', clients: Array<{ __typename?: 'BittorrentClientInfo', id: string, name: string, enabled: boolean, configured: boolean, url: string, defaultCategory: string, defaultSavePath: string, defaultPaused: boolean }> } };
 
 export type HealthCheckQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2224,6 +2308,55 @@ export const AuthUpdateUserDocument = gql`
       super(apollo);
     }
   }
+export const BittorrentSendTorrentsDocument = gql`
+    mutation BittorrentSendTorrents($input: BittorrentSendInput!) {
+  bittorrent {
+    sendTorrents(input: $input) {
+      client
+      sent
+      failed
+      items {
+        infoHash
+        ok
+        error
+      }
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class BittorrentSendTorrentsGQL extends Apollo.Mutation<BittorrentSendTorrentsMutation, BittorrentSendTorrentsMutationVariables> {
+    override document = BittorrentSendTorrentsDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const BittorrentTestClientDocument = gql`
+    mutation BittorrentTestClient($clientId: String!) {
+  bittorrent {
+    testClient(clientId: $clientId) {
+      ok
+      version
+      error
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class BittorrentTestClientGQL extends Apollo.Mutation<BittorrentTestClientMutation, BittorrentTestClientMutationVariables> {
+    override document = BittorrentTestClientDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
 export const ProwlarrSyncNowDocument = gql`
     mutation ProwlarrSyncNow($indexerId: Int) {
   prowlarr {
@@ -2751,6 +2884,33 @@ export const AuthUsersDocument = gql`
   })
   export class AuthUsersGQL extends Apollo.Query<AuthUsersQuery, AuthUsersQueryVariables> {
     override document = AuthUsersDocument;
+    
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const BittorrentClientsDocument = gql`
+    query BittorrentClients {
+  bittorrent {
+    clients {
+      id
+      name
+      enabled
+      configured
+      url
+      defaultCategory
+      defaultSavePath
+      defaultPaused
+    }
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class BittorrentClientsGQL extends Apollo.Query<BittorrentClientsQuery, BittorrentClientsQueryVariables> {
+    override document = BittorrentClientsDocument;
     
     constructor(apollo: Apollo.Apollo) {
       super(apollo);

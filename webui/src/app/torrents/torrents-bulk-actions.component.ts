@@ -60,6 +60,11 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
   currentSearchInput?: generated.TorrentContentSearchQueryInput;
   selectAllMatching = false;
   busy = false;
+  enabledClients: generated.BittorrentClientInfo[] = [];
+  selectedClientId = "";
+  sendCategoryCtrl = new FormControl<string>("", { nonNullable: true });
+  sendSavePathCtrl = new FormControl<string>("", { nonNullable: true });
+  sendStatusMessage?: string;
 
   private subscriptions: Subscription[] = [];
   private suggestSub?: Subscription;
@@ -83,6 +88,19 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
       }),
     );
     this.newTagCtrl.reset();
+    this.subscriptions.push(
+      this.graphQLService
+        .bittorrentClients()
+        .pipe(catchError(() => EMPTY))
+        .subscribe((clients) => {
+          this.enabledClients = clients.filter(
+            (c) => c.enabled && c.configured,
+          );
+          if (this.enabledClients.length > 0 && !this.selectedClientId) {
+            this.selectedClientId = this.enabledClients[0].id;
+          }
+        }),
+    );
   }
 
   ngOnDestroy() {
@@ -338,6 +356,51 @@ export class TorrentsBulkActionsComponent implements OnInit, OnDestroy {
             );
           }
           this.updated.emit();
+        }),
+      )
+      .subscribe();
+  }
+
+  sendSelectedToClient() {
+    if (
+      this.busy ||
+      !this.selectedInfoHashes.length ||
+      !this.selectedClientId
+    ) {
+      return;
+    }
+
+    this.busy = true;
+    this.sendStatusMessage = undefined;
+    const category = this.sendCategoryCtrl.value.trim();
+    const savePath = this.sendSavePathCtrl.value.trim();
+
+    this.graphQLService
+      .bittorrentSendTorrents({
+        clientId: this.selectedClientId,
+        infoHashes: this.selectedInfoHashes.slice(0, 50),
+        category: category || undefined,
+        savePath: savePath || undefined,
+      })
+      .pipe(
+        catchError((err: Error) => {
+          this.errorsService.addError(
+            `Error sending torrents to client: ${err.message}`,
+          );
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.busy = false;
+        }),
+        tap((res) => {
+          if (res.failed > 0) {
+            const firstErr = res.items.find((i) => i.error)?.error ?? "";
+            this.errorsService.addError(
+              `Sent ${res.sent}, failed ${res.failed}: ${firstErr}`,
+            );
+          } else {
+            this.sendStatusMessage = `${res.client}: ${res.sent}`;
+          }
         }),
       )
       .subscribe();

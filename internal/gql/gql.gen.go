@@ -126,6 +126,45 @@ type ComplexityRoot struct {
 		Username  func(childComplexity int) int
 	}
 
+	BittorrentClientInfo struct {
+		Configured      func(childComplexity int) int
+		DefaultCategory func(childComplexity int) int
+		DefaultPaused   func(childComplexity int) int
+		DefaultSavePath func(childComplexity int) int
+		Enabled         func(childComplexity int) int
+		ID              func(childComplexity int) int
+		Name            func(childComplexity int) int
+		URL             func(childComplexity int) int
+	}
+
+	BittorrentMutation struct {
+		SendTorrents func(childComplexity int, input gen.BittorrentSendInput) int
+		TestClient   func(childComplexity int, clientID string) int
+	}
+
+	BittorrentQuery struct {
+		Clients func(childComplexity int) int
+	}
+
+	BittorrentSendItemResult struct {
+		Error    func(childComplexity int) int
+		InfoHash func(childComplexity int) int
+		OK       func(childComplexity int) int
+	}
+
+	BittorrentSendResult struct {
+		Client func(childComplexity int) int
+		Failed func(childComplexity int) int
+		Items  func(childComplexity int) int
+		Sent   func(childComplexity int) int
+	}
+
+	BittorrentTestResult struct {
+		Error   func(childComplexity int) int
+		OK      func(childComplexity int) int
+		Version func(childComplexity int) int
+	}
+
 	Content struct {
 		Adult            func(childComplexity int) int
 		Attributes       func(childComplexity int) int
@@ -223,6 +262,7 @@ type ComplexityRoot struct {
 
 	Mutation struct {
 		Auth        func(childComplexity int) int
+		Bittorrent  func(childComplexity int) int
 		Prowlarr    func(childComplexity int) int
 		Queue       func(childComplexity int) int
 		RssFeed     func(childComplexity int) int
@@ -270,6 +310,7 @@ type ComplexityRoot struct {
 
 	Query struct {
 		Auth           func(childComplexity int) int
+		Bittorrent     func(childComplexity int) int
 		Health         func(childComplexity int) int
 		Prowlarr       func(childComplexity int) int
 		Queue          func(childComplexity int) int
@@ -690,6 +731,7 @@ type MutationResolver interface {
 	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchMutation, error)
 	RssFeed(ctx context.Context) (gqlmodel.RssFeedMutation, error)
 	Prowlarr(ctx context.Context) (gqlmodel.ProwlarrMutation, error)
+	Bittorrent(ctx context.Context) (gqlmodel.BittorrentMutation, error)
 	Auth(ctx context.Context) (gqlmodel.AuthMutation, error)
 }
 type QueryResolver interface {
@@ -702,6 +744,7 @@ type QueryResolver interface {
 	SavedSearch(ctx context.Context) (gqlmodel.SavedSearchQuery, error)
 	RssFeed(ctx context.Context) (gqlmodel.RssFeedQuery, error)
 	Prowlarr(ctx context.Context) (gqlmodel.ProwlarrQuery, error)
+	Bittorrent(ctx context.Context) (gqlmodel.BittorrentQuery, error)
 	Auth(ctx context.Context) (gqlmodel.AuthQuery, error)
 }
 type QueueJobResolver interface {
@@ -1077,6 +1120,163 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.AuthUser.Username(childComplexity), true
+
+	case "BittorrentClientInfo.configured":
+		if e.complexity.BittorrentClientInfo.Configured == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.Configured(childComplexity), true
+
+	case "BittorrentClientInfo.defaultCategory":
+		if e.complexity.BittorrentClientInfo.DefaultCategory == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.DefaultCategory(childComplexity), true
+
+	case "BittorrentClientInfo.defaultPaused":
+		if e.complexity.BittorrentClientInfo.DefaultPaused == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.DefaultPaused(childComplexity), true
+
+	case "BittorrentClientInfo.defaultSavePath":
+		if e.complexity.BittorrentClientInfo.DefaultSavePath == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.DefaultSavePath(childComplexity), true
+
+	case "BittorrentClientInfo.enabled":
+		if e.complexity.BittorrentClientInfo.Enabled == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.Enabled(childComplexity), true
+
+	case "BittorrentClientInfo.id":
+		if e.complexity.BittorrentClientInfo.ID == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.ID(childComplexity), true
+
+	case "BittorrentClientInfo.name":
+		if e.complexity.BittorrentClientInfo.Name == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.Name(childComplexity), true
+
+	case "BittorrentClientInfo.url":
+		if e.complexity.BittorrentClientInfo.URL == nil {
+			break
+		}
+
+		return e.complexity.BittorrentClientInfo.URL(childComplexity), true
+
+	case "BittorrentMutation.sendTorrents":
+		if e.complexity.BittorrentMutation.SendTorrents == nil {
+			break
+		}
+
+		args, err := ec.field_BittorrentMutation_sendTorrents_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.BittorrentMutation.SendTorrents(childComplexity, args["input"].(gen.BittorrentSendInput)), true
+
+	case "BittorrentMutation.testClient":
+		if e.complexity.BittorrentMutation.TestClient == nil {
+			break
+		}
+
+		args, err := ec.field_BittorrentMutation_testClient_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.BittorrentMutation.TestClient(childComplexity, args["clientId"].(string)), true
+
+	case "BittorrentQuery.clients":
+		if e.complexity.BittorrentQuery.Clients == nil {
+			break
+		}
+
+		return e.complexity.BittorrentQuery.Clients(childComplexity), true
+
+	case "BittorrentSendItemResult.error":
+		if e.complexity.BittorrentSendItemResult.Error == nil {
+			break
+		}
+
+		return e.complexity.BittorrentSendItemResult.Error(childComplexity), true
+
+	case "BittorrentSendItemResult.infoHash":
+		if e.complexity.BittorrentSendItemResult.InfoHash == nil {
+			break
+		}
+
+		return e.complexity.BittorrentSendItemResult.InfoHash(childComplexity), true
+
+	case "BittorrentSendItemResult.ok":
+		if e.complexity.BittorrentSendItemResult.OK == nil {
+			break
+		}
+
+		return e.complexity.BittorrentSendItemResult.OK(childComplexity), true
+
+	case "BittorrentSendResult.client":
+		if e.complexity.BittorrentSendResult.Client == nil {
+			break
+		}
+
+		return e.complexity.BittorrentSendResult.Client(childComplexity), true
+
+	case "BittorrentSendResult.failed":
+		if e.complexity.BittorrentSendResult.Failed == nil {
+			break
+		}
+
+		return e.complexity.BittorrentSendResult.Failed(childComplexity), true
+
+	case "BittorrentSendResult.items":
+		if e.complexity.BittorrentSendResult.Items == nil {
+			break
+		}
+
+		return e.complexity.BittorrentSendResult.Items(childComplexity), true
+
+	case "BittorrentSendResult.sent":
+		if e.complexity.BittorrentSendResult.Sent == nil {
+			break
+		}
+
+		return e.complexity.BittorrentSendResult.Sent(childComplexity), true
+
+	case "BittorrentTestResult.error":
+		if e.complexity.BittorrentTestResult.Error == nil {
+			break
+		}
+
+		return e.complexity.BittorrentTestResult.Error(childComplexity), true
+
+	case "BittorrentTestResult.ok":
+		if e.complexity.BittorrentTestResult.OK == nil {
+			break
+		}
+
+		return e.complexity.BittorrentTestResult.OK(childComplexity), true
+
+	case "BittorrentTestResult.version":
+		if e.complexity.BittorrentTestResult.Version == nil {
+			break
+		}
+
+		return e.complexity.BittorrentTestResult.Version(childComplexity), true
 
 	case "Content.adult":
 		if e.complexity.Content.Adult == nil {
@@ -1498,6 +1698,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.Auth(childComplexity), true
 
+	case "Mutation.bittorrent":
+		if e.complexity.Mutation.Bittorrent == nil {
+			break
+		}
+
+		return e.complexity.Mutation.Bittorrent(childComplexity), true
+
 	case "Mutation.prowlarr":
 		if e.complexity.Mutation.Prowlarr == nil {
 			break
@@ -1705,6 +1912,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.Auth(childComplexity), true
+
+	case "Query.bittorrent":
+		if e.complexity.Query.Bittorrent == nil {
+			break
+		}
+
+		return e.complexity.Query.Bittorrent(childComplexity), true
 
 	case "Query.health":
 		if e.complexity.Query.Health == nil {
@@ -3595,6 +3809,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputAuthCreateAPIKeyInput,
 		ec.unmarshalInputAuthCreateUserInput,
 		ec.unmarshalInputAuthUpdateUserInput,
+		ec.unmarshalInputBittorrentSendInput,
 		ec.unmarshalInputContentTypeFacetInput,
 		ec.unmarshalInputDateTimeRangeInput,
 		ec.unmarshalInputGenreFacetInput,
@@ -3814,6 +4029,53 @@ type AuthMutation {
   changePassword(currentPassword: String!, newPassword: String!): Void
   createAPIKey(input: AuthCreateAPIKeyInput!): AuthCreateAPIKeyResult!
   deleteAPIKey(id: ID!): Void
+}
+`, BuiltIn: false},
+	{Name: "../../graphql/schema/bittorrent.graphqls", Input: `type BittorrentQuery {
+  clients: [BittorrentClientInfo!]!
+}
+
+type BittorrentMutation {
+  sendTorrents(input: BittorrentSendInput!): BittorrentSendResult!
+  testClient(clientId: String!): BittorrentTestResult!
+}
+
+type BittorrentClientInfo {
+  id: String!
+  name: String!
+  enabled: Boolean!
+  configured: Boolean!
+  url: String!
+  defaultCategory: String!
+  defaultSavePath: String!
+  defaultPaused: Boolean!
+}
+
+type BittorrentSendItemResult {
+  infoHash: Hash20!
+  ok: Boolean!
+  error: String
+}
+
+type BittorrentSendResult {
+  client: String!
+  sent: Int!
+  failed: Int!
+  items: [BittorrentSendItemResult!]!
+}
+
+type BittorrentTestResult {
+  ok: Boolean!
+  version: String!
+  error: String
+}
+
+input BittorrentSendInput {
+  clientId: String!
+  infoHashes: [Hash20!]!
+  category: String
+  savePath: String
+  paused: Boolean
 }
 `, BuiltIn: false},
 	{Name: "../../graphql/schema/enums.graphqls", Input: `enum ContentType {
@@ -4180,6 +4442,7 @@ type ContentCollection {
   savedSearch: SavedSearchMutation!
   rssFeed: RssFeedMutation!
   prowlarr: ProwlarrMutation!
+  bittorrent: BittorrentMutation!
   auth: AuthMutation!
 }
 
@@ -4290,6 +4553,7 @@ type ProwlarrSyncResult {
   savedSearch: SavedSearchQuery!
   rssFeed: RssFeedQuery!
   prowlarr: ProwlarrQuery!
+  bittorrent: BittorrentQuery!
   auth: AuthQuery!
 }
 
@@ -5201,6 +5465,62 @@ func (ec *executionContext) field_AuthQuery_apiKeys_argsAllUsers(
 	}
 
 	var zeroVal *bool
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_BittorrentMutation_sendTorrents_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_BittorrentMutation_sendTorrents_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_BittorrentMutation_sendTorrents_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (gen.BittorrentSendInput, error) {
+	if _, ok := rawArgs["input"]; !ok {
+		var zeroVal gen.BittorrentSendInput
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNBittorrentSendInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐBittorrentSendInput(ctx, tmp)
+	}
+
+	var zeroVal gen.BittorrentSendInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_BittorrentMutation_testClient_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_BittorrentMutation_testClient_argsClientID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["clientId"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_BittorrentMutation_testClient_argsClientID(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (string, error) {
+	if _, ok := rawArgs["clientId"]; !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("clientId"))
+	if tmp, ok := rawArgs["clientId"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	var zeroVal string
 	return zeroVal, nil
 }
 
@@ -8265,6 +8585,990 @@ func (ec *executionContext) fieldContext_AuthUser_updatedAt(_ context.Context, f
 	return fc, nil
 }
 
+func (ec *executionContext) _BittorrentClientInfo_id(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentClientInfo_name(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentClientInfo_enabled(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_enabled(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Enabled, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentClientInfo_configured(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_configured(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Configured, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_configured(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentClientInfo_url(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_url(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.URL, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentClientInfo_defaultCategory(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_defaultCategory(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DefaultCategory, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_defaultCategory(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentClientInfo_defaultSavePath(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_defaultSavePath(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DefaultSavePath, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_defaultSavePath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentClientInfo_defaultPaused(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentClientInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentClientInfo_defaultPaused(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DefaultPaused, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentClientInfo_defaultPaused(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentClientInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentMutation_sendTorrents(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentMutation_sendTorrents(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SendTorrents(ctx, fc.Args["input"].(gen.BittorrentSendInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.BittorrentSendResult)
+	fc.Result = res
+	return ec.marshalNBittorrentSendResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentMutation_sendTorrents(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "client":
+				return ec.fieldContext_BittorrentSendResult_client(ctx, field)
+			case "sent":
+				return ec.fieldContext_BittorrentSendResult_sent(ctx, field)
+			case "failed":
+				return ec.fieldContext_BittorrentSendResult_failed(ctx, field)
+			case "items":
+				return ec.fieldContext_BittorrentSendResult_items(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BittorrentSendResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_BittorrentMutation_sendTorrents_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentMutation_testClient(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentMutation) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentMutation_testClient(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TestClient(ctx, fc.Args["clientId"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.BittorrentTestResult)
+	fc.Result = res
+	return ec.marshalNBittorrentTestResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentTestResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentMutation_testClient(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentMutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "ok":
+				return ec.fieldContext_BittorrentTestResult_ok(ctx, field)
+			case "version":
+				return ec.fieldContext_BittorrentTestResult_version(ctx, field)
+			case "error":
+				return ec.fieldContext_BittorrentTestResult_error(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BittorrentTestResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_BittorrentMutation_testClient_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentQuery_clients(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentQuery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentQuery_clients(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Clients(ctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]gqlmodel.BittorrentClientInfo)
+	fc.Result = res
+	return ec.marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfoᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentQuery_clients(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentQuery",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_BittorrentClientInfo_id(ctx, field)
+			case "name":
+				return ec.fieldContext_BittorrentClientInfo_name(ctx, field)
+			case "enabled":
+				return ec.fieldContext_BittorrentClientInfo_enabled(ctx, field)
+			case "configured":
+				return ec.fieldContext_BittorrentClientInfo_configured(ctx, field)
+			case "url":
+				return ec.fieldContext_BittorrentClientInfo_url(ctx, field)
+			case "defaultCategory":
+				return ec.fieldContext_BittorrentClientInfo_defaultCategory(ctx, field)
+			case "defaultSavePath":
+				return ec.fieldContext_BittorrentClientInfo_defaultSavePath(ctx, field)
+			case "defaultPaused":
+				return ec.fieldContext_BittorrentClientInfo_defaultPaused(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BittorrentClientInfo", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentSendItemResult_infoHash(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentSendItemResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentSendItemResult_infoHash(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.InfoHash, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(protocol.ID)
+	fc.Result = res
+	return ec.marshalNHash202githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentSendItemResult_infoHash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentSendItemResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Hash20 does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentSendItemResult_ok(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentSendItemResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentSendItemResult_ok(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.OK, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentSendItemResult_ok(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentSendItemResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentSendItemResult_error(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentSendItemResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentSendItemResult_error(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Error, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentSendItemResult_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentSendItemResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentSendResult_client(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentSendResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentSendResult_client(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Client, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentSendResult_client(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentSendResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentSendResult_sent(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentSendResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentSendResult_sent(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Sent, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentSendResult_sent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentSendResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentSendResult_failed(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentSendResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentSendResult_failed(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Failed, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentSendResult_failed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentSendResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentSendResult_items(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentSendResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentSendResult_items(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Items, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]gqlmodel.BittorrentSendItemResult)
+	fc.Result = res
+	return ec.marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResultᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentSendResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentSendResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "infoHash":
+				return ec.fieldContext_BittorrentSendItemResult_infoHash(ctx, field)
+			case "ok":
+				return ec.fieldContext_BittorrentSendItemResult_ok(ctx, field)
+			case "error":
+				return ec.fieldContext_BittorrentSendItemResult_error(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BittorrentSendItemResult", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentTestResult_ok(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentTestResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentTestResult_ok(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.OK, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentTestResult_ok(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentTestResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentTestResult_version(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentTestResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentTestResult_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentTestResult_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentTestResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BittorrentTestResult_error(ctx context.Context, field graphql.CollectedField, obj *gqlmodel.BittorrentTestResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BittorrentTestResult_error(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Error, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BittorrentTestResult_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BittorrentTestResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Content_type(ctx context.Context, field graphql.CollectedField, obj *model.Content) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Content_type(ctx, field)
 	if err != nil {
@@ -11181,6 +12485,56 @@ func (ec *executionContext) fieldContext_Mutation_prowlarr(_ context.Context, fi
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_bittorrent(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_bittorrent(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().Bittorrent(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.BittorrentMutation)
+	fc.Result = res
+	return ec.marshalNBittorrentMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentMutation(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_bittorrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "sendTorrents":
+				return ec.fieldContext_BittorrentMutation_sendTorrents(ctx, field)
+			case "testClient":
+				return ec.fieldContext_BittorrentMutation_testClient(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BittorrentMutation", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_auth(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_auth(ctx, field)
 	if err != nil {
@@ -12735,6 +14089,54 @@ func (ec *executionContext) fieldContext_Query_prowlarr(_ context.Context, field
 				return ec.fieldContext_ProwlarrQuery_status(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ProwlarrQuery", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_bittorrent(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_bittorrent(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().Bittorrent(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(gqlmodel.BittorrentQuery)
+	fc.Result = res
+	return ec.marshalNBittorrentQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentQuery(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_bittorrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "clients":
+				return ec.fieldContext_BittorrentQuery_clients(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BittorrentQuery", field.Name)
 		},
 	}
 	return fc, nil
@@ -26373,6 +27775,61 @@ func (ec *executionContext) unmarshalInputAuthUpdateUserInput(ctx context.Contex
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputBittorrentSendInput(ctx context.Context, obj any) (gen.BittorrentSendInput, error) {
+	var it gen.BittorrentSendInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"clientId", "infoHashes", "category", "savePath", "paused"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "clientId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clientId"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ClientID = data
+		case "infoHashes":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
+			data, err := ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.InfoHashes = data
+		case "category":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("category"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Category = graphql.OmittableOf(data)
+		case "savePath":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("savePath"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SavePath = graphql.OmittableOf(data)
+		case "paused":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("paused"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Paused = graphql.OmittableOf(data)
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputContentTypeFacetInput(ctx context.Context, obj any) (gen.ContentTypeFacetInput, error) {
 	var it gen.ContentTypeFacetInput
 	asMap := map[string]any{}
@@ -29118,6 +30575,402 @@ func (ec *executionContext) _AuthUser(ctx context.Context, sel ast.SelectionSet,
 	return out
 }
 
+var bittorrentClientInfoImplementors = []string{"BittorrentClientInfo"}
+
+func (ec *executionContext) _BittorrentClientInfo(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.BittorrentClientInfo) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bittorrentClientInfoImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BittorrentClientInfo")
+		case "id":
+			out.Values[i] = ec._BittorrentClientInfo_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._BittorrentClientInfo_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "enabled":
+			out.Values[i] = ec._BittorrentClientInfo_enabled(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "configured":
+			out.Values[i] = ec._BittorrentClientInfo_configured(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "url":
+			out.Values[i] = ec._BittorrentClientInfo_url(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "defaultCategory":
+			out.Values[i] = ec._BittorrentClientInfo_defaultCategory(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "defaultSavePath":
+			out.Values[i] = ec._BittorrentClientInfo_defaultSavePath(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "defaultPaused":
+			out.Values[i] = ec._BittorrentClientInfo_defaultPaused(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var bittorrentMutationImplementors = []string{"BittorrentMutation"}
+
+func (ec *executionContext) _BittorrentMutation(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.BittorrentMutation) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bittorrentMutationImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BittorrentMutation")
+		case "sendTorrents":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._BittorrentMutation_sendTorrents(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "testClient":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._BittorrentMutation_testClient(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var bittorrentQueryImplementors = []string{"BittorrentQuery"}
+
+func (ec *executionContext) _BittorrentQuery(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.BittorrentQuery) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bittorrentQueryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BittorrentQuery")
+		case "clients":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._BittorrentQuery_clients(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var bittorrentSendItemResultImplementors = []string{"BittorrentSendItemResult"}
+
+func (ec *executionContext) _BittorrentSendItemResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.BittorrentSendItemResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bittorrentSendItemResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BittorrentSendItemResult")
+		case "infoHash":
+			out.Values[i] = ec._BittorrentSendItemResult_infoHash(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ok":
+			out.Values[i] = ec._BittorrentSendItemResult_ok(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "error":
+			out.Values[i] = ec._BittorrentSendItemResult_error(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var bittorrentSendResultImplementors = []string{"BittorrentSendResult"}
+
+func (ec *executionContext) _BittorrentSendResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.BittorrentSendResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bittorrentSendResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BittorrentSendResult")
+		case "client":
+			out.Values[i] = ec._BittorrentSendResult_client(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "sent":
+			out.Values[i] = ec._BittorrentSendResult_sent(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "failed":
+			out.Values[i] = ec._BittorrentSendResult_failed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "items":
+			out.Values[i] = ec._BittorrentSendResult_items(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var bittorrentTestResultImplementors = []string{"BittorrentTestResult"}
+
+func (ec *executionContext) _BittorrentTestResult(ctx context.Context, sel ast.SelectionSet, obj *gqlmodel.BittorrentTestResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, bittorrentTestResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BittorrentTestResult")
+		case "ok":
+			out.Values[i] = ec._BittorrentTestResult_ok(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "version":
+			out.Values[i] = ec._BittorrentTestResult_version(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "error":
+			out.Values[i] = ec._BittorrentTestResult_error(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var contentImplementors = []string{"Content"}
 
 func (ec *executionContext) _Content(ctx context.Context, sel ast.SelectionSet, obj *model.Content) graphql.Marshaler {
@@ -29870,6 +31723,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "bittorrent":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_bittorrent(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "auth":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_auth(ctx, field)
@@ -30440,6 +32300,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_prowlarr(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "bittorrent":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_bittorrent(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -34710,6 +36592,123 @@ func (ec *executionContext) marshalNAuthUser2ᚕgithubᚗcomᚋbitmagnetᚑioᚋ
 	}
 
 	return ret
+}
+
+func (ec *executionContext) marshalNBittorrentClientInfo2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfo(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentClientInfo) graphql.Marshaler {
+	return ec._BittorrentClientInfo(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfoᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.BittorrentClientInfo) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNBittorrentClientInfo2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfo(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNBittorrentMutation2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentMutation) graphql.Marshaler {
+	return ec._BittorrentMutation(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBittorrentQuery2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentQuery) graphql.Marshaler {
+	return ec._BittorrentQuery(ctx, sel, &v)
+}
+
+func (ec *executionContext) unmarshalNBittorrentSendInput2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚋgenᚐBittorrentSendInput(ctx context.Context, v any) (gen.BittorrentSendInput, error) {
+	res, err := ec.unmarshalInputBittorrentSendInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNBittorrentSendItemResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentSendItemResult) graphql.Marshaler {
+	return ec._BittorrentSendItemResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResultᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.BittorrentSendItemResult) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNBittorrentSendItemResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResult(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNBittorrentSendResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentSendResult) graphql.Marshaler {
+	return ec._BittorrentSendResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBittorrentTestResult2githubᚗcomᚋbitmagnetᚑioᚋbitmagnetᚋinternalᚋgqlᚋgqlmodelᚐBittorrentTestResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentTestResult) graphql.Marshaler {
+	return ec._BittorrentTestResult(ctx, sel, &v)
 }
 
 func (ec *executionContext) unmarshalNBoolean2bool(ctx context.Context, v any) (bool, error) {

@@ -1,0 +1,9 @@
+mutation BittorrentTestClient($clientId: String!) {
+  bittorrent {
+    testClient(clientId: $clientId) {
+      ok
+      version
+      error
+    }
+  }
+}

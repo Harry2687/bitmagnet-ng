@@ -68,6 +68,12 @@
     }
   },
   "dashboard": {
+    "bittorrent": {
+      "connected": "__missing__",
+      "subtitle": "__missing__",
+      "test_connection": "__missing__",
+      "title": "__missing__"
+    },
     "feeds": {
       "actions": "__missing__",
       "add_feed": "__missing__",
@@ -307,6 +313,13 @@
     "visualize": "Visualitza"
   },
   "torrents": {
+    "bittorrent": {
+      "category": "__missing__",
+      "client": "__missing__",
+      "no_clients_enabled": "__missing__",
+      "save_path": "__missing__",
+      "sent_ok": "__missing__"
+    },
     "bulk": {
       "all_matching_selected": "__missing__",
       "clear_selection": "__missing__",
@@ -427,6 +440,7 @@
     },
     "seeders": "Sembradors",
     "select_all": "Seleccionar-ho tot",
+    "send_to_client": "__missing__",
     "showing_x_of_y_files": "Mostrant {{x}} de {{y}} fitxers",
     "size": "Mida",
     "source": "Origen del torrent",

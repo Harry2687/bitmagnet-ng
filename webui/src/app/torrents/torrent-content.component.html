@@ -75,6 +75,26 @@
       >{{ torrentContent.infoHash }}</span
     >
   </p>
+  @if (auth.isAdmin && enabledClients.length > 0) {
+    <p class="bittorrent-send-row">
+      @for (client of enabledClients; track client.id) {
+        <button
+          type="button"
+          mat-stroked-button
+          [disabled]="sendingToClient === client.id"
+          (click)="sendToClient(client)"
+        >
+          <mat-icon>download</mat-icon>
+          {{ t("torrents.send_to_client") }}: {{ client.name }}
+        </button>
+      }
+      @if (sentClientName) {
+        <span>
+          {{ t("torrents.bittorrent.sent_ok") }} ({{ sentClientName }})</span
+        >
+      }
+    </p>
+  }
   <p>
     <strong>{{ t("torrents.source") }}:</strong>&nbsp;
     @for (s of torrentContent.torrent.sources; let j = $index; track s.key) {

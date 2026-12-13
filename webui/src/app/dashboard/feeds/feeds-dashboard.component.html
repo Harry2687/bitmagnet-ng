@@ -380,6 +380,73 @@
           }
         </mat-card-content>
       </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t("dashboard.bittorrent.title") }}</mat-card-title>
+          <mat-card-subtitle>{{
+            t("dashboard.bittorrent.subtitle")
+          }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (bittorrentClients.length > 0) {
+            <div class="feed-table-wrapper">
+              <table class="feed-table">
+                <thead>
+                  <tr>
+                    <th>{{ t("torrents.bittorrent.client") }}</th>
+                    <th>{{ t("dashboard.feeds.status") }}</th>
+                    <th>{{ t("dashboard.feeds.actions") }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (client of bittorrentClients; track client.id) {
+                    <tr>
+                      <td>
+                        <div class="feed-name">{{ client.name }}</div>
+                        @if (client.configured) {
+                          <div class="feed-url">{{ client.url }}</div>
+                        }
+                        @if (clientTestResults[client.id]; as testRes) {
+                          @if (testRes.ok) {
+                            <div class="feed-status">
+                              {{ t("dashboard.bittorrent.connected") }}
+                              @if (testRes.version) {
+                                ({{ testRes.version }})
+                              }
+                            </div>
+                          } @else {
+                            <div class="feed-error">{{ testRes.error }}</div>
+                          }
+                        }
+                      </td>
+                      <td>
+                        {{
+                          client.enabled && client.configured
+                            ? t("dashboard.feeds.enabled")
+                            : t("dashboard.feeds.disabled")
+                        }}
+                      </td>
+                      <td>
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          [disabled]="
+                            testingClientId === client.id || !client.configured
+                          "
+                          (click)="testBittorrentClient(client.id)"
+                        >
+                          {{ t("dashboard.bittorrent.test_connection") }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
     }
   </div>
 </ng-container>

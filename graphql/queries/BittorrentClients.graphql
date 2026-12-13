@@ -1,0 +1,14 @@
+query BittorrentClients {
+  bittorrent {
+    clients {
+      id
+      name
+      enabled
+      configured
+      url
+      defaultCategory
+      defaultSavePath
+      defaultPaused
+    }
+  }
+}

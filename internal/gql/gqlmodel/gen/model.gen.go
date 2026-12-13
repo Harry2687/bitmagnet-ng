@@ -33,6 +33,14 @@ type AuthUpdateUserInput struct {
 	Enabled graphql.Omittable[*bool]     `json:"enabled,omitempty"`
 }
 
+type BittorrentSendInput struct {
+	ClientID   string                     `json:"clientId"`
+	InfoHashes []protocol.ID              `json:"infoHashes"`
+	Category   graphql.Omittable[*string] `json:"category,omitempty"`
+	SavePath   graphql.Omittable[*string] `json:"savePath,omitempty"`
+	Paused     graphql.Omittable[*bool]   `json:"paused,omitempty"`
+}
+
 type ContentTypeAgg struct {
 	Value      *model.ContentType `json:"value,omitempty"`
 	Label      string             `json:"label"`

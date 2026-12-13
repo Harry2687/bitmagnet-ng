@@ -152,6 +152,15 @@ func (r *queryResolver) Prowlarr(ctx context.Context) (gqlmodel.ProwlarrQuery, e
 	return gqlmodel.ProwlarrQuery{Prowlarr: r.Resolver.Prowlarr}, nil
 }
 
+// Bittorrent is the resolver for the bittorrent field.
+func (r *queryResolver) Bittorrent(ctx context.Context) (gqlmodel.BittorrentQuery, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.BittorrentQuery{}, err
+	}
+
+	return gqlmodel.BittorrentQuery{Bittorrent: r.Resolver.Bittorrent}, nil
+}
+
 // Auth is the resolver for the auth field.
 func (r *queryResolver) Auth(ctx context.Context) (gqlmodel.AuthQuery, error) {
 	return gqlmodel.AuthQuery{Auth: r.Resolver.Auth}, nil

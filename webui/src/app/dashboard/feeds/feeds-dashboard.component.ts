@@ -52,6 +52,12 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
   prowlarrSyncing = false;
   prowlarrMessage?: string;
   prowlarrError?: string;
+  bittorrentClients: generated.BittorrentClientInfo[] = [];
+  testingClientId?: string;
+  clientTestResults: Record<
+    string,
+    generated.BittorrentTestClientMutation["bittorrent"]["testClient"]
+  > = {};
   loading = false;
   saving = false;
   testing = false;
@@ -87,6 +93,7 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
       if (!st.enabled || st.role === "admin") {
         this.loadFeeds();
         this.loadProwlarrStatus();
+        this.loadBittorrentClients();
       }
       this.cdr.markForCheck();
     });
@@ -380,6 +387,38 @@ export class FeedsDashboardComponent implements OnInit, OnDestroy {
           this.prowlarrMessage = `${res.imported}/${res.itemsFound} (${res.indexersSynced})`;
         }
         this.loadProwlarrStatus();
+        this.cdr.markForCheck();
+      });
+  }
+
+  loadBittorrentClients(): void {
+    this.graphql
+      .bittorrentClients()
+      .pipe(catchError(() => EMPTY))
+      .subscribe((clients) => {
+        this.bittorrentClients = clients;
+        this.cdr.markForCheck();
+      });
+  }
+
+  testBittorrentClient(clientId: string): void {
+    this.testingClientId = clientId;
+    this.graphql
+      .bittorrentTestClient(clientId)
+      .pipe(
+        catchError((err: Error) => {
+          this.clientTestResults = {
+            ...this.clientTestResults,
+            [clientId]: { ok: false, version: "", error: err.message },
+          };
+          this.testingClientId = undefined;
+          this.cdr.markForCheck();
+          return EMPTY;
+        }),
+      )
+      .subscribe((res) => {
+        this.clientTestResults = { ...this.clientTestResults, [clientId]: res };
+        this.testingClientId = undefined;
         this.cdr.markForCheck();
       });
   }

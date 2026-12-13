@@ -1,0 +1,14 @@
+mutation BittorrentSendTorrents($input: BittorrentSendInput!) {
+  bittorrent {
+    sendTorrents(input: $input) {
+      client
+      sent
+      failed
+      items {
+        infoHash
+        ok
+        error
+      }
+    }
+  }
+}

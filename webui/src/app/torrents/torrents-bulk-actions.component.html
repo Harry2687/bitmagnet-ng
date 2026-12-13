@@ -46,7 +46,7 @@
     animationDuration="0"
     class="tab-group-bulk-actions"
     [selectedIndex]="selectedTabIndex"
-    (focusChange)="selectTab($event.index == 6 ? 0 : $event.index)"
+    (focusChange)="selectTab($event.index == 7 ? 0 : $event.index)"
     [mat-stretch-tabs]="false"
   >
     <mat-tab
@@ -224,6 +224,69 @@
               (click)="refreshSelectedPeers()"
             >
               <mat-icon>refresh</mat-icon>{{ t("torrents.refresh_peers") }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>download</mat-icon>
+        @if (breakpoints.sizeAtLeast("Medium")) {
+          <span class="label">{{ t("torrents.send_to_client") }}</span>
+        }
+      </ng-template>
+
+      <ng-template matTabContent>
+        <mat-card>
+          <mat-card-content>
+            @if (enabledClients.length === 0) {
+              <p class="bulk-scope-note">
+                {{ t("torrents.bittorrent.no_clients_enabled") }}
+              </p>
+            } @else {
+              <div class="button-row">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ t("torrents.bittorrent.client") }}</mat-label>
+                  <mat-select [(value)]="selectedClientId">
+                    @for (client of enabledClients; track client.id) {
+                      <mat-option [value]="client.id">{{
+                        client.name
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ t("torrents.bittorrent.category") }}</mat-label>
+                  <input matInput [formControl]="sendCategoryCtrl" />
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{
+                    t("torrents.bittorrent.save_path")
+                  }}</mat-label>
+                  <input matInput [formControl]="sendSavePathCtrl" />
+                </mat-form-field>
+              </div>
+              @if (sendStatusMessage) {
+                <p class="bulk-scope-note">
+                  {{ t("torrents.bittorrent.sent_ok") }} ({{
+                    sendStatusMessage
+                  }})
+                </p>
+              }
+            }
+          </mat-card-content>
+          <mat-card-actions class="button-row">
+            <button
+              mat-stroked-button
+              color="primary"
+              [disabled]="
+                busy || !selectedInfoHashes.length || !selectedClientId
+              "
+              (click)="sendSelectedToClient()"
+            >
+              <mat-icon>download</mat-icon>{{ t("torrents.send_to_client") }}
             </button>
           </mat-card-actions>
         </mat-card>

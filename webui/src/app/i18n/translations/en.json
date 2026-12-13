@@ -76,6 +76,12 @@
     }
   },
   "dashboard": {
+    "bittorrent": {
+      "connected": "Connected",
+      "subtitle": "Direct download client integrations (qBittorrent and Transmission, configured via YAML/env).",
+      "test_connection": "Test connection",
+      "title": "BitTorrent Clients"
+    },
     "event": {
       "created": "Created",
       "failed": "Failed",
@@ -329,6 +335,13 @@
     "visualize": "Visualize"
   },
   "torrents": {
+    "bittorrent": {
+      "category": "Category (optional)",
+      "client": "Client",
+      "no_clients_enabled": "No BitTorrent clients are enabled. Configure bittorrent.qbittorrent or bittorrent.transmission in YAML or environment variables.",
+      "save_path": "Save path (optional)",
+      "sent_ok": "Sent to client"
+    },
     "bulk": {
       "all_matching_selected": "All {{count}} matching torrents across the current search are selected.",
       "clear_selection": "Clear selection",
@@ -451,6 +464,7 @@
     },
     "seeders": "Seeders",
     "select_all": "Select All",
+    "send_to_client": "Send to client",
     "showing_x_of_y_files": "Showing {{x}} of {{y}} files",
     "size": "Size",
     "source": "Torrent Source",
