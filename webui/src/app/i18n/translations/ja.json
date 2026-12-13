@@ -71,6 +71,12 @@
     }
   },
   "dashboard": {
+    "bittorrent": {
+      "connected": "__missing__",
+      "subtitle": "__missing__",
+      "test_connection": "__missing__",
+      "title": "__missing__"
+    },
     "event": {
       "created": "作成済み",
       "failed": "失敗",
@@ -327,6 +333,13 @@
     "visualize": "可視化"
   },
   "torrents": {
+    "bittorrent": {
+      "category": "__missing__",
+      "client": "__missing__",
+      "no_clients_enabled": "__missing__",
+      "save_path": "__missing__",
+      "sent_ok": "__missing__"
+    },
     "bulk": {
       "all_matching_selected": "__missing__",
       "clear_selection": "__missing__",
@@ -449,6 +462,7 @@
     },
     "seeders": "シーダー",
     "select_all": "すべて選択",
+    "send_to_client": "__missing__",
     "showing_x_of_y_files": "{{x}} 件中 {{y}} 件表示",
     "size": "サイズ",
     "source": "トレントソース",

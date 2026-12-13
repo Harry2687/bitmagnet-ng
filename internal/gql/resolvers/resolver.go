@@ -2,6 +2,7 @@ package resolvers
 
 import (
 	"github.com/bitmagnet-io/bitmagnet/internal/auth"
+	"github.com/bitmagnet-io/bitmagnet/internal/bittorrent"
 	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
@@ -35,5 +36,6 @@ type Resolver struct {
 	SavedSearch          savedsearch.Service
 	RssFeed              rss.Service
 	Prowlarr             prowlarr.Service
+	Bittorrent           bittorrent.Service
 	Auth                 auth.Service
 }

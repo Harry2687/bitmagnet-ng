@@ -92,7 +92,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 ### Servarr & BitTorrent Client Ecosystem
 
 - [x] Torznab fixes: include missing `<link>` tag (upstream #349), permalinks and `<comments>` links (PR #411, `BitTrawler/bittrawler`), daily episode `MM/dd` queries, season-pack prioritization (`PacksFirst`), and ID-search query optimization
-- [ ] Direct BitTorrent client integrations (qBittorrent and Transmission — upstream PR #301)
+- [x] Direct BitTorrent client integrations (qBittorrent and Transmission — upstream PR #301)
 
 ---
 

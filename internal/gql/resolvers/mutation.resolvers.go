@@ -60,6 +60,15 @@ func (r *mutationResolver) Prowlarr(ctx context.Context) (gqlmodel.ProwlarrMutat
 	return gqlmodel.ProwlarrMutation{Prowlarr: r.Resolver.Prowlarr}, nil
 }
 
+// Bittorrent is the resolver for the bittorrent field.
+func (r *mutationResolver) Bittorrent(ctx context.Context) (gqlmodel.BittorrentMutation, error) {
+	if err := gqlmodel.RequireAdmin(ctx, r.Resolver.Auth); err != nil {
+		return gqlmodel.BittorrentMutation{}, err
+	}
+
+	return gqlmodel.BittorrentMutation{Bittorrent: r.Resolver.Bittorrent}, nil
+}
+
 // Auth is the resolver for the auth field.
 func (r *mutationResolver) Auth(ctx context.Context) (gqlmodel.AuthMutation, error) {
 	return gqlmodel.AuthMutation{Auth: r.Resolver.Auth}, nil

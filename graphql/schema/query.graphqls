@@ -8,6 +8,7 @@ type Query {
   savedSearch: SavedSearchQuery!
   rssFeed: RssFeedQuery!
   prowlarr: ProwlarrQuery!
+  bittorrent: BittorrentQuery!
   auth: AuthQuery!
 }
 

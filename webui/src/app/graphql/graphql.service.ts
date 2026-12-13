@@ -491,6 +491,51 @@ export class GraphQLService {
       })
       .pipe(map((r) => r.data!.prowlarr.syncNow));
   }
+
+  bittorrentClients(): Observable<
+    generated.BittorrentClientsQuery["bittorrent"]["clients"]
+  > {
+    return this.apollo
+      .query<generated.BittorrentClientsQuery>({
+        query: generated.BittorrentClientsDocument,
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.bittorrent.clients));
+  }
+
+  bittorrentSendTorrents(
+    input: generated.BittorrentSendInput,
+  ): Observable<
+    generated.BittorrentSendTorrentsMutation["bittorrent"]["sendTorrents"]
+  > {
+    return this.apollo
+      .mutate<
+        generated.BittorrentSendTorrentsMutation,
+        generated.BittorrentSendTorrentsMutationVariables
+      >({
+        mutation: generated.BittorrentSendTorrentsDocument,
+        variables: { input },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.bittorrent.sendTorrents));
+  }
+
+  bittorrentTestClient(
+    clientId: string,
+  ): Observable<
+    generated.BittorrentTestClientMutation["bittorrent"]["testClient"]
+  > {
+    return this.apollo
+      .mutate<
+        generated.BittorrentTestClientMutation,
+        generated.BittorrentTestClientMutationVariables
+      >({
+        mutation: generated.BittorrentTestClientDocument,
+        variables: { clientId },
+        fetchPolicy,
+      })
+      .pipe(map((r) => r.data!.bittorrent.testClient));
+  }
 }
 
 const fetchPolicy = "no-cache";
