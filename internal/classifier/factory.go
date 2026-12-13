@@ -7,17 +7,26 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/classifier/llm"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
+	"github.com/bitmagnet-io/bitmagnet/internal/matchlab"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/bitmagnet-io/bitmagnet/internal/omdb"
+	"github.com/bitmagnet-io/bitmagnet/internal/theporndb"
 	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
 	"go.uber.org/fx"
 )
 
 type Params struct {
 	fx.In
-	Config     Config
-	TmdbConfig tmdb.Config
-	Search     lazy.Lazy[search.Search]
-	TmdbClient lazy.Lazy[tmdb.Client]
+	Config          Config
+	TmdbConfig      tmdb.Config
+	OmdbConfig      omdb.Config
+	ThePornDBConfig theporndb.Config
+	MatchLabConfig  matchlab.Config
+	Search          lazy.Lazy[search.Search]
+	TmdbClient      lazy.Lazy[tmdb.Client]
+	OmdbClient      lazy.Lazy[omdb.Client]
+	ThePornDBClient lazy.Lazy[theporndb.Client]
+	MatchLabClient  lazy.Lazy[matchlab.Client]
 }
 
 type Result struct {
@@ -49,6 +58,30 @@ func New(params Params) Result {
 			llmClassifier = llm.NewClient(params.Config.LLM, nil)
 		}
 
+		var omdbClient omdb.Client
+		if params.OmdbConfig.IsConfigured() {
+			omdbClient, err = params.OmdbClient.Get()
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		var theporndbClient theporndb.Client
+		if params.ThePornDBConfig.IsConfigured() {
+			theporndbClient, err = params.ThePornDBClient.Get()
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		var matchlabClient matchlab.Client
+		if params.MatchLabConfig.IsConfigured() {
+			matchlabClient, err = params.MatchLabClient.Get()
+			if err != nil {
+				return nil, err
+			}
+		}
+
 		return compiler{
 			options: []compilerOption{
 				compilerFeatures(defaultFeatures),
@@ -61,6 +94,9 @@ func New(params Params) Result {
 				},
 				tmdbClient:       newCachedTMDBClient(tmdbClient),
 				tmdbLanguage:     tmdbLanguage,
+				omdbClient:       omdbClient,
+				theporndbClient:  theporndbClient,
+				matchlabClient:   matchlabClient,
 				webhookClient:    newWebhookHTTPClient(params.Config.Webhook),
 				webhookConfig:    params.Config.Webhook,
 				llmClassifier:    llmClassifier,
@@ -69,7 +105,13 @@ func New(params Params) Result {
 		}, nil
 	})
 	lsrc := lazy.New[Source](func() (Source, error) {
-		src, err := newSourceProvider(params.Config, params.TmdbConfig).source()
+		src, err := newSourceProvider(
+			params.Config,
+			params.TmdbConfig,
+			params.OmdbConfig,
+			params.ThePornDBConfig,
+			params.MatchLabConfig,
+		).source()
 		if err != nil {
 			return Source{}, err
 		}

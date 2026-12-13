@@ -27,21 +27,12 @@ func (l localSearch) ContentByID(ctx context.Context, ref model.ContentRef) (mod
 		search.ContentDefaultPreload(),
 		search.ContentDefaultHydrate(),
 		query.Limit(1),
-	}
-	if ref.Source == "tmdb" {
-		options = append(options, query.Where(
-			search.ContentCanonicalIdentifierCriteria(model.ContentRef{
+		query.Where(
+			search.ContentIdentifierCriteria(model.ContentRef{
 				Source: ref.Source,
 				ID:     ref.ID,
 			}),
-		))
-	} else {
-		options = append(options, query.Where(
-			search.ContentAlternativeIdentifierCriteria(model.ContentRef{
-				Source: ref.Source,
-				ID:     ref.ID,
-			}),
-		))
+		),
 	}
 
 	result, err := l.Content(ctx, options...)

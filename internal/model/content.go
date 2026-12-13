@@ -1,6 +1,8 @@
 package model
 
 import (
+	"strings"
+
 	"github.com/bitmagnet-io/bitmagnet/internal/database/fts"
 )
 
@@ -64,17 +66,25 @@ func (c Content) ExternalLinks() []ExternalLink {
 
 func getExternalLinkURL(contentType ContentType, source, id string) NullString {
 	switch source {
-	case "imdb":
+	case SourceImdb:
 		return NewNullString("https://www.imdb.com/title/" + id)
-	case "tmdb":
+	case SourceOmdb:
+		if strings.HasPrefix(id, "tt") {
+			return NewNullString("https://www.imdb.com/title/" + id)
+		}
+	case SourceTmdb:
 		switch contentType {
 		case ContentTypeTvShow:
 			return NewNullString("https://www.themoviedb.org/tv/" + id)
 		default:
 			return NewNullString("https://www.themoviedb.org/movie/" + id)
 		}
-	case "tvdb":
+	case SourceTvdb:
 		return NewNullString("https://www.thetvdb.com/dereferrer/series/" + id)
+	case SourceThePornDB:
+		return NewNullString("https://theporndb.net/scenes/" + id)
+	case SourceAniDB:
+		return NewNullString("https://anidb.net/anime/" + id)
 	}
 
 	return NullString{}
