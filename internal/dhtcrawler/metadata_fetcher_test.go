@@ -5,7 +5,10 @@ import (
 	"errors"
 	"net/netip"
 	"testing"
+	"time"
 
+	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
@@ -17,6 +20,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
 type stubMetadataDHTClient struct {
@@ -217,5 +222,84 @@ func TestMetadataFetcher_FallbackOnFinalAttemptAndBanning(t *testing.T) {
 		err := fetcher.FetchMetadata(context.Background(), FetchMetadataParams{InfoHash: infoHash}, false)
 		require.NoError(t, err)
 		assert.False(t, persisted)
+	})
+}
+
+func TestMetadataFetcher_CleanupUsesFreshContextWhenExpired(t *testing.T) {
+	t.Parallel()
+
+	infoHash := protocol.MustParseID("fedcba9876543210fedcba9876543210fedcba98")
+	batchID := "batch-expired-ctx"
+
+	t.Run("enqueueFallbackClassify succeeds with expired parent context", func(t *testing.T) {
+		t.Parallel()
+
+		sqlDB, mock, err := sqlmock.New()
+		require.NoError(t, err)
+		t.Cleanup(func() { _ = sqlDB.Close() })
+
+		gormDB, err := gorm.Open(postgres.New(postgres.Config{
+			Conn: sqlDB,
+		}), &gorm.Config{
+			SkipDefaultTransaction: true,
+		})
+		require.NoError(t, err)
+
+		query := dao.Use(gormDB)
+		fetcher := &metadataFetcher{
+			dao:    lazy.New(func() (*dao.Query, error) { return query, nil }),
+			db:     lazy.New(func() (*gorm.DB, error) { return gormDB, nil }),
+			logger: zap.NewNop().Sugar(),
+		}
+
+		mock.ExpectQuery(`SELECT \* FROM "torrents"`).
+			WithArgs(infoHash, 1).
+			WillReturnRows(sqlmock.NewRows([]string{"info_hash", "name"}).AddRow(infoHash, "Fallback.Release.2026"))
+		mock.ExpectQuery(`INSERT INTO "queue_jobs"`).
+			WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow("job-1"))
+		mock.ExpectExec(`UPDATE import_batches SET metadata_pending = GREATEST\(metadata_pending - 1, 0\)`).
+			WithArgs(batchID).
+			WillReturnResult(sqlmock.NewResult(0, 1))
+
+		expiredCtx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+		defer cancel()
+
+		require.ErrorIs(t, expiredCtx.Err(), context.DeadlineExceeded)
+
+		err = fetcher.enqueueFallbackClassify(expiredCtx, infoHash, batchID)
+		require.NoError(t, err)
+		require.NoError(t, mock.ExpectationsWereMet())
+	})
+
+	t.Run("decrementBatchPending succeeds with expired parent context", func(t *testing.T) {
+		t.Parallel()
+
+		sqlDB, mock, err := sqlmock.New()
+		require.NoError(t, err)
+		t.Cleanup(func() { _ = sqlDB.Close() })
+
+		gormDB, err := gorm.Open(postgres.New(postgres.Config{
+			Conn: sqlDB,
+		}), &gorm.Config{
+			SkipDefaultTransaction: true,
+		})
+		require.NoError(t, err)
+
+		fetcher := &metadataFetcher{
+			db:     lazy.New(func() (*gorm.DB, error) { return gormDB, nil }),
+			logger: zap.NewNop().Sugar(),
+		}
+
+		mock.ExpectExec(`UPDATE import_batches SET metadata_pending = GREATEST\(metadata_pending - 1, 0\)`).
+			WithArgs(batchID).
+			WillReturnResult(sqlmock.NewResult(0, 1))
+
+		expiredCtx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+		defer cancel()
+
+		require.ErrorIs(t, expiredCtx.Err(), context.DeadlineExceeded)
+
+		fetcher.decrementBatchPending(expiredCtx, batchID)
+		require.NoError(t, mock.ExpectationsWereMet())
 	})
 }

@@ -38,6 +38,7 @@ const (
 	metadataFetchAlpha             = 6
 	metadataFetchMaxPeersToTry     = 12
 	metadataFetchHandlerTimeout    = 45 * time.Second
+	metadataFetchCleanupTimeout    = 5 * time.Second
 	metadataFetchHandlerConcurrent = 4
 )
 
@@ -434,8 +435,11 @@ func (f *metadataFetcher) enqueueFallbackClassify(
 	infoHash protocol.ID,
 	batchID string,
 ) error {
+	fallbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), metadataFetchCleanupTimeout)
+	defer cancel()
+
 	if f.fallbackClassifyFn != nil {
-		return f.fallbackClassifyFn(ctx, infoHash, batchID)
+		return f.fallbackClassifyFn(fallbackCtx, infoHash, batchID)
 	}
 
 	d, err := f.dao.Get()
@@ -443,9 +447,9 @@ func (f *metadataFetcher) enqueueFallbackClassify(
 		return err
 	}
 
-	existing, err := d.WithContext(ctx).Torrent.Where(d.Torrent.InfoHash.Eq(infoHash)).First()
+	existing, err := d.WithContext(fallbackCtx).Torrent.Where(d.Torrent.InfoHash.Eq(infoHash)).First()
 	if err != nil {
-		f.decrementBatchPending(ctx, batchID)
+		f.decrementBatchPending(fallbackCtx, batchID)
 		return err
 	}
 
@@ -457,14 +461,14 @@ func (f *metadataFetcher) enqueueFallbackClassify(
 			return jobErr
 		}
 
-		if createErr := d.WithContext(ctx).QueueJob.Clauses(clause.OnConflict{
+		if createErr := d.WithContext(fallbackCtx).QueueJob.Clauses(clause.OnConflict{
 			DoNothing: true,
 		}).Create(&job); createErr != nil {
 			return createErr
 		}
 	}
 
-	f.decrementBatchPending(ctx, batchID)
+	f.decrementBatchPending(fallbackCtx, batchID)
 
 	return nil
 }
@@ -496,7 +500,10 @@ func (f *metadataFetcher) decrementBatchPending(ctx context.Context, batchID str
 		return
 	}
 
-	_ = db.WithContext(ctx).Exec(
+	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), metadataFetchCleanupTimeout)
+	defer cancel()
+
+	_ = db.WithContext(cleanupCtx).Exec(
 		"UPDATE import_batches SET metadata_pending = GREATEST(metadata_pending - 1, 0), "+
 			"updated_at = now() WHERE id = ?",
 		batchID,
