@@ -108,6 +108,14 @@ func (c *qbittorrentClient) ensureAuthenticated(ctx context.Context, force bool)
 		return fmt.Errorf("read qBittorrent login response: %w", readErr)
 	}
 
+	if resp.StatusCode == http.StatusNoContent {
+		// qBittorrent 5.x returns 204 No Content when the caller is already authenticated
+		// via AuthSubnetWhitelistEnabled or an active session.
+		c.loggedIn = true
+
+		return nil
+	}
+
 	if resp.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != "Ok." {
 		return fmt.Errorf("qBittorrent authentication rejected (HTTP %d)", resp.StatusCode)
 	}
