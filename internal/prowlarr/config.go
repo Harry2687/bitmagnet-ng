@@ -21,8 +21,8 @@ type Config struct {
 	URL               string
 	APIKey            string
 	PollInterval      time.Duration
-	IndexerIDs        []int
-	ExcludeIndexerIDs []int
+	IndexerIDs        []int `config:"indexer_ids,indexer_i_ds"`
+	ExcludeIndexerIDs []int `config:"exclude_indexer_ids,exclude_indexer_i_ds"`
 	Categories        []int
 	Limit             int
 	FetchMetadata     bool

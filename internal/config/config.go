@@ -116,14 +116,23 @@ func resolveRootNode(
 	val *validator.Validate,
 	spec Spec,
 ) (ResolvedNode, error) {
-	return resolveStructNode(resolvers, val, []string{}, spec.Key, "", reflect.ValueOf(spec.DefaultValue))
+	return resolveStructNode(
+		resolvers,
+		val,
+		[][]string{{}},
+		spec.Key,
+		nil,
+		"",
+		reflect.ValueOf(spec.DefaultValue),
+	)
 }
 
 func resolveStructNode(
 	resolvers []configresolver.Resolver,
 	val *validator.Validate,
-	parentPath []string,
+	parentPaths [][]string,
 	key string,
+	aliases []string,
 	structKey string,
 	value reflect.Value,
 ) (ResolvedNode, error) {
@@ -131,14 +140,14 @@ func resolveStructNode(
 		return ResolvedNode{}, errors.New("default value must be a struct")
 	}
 
-	thisPath := parentPath
-	thisPath = append(thisPath, key)
+	thisPaths := expandPaths(parentPaths, key, aliases)
+	primaryPath := thisPaths[0]
 	defaultValue := value.Interface()
 	children := make(map[string]ResolvedNode)
 
 	for i := range value.Type().NumField() {
 		field := value.Type().Field(i)
-		fieldKey := strcase.ToSnake(field.Name)
+		fieldKey, fieldAliases := fieldConfigKeys(field)
 		fieldValue := value.FieldByName(field.Name)
 
 		switch field.Type.Kind() {
@@ -146,8 +155,9 @@ func resolveStructNode(
 			structResolved, err := resolveStructNode(
 				resolvers,
 				val,
-				thisPath,
+				thisPaths,
 				fieldKey,
+				fieldAliases,
 				field.Name,
 				fieldValue,
 			)
@@ -162,13 +172,27 @@ func resolveStructNode(
 
 			var rk string
 
-			for _, resolver := range resolvers {
-				if resolved, ok, err := resolver.Resolve(append(thisPath, fieldKey), field.Type); err != nil {
-					return ResolvedNode{}, err
-				} else if ok {
-					rv = resolved
-					rk = resolver.Key()
+			leafPaths := expandPaths(thisPaths, fieldKey, fieldAliases)
 
+			for _, resolver := range resolvers {
+				matched := false
+
+				for _, candidatePath := range leafPaths {
+					resolved, ok, err := resolver.Resolve(candidatePath, field.Type)
+					if err != nil {
+						return ResolvedNode{}, err
+					}
+
+					if ok {
+						rv = resolved
+						rk = resolver.Key()
+						matched = true
+
+						break
+					}
+				}
+
+				if matched {
 					break
 				}
 			}
@@ -180,8 +204,8 @@ func resolveStructNode(
 				},
 				ResolverKey:  rk,
 				Type:         field.Type,
-				ParentPath:   thisPath,
-				PathString:   strings.Join(append(thisPath, fieldKey), "."),
+				ParentPath:   primaryPath,
+				PathString:   strings.Join(appendPath(primaryPath, fieldKey), "."),
 				StructKey:    field.Name,
 				Value:        rv,
 				ValueRaw:     rv,
@@ -223,8 +247,8 @@ func resolveStructNode(
 			Key:          key,
 			DefaultValue: defaultValue,
 		},
-		ParentPath: parentPath,
-		PathString: strings.Join(thisPath, "."),
+		ParentPath: parentPaths[0],
+		PathString: strings.Join(primaryPath, "."),
 		StructKey:  structKey,
 		IsStruct:   true,
 		Type:       value.Type(),
@@ -232,6 +256,72 @@ func resolveStructNode(
 		ValueRaw:   valueMap,
 		ChildMap:   children,
 	}, nil
+}
+
+func appendPath(base []string, segment string) []string {
+	out := make([]string, len(base)+1)
+	copy(out, base)
+	out[len(base)] = segment
+
+	return out
+}
+
+func expandPaths(parentPaths [][]string, primary string, aliases []string) [][]string {
+	out := make([][]string, 0, len(parentPaths)*(1+len(aliases)))
+
+	for _, p := range parentPaths {
+		out = append(out, appendPath(p, primary))
+	}
+
+	for _, alias := range aliases {
+		for _, p := range parentPaths {
+			out = append(out, appendPath(p, alias))
+		}
+	}
+
+	return out
+}
+
+// fieldConfigKeys resolves a struct field's canonical snake_case config key and optional
+// fallback aliases. A `config:"primary,alias1,..."` tag overrides the default name.
+func fieldConfigKeys(field reflect.StructField) (primary string, aliases []string) {
+	if tag := strings.TrimSpace(field.Tag.Get("config")); tag != "" {
+		for _, raw := range strings.Split(tag, ",") {
+			key := strings.TrimSpace(raw)
+			if key == "" {
+				continue
+			}
+
+			if primary == "" {
+				primary = key
+			} else if key != primary {
+				aliases = append(aliases, key)
+			}
+		}
+
+		if primary != "" {
+			return primary, aliases
+		}
+	}
+
+	primary = snakeCaseFieldName(field.Name)
+
+	legacy := strcase.ToSnake(field.Name)
+	if legacy != primary {
+		aliases = append(aliases, legacy)
+	}
+
+	return primary, aliases
+}
+
+func snakeCaseFieldName(name string) string {
+	normalized := strings.NewReplacer(
+		"IDs", "Ids",
+		"URLs", "Urls",
+		"IPs", "Ips",
+	).Replace(name)
+
+	return strcase.ToSnake(normalized)
 }
 
 func createValueLabel(value interface{}) string {
