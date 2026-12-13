@@ -22,11 +22,40 @@ type Func func(ctx context.Context, job model.QueueJob) error
 
 // Handler handles jobs on a queue
 type Handler struct {
-	Queue         string
-	Concurrency   int
-	CheckInterval time.Duration
-	JobTimeout    time.Duration
-	Handle        Func
+	Queue             string
+	Concurrency       int
+	CheckInterval     time.Duration
+	JobTimeout        time.Duration
+	TransientTimeouts bool
+	Handle            Func
+}
+
+type transientError struct {
+	err error
+}
+
+func (e transientError) Error() string {
+	return e.err.Error()
+}
+
+func (e transientError) Unwrap() error {
+	return e.err
+}
+
+// Transient marks an expected, retryable job error (such as transient network or peer misses)
+// so the queue server logs it at DEBUG/WARN without emitting an ERROR stacktrace.
+func Transient(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return transientError{err: err}
+}
+
+// IsTransient reports whether err was marked as a transient queue job error.
+func IsTransient(err error) bool {
+	var te transientError
+	return errors.As(err, &te)
 }
 
 // Option is function that sets optional configuration for Handlers
@@ -45,6 +74,14 @@ func (h *Handler) WithOptions(opts ...Option) {
 func JobTimeout(d time.Duration) Option {
 	return func(h *Handler) {
 		h.JobTimeout = d
+	}
+}
+
+// TransientTimeouts marks handler execution timeouts as transient errors rather than
+// unexpected ERROR-level failures.
+func TransientTimeouts() Option {
+	return func(h *Handler) {
+		h.TransientTimeouts = true
 	}
 }
 
@@ -127,6 +164,9 @@ func Exec(ctx context.Context, handler Handler, job model.QueueJob) (err error) 
 		switch {
 		case errors.Is(ctxErr, context.DeadlineExceeded):
 			err = fmt.Errorf("job exceeded its %s timeout: %w", handler.JobTimeout, ctxErr)
+			if handler.TransientTimeouts {
+				err = Transient(err)
+			}
 		case errors.Is(ctxErr, context.Canceled):
 			err = ctxErr
 		default:
