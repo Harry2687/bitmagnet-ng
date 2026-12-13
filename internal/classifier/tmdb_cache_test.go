@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
-	tmdb_mocks "github.com/bitmagnet-io/bitmagnet/internal/tmdb/mocks"
+	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
+	tmdb_mocks "github.com/Harry2687/bitmagnet-ng/internal/tmdb/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"

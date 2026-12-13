@@ -6,10 +6,10 @@ import (
 	"database/sql/driver"
 	"sort"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/slice"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/Harry2687/bitmagnet-ng/internal/slice"
 	"gorm.io/gorm/clause"
 )
 

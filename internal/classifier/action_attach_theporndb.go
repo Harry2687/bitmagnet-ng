@@ -4,9 +4,9 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/classifier/classification"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/theporndb"
+	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/theporndb"
 )
 
 const (

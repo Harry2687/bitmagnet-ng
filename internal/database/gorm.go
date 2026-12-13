@@ -4,9 +4,9 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/exclause"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/logger"
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/exclause"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/logger"
+	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 	"gorm.io/driver/postgres"

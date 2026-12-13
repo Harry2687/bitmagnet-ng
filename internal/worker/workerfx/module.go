@@ -1,7 +1,7 @@
 package workerfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/worker"
+	"github.com/Harry2687/bitmagnet-ng/internal/worker"
 	"go.uber.org/fx"
 )
 

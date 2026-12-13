@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 	"github.com/hashicorp/golang-lru/v2/expirable"
 	"golang.org/x/sync/semaphore"
 	"golang.org/x/sync/singleflight"

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/httpserver"
-	"github.com/bitmagnet-io/bitmagnet/webui"
+	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
+	"github.com/Harry2687/bitmagnet-ng/webui"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

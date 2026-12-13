@@ -8,7 +8,7 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
 )
 
 const TableNameTorrentsTorrentSource = "torrents_torrent_sources"

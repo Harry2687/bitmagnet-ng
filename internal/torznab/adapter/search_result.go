@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/torznab"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/torznab"
 )
 
 // TorrentContentResultToFeedResult renders a torrent content search result as an RSS 2.0 + Torznab feed.

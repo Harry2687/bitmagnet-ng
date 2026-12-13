@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/lexer"
+	"github.com/Harry2687/bitmagnet-ng/internal/lexer"
 	"github.com/mozillazg/go-unidecode/table"
 )
 

@@ -3,9 +3,9 @@ package tmdbhealthcheck
 import (
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/health"
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
-	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
+	"github.com/Harry2687/bitmagnet-ng/internal/health"
+	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
 	"go.uber.org/fx"
 )
 

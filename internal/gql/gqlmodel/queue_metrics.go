@@ -3,10 +3,10 @@ package gqlmodel
 import (
 	"context"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql/gqlmodel/gen"
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics/queuemetrics"
-	"github.com/bitmagnet-io/bitmagnet/internal/queue/manager"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/Harry2687/bitmagnet-ng/internal/metrics/queuemetrics"
+	"github.com/Harry2687/bitmagnet-ng/internal/queue/manager"
 )
 
 type QueueQuery struct {

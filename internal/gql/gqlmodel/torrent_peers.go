@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/dhtcrawler"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"github.com/Harry2687/bitmagnet-ng/internal/dhtcrawler"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
 )
 
 var errPeerRefresherUnavailable = errors.New("DHT peer refresher is not available")

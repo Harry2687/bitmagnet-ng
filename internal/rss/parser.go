@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Harry2687/bitmagnet-ng/internal/importer"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	bitmagnetmetainfo "github.com/Harry2687/bitmagnet-ng/internal/protocol/metainfo"
 	"github.com/anacrolix/torrent/metainfo"
-	"github.com/bitmagnet-io/bitmagnet/internal/importer"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	bitmagnetmetainfo "github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
 )
 
 // ParsedEntry represents a single torrent release parsed from an RSS 2.0, Atom, or Torznab feed.

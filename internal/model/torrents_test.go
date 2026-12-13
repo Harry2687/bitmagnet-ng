@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

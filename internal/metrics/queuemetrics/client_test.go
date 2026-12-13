@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics"
+	"github.com/Harry2687/bitmagnet-ng/internal/metrics"
 	"github.com/stretchr/testify/assert"
 )
 

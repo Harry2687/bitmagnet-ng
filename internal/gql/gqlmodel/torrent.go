@@ -3,11 +3,11 @@ package gqlmodel
 import (
 	"context"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql/gqlmodel/gen"
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics/torrentmetrics"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/Harry2687/bitmagnet-ng/internal/metrics/torrentmetrics"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 )
 
 type TorrentQuery struct {

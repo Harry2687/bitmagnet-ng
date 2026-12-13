@@ -1,9 +1,9 @@
 package tmdbfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/tmdb"
-	"github.com/bitmagnet-io/bitmagnet/internal/tmdb/tmdbhealthcheck"
+	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
+	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
+	"github.com/Harry2687/bitmagnet-ng/internal/tmdb/tmdbhealthcheck"
 	"go.uber.org/fx"
 )
 

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/query"
-	"github.com/bitmagnet-io/bitmagnet/internal/maps"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/query"
+	"github.com/Harry2687/bitmagnet-ng/internal/maps"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 )
 
 const LanguageFacetKey = "language"

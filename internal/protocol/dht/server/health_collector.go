@@ -5,8 +5,8 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
+	"github.com/Harry2687/bitmagnet-ng/internal/concurrency"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
 )
 
 type LastResponses struct {

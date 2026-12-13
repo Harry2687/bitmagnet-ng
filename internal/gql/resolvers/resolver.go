@@ -1,21 +1,21 @@
 package resolvers
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/auth"
-	"github.com/bitmagnet-io/bitmagnet/internal/bittorrent"
-	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
-	"github.com/bitmagnet-io/bitmagnet/internal/dhtcrawler"
-	"github.com/bitmagnet-io/bitmagnet/internal/health"
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics/queuemetrics"
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics/torrentmetrics"
-	"github.com/bitmagnet-io/bitmagnet/internal/processor"
-	"github.com/bitmagnet-io/bitmagnet/internal/prowlarr"
-	"github.com/bitmagnet-io/bitmagnet/internal/queue/manager"
-	"github.com/bitmagnet-io/bitmagnet/internal/rss"
-	"github.com/bitmagnet-io/bitmagnet/internal/savedsearch"
-	"github.com/bitmagnet-io/bitmagnet/internal/worker"
+	"github.com/Harry2687/bitmagnet-ng/internal/auth"
+	"github.com/Harry2687/bitmagnet-ng/internal/bittorrent"
+	"github.com/Harry2687/bitmagnet-ng/internal/blocking"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
+	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
+	"github.com/Harry2687/bitmagnet-ng/internal/dhtcrawler"
+	"github.com/Harry2687/bitmagnet-ng/internal/health"
+	"github.com/Harry2687/bitmagnet-ng/internal/metrics/queuemetrics"
+	"github.com/Harry2687/bitmagnet-ng/internal/metrics/torrentmetrics"
+	"github.com/Harry2687/bitmagnet-ng/internal/processor"
+	"github.com/Harry2687/bitmagnet-ng/internal/prowlarr"
+	"github.com/Harry2687/bitmagnet-ng/internal/queue/manager"
+	"github.com/Harry2687/bitmagnet-ng/internal/rss"
+	"github.com/Harry2687/bitmagnet-ng/internal/savedsearch"
+	"github.com/Harry2687/bitmagnet-ng/internal/worker"
 )
 
 // This file will not be regenerated automatically.

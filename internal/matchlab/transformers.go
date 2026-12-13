@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/Harry2687/bitmagnet-ng/internal/model"
 )
 
 func MatchToModel(resp MatchResponse, fallbackType model.ContentType) (model.Content, error) {

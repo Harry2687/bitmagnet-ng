@@ -1,6 +1,6 @@
 package classification
 
-import "github.com/bitmagnet-io/bitmagnet/internal/model"
+import "github.com/Harry2687/bitmagnet-ng/internal/model"
 
 type Result struct {
 	ContentAttributes

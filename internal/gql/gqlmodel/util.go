@@ -1,6 +1,6 @@
 package gqlmodel
 
-import q "github.com/bitmagnet-io/bitmagnet/internal/database/query"
+import q "github.com/Harry2687/bitmagnet-ng/internal/database/query"
 
 const (
 	maxSearchLimit  = uint(500)

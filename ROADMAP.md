@@ -6,14 +6,16 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 - **Drop-in compatibility:** Keep the `bitmagnet` binary name, CLI commands, environment variables, XDG config/data paths, PostgreSQL schema (forward-compatible from upstream `v0.10.x`), and HTTP/API endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`).
 - **Database:** PostgreSQL only. SQLite is explicitly out of scope due to deep reliance on `tsvector`/GIN search, `EXPLAIN` budgeted counts, `pg_largeobject` bloom filters, and concurrent queue locking.
-- **Go module path:** Keep `github.com/bitmagnet-io/bitmagnet` in `go.mod` during initial PR/fork consolidation to avoid import-path merge conflicts; revisit renaming after Phase 1.
-- **Web UI:** Keep Angular for now to preserve drop-in compatibility and existing CI tests; plan a frontend rewrite in a later phase once backend features stabilize.
-- **Extensibility / Plugins:** Stay on native Go modules (`main` architecture) rather than rebasing onto upstream's unfinished `upstream/next` WASM (`wazero`) rewrite. Selectively port/adapt high-value components from `upstream/next` (such as auth/RBAC, pre-persistence classification, and Angular upgrades) cleanly into native Go modules.
+- **Go module path:** `github.com/Harry2687/bitmagnet-ng` (renamed from `github.com/bitmagnet-io/bitmagnet` in Phase 4 once Phases 1–3 PR/fork consolidation completed).
+- **Web UI:** Currently Angular 21 to preserve drop-in compatibility and existing CI tests; Phase 4 rewrites the frontend using React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` stable.
+- **Documentation:** Phase 4 migrates upstream `bitmagnet.io` Jekyll docs to VitePress for `bitmagnet-ng` and deploys to GitHub Pages.
+- **Extensibility / Plugins:** Stay on native Go modules (`main` architecture) with YAML/CEL workflows and webhook actions rather than rebasing onto upstream's unfinished `upstream/next` WASM (`wazero`) rewrite. Selectively port/adapt high-value components from `upstream/next` (such as auth/RBAC, pre-persistence classification, and Angular upgrades) cleanly into native Go modules.
 - **Explicitly out of scope / deferred:**
   - SQLite backend (upstream #238)
   - Real-Debrid `/instantAvailability` cache checks (upstream #35 — endpoint permanently disabled by Real-Debrid)
   - I2P overlay transport (upstream #303 — deferred)
   - Generic multi-debrid UI badges (deferred; downstream tools like Comet/AIOStreams handle multi-debrid)
+  - WASM plugin host (`wazero`) (deferred indefinitely; YAML/CEL workflows, webhook actions, and native Go modules cover current extensibility needs)
 
 ---
 
@@ -96,8 +98,8 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ---
 
-## Future / Phase 4
+## Phase 4: Modernization, Docs & Module Identity
 
-- [ ] Web UI frontend rewrite (evaluate modern lightweight replacement for Angular while keeping `/graphql` API stable)
-- [ ] Re-evaluate Go module path rename (`github.com/Harry2687/bitmagnet-ng`) once upstream PR cherry-picking winds down
-- [ ] Re-evaluate WASM plugin host (`wazero`) if community demand for third-party runtime plugins warrants the complexity
+- [x] Rename Go module path to `github.com/Harry2687/bitmagnet-ng` (`go.mod`, internal imports, codegen configs, Dockerfiles, Taskfile, and GoReleaser ldflags)
+- [ ] Replace `bitmagnet.io` Jekyll docs with VitePress documentation for `bitmagnet-ng` and deploy via GitHub Pages
+- [ ] Rewrite Web UI frontend with React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` API, embedded `/webui` serving, reverse-proxy base path, and existing i18n translations intact

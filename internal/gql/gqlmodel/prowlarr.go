@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/prowlarr"
+	"github.com/Harry2687/bitmagnet-ng/internal/prowlarr"
 )
 
 type ProwlarrQuery struct {

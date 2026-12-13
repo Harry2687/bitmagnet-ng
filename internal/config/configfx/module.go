@@ -4,9 +4,9 @@ import (
 	"os"
 	"strings"
 
+	"github.com/Harry2687/bitmagnet-ng/internal/config"
+	"github.com/Harry2687/bitmagnet-ng/internal/config/configresolver"
 	"github.com/adrg/xdg"
-	"github.com/bitmagnet-io/bitmagnet/internal/config"
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configresolver"
 	"github.com/go-playground/validator/v10"
 	"go.uber.org/fx"
 )

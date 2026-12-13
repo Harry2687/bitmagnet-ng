@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/auth"
-	"github.com/bitmagnet-io/bitmagnet/internal/gql/gqlmodel/gen"
+	"github.com/Harry2687/bitmagnet-ng/internal/auth"
+	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
 )
 
 type AuthQuery struct {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
+	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
 )
 
 const defaultScrapeTimeout = 5 * time.Second
