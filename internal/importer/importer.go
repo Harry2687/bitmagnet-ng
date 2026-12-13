@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
+	"github.com/bitmagnet-io/bitmagnet/internal/dhtcrawler"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
 	"github.com/bitmagnet-io/bitmagnet/internal/processor"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
@@ -18,30 +19,14 @@ type Importer interface {
 	New(ctx context.Context, info Info) ActiveImport
 }
 
-type Item struct {
-	Source          string
-	InfoHash        protocol.ID
-	Name            string
-	Size            uint
-	Private         bool
-	ContentType     model.NullContentType
-	ContentSource   model.NullString
-	ContentID       model.NullString
-	Title           model.NullString
-	ReleaseDate     model.Date
-	ReleaseYear     model.Year
-	Episodes        model.Episodes
-	VideoResolution model.NullVideoResolution
-	VideoSource     model.NullVideoSource
-	VideoCodec      model.NullVideoCodec
-	Video3D         model.NullVideo3D
-	VideoModifier   model.NullVideoModifier
-	ReleaseGroup    model.NullString
-	PublishedAt     time.Time
-}
-
 type Info struct {
 	ID string
+}
+
+type ImportStats struct {
+	ImportedItems   int
+	FailedItems     int
+	MetadataPending int
 }
 
 type importer struct {
@@ -72,6 +57,7 @@ type ActiveImport interface {
 	Closed() bool
 	Close() error
 	Err() error
+	Stats() ImportStats
 }
 
 type ImportItemsError struct {
@@ -113,16 +99,19 @@ type activeImport struct {
 	itemBuffer      []Item
 	importedSources map[string]struct{}
 	errors          ImportErrors
+	stats           ImportStats
 }
 
 func (i *activeImport) run(ctx context.Context) {
 	i.mutex.Lock()
-	go (func() {
+	go func() {
 		iCtx, cancel := context.WithCancel(ctx)
 		defer cancel()
+
 		i.ctx = iCtx
 		i.stop = cancel
 		i.mutex.Unlock()
+
 		for {
 			select {
 			case <-iCtx.Done():
@@ -132,12 +121,13 @@ func (i *activeImport) run(ctx context.Context) {
 				if !ok {
 					return
 				}
+
 				go i.buffer(item)
 			case <-time.After(i.maxWaitTime):
 				go i.flush()
 			}
 		}
-	})()
+	}()
 }
 
 func (i *activeImport) buffer(item Item) {
@@ -162,25 +152,56 @@ func (i *activeImport) flushLocked() {
 		return
 	}
 
-	err := i.persistItems(i.itemBuffer...)
-	if err != nil {
-		i.errors = append(i.errors, ImportItemsError{
-			Items: i.itemBuffer,
-			Err:   err,
-		})
+	batch := i.itemBuffer
+	i.itemBuffer = make([]Item, 0, i.bufferSize)
+
+	validItems := make([]Item, 0, len(batch))
+
+	for _, rawItem := range batch {
+		item := rawItem
+		if err := item.NormalizeAndValidate(); err != nil {
+			i.stats.FailedItems++
+			i.errors = append(i.errors, ImportItemsError{
+				Items: []Item{rawItem},
+				Err:   err,
+			})
+
+			continue
+		}
+
+		validItems = append(validItems, item)
 	}
 
-	i.itemBuffer = make([]Item, 0, i.bufferSize)
+	if len(validItems) == 0 {
+		return
+	}
+
+	metadataPending, err := i.persistItems(validItems...)
+	if err != nil {
+		i.stats.FailedItems += len(validItems)
+		i.errors = append(i.errors, ImportItemsError{
+			Items: validItems,
+			Err:   err,
+		})
+
+		return
+	}
+
+	i.stats.ImportedItems += len(validItems)
+	i.stats.MetadataPending += metadataPending
 }
 
-func (i *activeImport) persistItems(items ...Item) error {
+func (i *activeImport) persistItems(items ...Item) (int, error) {
 	var sources []*model.TorrentSource
 
 	sourcesMap := make(map[string]struct{})
 	torrents := make([]*model.Torrent, 0, len(items))
+	torrentFiles := make([]*model.TorrentFile, 0)
+	torrentTags := make([]*model.TorrentTag, 0)
 	torrentsTorrentSources := make([]*model.TorrentsTorrentSource, 0, len(items))
 	torrentHints := make([]*model.TorrentHint, 0, len(items))
-	infoHashes := make([]protocol.ID, 0, len(items))
+	classifyHashes := make([]protocol.ID, 0, len(items))
+	fetchJobs := make([]*model.QueueJob, 0)
 
 	for _, item := range items {
 		if _, ok1 := i.importedSources[item.Source]; !ok1 {
@@ -200,24 +221,57 @@ func (i *activeImport) persistItems(items ...Item) error {
 			torrent.Hint = model.TorrentHint{}
 		}
 
-		for _, s := range torrent.Sources {
-			src := s
+		for idx := range torrent.Files {
+			f := torrent.Files[idx]
+			torrentFiles = append(torrentFiles, &f)
+		}
+
+		torrent.Files = nil
+
+		for idx := range torrent.Tags {
+			tg := torrent.Tags[idx]
+			torrentTags = append(torrentTags, &tg)
+		}
+
+		torrent.Tags = nil
+
+		for idx := range torrent.Sources {
+			src := torrent.Sources[idx]
 			torrentsTorrentSources = append(torrentsTorrentSources, &src)
 		}
 
 		torrent.Sources = nil
 		torrents = append(torrents, &torrent)
-		infoHashes = append(infoHashes, item.InfoHash)
+
+		if item.FetchMetadata && len(item.Files) == 0 {
+			fetchJob, fetchJobErr := dhtcrawler.NewFetchMetadataQueueJob(dhtcrawler.FetchMetadataParams{
+				InfoHash: item.InfoHash,
+				BatchID:  i.info.ID,
+			})
+			if fetchJobErr != nil {
+				return 0, fetchJobErr
+			}
+
+			fetchJobs = append(fetchJobs, &fetchJob)
+		} else {
+			classifyHashes = append(classifyHashes, item.InfoHash)
+		}
 	}
 
-	job, jobErr := processor.NewQueueJob(processor.MessageParams{
-		InfoHashes: infoHashes,
-	}, model.QueueJobPriority(20))
-	if jobErr != nil {
-		return jobErr
+	var classifyJob *model.QueueJob
+
+	if len(classifyHashes) > 0 {
+		job, jobErr := processor.NewQueueJob(processor.MessageParams{
+			InfoHashes: classifyHashes,
+		}, model.QueueJobPriority(20))
+		if jobErr != nil {
+			return 0, jobErr
+		}
+
+		classifyJob = &job
 	}
 
-	return i.dao.Transaction(func(tx *dao.Query) error {
+	err := i.dao.Transaction(func(tx *dao.Query) error {
 		if len(sources) > 0 {
 			if createSourcesErr := tx.TorrentSource.WithContext(i.ctx).Clauses(clause.OnConflict{
 				DoNothing: true,
@@ -236,6 +290,22 @@ func (i *activeImport) persistItems(items ...Item) error {
 			return createTorrentsErr
 		}
 
+		if len(torrentFiles) > 0 {
+			if createFilesErr := tx.TorrentFile.WithContext(i.ctx).Clauses(clause.OnConflict{
+				DoNothing: true,
+			}).CreateInBatches(torrentFiles, 100); createFilesErr != nil {
+				return createFilesErr
+			}
+		}
+
+		if len(torrentTags) > 0 {
+			if createTagsErr := tx.TorrentTag.WithContext(i.ctx).Clauses(clause.OnConflict{
+				DoNothing: true,
+			}).CreateInBatches(torrentTags, 100); createTagsErr != nil {
+				return createTagsErr
+			}
+		}
+
 		if len(torrentHints) > 0 {
 			if createTorrentHintsErr := tx.TorrentHint.WithContext(i.ctx).Clauses(clause.OnConflict{
 				UpdateAll: true,
@@ -244,28 +314,90 @@ func (i *activeImport) persistItems(items ...Item) error {
 			}
 		}
 
-		if createTorrentsTorrentSourcesErr := tx.TorrentsTorrentSource.WithContext(i.ctx).Clauses(clause.OnConflict{
-			UpdateAll: true,
-		}).CreateInBatches(torrentsTorrentSources, 100); createTorrentsTorrentSourcesErr != nil {
+		if createTorrentsTorrentSourcesErr := tx.TorrentsTorrentSource.WithContext(i.ctx).
+			Clauses(clause.OnConflict{
+				UpdateAll: true,
+			}).
+			CreateInBatches(torrentsTorrentSources, 100); createTorrentsTorrentSourcesErr != nil {
 			return createTorrentsTorrentSourcesErr
 		}
 
-		return tx.QueueJob.Create(&job)
+		if classifyJob != nil {
+			if err := tx.QueueJob.WithContext(i.ctx).Clauses(clause.OnConflict{
+				DoNothing: true,
+			}).Create(classifyJob); err != nil {
+				return err
+			}
+		}
+
+		if len(fetchJobs) > 0 {
+			if err := tx.QueueJob.WithContext(i.ctx).Clauses(clause.OnConflict{
+				DoNothing: true,
+			}).CreateInBatches(fetchJobs, 100); err != nil {
+				return err
+			}
+		}
+
+		return nil
 	})
+	if err != nil {
+		return 0, err
+	}
+
+	return len(fetchJobs), nil
 }
 
 func createTorrentModel(info Info, item Item) model.Torrent {
+	filesStatus := model.FilesStatusNoInfo
+
+	var filesCount model.NullUint
+
+	var files []model.TorrentFile
+
+	if len(item.Files) > 0 {
+		filesCount = model.NewNullUint(uint(len(item.Files)))
+
+		if len(item.Files) == 1 {
+			filesStatus = model.FilesStatusSingle
+		} else {
+			filesStatus = model.FilesStatusMulti
+		}
+
+		files = make([]model.TorrentFile, 0, len(item.Files))
+		for idx, f := range item.Files {
+			files = append(files, model.TorrentFile{
+				InfoHash: item.InfoHash,
+				Index:    uint(idx),
+				Path:     f.Path,
+				Size:     f.Size,
+			})
+		}
+	}
+
+	tags := make([]model.TorrentTag, 0, len(item.Tags))
+	for _, tag := range item.Tags {
+		tags = append(tags, model.TorrentTag{
+			InfoHash: item.InfoHash,
+			Name:     tag,
+		})
+	}
+
 	t := model.Torrent{
 		InfoHash:    item.InfoHash,
 		Name:        item.Name,
 		Size:        item.Size,
 		Private:     item.Private,
-		FilesStatus: model.FilesStatusNoInfo,
+		FilesStatus: filesStatus,
+		FilesCount:  filesCount,
+		Files:       files,
+		Tags:        tags,
 		Sources: []model.TorrentsTorrentSource{
 			{
 				InfoHash: item.InfoHash,
 				Source:   item.Source,
 				ImportID: model.NewNullString(info.ID),
+				Seeders:  item.Seeders,
+				Leechers: item.Leechers,
 				PublishedAt: sql.NullTime{
 					Time:  item.PublishedAt,
 					Valid: !item.PublishedAt.IsZero(),
@@ -273,6 +405,12 @@ func createTorrentModel(info Info, item Item) model.Torrent {
 			},
 		},
 	}
+
+	releaseYear := item.ReleaseYear
+	if releaseYear.IsNil() && !item.ReleaseDate.Year.IsNil() {
+		releaseYear = item.ReleaseDate.Year
+	}
+
 	if item.ContentType.Valid {
 		t.Hint = model.TorrentHint{
 			InfoHash:        item.InfoHash,
@@ -280,7 +418,8 @@ func createTorrentModel(info Info, item Item) model.Torrent {
 			ContentSource:   item.ContentSource,
 			ContentID:       item.ContentID,
 			Title:           item.Title,
-			ReleaseYear:     item.ReleaseYear,
+			ReleaseYear:     releaseYear,
+			Languages:       item.Languages,
 			Episodes:        item.Episodes,
 			VideoResolution: item.VideoResolution,
 			VideoSource:     item.VideoSource,
@@ -320,6 +459,13 @@ func (i *activeImport) Err() error {
 	defer i.mutex.RUnlock()
 
 	return i.errors.OrNil()
+}
+
+func (i *activeImport) Stats() ImportStats {
+	i.mutex.RLock()
+	defer i.mutex.RUnlock()
+
+	return i.stats
 }
 
 func (i *activeImport) ImportErrors() ImportErrors {
