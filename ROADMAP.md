@@ -102,4 +102,4 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 - [x] Rename Go module path to `github.com/Harry2687/bitmagnet-ng` (`go.mod`, internal imports, codegen configs, Dockerfiles, Taskfile, and GoReleaser ldflags)
 - [x] Replace `bitmagnet.io` Jekyll docs with VitePress documentation for `bitmagnet-ng` and deploy via GitHub Pages
-- [ ] Rewrite Web UI frontend with React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` API, embedded `/webui` serving, reverse-proxy base path, and existing i18n translations intact
+- [x] Rewrite Web UI frontend with React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` API, embedded `/webui` serving, reverse-proxy base path, and existing i18n translations intact

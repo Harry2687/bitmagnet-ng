@@ -32,10 +32,12 @@ The backend is implemented in Go (`github.com/Harry2687/bitmagnet-ng`) with nati
 
 ## Web UI
 
-The Web UI is compiled as static assets with [Bun](https://bun.sh/) and embedded directly into the Go binary via `go:embed`, served by Gin under `/webui` (with automatic `<base href>` rewriting when `http_server.base_path` is set).
+The Web UI is built with **React 19 + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui + TanStack (Router, Query, Table)**, compiled as static assets with [Bun](https://bun.sh/) into `webui/dist`, and embedded directly into the Go binary via `go:embed`, served by Gin under `/webui` (with automatic `<base href>` rewriting when `http_server.base_path` is set).
 
-- Currently implemented in Angular 21 with GraphQL codegen and 15 translation locales.
-- Phase 4 of [ROADMAP.md](https://github.com/Harry2687/bitmagnet-ng/blob/main/ROADMAP.md) transitions the Web UI to **React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack** while keeping the `/graphql` API stable.
+- **GraphQL:** Typed operations generated from `graphql/` via `@graphql-codegen/cli` (`typed-document-node`) and fetched via TanStack Query.
+- **Charts:** [Recharts](https://recharts.org/) styled with Tailwind CSS theme variables for torrent and queue metrics.
+- **i18n:** [i18next](https://www.i18next.com/) + `react-i18next` supporting all 15 translation locales (including RTL layout for Arabic).
+- **Testing:** [Vitest](https://vitest.dev/) + React Testing Library.
 
 ## Extensibility
 

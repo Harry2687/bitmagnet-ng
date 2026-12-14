@@ -69,4 +69,14 @@ func TestApplyWithFS_BasePath(t *testing.T) {
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Equal(t, `console.log("hi");`, rec.Body.String())
 	})
+
+	t.Run("self-closing base tag is rewritten for basePath", func(t *testing.T) {
+		t.Parallel()
+
+		rewritten := rewriteBaseHref(
+			`<!doctype html><html><head><base href="/webui/" /></head></html>`,
+			"/bitmagnet",
+		)
+		assert.Contains(t, rewritten, `<base href="/bitmagnet/webui/">`)
+	})
 }

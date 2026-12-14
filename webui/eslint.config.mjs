@@ -1,76 +1,60 @@
-import { fixupConfigRules, fixupPluginRules } from "@eslint/compat";
-import typescriptEslintEslintPlugin from "@typescript-eslint/eslint-plugin";
-import _import from "eslint-plugin-import";
-import globals from "globals";
-import tsParser from "@typescript-eslint/parser";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
+import eslintConfigPrettier from "eslint-config-prettier";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import globals from "globals";
+import tseslint from "typescript-eslint";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
-
-export default [
+export default tseslint.config(
   {
     ignores: [
-      ".angular/**/*.*",
-      "src/app/graphql/generated/**/*.*",
-      "**/*.html",
+      "dist/**",
+      "node_modules/**",
+      "playwright-report/**",
+      "test-results/**",
+      "src/lib/graphql/generated/**",
+      "scripts/**",
     ],
   },
-  ...fixupConfigRules(
-    compat.extends(
-      "plugin:@typescript-eslint/recommended",
-      "plugin:@typescript-eslint/recommended-requiring-type-checking",
-      "plugin:import/errors",
-      "plugin:import/typescript",
-      "plugin:prettier/recommended",
-    ),
-  ).map((config) => ({
-    ...config,
-    files: ["**/*.ts"],
-  })),
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
-    files: ["**/*.ts"],
-
-    plugins: {
-      "@typescript-eslint": fixupPluginRules(typescriptEslintEslintPlugin),
-      import: fixupPluginRules(_import),
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: {
+        ...globals.browser,
+        ...globals.es2022,
+      },
     },
-
+    plugins: {
+      "react-hooks": reactHooks,
+      "react-refresh": reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "react-refresh/only-export-components": [
+        "warn",
+        { allowConstantExport: true },
+      ],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+    },
+  },
+  {
+    files: ["e2e/**/*.ts", "playwright.config.ts"],
     languageOptions: {
       globals: {
         ...globals.node,
-        ...globals.jest,
-      },
-
-      parser: tsParser,
-      ecmaVersion: 2020,
-      sourceType: "module",
-
-      parserOptions: {
-        project: "./tsconfig.json",
+        ...globals.es2022,
       },
     },
-
-    settings: {
-      "import/resolver": {
-        typescript: true,
-        node: true,
-      },
-    },
-
     rules: {
-      "@typescript-eslint/return-await": "error",
-      "import/order": "error",
-      "no-console": "error",
-      "prettier/prettier": "warn",
+      "react-refresh/only-export-components": "off",
+      "react-hooks/rules-of-hooks": "off",
     },
   },
-];
+  eslintConfigPrettier,
+);

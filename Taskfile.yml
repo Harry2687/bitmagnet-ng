@@ -68,7 +68,7 @@ tasks:
 
   lint-prettier:
     cmds:
-      - prettier --check .
+      - ./webui/node_modules/.bin/prettier --check .
 
   test:
     cmds:
@@ -83,8 +83,13 @@ tasks:
     dir: ./webui
     cmds:
       - bun run test
-    env:
-      CHROME_BIN: chromium
+
+  test-webui-e2e:
+    deps:
+      - build-webui
+    dir: ./webui
+    cmds:
+      - bun run test:e2e
 
   migrate:
     cmds:
@@ -115,8 +120,6 @@ tasks:
     dir: ./webui
     cmds:
       - bun install --frozen-lockfile
-    env:
-      PUPPETEER_SKIP_DOWNLOAD: "true"
 
   serve-webui:
     dir: ./webui
