@@ -16,7 +16,7 @@
 ## Architecture & Scope Decisions
 
 - **Database:** PostgreSQL only (do not add SQLite).
-- **Web UI:** Currently Angular 21 (CI tests and builds it); Phase 4 rewrites it with React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack.
+- **Web UI:** React 19 + Vite + TypeScript + Tailwind CSS v4 / shadcn/ui + TanStack (Router, Query, Table) + Recharts + i18next + Vitest, built with Bun into `webui/dist` and embedded into the Go binary.
 - **Plugins:** Stay on native Go modules (`main` architecture) with YAML/CEL workflows and webhook actions. WASM (`wazero`) plugin hosting is deferred indefinitely.
 - **Out of scope:** SQLite, Real-Debrid `/instantAvailability` (disabled upstream by RD), I2P overlay transport.
 - **AI / LLM classifiers:** Opt-in Phase 3 fallback action (OpenAI-compatible / Ollama) scoped to `unknown`/low-confidence torrents, never on the hot path of every crawled torrent.
