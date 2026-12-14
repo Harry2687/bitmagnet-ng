@@ -4,7 +4,7 @@ RUN apk add --no-cache nodejs
 WORKDIR /src/webui
 
 COPY webui/package.json webui/bun.lock ./
-RUN PUPPETEER_SKIP_DOWNLOAD=true bun install --frozen-lockfile
+RUN bun install --frozen-lockfile
 
 COPY webui ./
 RUN bun run build
@@ -22,7 +22,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . /build
-COPY --from=webui-builder /src/webui/dist/bitmagnet/browser /build/webui/dist/bitmagnet/browser
+COPY --from=webui-builder /src/webui/dist /build/webui/dist
 
 RUN go build -ldflags "-s -w -X github.com/Harry2687/bitmagnet-ng/internal/version.GitTag=$(git describe --tags --always --dirty)"
 

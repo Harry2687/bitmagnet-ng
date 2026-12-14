@@ -83,8 +83,6 @@ tasks:
     dir: ./webui
     cmds:
       - bun run test
-    env:
-      CHROME_BIN: chromium
 
   migrate:
     cmds:
@@ -115,8 +113,6 @@ tasks:
     dir: ./webui
     cmds:
       - bun install --frozen-lockfile
-    env:
-      PUPPETEER_SKIP_DOWNLOAD: "true"
 
   serve-webui:
     dir: ./webui

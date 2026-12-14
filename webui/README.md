@@ -1,27 +1,20 @@
-# Bitmagnet
+# bitmagnet-ng Web UI
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.3.
+The bitmagnet-ng web interface is built with React, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack (Router, Query, Table), Recharts, and i18next.
 
-## Development server
+## Development
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+```bash
+bun install --frozen-lockfile
+bun run start
+```
 
-## Code scaffolding
+The dev server listens on `http://localhost:3334` and proxies `/graphql` and `/feeds` to `http://localhost:3333`.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Commands
 
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `bun run build` — Type-check and build production static bundle into `dist/` (embedded by Go via `embed.go`).
+- `bun run test` — Run unit and component tests with Vitest.
+- `bun run lint` — Run ESLint.
+- `bun run graphql:codegen` — Regenerate TypeScript GraphQL types and typed documents from `../graphql/`.
+- `bun run i18n:extract` — Validate translation JSON files under `src/lib/i18n/translations/`.

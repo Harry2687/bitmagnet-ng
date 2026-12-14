@@ -48,7 +48,7 @@ func (*builder) Key() string {
 func (b *builder) Apply(e *gin.Engine) error {
 	webuiFS := webui.StaticFS()
 
-	appRoot, appRootErr := fs.Sub(webuiFS, "dist/bitmagnet/browser")
+	appRoot, appRootErr := fs.Sub(webuiFS, "dist")
 	if appRootErr != nil {
 		b.logger.Errorf(
 			"the webui app root directory is missing; run `bun run build` within the `webui` folder: %v",
@@ -113,11 +113,18 @@ func rewriteBaseHref(indexHTML, basePath string) string {
 
 	target := `<base href="` + html.EscapeString(basePath) + `/webui/">`
 
-	if strings.Contains(indexHTML, `<base href="/webui/">`) {
-		return strings.Replace(indexHTML, `<base href="/webui/">`, target, 1)
+	for _, candidate := range []string{
+		`<base href="/webui/" />`,
+		`<base href="/webui/">`,
+		`<base href="/webui" />`,
+		`<base href="/webui">`,
+	} {
+		if strings.Contains(indexHTML, candidate) {
+			return strings.Replace(indexHTML, candidate, target, 1)
+		}
 	}
 
-	return strings.Replace(indexHTML, `<base href="/webui">`, target, 1)
+	return indexHTML
 }
 
 type wrappedFs struct {

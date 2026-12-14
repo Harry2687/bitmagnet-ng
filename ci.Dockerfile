@@ -5,7 +5,7 @@ RUN apk add --no-cache nodejs
 WORKDIR /src/webui
 
 COPY webui/package.json webui/bun.lock ./
-RUN PUPPETEER_SKIP_DOWNLOAD=true bun install --frozen-lockfile
+RUN bun install --frozen-lockfile
 
 COPY webui ./
 RUN bun run build
@@ -23,7 +23,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . ./
-COPY --from=webui-builder /src/webui/dist/bitmagnet/browser ./webui/dist/bitmagnet/browser
+COPY --from=webui-builder /src/webui/dist ./webui/dist
 
 ARG VERSION=dev
 ARG REVISION=dev
