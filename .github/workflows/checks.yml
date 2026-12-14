@@ -71,6 +71,27 @@ jobs:
           export GO_BIN BUN_BIN NODE_BIN
           nix develop --ignore-environment --keep HOME --keep GO_BIN --keep BUN_BIN --keep NODE_BIN . --command bash -c 'export PATH="$GO_BIN:$NODE_BIN:$BUN_BIN:$PATH"; task test'
 
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webui
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install web UI
+        run: bun install --frozen-lockfile
+      - name: Build web UI
+        run: bun run build
+      - name: Install Playwright Chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Run E2E tests
+        run: bun run test:e2e
+
   # This job runs all code generations and builds the WebUI, to check that everything is correctly committed
   generated:
     runs-on: ubuntu-latest

@@ -68,7 +68,7 @@ tasks:
 
   lint-prettier:
     cmds:
-      - prettier --check .
+      - ./webui/node_modules/.bin/prettier --check .
 
   test:
     cmds:
@@ -83,6 +83,13 @@ tasks:
     dir: ./webui
     cmds:
       - bun run test
+
+  test-webui-e2e:
+    deps:
+      - build-webui
+    dir: ./webui
+    cmds:
+      - bun run test:e2e
 
   migrate:
     cmds:

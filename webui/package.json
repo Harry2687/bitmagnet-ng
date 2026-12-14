@@ -16,6 +16,8 @@
     "lint:fix": "bun run eslint:fix",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "graphql:codegen": "graphql-codegen -c ./codegen.ts",
     "i18n:extract": "node ./scripts/check-i18n.mjs"
   },
@@ -55,6 +57,7 @@
     "@graphql-codegen/typed-document-node": "^6.1.0",
     "@graphql-codegen/typescript": "^5.0.6",
     "@graphql-codegen/typescript-operations": "^5.0.6",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.1.17",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",

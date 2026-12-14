@@ -3,6 +3,8 @@ docs/.vitepress/dist/**/*.*
 docs/.vitepress/cache/**/*.*
 docs/bun.lock
 webui/dist/**/*.*
+webui/playwright-report/**/*.*
+webui/test-results/**/*.*
 webui/src/lib/graphql/generated/**/*.*
 webui/src/lib/i18n/translations/*.json
 webui/bun.lock

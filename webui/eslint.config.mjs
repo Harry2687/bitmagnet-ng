@@ -10,6 +10,8 @@ export default tseslint.config(
     ignores: [
       "dist/**",
       "node_modules/**",
+      "playwright-report/**",
+      "test-results/**",
       "src/lib/graphql/generated/**",
       "scripts/**",
     ],
@@ -39,6 +41,19 @@ export default tseslint.config(
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+    },
+  },
+  {
+    files: ["e2e/**/*.ts", "playwright.config.ts"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.es2022,
+      },
+    },
+    rules: {
+      "react-refresh/only-export-components": "off",
+      "react-hooks/rules-of-hooks": "off",
     },
   },
   eslintConfigPrettier,
