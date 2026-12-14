@@ -22,7 +22,7 @@ describe("Paginator", () => {
       </I18nextProvider>,
     );
 
-    expect(screen.getByText("21–40 / 95")).toBeInTheDocument();
+    expect(screen.getByText("21 to 40 of 95")).toBeInTheDocument();
 
     await userEvent.click(screen.getByLabelText("Previous page"));
     expect(onPageChange).toHaveBeenCalledWith({ page: 1, pageSize: 20 });

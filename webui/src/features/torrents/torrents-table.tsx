@@ -35,6 +35,10 @@ import type { TorrentSelection, TorrentTab } from "./search-state";
 import { TorrentChips } from "./torrent-chips";
 import { TorrentContent } from "./torrent-content";
 
+type ColumnMeta = {
+  className?: string;
+};
+
 type PeerOverride = {
   seeders?: number | null;
   leechers?: number | null;
@@ -124,15 +128,21 @@ export function TorrentsTable({
     if (isAdmin) {
       cols.push({
         id: "select",
-        header: () => (
-          <Checkbox
-            checked={
-              allSelected ? true : someSelected ? "indeterminate" : false
-            }
-            onCheckedChange={onToggleAll}
-            aria-label={t("torrents.select_all")}
-          />
-        ),
+        header: () => {
+          const selectLabel = allSelected
+            ? t("torrents.deselect_all")
+            : t("torrents.select_all");
+          return (
+            <Checkbox
+              checked={
+                allSelected ? true : someSelected ? "indeterminate" : false
+              }
+              onCheckedChange={onToggleAll}
+              aria-label={selectLabel}
+              title={selectLabel}
+            />
+          );
+        },
         cell: ({ row }) => {
           const hash = row.original.infoHash;
           return (
@@ -275,7 +285,18 @@ export function TorrentsTable({
       },
       {
         id: "peers",
-        header: () => t("torrents.s_l"),
+        header: () => (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-help underline decoration-dotted underline-offset-4">
+                {t("torrents.s_l")}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {t("torrents.seeders")} / {t("torrents.leechers")}
+            </TooltipContent>
+          </Tooltip>
+        ),
         cell: ({ row }) => {
           const item = row.original;
           const override = peerOverrides[item.infoHash];
@@ -389,7 +410,7 @@ export function TorrentsTable({
             <TableRow key={hg.id} className="hover:bg-transparent">
               {hg.headers.map((header) => {
                 const meta = header.column.columnDef.meta as
-                  { className?: string } | undefined;
+                  ColumnMeta | undefined;
                 return (
                   <TableHead key={header.id} className={meta?.className}>
                     {header.isPlaceholder
@@ -439,7 +460,7 @@ export function TorrentsTable({
                   >
                     {row.getVisibleCells().map((cell) => {
                       const meta = cell.column.columnDef.meta as
-                        { className?: string } | undefined;
+                        ColumnMeta | undefined;
                       return (
                         <TableCell key={cell.id} className={meta?.className}>
                           {flexRender(

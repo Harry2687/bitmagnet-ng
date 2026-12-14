@@ -661,7 +661,10 @@ export function TorrentsSidebar({
               value={sizeUnit}
               onValueChange={(v) => setSizeUnit(v as SizeUnit)}
             >
-              <SelectTrigger className="h-7 px-2 text-xs">
+              <SelectTrigger
+                className="h-7 px-2 text-xs"
+                aria-label={t("torrents.filters.unit")}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

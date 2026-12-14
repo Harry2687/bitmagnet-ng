@@ -176,8 +176,10 @@ export function TorrentContent({
       <div className="flex flex-col gap-4 sm:flex-row">
         {posterPath ? (
           <img
-            src={`https://image.tmdb.org/t/p/w300${posterPath}`}
-            alt={content?.title ?? torrentContent.title}
+            src={`https://image.tmdb.org/t/p/w300${
+              posterPath.startsWith("/") ? posterPath : `/${posterPath}`
+            }`}
+            alt={content?.title ?? t("torrents.poster")}
             className="h-56 w-36 shrink-0 rounded-md object-cover shadow-xs sm:h-64 sm:w-44"
             loading="lazy"
           />
@@ -319,6 +321,35 @@ export function TorrentContent({
               </div>
             ) : null}
 
+            {torrentContent.languages && torrentContent.languages.length > 0 ? (
+              <div className="flex items-baseline gap-2">
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("torrents.languages")}:
+                </dt>
+                <dd>
+                  {torrentContent.languages
+                    .map((l) => {
+                      const label = t(`languages.${l.id}`, {
+                        defaultValue: l.name,
+                      });
+                      return l.id === content?.originalLanguage?.id
+                        ? `${label} (original)`
+                        : label;
+                    })
+                    .join(", ")}
+                </dd>
+              </div>
+            ) : null}
+
+            {torrentContent.episodes?.label ? (
+              <div className="flex items-baseline gap-2">
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("torrents.episodes")}:
+                </dt>
+                <dd>{torrentContent.episodes.label}</dd>
+              </div>
+            ) : null}
+
             {content ? (
               <>
                 <div className="flex items-baseline gap-2 sm:col-span-2">
@@ -334,36 +365,6 @@ export function TorrentContent({
                       {t("torrents.original_release_date")}:
                     </dt>
                     <dd>{content.releaseDate ?? content.releaseYear}</dd>
-                  </div>
-                ) : null}
-
-                {torrentContent.episodes?.label ? (
-                  <div className="flex items-baseline gap-2">
-                    <dt className="shrink-0 text-muted-foreground">
-                      {t("torrents.episodes")}:
-                    </dt>
-                    <dd>{torrentContent.episodes.label}</dd>
-                  </div>
-                ) : null}
-
-                {torrentContent.languages &&
-                torrentContent.languages.length > 0 ? (
-                  <div className="flex items-baseline gap-2">
-                    <dt className="shrink-0 text-muted-foreground">
-                      {t("torrents.languages")}:
-                    </dt>
-                    <dd>
-                      {torrentContent.languages
-                        .map((l) => {
-                          const label = t(`languages.${l.id}`, {
-                            defaultValue: l.name,
-                          });
-                          return l.id === content.originalLanguage?.id
-                            ? `${label} (original)`
-                            : label;
-                        })
-                        .join(", ")}
-                    </dd>
                   </div>
                 ) : null}
 
@@ -390,10 +391,12 @@ export function TorrentContent({
                     </dt>
                     <dd className="tabular-nums">
                       {content.voteAverage.toFixed(1)} / 10
-                      {content.voteCount
-                        ? ` (${new Intl.NumberFormat(i18n.language).format(
-                            content.voteCount,
-                          )})`
+                      {content.voteCount != null
+                        ? ` (${t("torrents.votes_count_n", {
+                            count: new Intl.NumberFormat(i18n.language).format(
+                              content.voteCount,
+                            ),
+                          })})`
                         : ""}
                     </dd>
                   </div>
@@ -409,24 +412,29 @@ export function TorrentContent({
 
                 {content.externalLinks.length > 0 ? (
                   <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-                    {content.externalLinks.map((link) => (
-                      <Button
-                        key={`${link.metadataSource.key}-${link.url}`}
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-xs"
-                      >
-                        <a
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                    <dt className="shrink-0 text-muted-foreground">
+                      {t("torrents.external_links")}:
+                    </dt>
+                    <dd className="flex flex-wrap items-center gap-2">
+                      {content.externalLinks.map((link) => (
+                        <Button
+                          key={`${link.metadataSource.key}-${link.url}`}
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs"
                         >
-                          <span>{link.metadataSource.name}</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </Button>
-                    ))}
+                          <a
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span>{link.metadataSource.name}</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </Button>
+                      ))}
+                    </dd>
                   </div>
                 ) : null}
               </>

@@ -58,10 +58,27 @@ export function Paginator({
       ? Math.max(1, Math.ceil(totalLength / pageSize))
       : null;
 
+  const numberFormatter = new Intl.NumberFormat(i18n.language);
+  const firstFormatted = numberFormatter.format(firstItemIndex);
+  const lastFormatted = numberFormatter.format(lastItemIndex);
   const totalFormatted =
     typeof totalLength === "number"
       ? formatIntEstimate(totalLength, i18n.language, totalIsEstimate)
       : null;
+
+  const rangeText =
+    pageLength === 0
+      ? "0"
+      : totalFormatted !== null
+        ? t("paginator.x_to_y_of_z", {
+            x: firstFormatted,
+            y: lastFormatted,
+            z: totalFormatted,
+          })
+        : t("paginator.x_to_y", {
+            x: firstFormatted,
+            y: lastFormatted,
+          });
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-2 py-3 text-sm">
@@ -87,13 +104,7 @@ export function Paginator({
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="text-muted-foreground tabular-nums">
-          {pageLength === 0
-            ? "0"
-            : totalFormatted !== null
-              ? `${firstItemIndex}–${lastItemIndex} / ${totalFormatted}`
-              : `${firstItemIndex}–${lastItemIndex}`}
-        </span>
+        <span className="text-muted-foreground tabular-nums">{rangeText}</span>
         <div className="flex items-center gap-1">
           <Button
             type="button"
