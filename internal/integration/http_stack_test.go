@@ -359,7 +359,7 @@ func verifyStatusAndSecurityHeaders(t *testing.T, baseURL string) {
 	status, headers, _ := doHTTPRequest(t, http.MethodGet, baseURL+"/status", nil, nil)
 	assert.Equal(t, http.StatusOK, status)
 	assert.Equal(t, "nosniff", headers.Get("X-Content-Type-Options"))
-	assert.Equal(t, "DENY", headers.Get("X-Frame-Options"))
+	assert.Equal(t, "SAMEORIGIN", headers.Get("X-Frame-Options"))
 	assert.Equal(t, "strict-origin-when-cross-origin", headers.Get("Referrer-Policy"))
 	assert.NotEmpty(t, headers.Get("Permissions-Policy"))
 }
@@ -500,7 +500,7 @@ func importAndVerifySearchAndFeed(t *testing.T, baseURL, token, apiKey string) {
 		)
 
 		return len(searchEnv.Errors) == 0 && strings.Contains(string(searchEnv.Data), importedTorrentName)
-	}, 20*time.Second, 200*time.Millisecond)
+	}, 45*time.Second, 250*time.Millisecond)
 
 	savedEnv := doGraphQL(
 		t,

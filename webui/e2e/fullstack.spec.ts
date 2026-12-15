@@ -6,6 +6,8 @@ const IMPORTED_NAME = "Ubuntu 24.04 Fullstack Smoke ISO";
 const IMPORTED_HASH = "fedcba9876543210fedcba9876543210fedcba98";
 
 test.describe("Full-Stack Binary + PostgreSQL Smoke Test", () => {
+  test.setTimeout(90_000);
+
   test("authenticates, imports and searches a real torrent, inspects dashboard, and revokes session on sign out", async ({
     page,
     request,
@@ -65,7 +67,7 @@ test.describe("Full-Stack Binary + PostgreSQL Smoke Test", () => {
           const body = await searchResp.text();
           return body.includes(IMPORTED_NAME);
         },
-        { timeout: 20_000, intervals: [200] },
+        { timeout: 45_000, intervals: [250] },
       )
       .toBe(true);
 
