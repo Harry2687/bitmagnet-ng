@@ -53,6 +53,10 @@ func TestSecurityHeadersMiddleware(t *testing.T) {
 
 		cfg := NewDefaultConfig()
 		assert.True(t, cfg.SecurityHeaders)
-		assert.Equal(t, []string{"Authorization", "Content-Type", "Accept", "X-Api-Key"}, cfg.Cors.AllowedHeaders)
+		assert.Equal(
+			t,
+			[]string{"Authorization", "Content-Type", "Accept", "X-Api-Key"},
+			cfg.Cors.AllowedHeaders,
+		)
 	})
 }
