@@ -103,23 +103,21 @@ services:
       - bitmagnet
 
   # Metrics and logs scraping:
-  grafana-agent:
-    container_name: bitmagnet-grafana-agent
-    image: grafana/agent:latest
+  grafana-alloy:
+    container_name: bitmagnet-grafana-alloy
+    image: grafana/alloy:latest
     volumes:
       - ./data/bitmagnet/logs:/var/log/bitmagnet
       # Mount the logs and metrics scraping configurations:
-      - ./observability/grafana-agent.config.river:/etc/agent-config/config.river
+      - ./observability/grafana-alloy.config.alloy:/etc/alloy/config.alloy
     command:
       - run
-      - /etc/agent-config/config.river
+      - /etc/alloy/config.alloy
       - --server.http.listen-addr=0.0.0.0:12345
     environment:
-      HOSTNAME: grafana-agent
-      AGENT_MODE: flow
+      HOSTNAME: grafana-alloy
       LOKI_HOST: loki:3100
       POSTGRES_HOST: postgres:5432
-      REDIS_HOST: redis:6379
     # The bitmagnet host must be mapped to the gluetun container:
     extra_hosts:
       - "bitmagnet:192.168.55.10"
