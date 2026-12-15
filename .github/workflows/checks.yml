@@ -106,6 +106,30 @@ jobs:
       - name: Build VitePress docsite
         run: bun run build
 
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - name: Run govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...
+      - name: Audit Web UI dependencies
+        working-directory: webui
+        run: |
+          bun install --frozen-lockfile
+          bun audit --audit-level=high
+      - name: Audit docs dependencies
+        working-directory: docs
+        run: |
+          bun install --frozen-lockfile
+          bun audit --audit-level=high
+
   # This job runs all code generations and builds the WebUI, to check that everything is correctly committed
   generated:
     runs-on: ubuntu-latest
