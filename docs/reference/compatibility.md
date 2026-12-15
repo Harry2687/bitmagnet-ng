@@ -44,8 +44,8 @@ GraphQL schema changes within `1.x` are strictly **additive**. Existing types, q
 
 ### JSON Schemas
 
-- **Classifier configuration:** [`classifier-1.0.json`](https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-1.0.json)
-- **Batch import NDJSON:** [`import-1.0.json`](https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/import-1.0.json)
+- **Classifier configuration:** [`classifier-1.0.json`](https://bitmagnet-ng.github.io/schemas/classifier-1.0.json)
+- **Batch import NDJSON:** [`import-1.0.json`](https://bitmagnet-ng.github.io/schemas/import-1.0.json)
 
 Both `0.1` URLs (`classifier-0.1.json`, `import-0.1.json`) and the legacy upstream `https://bitmagnet.io/schemas/classifier-0.1.json` identifier remain published and accepted as compatibility aliases throughout `1.x`.
 
