@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { HealthWidget } from "@/components/health/health-widget";
+import { BrandLogo } from "@/components/icons/brand-logo";
 import { MagnetIcon } from "@/components/icons/magnet-icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -80,7 +81,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             to="/torrents"
             className="flex items-center gap-2 font-semibold tracking-tight text-foreground hover:opacity-90"
           >
-            <MagnetIcon className="h-5 w-5 text-primary" />
+            <BrandLogo className="h-6 w-6 shrink-0" />
             <span className="hidden text-base sm:inline">bitmagnet-ng</span>
           </Link>
           <div className="hidden md:block">

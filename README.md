@@ -1,3 +1,5 @@
+<img src="docs/public/images/logo.svg" alt="bitmagnet-ng logo" width="56" height="56" />
+
 # bitmagnet-ng
 
 **bitmagnet-ng** is a community-maintained, drop-in continuation of [bitmagnet](https://github.com/bitmagnet-io/bitmagnet) — a self-hosted BitTorrent indexer, DHT crawler, content classifier, and torrent search engine with a Web UI, GraphQL API, and Servarr stack integration.

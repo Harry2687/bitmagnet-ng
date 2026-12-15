@@ -13,6 +13,14 @@ export default defineConfig({
       "link",
       {
         rel: "icon",
+        type: "image/svg+xml",
+        href: "/bitmagnet-ng/images/logo.svg",
+      },
+    ],
+    [
+      "link",
+      {
+        rel: "icon",
         type: "image/png",
         href: "/bitmagnet-ng/images/favicon.png",
       },
@@ -20,7 +28,7 @@ export default defineConfig({
   ],
 
   themeConfig: {
-    logo: "/images/favicon.png",
+    logo: "/images/logo.svg",
     siteTitle: "bitmagnet-ng",
 
     nav: [
