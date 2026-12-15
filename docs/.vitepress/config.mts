@@ -85,6 +85,10 @@ export default defineConfig({
       {
         text: "Reference",
         items: [
+          {
+            text: "Compatibility & Support Policy",
+            link: "/reference/compatibility",
+          },
           { text: "FAQ", link: "/faq" },
           { text: "External Resources", link: "/external-resources" },
         ],

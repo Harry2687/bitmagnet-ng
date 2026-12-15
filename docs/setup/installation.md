@@ -65,6 +65,10 @@ services:
 
 After running `docker compose up -d`, open the Web UI at `http://localhost:3333`. The DHT crawler starts immediately and discovered torrents begin appearing after initial queue processing.
 
+::: tip Optional non-root Docker execution
+To preserve drop-in compatibility with existing `./config:/root/.config/bitmagnet` bind mounts, the container defaults to `root`. You can opt into non-root execution (UID/GID `1000`) by setting `user: "1000:1000"`, `HOME=/home/bitmagnet`, and mounting `./config:/home/bitmagnet/.config/bitmagnet`.
+:::
+
 To upgrade an existing Docker deployment:
 
 ```sh
@@ -75,22 +79,25 @@ docker compose up -d bitmagnet
 
 ## Drop-In Migration from Upstream bitmagnet
 
-**bitmagnet-ng** preserves drop-in compatibility with upstream `bitmagnet` (`v0.10.x`):
+**bitmagnet-ng** preserves drop-in compatibility with upstream `bitmagnet` (`v0.10.x`). See the [Compatibility & Support Policy](/reference/compatibility) for full `1.x` stability guarantees:
 
 - Same binary name (`bitmagnet`), CLI flags, environment variables, and XDG config paths (`~/.config/bitmagnet`)
-- Same HTTP endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`, `/status`)
-- Forward-compatible PostgreSQL migrations (new migrations apply automatically on startup)
+- Same HTTP endpoints (`/webui`, `/graphql`, `/torznab`, `/feeds`, `/import`, `/metrics`, `/status`, `/auth/logout`)
+- Forward-compatible PostgreSQL migrations on PostgreSQL 16 and 17 (new migrations apply automatically on startup)
 
 Before upgrading from upstream `bitmagnet`, take a database backup (see [Backup, Export & Restore](/guides/backup-restore-merge)), then replace the image reference with `ghcr.io/bitmagnet-ng/bitmagnet-ng:latest`.
 
-## Native Installation (`go install` / Release Binaries)
+## Native Installation (Release Binaries & Building from Source)
 
-Prebuilt archives and Linux packages (`deb`, `rpm`, `apk`, `archlinux`) are published on [GitHub Releases](https://github.com/bitmagnet-ng/bitmagnet-ng/releases).
+Prebuilt release archives (`linux`, `darwin`, `windows`, `freebsd` across `amd64`/`arm64`) and Linux packages (`deb`, `rpm`, `apk`, `archlinux`) with the embedded Web UI are published on [GitHub Releases](https://github.com/bitmagnet-ng/bitmagnet-ng/releases).
 
-You can also install from source with Go:
+To build from source with the embedded React Web UI (`webui/dist/` is generated at build time, so a plain `go install` omits the Web UI assets):
 
 ```sh
-go install github.com/bitmagnet-ng/bitmagnet-ng@latest
+git clone https://github.com/bitmagnet-ng/bitmagnet-ng.git
+cd bitmagnet-ng
+cd webui && bun install --frozen-lockfile && bun run build && cd ..
+go build -o bitmagnet .
 ```
 
 When running natively, ensure a PostgreSQL instance is running and configured as described in [Configuration](/setup/configuration).

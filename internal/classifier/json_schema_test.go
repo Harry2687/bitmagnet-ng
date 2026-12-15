@@ -39,11 +39,13 @@ func TestJSONSchema(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, result.Valid())
 
-	// validate legacy upstream $schema URL remains accepted for drop-in compatibility
-	legacyDocLoader := gojsonschema.NewGoLoader(map[string]any{
-		"$schema": legacySchemaID,
-	})
-	legacyResult, err := gojsonschema.Validate(schemaLoader, legacyDocLoader)
-	require.NoError(t, err)
-	assert.True(t, legacyResult.Valid())
+	// validate 0.1 and legacy upstream $schema URLs remain accepted for drop-in compatibility
+	for _, alias := range []string{compatSchemaID, legacySchemaID} {
+		aliasDocLoader := gojsonschema.NewGoLoader(map[string]any{
+			"$schema": alias,
+		})
+		aliasResult, aliasErr := gojsonschema.Validate(schemaLoader, aliasDocLoader)
+		require.NoError(t, aliasErr)
+		assert.True(t, aliasResult.Valid())
+	}
 }
