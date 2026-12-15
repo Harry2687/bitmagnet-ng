@@ -28,6 +28,14 @@ RUN go build -ldflags "-s -w -X github.com/bitmagnet-ng/bitmagnet-ng/internal/ve
 
 FROM alpine:3.24
 
+LABEL org.opencontainers.image.title="bitmagnet-ng"
+LABEL org.opencontainers.image.description="Self-hosted BitTorrent indexer, dual-stack DHT crawler, content classifier, and torrent search engine"
+LABEL org.opencontainers.image.url="https://bitmagnet-ng.github.io/"
+LABEL org.opencontainers.image.documentation="https://bitmagnet-ng.github.io/"
+LABEL org.opencontainers.image.source="https://github.com/bitmagnet-ng/bitmagnet-ng"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.base.name="alpine:3.24"
+
 RUN apk --update add \
     ca-certificates \
     curl \

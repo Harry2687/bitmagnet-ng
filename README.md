@@ -2,9 +2,22 @@
 
 # bitmagnet-ng
 
-**bitmagnet-ng** is a community-maintained, drop-in continuation of [bitmagnet](https://github.com/bitmagnet-io/bitmagnet) — a self-hosted BitTorrent indexer, DHT crawler, content classifier, and torrent search engine with a Web UI, GraphQL API, and Servarr stack integration.
+[![Documentation](https://img.shields.io/badge/docs-bitmagnet--ng.github.io-blue)](https://bitmagnet-ng.github.io/)
+[![GitHub Release](https://img.shields.io/github/v/release/bitmagnet-ng/bitmagnet-ng?include_prereleases)](https://github.com/bitmagnet-ng/bitmagnet-ng/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-This fork consolidates stalled community pull requests, stability and performance fixes from downstream forks, and unimplemented upstream roadmap features while maintaining drop-in compatibility with existing `bitmagnet` deployments and PostgreSQL databases.
+**bitmagnet-ng** is a community-maintained, drop-in continuation of [bitmagnet](https://github.com/bitmagnet-io/bitmagnet) — a self-hosted BitTorrent indexer, dual-stack DHT crawler, content classifier, and torrent search engine with a React Web UI, GraphQL API, Torznab endpoint, and Servarr stack integration.
+
+This fork consolidates stalled community pull requests, stability and performance fixes from downstream forks, and unimplemented upstream roadmap features while maintaining drop-in compatibility with existing `bitmagnet` deployments and PostgreSQL 16/17 databases.
+
+| Component              | Details                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Container Image**    | `ghcr.io/bitmagnet-ng/bitmagnet-ng:latest` (multi-arch Alpine)                                                            |
+| **Backend & Database** | Go (`github.com/bitmagnet-ng/bitmagnet-ng`) + PostgreSQL 16 / 17                                                          |
+| **Web UI**             | Embedded React 19 + TypeScript + Tailwind CSS v4 (15 locales)                                                             |
+| **APIs & Protocols**   | `/webui`, `/graphql`, `/torznab`, `/feeds/:slug`, `/import`, `/metrics`, `/status`                                        |
+| **Integrations**       | Prowlarr, Sonarr, Radarr, qBittorrent, Transmission, TMDB, OMDb, ThePornDB, MatchLab, OpenAI / Ollama                     |
+| **AI / Agent Docs**    | [`llms.txt`](https://bitmagnet-ng.github.io/llms.txt) and [`llms-full.txt`](https://bitmagnet-ng.github.io/llms-full.txt) |
 
 ## Features
 
@@ -85,11 +98,13 @@ services:
 
 ## Documentation, Roadmap & Contributing
 
-- Full documentation is published at [bitmagnet-ng.github.io](https://bitmagnet-ng.github.io/) (source in [`docs/`](docs/)).
-- Compatibility guarantees and supported PostgreSQL versions (16 & 17) are in the [Compatibility & Support Policy](docs/reference/compatibility.md).
-- Release history is tracked in [CHANGELOG.md](CHANGELOG.md).
-- Active development plans live in [ROADMAP.md](ROADMAP.md).
-- Contribution guidelines and local development setup are in [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Documentation site:** [bitmagnet-ng.github.io](https://bitmagnet-ng.github.io/) (source in [`docs/`](docs/))
+- **Quick links:** [Installation](https://bitmagnet-ng.github.io/setup/installation) | [Migrating from bitmagnet](https://bitmagnet-ng.github.io/setup/migrating-from-bitmagnet) | [Configuration](https://bitmagnet-ng.github.io/setup/configuration) | [Servarr Integration](https://bitmagnet-ng.github.io/guides/servarr-integration) | [FAQ](https://bitmagnet-ng.github.io/faq)
+- **LLM-friendly docs:** [`llms.txt`](https://bitmagnet-ng.github.io/llms.txt) | [`llms-full.txt`](https://bitmagnet-ng.github.io/llms-full.txt)
+- **Compatibility & PostgreSQL policy:** [Compatibility & Support Policy](docs/reference/compatibility.md) (PostgreSQL 16 & 17)
+- **Release history:** [CHANGELOG.md](CHANGELOG.md)
+- **Active roadmap:** [ROADMAP.md](ROADMAP.md)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Attribution & License
 
