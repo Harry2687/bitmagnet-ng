@@ -1,6 +1,6 @@
 ---
 title: Classifier & Metadata
-description: Customizing the YAML/CEL classifier, pre-persistence blocking, webhooks, LLM fallback, and metadata providers
+description: Configure YAML/CEL torrent classification rules, scam blocking, TMDB/OMDb/ThePornDB/MatchLab metadata, webhooks, and OpenAI/Ollama LLM fallback.
 ---
 
 # Classifier & Metadata

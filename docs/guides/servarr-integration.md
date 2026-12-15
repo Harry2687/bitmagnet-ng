@@ -1,6 +1,6 @@
 ---
 title: Servarr & BitTorrent Clients
-description: Integrating bitmagnet-ng with Prowlarr, Sonarr, Radarr, qBittorrent, and Transmission
+description: Connect bitmagnet-ng to Prowlarr, Sonarr, Radarr, qBittorrent, and Transmission via Torznab profiles, season-pack prioritization, and send-to-client actions.
 ---
 
 # Servarr & BitTorrent Clients
