@@ -26,7 +26,7 @@ COPY --from=webui-builder /src/webui/dist /build/webui/dist
 
 RUN go build -ldflags "-s -w -X github.com/bitmagnet-ng/bitmagnet-ng/internal/version.GitTag=$(git describe --tags --always --dirty)"
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.title="bitmagnet-ng"
 LABEL org.opencontainers.image.description="Self-hosted BitTorrent indexer, dual-stack DHT crawler, content classifier, and torrent search engine"

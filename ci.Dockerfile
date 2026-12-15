@@ -40,7 +40,7 @@ echo $GOARCH $GOOS $GOARM$GOAMD64; \
 go build -ldflags "-s -w -X github.com/bitmagnet-ng/bitmagnet-ng/internal/version.GitTag=${VERSION}" -o /build/bitmagnet main.go
 
 # build runner
-FROM alpine:3.24 AS runner
+FROM alpine:3.25 AS runner
 
 LABEL org.opencontainers.image.title="bitmagnet-ng"
 LABEL org.opencontainers.image.description="Self-hosted BitTorrent indexer, dual-stack DHT crawler, content classifier, and torrent search engine"
