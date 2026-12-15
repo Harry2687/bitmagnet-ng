@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable"
 )
 
 const (

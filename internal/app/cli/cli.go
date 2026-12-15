@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/version"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/version"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

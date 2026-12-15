@@ -3,7 +3,7 @@ package dht
 import (
 	"net/netip"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 type ID = protocol.ID

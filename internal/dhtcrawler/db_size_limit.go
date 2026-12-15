@@ -5,8 +5,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/concurrency"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/concurrency"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
 	"go.uber.org/zap"
 )
 

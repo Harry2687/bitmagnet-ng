@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/httpserver/ginzap"
-	"github.com/Harry2687/bitmagnet-ng/internal/worker"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/httpserver/ginzap"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/worker"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

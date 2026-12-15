@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/processor"
-	"github.com/Harry2687/bitmagnet-ng/internal/queue/handler"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/processor"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/handler"
 	"go.uber.org/fx"
 )
 

@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
-	"github.com/Harry2687/bitmagnet-ng/internal/worker"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/worker"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 )

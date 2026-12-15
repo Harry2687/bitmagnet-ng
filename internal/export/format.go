@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 const FormatVersion = 1

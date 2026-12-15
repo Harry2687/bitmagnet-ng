@@ -3,9 +3,9 @@ package manager
 import (
 	"context"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/processor"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/processor"
 )
 
 type PurgeJobsRequest struct {

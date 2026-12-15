@@ -1,9 +1,9 @@
 package httpserverfx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
-	"github.com/Harry2687/bitmagnet-ng/internal/httpserver/cors"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/httpserver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/httpserver/cors"
 	"go.uber.org/fx"
 )
 

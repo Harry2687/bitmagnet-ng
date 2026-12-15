@@ -1,12 +1,12 @@
 package dhtfx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/client"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/responder"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/server"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/client"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/responder"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/server"
 	"go.uber.org/fx"
 )
 

@@ -1,8 +1,8 @@
 package classifier
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 )
 
 const attachTmdbContentBySearchName = "attach_tmdb_content_by_search"

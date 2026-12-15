@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/Harry2687/bitmagnet-ng/internal/metrics/queuemetrics"
-	"github.com/Harry2687/bitmagnet-ng/internal/metrics/torrentmetrics"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/metrics/queuemetrics"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/metrics/torrentmetrics"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 type AuthCreateAPIKeyInput struct {

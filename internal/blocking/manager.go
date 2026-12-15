@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/bloom"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/bloom"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

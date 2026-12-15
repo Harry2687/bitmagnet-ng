@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
-	classifier_mocks "github.com/Harry2687/bitmagnet-ng/internal/classifier/mocks"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
-	tmdb_mocks "github.com/Harry2687/bitmagnet-ng/internal/tmdb/mocks"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
+	classifier_mocks "github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/mocks"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/tmdb"
+	tmdb_mocks "github.com/bitmagnet-ng/bitmagnet-ng/internal/tmdb/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )

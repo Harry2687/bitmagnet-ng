@@ -4,7 +4,7 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable/btree"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable/btree"
 )
 
 type Command interface {

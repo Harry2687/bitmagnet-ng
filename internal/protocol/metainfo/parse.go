@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
 	"github.com/anacrolix/torrent/bencode"
 	mi "github.com/anacrolix/torrent/metainfo"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 func ParseMetaInfoBytes(infoHash protocol.ID, metaInfoBytes []byte) (Info, error) {

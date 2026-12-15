@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/lexer"
-	"github.com/Harry2687/bitmagnet-ng/internal/regex"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lexer"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/regex"
 	"github.com/hedhyw/rex/pkg/dialect"
 	"github.com/hedhyw/rex/pkg/dialect/base"
 	"github.com/hedhyw/rex/pkg/rex"

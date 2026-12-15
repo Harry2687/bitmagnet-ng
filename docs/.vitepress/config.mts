@@ -29,7 +29,7 @@ export default defineConfig({
       { text: "FAQ", link: "/faq" },
       {
         text: "Releases",
-        link: "https://github.com/Harry2687/bitmagnet-ng/releases",
+        link: "https://github.com/bitmagnet-ng/bitmagnet-ng/releases",
       },
     ],
 
@@ -88,11 +88,12 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: "github", link: "https://github.com/Harry2687/bitmagnet-ng" },
+      { icon: "github", link: "https://github.com/bitmagnet-ng/bitmagnet-ng" },
     ],
 
     editLink: {
-      pattern: "https://github.com/Harry2687/bitmagnet-ng/edit/main/docs/:path",
+      pattern:
+        "https://github.com/bitmagnet-ng/bitmagnet-ng/edit/main/docs/:path",
       text: "Edit this page on GitHub",
     },
 

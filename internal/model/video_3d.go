@@ -1,7 +1,7 @@
 package model
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/keywords"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/keywords"
 )
 
 // Video3D represents the 3D type of a video

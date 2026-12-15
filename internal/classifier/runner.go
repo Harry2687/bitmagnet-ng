@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/protobuf"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protobuf"
 	"github.com/google/cel-go/common/types/ref"
 )
 

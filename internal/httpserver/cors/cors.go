@@ -3,7 +3,7 @@ package cors
 import (
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/httpserver"
 	"github.com/gin-gonic/gin"
 	"github.com/rs/cors"
 	gincors "github.com/rs/cors/wrapper/gin"

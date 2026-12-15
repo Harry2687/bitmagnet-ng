@@ -99,7 +99,7 @@ tasks:
     deps:
       - build-webui
     cmds:
-      - go build -ldflags "-X github.com/Harry2687/bitmagnet-ng/internal/version.GitTag=$(git describe --tags --always --dirty)"
+      - go build -ldflags "-X github.com/bitmagnet-ng/bitmagnet-ng/internal/version.GitTag=$(git describe --tags --always --dirty)"
 
   build-webui:
     dir: ./webui

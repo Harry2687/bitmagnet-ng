@@ -1,8 +1,8 @@
 package matchlab
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"go.uber.org/fx"
 )
 

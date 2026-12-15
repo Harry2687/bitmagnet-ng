@@ -8,9 +8,9 @@ import (
 	"net/netip"
 	"slices"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable"
 )
 
 type Responder interface {

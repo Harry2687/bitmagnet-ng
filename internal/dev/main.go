@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/dev/app"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/dev/app"
 	_ "github.com/joho/godotenv/autoload"
 )
 

@@ -1,16 +1,16 @@
 package devfx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/app/cli"
-	"github.com/Harry2687/bitmagnet-ng/internal/app/cli/args"
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/database"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/migrations"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/postgres"
-	"github.com/Harry2687/bitmagnet-ng/internal/dev/app/cmd/gormcmd"
-	"github.com/Harry2687/bitmagnet-ng/internal/dev/app/cmd/migratecmd"
-	"github.com/Harry2687/bitmagnet-ng/internal/logging/loggingfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/validation/validationfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/app/cli"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/app/cli/args"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/migrations"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/postgres"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/dev/app/cmd/gormcmd"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/dev/app/cmd/migratecmd"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/logging/loggingfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/validation/validationfx"
 	"go.uber.org/fx"
 )
 

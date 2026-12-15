@@ -1,9 +1,9 @@
 package protobuf
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/slice"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/slice"
 )
 
 func NewTorrent(t model.Torrent) *Torrent {

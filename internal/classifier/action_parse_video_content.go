@@ -1,8 +1,8 @@
 package classifier
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/parsers"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/parsers"
 )
 
 const parseVideoContentName = "parse_video_content"

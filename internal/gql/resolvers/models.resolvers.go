@@ -7,9 +7,9 @@ package resolvers
 import (
 	"context"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/gql"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 )
 
 // OriginalLanguage is the resolver for the originalLanguage field.

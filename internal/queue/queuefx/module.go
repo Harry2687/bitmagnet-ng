@@ -1,9 +1,9 @@
 package queuefx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/queue/manager"
-	"github.com/Harry2687/bitmagnet-ng/internal/queue/prometheus"
-	"github.com/Harry2687/bitmagnet-ng/internal/queue/server"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/manager"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/prometheus"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/server"
 	"go.uber.org/fx"
 )
 

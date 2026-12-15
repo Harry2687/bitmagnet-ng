@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/slice"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/slice"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )

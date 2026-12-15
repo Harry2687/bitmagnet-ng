@@ -5,7 +5,7 @@ package torznab_mocks
 import (
 	context "context"
 
-	torznab "github.com/Harry2687/bitmagnet-ng/internal/torznab"
+	torznab "github.com/bitmagnet-ng/bitmagnet-ng/internal/torznab"
 	mock "github.com/stretchr/testify/mock"
 )
 

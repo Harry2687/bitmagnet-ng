@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

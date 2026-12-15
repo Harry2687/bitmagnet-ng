@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 // ContentCursor tracks keyset pagination over content (updated_at, type, source, id).

@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/keywords"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/keywords"
 )
 
 // VideoResolution represents the resolution of a video

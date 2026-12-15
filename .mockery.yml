@@ -4,18 +4,18 @@ mockname: "{{.InterfaceName}}"
 outpkg: "{{.PackageName}}_mocks"
 filename: "{{.InterfaceName}}.go"
 packages:
-  github.com/Harry2687/bitmagnet-ng/internal/classifier:
+  github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier:
     interfaces:
       LocalSearch:
-  github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable:
+  github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable:
     interfaces:
       Table:
-  github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/responder:
+  github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/responder:
     interfaces:
       Limiter:
-  github.com/Harry2687/bitmagnet-ng/internal/tmdb:
+  github.com/bitmagnet-ng/bitmagnet-ng/internal/tmdb:
     interfaces:
       Client:
-  github.com/Harry2687/bitmagnet-ng/internal/torznab:
+  github.com/bitmagnet-ng/bitmagnet-ng/internal/torznab:
     interfaces:
       Client:

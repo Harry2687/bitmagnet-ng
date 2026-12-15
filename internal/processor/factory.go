@@ -1,11 +1,11 @@
 package processor
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/blocking"
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/blocking"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 )

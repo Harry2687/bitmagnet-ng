@@ -14,15 +14,15 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/introspection"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/query"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
-	"github.com/Harry2687/bitmagnet-ng/internal/metrics/queuemetrics"
-	"github.com/Harry2687/bitmagnet-ng/internal/metrics/torrentmetrics"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
-	"github.com/Harry2687/bitmagnet-ng/internal/queue/manager"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/query"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/metrics/queuemetrics"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/metrics/torrentmetrics"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/manager"
 	gqlparser "github.com/vektah/gqlparser/v2"
 	"github.com/vektah/gqlparser/v2/ast"
 )
@@ -5246,7 +5246,7 @@ func (ec *executionContext) field_AuthMutation_createAPIKey_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNAuthCreateAPIKeyInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateAPIKeyInput(ctx, tmp)
+		return ec.unmarshalNAuthCreateAPIKeyInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateAPIKeyInput(ctx, tmp)
 	}
 
 	var zeroVal gen.AuthCreateAPIKeyInput
@@ -5274,7 +5274,7 @@ func (ec *executionContext) field_AuthMutation_createUser_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNAuthCreateUserInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateUserInput(ctx, tmp)
+		return ec.unmarshalNAuthCreateUserInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateUserInput(ctx, tmp)
 	}
 
 	var zeroVal gen.AuthCreateUserInput
@@ -5460,7 +5460,7 @@ func (ec *executionContext) field_AuthMutation_updateUser_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNAuthUpdateUserInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthUpdateUserInput(ctx, tmp)
+		return ec.unmarshalNAuthUpdateUserInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthUpdateUserInput(ctx, tmp)
 	}
 
 	var zeroVal gen.AuthUpdateUserInput
@@ -5516,7 +5516,7 @@ func (ec *executionContext) field_BittorrentMutation_sendTorrents_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNBittorrentSendInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐBittorrentSendInput(ctx, tmp)
+		return ec.unmarshalNBittorrentSendInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐBittorrentSendInput(ctx, tmp)
 	}
 
 	var zeroVal gen.BittorrentSendInput
@@ -5628,7 +5628,7 @@ func (ec *executionContext) field_QueueMutation_enqueueReprocessTorrentsBatch_ar
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalOQueueEnqueueReprocessTorrentsBatchInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐEnqueueReprocessTorrentsBatchRequest(ctx, tmp)
+		return ec.unmarshalOQueueEnqueueReprocessTorrentsBatchInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐEnqueueReprocessTorrentsBatchRequest(ctx, tmp)
 	}
 
 	var zeroVal manager.EnqueueReprocessTorrentsBatchRequest
@@ -5656,7 +5656,7 @@ func (ec *executionContext) field_QueueMutation_purgeJobs_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNQueuePurgeJobsInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐPurgeJobsRequest(ctx, tmp)
+		return ec.unmarshalNQueuePurgeJobsInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐPurgeJobsRequest(ctx, tmp)
 	}
 
 	var zeroVal manager.PurgeJobsRequest
@@ -5684,7 +5684,7 @@ func (ec *executionContext) field_QueueQuery_jobs_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNQueueJobsQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryInput(ctx, tmp)
+		return ec.unmarshalNQueueJobsQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.QueueJobsQueryInput
@@ -5712,7 +5712,7 @@ func (ec *executionContext) field_QueueQuery_metrics_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNQueueMetricsQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryInput(ctx, tmp)
+		return ec.unmarshalNQueueMetricsQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gen.QueueMetricsQueryInput
@@ -5740,7 +5740,7 @@ func (ec *executionContext) field_RssFeedMutation_create_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNRssFeedCreateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedCreateInput(ctx, tmp)
+		return ec.unmarshalNRssFeedCreateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedCreateInput(ctx, tmp)
 	}
 
 	var zeroVal gen.RssFeedCreateInput
@@ -5824,7 +5824,7 @@ func (ec *executionContext) field_RssFeedMutation_testUrl_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNRssFeedTestUrlInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedTestURLInput(ctx, tmp)
+		return ec.unmarshalNRssFeedTestUrlInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedTestURLInput(ctx, tmp)
 	}
 
 	var zeroVal gen.RssFeedTestURLInput
@@ -5852,7 +5852,7 @@ func (ec *executionContext) field_RssFeedMutation_update_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNRssFeedUpdateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedUpdateInput(ctx, tmp)
+		return ec.unmarshalNRssFeedUpdateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedUpdateInput(ctx, tmp)
 	}
 
 	var zeroVal gen.RssFeedUpdateInput
@@ -5880,7 +5880,7 @@ func (ec *executionContext) field_SavedSearchMutation_create_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNSavedSearchCreateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchCreateInput(ctx, tmp)
+		return ec.unmarshalNSavedSearchCreateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchCreateInput(ctx, tmp)
 	}
 
 	var zeroVal gen.SavedSearchCreateInput
@@ -5936,7 +5936,7 @@ func (ec *executionContext) field_SavedSearchMutation_update_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNSavedSearchUpdateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchUpdateInput(ctx, tmp)
+		return ec.unmarshalNSavedSearchUpdateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchUpdateInput(ctx, tmp)
 	}
 
 	var zeroVal gen.SavedSearchUpdateInput
@@ -5964,7 +5964,7 @@ func (ec *executionContext) field_TorrentContentQuery_search_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.TorrentContentSearchQueryInput
@@ -5992,7 +5992,7 @@ func (ec *executionContext) field_TorrentMutation_deleteBySearch_argsSearch(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
 	if tmp, ok := rawArgs["search"]; ok {
-		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.TorrentContentSearchQueryInput
@@ -6025,7 +6025,7 @@ func (ec *executionContext) field_TorrentMutation_deleteTagsBySearch_argsSearch(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
 	if tmp, ok := rawArgs["search"]; ok {
-		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.TorrentContentSearchQueryInput
@@ -6076,7 +6076,7 @@ func (ec *executionContext) field_TorrentMutation_deleteTags_argsInfoHashes(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
 	if tmp, ok := rawArgs["infoHashes"]; ok {
-		return ec.unmarshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
+		return ec.unmarshalOHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
 	}
 
 	var zeroVal []protocol.ID
@@ -6122,7 +6122,7 @@ func (ec *executionContext) field_TorrentMutation_delete_argsInfoHashes(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
 	if tmp, ok := rawArgs["infoHashes"]; ok {
-		return ec.unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
+		return ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
 	}
 
 	var zeroVal []protocol.ID
@@ -6155,7 +6155,7 @@ func (ec *executionContext) field_TorrentMutation_putTagsBySearch_argsSearch(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
 	if tmp, ok := rawArgs["search"]; ok {
-		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.TorrentContentSearchQueryInput
@@ -6206,7 +6206,7 @@ func (ec *executionContext) field_TorrentMutation_putTags_argsInfoHashes(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
 	if tmp, ok := rawArgs["infoHashes"]; ok {
-		return ec.unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
+		return ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
 	}
 
 	var zeroVal []protocol.ID
@@ -6252,7 +6252,7 @@ func (ec *executionContext) field_TorrentMutation_refreshPeers_argsInfoHashes(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
 	if tmp, ok := rawArgs["infoHashes"]; ok {
-		return ec.unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
+		return ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
 	}
 
 	var zeroVal []protocol.ID
@@ -6280,7 +6280,7 @@ func (ec *executionContext) field_TorrentMutation_reprocessBySearch_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNTorrentReprocessBySearchInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentReprocessBySearchInput(ctx, tmp)
+		return ec.unmarshalNTorrentReprocessBySearchInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentReprocessBySearchInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.TorrentReprocessBySearchInput
@@ -6308,7 +6308,7 @@ func (ec *executionContext) field_TorrentMutation_reprocess_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNTorrentReprocessInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentReprocessInput(ctx, tmp)
+		return ec.unmarshalNTorrentReprocessInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentReprocessInput(ctx, tmp)
 	}
 
 	var zeroVal gen.TorrentReprocessInput
@@ -6341,7 +6341,7 @@ func (ec *executionContext) field_TorrentMutation_setTagsBySearch_argsSearch(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
 	if tmp, ok := rawArgs["search"]; ok {
-		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
+		return ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.TorrentContentSearchQueryInput
@@ -6392,7 +6392,7 @@ func (ec *executionContext) field_TorrentMutation_setTags_argsInfoHashes(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
 	if tmp, ok := rawArgs["infoHashes"]; ok {
-		return ec.unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
+		return ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, tmp)
 	}
 
 	var zeroVal []protocol.ID
@@ -6438,7 +6438,7 @@ func (ec *executionContext) field_TorrentQuery_files_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNTorrentFilesQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentFilesQueryInput(ctx, tmp)
+		return ec.unmarshalNTorrentFilesQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentFilesQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gqlmodel.TorrentFilesQueryInput
@@ -6466,7 +6466,7 @@ func (ec *executionContext) field_TorrentQuery_metrics_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNTorrentMetricsQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryInput(ctx, tmp)
+		return ec.unmarshalNTorrentMetricsQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryInput(ctx, tmp)
 	}
 
 	var zeroVal gen.TorrentMetricsQueryInput
@@ -6494,7 +6494,7 @@ func (ec *executionContext) field_TorrentQuery_suggestTags_argsInput(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalOSuggestTagsQueryInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSuggestTagsQueryInput(ctx, tmp)
+		return ec.unmarshalOSuggestTagsQueryInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSuggestTagsQueryInput(ctx, tmp)
 	}
 
 	var zeroVal *gen.SuggestTagsQueryInput
@@ -6869,7 +6869,7 @@ func (ec *executionContext) _AuthAPIKey_role(ctx context.Context, field graphql.
 	}
 	res := resTmp.(gen.AuthRole)
 	fc.Result = res
-	return ec.marshalNAuthRole2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, field.Selections, res)
+	return ec.marshalNAuthRole2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthAPIKey_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7039,7 +7039,7 @@ func (ec *executionContext) _AuthCreateAPIKeyResult_apiKey(ctx context.Context, 
 	}
 	res := resTmp.(gqlmodel.AuthAPIKey)
 	fc.Result = res
-	return ec.marshalNAuthAPIKey2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKey(ctx, field.Selections, res)
+	return ec.marshalNAuthAPIKey2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKey(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthCreateAPIKeyResult_apiKey(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7191,7 +7191,7 @@ func (ec *executionContext) _AuthLoginResult_user(ctx context.Context, field gra
 	}
 	res := resTmp.(gqlmodel.AuthUser)
 	fc.Result = res
-	return ec.marshalNAuthUser2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
+	return ec.marshalNAuthUser2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthLoginResult_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7422,7 +7422,7 @@ func (ec *executionContext) _AuthMe_user(ctx context.Context, field graphql.Coll
 	}
 	res := resTmp.(*gqlmodel.AuthUser)
 	fc.Result = res
-	return ec.marshalOAuthUser2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
+	return ec.marshalOAuthUser2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthMe_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7480,7 +7480,7 @@ func (ec *executionContext) _AuthMutation_setupInitialAdmin(ctx context.Context,
 	}
 	res := resTmp.(gqlmodel.AuthLoginResult)
 	fc.Result = res
-	return ec.marshalNAuthLoginResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthLoginResult(ctx, field.Selections, res)
+	return ec.marshalNAuthLoginResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthLoginResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthMutation_setupInitialAdmin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7541,7 +7541,7 @@ func (ec *executionContext) _AuthMutation_login(ctx context.Context, field graph
 	}
 	res := resTmp.(gqlmodel.AuthLoginResult)
 	fc.Result = res
-	return ec.marshalNAuthLoginResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthLoginResult(ctx, field.Selections, res)
+	return ec.marshalNAuthLoginResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthLoginResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthMutation_login(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7602,7 +7602,7 @@ func (ec *executionContext) _AuthMutation_createUser(ctx context.Context, field 
 	}
 	res := resTmp.(gqlmodel.AuthUser)
 	fc.Result = res
-	return ec.marshalNAuthUser2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
+	return ec.marshalNAuthUser2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthMutation_createUser(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7671,7 +7671,7 @@ func (ec *executionContext) _AuthMutation_updateUser(ctx context.Context, field 
 	}
 	res := resTmp.(gqlmodel.AuthUser)
 	fc.Result = res
-	return ec.marshalNAuthUser2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
+	return ec.marshalNAuthUser2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthMutation_updateUser(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7844,7 +7844,7 @@ func (ec *executionContext) _AuthMutation_createAPIKey(ctx context.Context, fiel
 	}
 	res := resTmp.(gqlmodel.AuthCreateAPIKeyResult)
 	fc.Result = res
-	return ec.marshalNAuthCreateAPIKeyResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthCreateAPIKeyResult(ctx, field.Selections, res)
+	return ec.marshalNAuthCreateAPIKeyResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthCreateAPIKeyResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthMutation_createAPIKey(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7957,7 +7957,7 @@ func (ec *executionContext) _AuthQuery_status(ctx context.Context, field graphql
 	}
 	res := resTmp.(gqlmodel.AuthStatus)
 	fc.Result = res
-	return ec.marshalNAuthStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthStatus(ctx, field.Selections, res)
+	return ec.marshalNAuthStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthQuery_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8011,7 +8011,7 @@ func (ec *executionContext) _AuthQuery_me(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(gqlmodel.AuthMe)
 	fc.Result = res
-	return ec.marshalNAuthMe2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMe(ctx, field.Selections, res)
+	return ec.marshalNAuthMe2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMe(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthQuery_me(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8067,7 +8067,7 @@ func (ec *executionContext) _AuthQuery_users(ctx context.Context, field graphql.
 	}
 	res := resTmp.([]gqlmodel.AuthUser)
 	fc.Result = res
-	return ec.marshalNAuthUser2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUserᚄ(ctx, field.Selections, res)
+	return ec.marshalNAuthUser2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUserᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthQuery_users(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8125,7 +8125,7 @@ func (ec *executionContext) _AuthQuery_apiKeys(ctx context.Context, field graphq
 	}
 	res := resTmp.([]gqlmodel.AuthAPIKey)
 	fc.Result = res
-	return ec.marshalNAuthAPIKey2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKeyᚄ(ctx, field.Selections, res)
+	return ec.marshalNAuthAPIKey2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKeyᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthQuery_apiKeys(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8464,7 +8464,7 @@ func (ec *executionContext) _AuthUser_role(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(gen.AuthRole)
 	fc.Result = res
-	return ec.marshalNAuthRole2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, field.Selections, res)
+	return ec.marshalNAuthRole2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_AuthUser_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8992,7 +8992,7 @@ func (ec *executionContext) _BittorrentMutation_sendTorrents(ctx context.Context
 	}
 	res := resTmp.(gqlmodel.BittorrentSendResult)
 	fc.Result = res
-	return ec.marshalNBittorrentSendResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendResult(ctx, field.Selections, res)
+	return ec.marshalNBittorrentSendResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_BittorrentMutation_sendTorrents(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9057,7 +9057,7 @@ func (ec *executionContext) _BittorrentMutation_testClient(ctx context.Context, 
 	}
 	res := resTmp.(gqlmodel.BittorrentTestResult)
 	fc.Result = res
-	return ec.marshalNBittorrentTestResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentTestResult(ctx, field.Selections, res)
+	return ec.marshalNBittorrentTestResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentTestResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_BittorrentMutation_testClient(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9120,7 +9120,7 @@ func (ec *executionContext) _BittorrentQuery_clients(ctx context.Context, field 
 	}
 	res := resTmp.([]gqlmodel.BittorrentClientInfo)
 	fc.Result = res
-	return ec.marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfoᚄ(ctx, field.Selections, res)
+	return ec.marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfoᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_BittorrentQuery_clients(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9182,7 +9182,7 @@ func (ec *executionContext) _BittorrentSendItemResult_infoHash(ctx context.Conte
 	}
 	res := resTmp.(protocol.ID)
 	fc.Result = res
-	return ec.marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
+	return ec.marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_BittorrentSendItemResult_infoHash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9443,7 +9443,7 @@ func (ec *executionContext) _BittorrentSendResult_items(ctx context.Context, fie
 	}
 	res := resTmp.([]gqlmodel.BittorrentSendItemResult)
 	fc.Result = res
-	return ec.marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResultᚄ(ctx, field.Selections, res)
+	return ec.marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResultᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_BittorrentSendResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9624,7 +9624,7 @@ func (ec *executionContext) _Content_type(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(model.ContentType)
 	fc.Result = res
-	return ec.marshalNContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, field.Selections, res)
+	return ec.marshalNContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9797,7 +9797,7 @@ func (ec *executionContext) _Content_releaseDate(ctx context.Context, field grap
 	}
 	res := resTmp.(model.Date)
 	fc.Result = res
-	return ec.marshalODate2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐDate(ctx, field.Selections, res)
+	return ec.marshalODate2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐDate(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_releaseDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9838,7 +9838,7 @@ func (ec *executionContext) _Content_releaseYear(ctx context.Context, field grap
 	}
 	res := resTmp.(model.Year)
 	fc.Result = res
-	return ec.marshalOYear2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, field.Selections, res)
+	return ec.marshalOYear2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_releaseYear(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9879,7 +9879,7 @@ func (ec *executionContext) _Content_adult(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(model.NullBool)
 	fc.Result = res
-	return ec.marshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, field.Selections, res)
+	return ec.marshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_adult(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9920,7 +9920,7 @@ func (ec *executionContext) _Content_originalLanguage(ctx context.Context, field
 	}
 	res := resTmp.(*model.Language)
 	fc.Result = res
-	return ec.marshalOLanguageInfo2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, field.Selections, res)
+	return ec.marshalOLanguageInfo2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_originalLanguage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -9967,7 +9967,7 @@ func (ec *executionContext) _Content_originalTitle(ctx context.Context, field gr
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_originalTitle(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10008,7 +10008,7 @@ func (ec *executionContext) _Content_overview(ctx context.Context, field graphql
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_overview(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10049,7 +10049,7 @@ func (ec *executionContext) _Content_runtime(ctx context.Context, field graphql.
 	}
 	res := resTmp.(model.NullUint16)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint16(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint16(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_runtime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10090,7 +10090,7 @@ func (ec *executionContext) _Content_popularity(ctx context.Context, field graph
 	}
 	res := resTmp.(model.NullFloat32)
 	fc.Result = res
-	return ec.marshalOFloat2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx, field.Selections, res)
+	return ec.marshalOFloat2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_popularity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10131,7 +10131,7 @@ func (ec *executionContext) _Content_voteAverage(ctx context.Context, field grap
 	}
 	res := resTmp.(model.NullFloat32)
 	fc.Result = res
-	return ec.marshalOFloat2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx, field.Selections, res)
+	return ec.marshalOFloat2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_voteAverage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10172,7 +10172,7 @@ func (ec *executionContext) _Content_voteCount(ctx context.Context, field graphq
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_voteCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10216,7 +10216,7 @@ func (ec *executionContext) _Content_attributes(ctx context.Context, field graph
 	}
 	res := resTmp.([]model.ContentAttribute)
 	fc.Result = res
-	return ec.marshalNContentAttribute2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttributeᚄ(ctx, field.Selections, res)
+	return ec.marshalNContentAttribute2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttributeᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_attributes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10274,7 +10274,7 @@ func (ec *executionContext) _Content_collections(ctx context.Context, field grap
 	}
 	res := resTmp.([]model.ContentCollection)
 	fc.Result = res
-	return ec.marshalNContentCollection2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollectionᚄ(ctx, field.Selections, res)
+	return ec.marshalNContentCollection2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollectionᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_collections(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10334,7 +10334,7 @@ func (ec *executionContext) _Content_metadataSource(ctx context.Context, field g
 	}
 	res := resTmp.(model.MetadataSource)
 	fc.Result = res
-	return ec.marshalNMetadataSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
+	return ec.marshalNMetadataSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_metadataSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10384,7 +10384,7 @@ func (ec *executionContext) _Content_externalLinks(ctx context.Context, field gr
 	}
 	res := resTmp.([]model.ExternalLink)
 	fc.Result = res
-	return ec.marshalNExternalLink2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLinkᚄ(ctx, field.Selections, res)
+	return ec.marshalNExternalLink2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLinkᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Content_externalLinks(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10654,7 +10654,7 @@ func (ec *executionContext) _ContentAttribute_metadataSource(ctx context.Context
 	}
 	res := resTmp.(model.MetadataSource)
 	fc.Result = res
-	return ec.marshalNMetadataSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
+	return ec.marshalNMetadataSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ContentAttribute_metadataSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10968,7 +10968,7 @@ func (ec *executionContext) _ContentCollection_metadataSource(ctx context.Contex
 	}
 	res := resTmp.(model.MetadataSource)
 	fc.Result = res
-	return ec.marshalNMetadataSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
+	return ec.marshalNMetadataSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ContentCollection_metadataSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -11103,7 +11103,7 @@ func (ec *executionContext) _ContentTypeAgg_value(ctx context.Context, field gra
 	}
 	res := resTmp.(*model.ContentType)
 	fc.Result = res
-	return ec.marshalOContentType2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, field.Selections, res)
+	return ec.marshalOContentType2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ContentTypeAgg_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -11323,7 +11323,7 @@ func (ec *executionContext) _Episodes_seasons(ctx context.Context, field graphql
 	}
 	res := resTmp.([]model.Season)
 	fc.Result = res
-	return ec.marshalNSeason2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeasonᚄ(ctx, field.Selections, res)
+	return ec.marshalNSeason2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeasonᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Episodes_seasons(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -11373,7 +11373,7 @@ func (ec *executionContext) _ExternalLink_metadataSource(ctx context.Context, fi
 	}
 	res := resTmp.(model.MetadataSource)
 	fc.Result = res
-	return ec.marshalNMetadataSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
+	return ec.marshalNMetadataSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ExternalLink_metadataSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -11687,7 +11687,7 @@ func (ec *executionContext) _HealthCheck_status(ctx context.Context, field graph
 	}
 	res := resTmp.(gen.HealthStatus)
 	fc.Result = res
-	return ec.marshalNHealthStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx, field.Selections, res)
+	return ec.marshalNHealthStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_HealthCheck_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -11816,7 +11816,7 @@ func (ec *executionContext) _HealthQuery_status(ctx context.Context, field graph
 	}
 	res := resTmp.(gen.HealthStatus)
 	fc.Result = res
-	return ec.marshalNHealthStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx, field.Selections, res)
+	return ec.marshalNHealthStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_HealthQuery_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -11860,7 +11860,7 @@ func (ec *executionContext) _HealthQuery_checks(ctx context.Context, field graph
 	}
 	res := resTmp.([]gen.HealthCheck)
 	fc.Result = res
-	return ec.marshalNHealthCheck2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheckᚄ(ctx, field.Selections, res)
+	return ec.marshalNHealthCheck2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheckᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_HealthQuery_checks(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -11914,7 +11914,7 @@ func (ec *executionContext) _LanguageAgg_value(ctx context.Context, field graphq
 	}
 	res := resTmp.(model.Language)
 	fc.Result = res
-	return ec.marshalNLanguage2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, field.Selections, res)
+	return ec.marshalNLanguage2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_LanguageAgg_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12266,7 +12266,7 @@ func (ec *executionContext) _Mutation_torrent(ctx context.Context, field graphql
 	}
 	res := resTmp.(gqlmodel.TorrentMutation)
 	fc.Result = res
-	return ec.marshalNTorrentMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentMutation(ctx, field.Selections, res)
+	return ec.marshalNTorrentMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentMutation(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_torrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12334,7 +12334,7 @@ func (ec *executionContext) _Mutation_queue(ctx context.Context, field graphql.C
 	}
 	res := resTmp.(gqlmodel.QueueMutation)
 	fc.Result = res
-	return ec.marshalNQueueMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueMutation(ctx, field.Selections, res)
+	return ec.marshalNQueueMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueMutation(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_queue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12384,7 +12384,7 @@ func (ec *executionContext) _Mutation_savedSearch(ctx context.Context, field gra
 	}
 	res := resTmp.(gqlmodel.SavedSearchMutation)
 	fc.Result = res
-	return ec.marshalNSavedSearchMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchMutation(ctx, field.Selections, res)
+	return ec.marshalNSavedSearchMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchMutation(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_savedSearch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12436,7 +12436,7 @@ func (ec *executionContext) _Mutation_rssFeed(ctx context.Context, field graphql
 	}
 	res := resTmp.(gqlmodel.RssFeedMutation)
 	fc.Result = res
-	return ec.marshalNRssFeedMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedMutation(ctx, field.Selections, res)
+	return ec.marshalNRssFeedMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedMutation(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_rssFeed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12492,7 +12492,7 @@ func (ec *executionContext) _Mutation_prowlarr(ctx context.Context, field graphq
 	}
 	res := resTmp.(gqlmodel.ProwlarrMutation)
 	fc.Result = res
-	return ec.marshalNProwlarrMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrMutation(ctx, field.Selections, res)
+	return ec.marshalNProwlarrMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrMutation(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_prowlarr(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12540,7 +12540,7 @@ func (ec *executionContext) _Mutation_bittorrent(ctx context.Context, field grap
 	}
 	res := resTmp.(gqlmodel.BittorrentMutation)
 	fc.Result = res
-	return ec.marshalNBittorrentMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentMutation(ctx, field.Selections, res)
+	return ec.marshalNBittorrentMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentMutation(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_bittorrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -12590,7 +12590,7 @@ func (ec *executionContext) _Mutation_auth(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(gqlmodel.AuthMutation)
 	fc.Result = res
-	return ec.marshalNAuthMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMutation(ctx, field.Selections, res)
+	return ec.marshalNAuthMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMutation(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_auth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -13080,7 +13080,7 @@ func (ec *executionContext) _ProwlarrMutation_syncNow(ctx context.Context, field
 	}
 	res := resTmp.(gqlmodel.ProwlarrSyncResult)
 	fc.Result = res
-	return ec.marshalNProwlarrSyncResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrSyncResult(ctx, field.Selections, res)
+	return ec.marshalNProwlarrSyncResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrSyncResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ProwlarrMutation_syncNow(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -13153,7 +13153,7 @@ func (ec *executionContext) _ProwlarrQuery_status(ctx context.Context, field gra
 	}
 	res := resTmp.(gqlmodel.ProwlarrStatus)
 	fc.Result = res
-	return ec.marshalNProwlarrStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrStatus(ctx, field.Selections, res)
+	return ec.marshalNProwlarrStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ProwlarrQuery_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -13431,7 +13431,7 @@ func (ec *executionContext) _ProwlarrStatus_indexers(ctx context.Context, field 
 	}
 	res := resTmp.([]gqlmodel.ProwlarrIndexerState)
 	fc.Result = res
-	return ec.marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerStateᚄ(ctx, field.Selections, res)
+	return ec.marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerStateᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ProwlarrStatus_indexers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -13893,7 +13893,7 @@ func (ec *executionContext) _Query_workers(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(gen.WorkersQuery)
 	fc.Result = res
-	return ec.marshalNWorkersQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersQuery(ctx, field.Selections, res)
+	return ec.marshalNWorkersQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_workers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -13941,7 +13941,7 @@ func (ec *executionContext) _Query_health(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(gen.HealthQuery)
 	fc.Result = res
-	return ec.marshalNHealthQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthQuery(ctx, field.Selections, res)
+	return ec.marshalNHealthQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_health(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -13991,7 +13991,7 @@ func (ec *executionContext) _Query_queue(ctx context.Context, field graphql.Coll
 	}
 	res := resTmp.(gqlmodel.QueueQuery)
 	fc.Result = res
-	return ec.marshalNQueueQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueQuery(ctx, field.Selections, res)
+	return ec.marshalNQueueQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_queue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14041,7 +14041,7 @@ func (ec *executionContext) _Query_torrent(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(gqlmodel.TorrentQuery)
 	fc.Result = res
-	return ec.marshalNTorrentQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentQuery(ctx, field.Selections, res)
+	return ec.marshalNTorrentQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_torrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14095,7 +14095,7 @@ func (ec *executionContext) _Query_torrentContent(ctx context.Context, field gra
 	}
 	res := resTmp.(gqlmodel.TorrentContentQuery)
 	fc.Result = res
-	return ec.marshalNTorrentContentQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentQuery(ctx, field.Selections, res)
+	return ec.marshalNTorrentContentQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_torrentContent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14143,7 +14143,7 @@ func (ec *executionContext) _Query_savedSearch(ctx context.Context, field graphq
 	}
 	res := resTmp.(gqlmodel.SavedSearchQuery)
 	fc.Result = res
-	return ec.marshalNSavedSearchQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchQuery(ctx, field.Selections, res)
+	return ec.marshalNSavedSearchQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_savedSearch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14191,7 +14191,7 @@ func (ec *executionContext) _Query_rssFeed(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(gqlmodel.RssFeedQuery)
 	fc.Result = res
-	return ec.marshalNRssFeedQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedQuery(ctx, field.Selections, res)
+	return ec.marshalNRssFeedQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_rssFeed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14239,7 +14239,7 @@ func (ec *executionContext) _Query_prowlarr(ctx context.Context, field graphql.C
 	}
 	res := resTmp.(gqlmodel.ProwlarrQuery)
 	fc.Result = res
-	return ec.marshalNProwlarrQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrQuery(ctx, field.Selections, res)
+	return ec.marshalNProwlarrQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_prowlarr(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14287,7 +14287,7 @@ func (ec *executionContext) _Query_bittorrent(ctx context.Context, field graphql
 	}
 	res := resTmp.(gqlmodel.BittorrentQuery)
 	fc.Result = res
-	return ec.marshalNBittorrentQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentQuery(ctx, field.Selections, res)
+	return ec.marshalNBittorrentQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_bittorrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14335,7 +14335,7 @@ func (ec *executionContext) _Query_auth(ctx context.Context, field graphql.Colle
 	}
 	res := resTmp.(gqlmodel.AuthQuery)
 	fc.Result = res
-	return ec.marshalNAuthQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthQuery(ctx, field.Selections, res)
+	return ec.marshalNAuthQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthQuery(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_auth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14608,7 +14608,7 @@ func (ec *executionContext) _QueueJob_status(ctx context.Context, field graphql.
 	}
 	res := resTmp.(model.QueueJobStatus)
 	fc.Result = res
-	return ec.marshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, field.Selections, res)
+	return ec.marshalNQueueJobStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueJob_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -14910,7 +14910,7 @@ func (ec *executionContext) _QueueJob_error(ctx context.Context, field graphql.C
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueJob_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15130,7 +15130,7 @@ func (ec *executionContext) _QueueJobStatusAgg_value(ctx context.Context, field 
 	}
 	res := resTmp.(model.QueueJobStatus)
 	fc.Result = res
-	return ec.marshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, field.Selections, res)
+	return ec.marshalNQueueJobStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueJobStatusAgg_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15259,7 +15259,7 @@ func (ec *executionContext) _QueueJobsAggregations_queue(ctx context.Context, fi
 	}
 	res := resTmp.([]gen.QueueJobQueueAgg)
 	fc.Result = res
-	return ec.marshalOQueueJobQueueAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOQueueJobQueueAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueJobsAggregations_queue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15308,7 +15308,7 @@ func (ec *executionContext) _QueueJobsAggregations_status(ctx context.Context, f
 	}
 	res := resTmp.([]gen.QueueJobStatusAgg)
 	fc.Result = res
-	return ec.marshalOQueueJobStatusAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOQueueJobStatusAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueJobsAggregations_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15445,7 +15445,7 @@ func (ec *executionContext) _QueueJobsQueryResult_items(ctx context.Context, fie
 	}
 	res := resTmp.([]model.QueueJob)
 	fc.Result = res
-	return ec.marshalNQueueJob2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobᚄ(ctx, field.Selections, res)
+	return ec.marshalNQueueJob2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueJobsQueryResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15513,7 +15513,7 @@ func (ec *executionContext) _QueueJobsQueryResult_aggregations(ctx context.Conte
 	}
 	res := resTmp.(gen.QueueJobsAggregations)
 	fc.Result = res
-	return ec.marshalNQueueJobsAggregations2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsAggregations(ctx, field.Selections, res)
+	return ec.marshalNQueueJobsAggregations2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsAggregations(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueJobsQueryResult_aggregations(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15607,7 +15607,7 @@ func (ec *executionContext) _QueueMetricsBucket_status(ctx context.Context, fiel
 	}
 	res := resTmp.(model.QueueJobStatus)
 	fc.Result = res
-	return ec.marshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, field.Selections, res)
+	return ec.marshalNQueueJobStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueMetricsBucket_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15821,7 +15821,7 @@ func (ec *executionContext) _QueueMetricsQueryResult_buckets(ctx context.Context
 	}
 	res := resTmp.([]queuemetrics.Bucket)
 	fc.Result = res
-	return ec.marshalNQueueMetricsBucket2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucketᚄ(ctx, field.Selections, res)
+	return ec.marshalNQueueMetricsBucket2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucketᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueMetricsQueryResult_buckets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -15983,7 +15983,7 @@ func (ec *executionContext) _QueueQuery_jobs(ctx context.Context, field graphql.
 	}
 	res := resTmp.(gqlmodel.QueueJobsQueryResult)
 	fc.Result = res
-	return ec.marshalNQueueJobsQueryResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryResult(ctx, field.Selections, res)
+	return ec.marshalNQueueJobsQueryResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueQuery_jobs(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -16048,7 +16048,7 @@ func (ec *executionContext) _QueueQuery_metrics(ctx context.Context, field graph
 	}
 	res := resTmp.(*gen.QueueMetricsQueryResult)
 	fc.Result = res
-	return ec.marshalNQueueMetricsQueryResult2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryResult(ctx, field.Selections, res)
+	return ec.marshalNQueueMetricsQueryResult2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_QueueQuery_metrics(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -16104,7 +16104,7 @@ func (ec *executionContext) _ReleaseYearAgg_value(ctx context.Context, field gra
 	}
 	res := resTmp.(*model.Year)
 	fc.Result = res
-	return ec.marshalOYear2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, field.Selections, res)
+	return ec.marshalOYear2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ReleaseYearAgg_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17019,7 +17019,7 @@ func (ec *executionContext) _RssFeedListResult_items(ctx context.Context, field 
 	}
 	res := resTmp.([]gqlmodel.RssFeed)
 	fc.Result = res
-	return ec.marshalNRssFeed2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedᚄ(ctx, field.Selections, res)
+	return ec.marshalNRssFeed2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_RssFeedListResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17099,7 +17099,7 @@ func (ec *executionContext) _RssFeedMutation_create(ctx context.Context, field g
 	}
 	res := resTmp.(gqlmodel.RssFeed)
 	fc.Result = res
-	return ec.marshalNRssFeed2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
+	return ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_RssFeedMutation_create(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17190,7 +17190,7 @@ func (ec *executionContext) _RssFeedMutation_update(ctx context.Context, field g
 	}
 	res := resTmp.(gqlmodel.RssFeed)
 	fc.Result = res
-	return ec.marshalNRssFeed2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
+	return ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_RssFeedMutation_update(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17333,7 +17333,7 @@ func (ec *executionContext) _RssFeedMutation_pollNow(ctx context.Context, field 
 	}
 	res := resTmp.(gqlmodel.RssFeedPollResult)
 	fc.Result = res
-	return ec.marshalNRssFeedPollResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedPollResult(ctx, field.Selections, res)
+	return ec.marshalNRssFeedPollResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedPollResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_RssFeedMutation_pollNow(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17402,7 +17402,7 @@ func (ec *executionContext) _RssFeedMutation_testUrl(ctx context.Context, field 
 	}
 	res := resTmp.(gqlmodel.RssFeedTestResult)
 	fc.Result = res
-	return ec.marshalNRssFeedTestResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedTestResult(ctx, field.Selections, res)
+	return ec.marshalNRssFeedTestResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedTestResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_RssFeedMutation_testUrl(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17467,7 +17467,7 @@ func (ec *executionContext) _RssFeedPollResult_feed(ctx context.Context, field g
 	}
 	res := resTmp.(gqlmodel.RssFeed)
 	fc.Result = res
-	return ec.marshalNRssFeed2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
+	return ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_RssFeedPollResult_feed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17764,7 +17764,7 @@ func (ec *executionContext) _RssFeedQuery_list(ctx context.Context, field graphq
 	}
 	res := resTmp.(gqlmodel.RssFeedListResult)
 	fc.Result = res
-	return ec.marshalNRssFeedListResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedListResult(ctx, field.Selections, res)
+	return ec.marshalNRssFeedListResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedListResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_RssFeedQuery_list(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -18117,7 +18117,7 @@ func (ec *executionContext) _SavedSearch_queryParams(ctx context.Context, field 
 	}
 	res := resTmp.(gen.SavedSearchParams)
 	fc.Result = res
-	return ec.marshalNSavedSearchParams2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParams(ctx, field.Selections, res)
+	return ec.marshalNSavedSearchParams2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParams(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearch_queryParams(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -18726,7 +18726,7 @@ func (ec *executionContext) _SavedSearchListResult_items(ctx context.Context, fi
 	}
 	res := resTmp.([]gqlmodel.SavedSearch)
 	fc.Result = res
-	return ec.marshalNSavedSearch2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchᚄ(ctx, field.Selections, res)
+	return ec.marshalNSavedSearch2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchListResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -18788,7 +18788,7 @@ func (ec *executionContext) _SavedSearchMutation_create(ctx context.Context, fie
 	}
 	res := resTmp.(gqlmodel.SavedSearch)
 	fc.Result = res
-	return ec.marshalNSavedSearch2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, field.Selections, res)
+	return ec.marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchMutation_create(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -18861,7 +18861,7 @@ func (ec *executionContext) _SavedSearchMutation_update(ctx context.Context, fie
 	}
 	res := resTmp.(gqlmodel.SavedSearch)
 	fc.Result = res
-	return ec.marshalNSavedSearch2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, field.Selections, res)
+	return ec.marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchMutation_update(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -18986,7 +18986,7 @@ func (ec *executionContext) _SavedSearchOrderBy_field(ctx context.Context, field
 	}
 	res := resTmp.(gen.TorrentContentOrderByField)
 	fc.Result = res
-	return ec.marshalNTorrentContentOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx, field.Selections, res)
+	return ec.marshalNTorrentContentOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchOrderBy_field(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19112,7 +19112,7 @@ func (ec *executionContext) _SavedSearchParams_searchScope(ctx context.Context, 
 	}
 	res := resTmp.(*gen.TorrentContentSearchScope)
 	fc.Result = res
-	return ec.marshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, field.Selections, res)
+	return ec.marshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchParams_searchScope(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19235,7 +19235,7 @@ func (ec *executionContext) _SavedSearchParams_sizeRange(ctx context.Context, fi
 	}
 	res := resTmp.(*gen.SavedSearchIntRange)
 	fc.Result = res
-	return ec.marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx, field.Selections, res)
+	return ec.marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchParams_sizeRange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19282,7 +19282,7 @@ func (ec *executionContext) _SavedSearchParams_seedersRange(ctx context.Context,
 	}
 	res := resTmp.(*gen.SavedSearchIntRange)
 	fc.Result = res
-	return ec.marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx, field.Selections, res)
+	return ec.marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchParams_seedersRange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19329,7 +19329,7 @@ func (ec *executionContext) _SavedSearchParams_publishedRange(ctx context.Contex
 	}
 	res := resTmp.(*gen.SavedSearchPublishedRange)
 	fc.Result = res
-	return ec.marshalOSavedSearchPublishedRange2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRange(ctx, field.Selections, res)
+	return ec.marshalOSavedSearchPublishedRange2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRange(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchParams_publishedRange(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19381,7 +19381,7 @@ func (ec *executionContext) _SavedSearchParams_facets(ctx context.Context, field
 	}
 	res := resTmp.(gen.SavedSearchFacets)
 	fc.Result = res
-	return ec.marshalNSavedSearchFacets2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacets(ctx, field.Selections, res)
+	return ec.marshalNSavedSearchFacets2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacets(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchParams_facets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19438,7 +19438,7 @@ func (ec *executionContext) _SavedSearchParams_orderBy(ctx context.Context, fiel
 	}
 	res := resTmp.(*gen.SavedSearchOrderBy)
 	fc.Result = res
-	return ec.marshalOSavedSearchOrderBy2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchOrderBy(ctx, field.Selections, res)
+	return ec.marshalOSavedSearchOrderBy2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchOrderBy(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchParams_orderBy(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19611,7 +19611,7 @@ func (ec *executionContext) _SavedSearchQuery_list(ctx context.Context, field gr
 	}
 	res := resTmp.(gqlmodel.SavedSearchListResult)
 	fc.Result = res
-	return ec.marshalNSavedSearchListResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchListResult(ctx, field.Selections, res)
+	return ec.marshalNSavedSearchListResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchListResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_SavedSearchQuery_list(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -19832,7 +19832,7 @@ func (ec *executionContext) _Torrent_infoHash(ctx context.Context, field graphql
 	}
 	res := resTmp.(protocol.ID)
 	fc.Result = res
-	return ec.marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
+	return ec.marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_infoHash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20046,7 +20046,7 @@ func (ec *executionContext) _Torrent_extension(ctx context.Context, field graphq
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_extension(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20090,7 +20090,7 @@ func (ec *executionContext) _Torrent_filesStatus(ctx context.Context, field grap
 	}
 	res := resTmp.(model.FilesStatus)
 	fc.Result = res
-	return ec.marshalNFilesStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFilesStatus(ctx, field.Selections, res)
+	return ec.marshalNFilesStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFilesStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_filesStatus(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20131,7 +20131,7 @@ func (ec *executionContext) _Torrent_filesCount(ctx context.Context, field graph
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_filesCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20172,7 +20172,7 @@ func (ec *executionContext) _Torrent_fileType(ctx context.Context, field graphql
 	}
 	res := resTmp.(model.NullFileType)
 	fc.Result = res
-	return ec.marshalOFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx, field.Selections, res)
+	return ec.marshalOFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_fileType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20213,7 +20213,7 @@ func (ec *executionContext) _Torrent_fileTypes(ctx context.Context, field graphq
 	}
 	res := resTmp.([]model.FileType)
 	fc.Result = res
-	return ec.marshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx, field.Selections, res)
+	return ec.marshalOFileType2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_fileTypes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20254,7 +20254,7 @@ func (ec *executionContext) _Torrent_files(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.([]model.TorrentFile)
 	fc.Result = res
-	return ec.marshalOTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx, field.Selections, res)
+	return ec.marshalOTorrentFile2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_files(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20316,7 +20316,7 @@ func (ec *executionContext) _Torrent_sources(ctx context.Context, field graphql.
 	}
 	res := resTmp.([]gqlmodel.TorrentSourceInfo)
 	fc.Result = res
-	return ec.marshalNTorrentSourceInfo2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfoᚄ(ctx, field.Selections, res)
+	return ec.marshalNTorrentSourceInfo2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfoᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_sources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20369,7 +20369,7 @@ func (ec *executionContext) _Torrent_seeders(ctx context.Context, field graphql.
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_seeders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20410,7 +20410,7 @@ func (ec *executionContext) _Torrent_leechers(ctx context.Context, field graphql
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Torrent_leechers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20718,7 +20718,7 @@ func (ec *executionContext) _TorrentContent_infoHash(ctx context.Context, field 
 	}
 	res := resTmp.(protocol.ID)
 	fc.Result = res
-	return ec.marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
+	return ec.marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_infoHash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20762,7 +20762,7 @@ func (ec *executionContext) _TorrentContent_torrent(ctx context.Context, field g
 	}
 	res := resTmp.(model.Torrent)
 	fc.Result = res
-	return ec.marshalNTorrent2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrent(ctx, field.Selections, res)
+	return ec.marshalNTorrent2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrent(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_torrent(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20841,7 +20841,7 @@ func (ec *executionContext) _TorrentContent_contentType(ctx context.Context, fie
 	}
 	res := resTmp.(model.NullContentType)
 	fc.Result = res
-	return ec.marshalOContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, field.Selections, res)
+	return ec.marshalOContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_contentType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20882,7 +20882,7 @@ func (ec *executionContext) _TorrentContent_contentSource(ctx context.Context, f
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_contentSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20923,7 +20923,7 @@ func (ec *executionContext) _TorrentContent_contentId(ctx context.Context, field
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_contentId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -20964,7 +20964,7 @@ func (ec *executionContext) _TorrentContent_content(ctx context.Context, field g
 	}
 	res := resTmp.(*model.Content)
 	fc.Result = res
-	return ec.marshalOContent2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContent(ctx, field.Selections, res)
+	return ec.marshalOContent2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContent(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_content(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21091,7 +21091,7 @@ func (ec *executionContext) _TorrentContent_languages(ctx context.Context, field
 	}
 	res := resTmp.([]model.Language)
 	fc.Result = res
-	return ec.marshalOLanguageInfo2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx, field.Selections, res)
+	return ec.marshalOLanguageInfo2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_languages(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21138,7 +21138,7 @@ func (ec *executionContext) _TorrentContent_episodes(ctx context.Context, field 
 	}
 	res := resTmp.(*gqlmodel.Episodes)
 	fc.Result = res
-	return ec.marshalOEpisodes2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐEpisodes(ctx, field.Selections, res)
+	return ec.marshalOEpisodes2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐEpisodes(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_episodes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21185,7 +21185,7 @@ func (ec *executionContext) _TorrentContent_videoResolution(ctx context.Context,
 	}
 	res := resTmp.(model.NullVideoResolution)
 	fc.Result = res
-	return ec.marshalOVideoResolution2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoResolution(ctx, field.Selections, res)
+	return ec.marshalOVideoResolution2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoResolution(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_videoResolution(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21226,7 +21226,7 @@ func (ec *executionContext) _TorrentContent_videoSource(ctx context.Context, fie
 	}
 	res := resTmp.(model.NullVideoSource)
 	fc.Result = res
-	return ec.marshalOVideoSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoSource(ctx, field.Selections, res)
+	return ec.marshalOVideoSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoSource(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_videoSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21267,7 +21267,7 @@ func (ec *executionContext) _TorrentContent_videoCodec(ctx context.Context, fiel
 	}
 	res := resTmp.(model.NullVideoCodec)
 	fc.Result = res
-	return ec.marshalOVideoCodec2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoCodec(ctx, field.Selections, res)
+	return ec.marshalOVideoCodec2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoCodec(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_videoCodec(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21308,7 +21308,7 @@ func (ec *executionContext) _TorrentContent_video3d(ctx context.Context, field g
 	}
 	res := resTmp.(model.NullVideo3D)
 	fc.Result = res
-	return ec.marshalOVideo3D2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideo3D(ctx, field.Selections, res)
+	return ec.marshalOVideo3D2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideo3D(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_video3d(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21349,7 +21349,7 @@ func (ec *executionContext) _TorrentContent_videoModifier(ctx context.Context, f
 	}
 	res := resTmp.(model.NullVideoModifier)
 	fc.Result = res
-	return ec.marshalOVideoModifier2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoModifier(ctx, field.Selections, res)
+	return ec.marshalOVideoModifier2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoModifier(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_videoModifier(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21390,7 +21390,7 @@ func (ec *executionContext) _TorrentContent_releaseGroup(ctx context.Context, fi
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_releaseGroup(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21431,7 +21431,7 @@ func (ec *executionContext) _TorrentContent_seeders(ctx context.Context, field g
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_seeders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21472,7 +21472,7 @@ func (ec *executionContext) _TorrentContent_leechers(ctx context.Context, field 
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_leechers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21686,7 +21686,7 @@ func (ec *executionContext) _TorrentContent_matchedFiles(ctx context.Context, fi
 	}
 	res := resTmp.([]model.TorrentFile)
 	fc.Result = res
-	return ec.marshalOTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx, field.Selections, res)
+	return ec.marshalOTorrentFile2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContent_matchedFiles(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21789,7 +21789,7 @@ func (ec *executionContext) _TorrentContentAggregations_contentType(ctx context.
 	}
 	res := resTmp.([]gen.ContentTypeAgg)
 	fc.Result = res
-	return ec.marshalOContentTypeAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOContentTypeAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_contentType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21840,7 +21840,7 @@ func (ec *executionContext) _TorrentContentAggregations_torrentSource(ctx contex
 	}
 	res := resTmp.([]gen.TorrentSourceAgg)
 	fc.Result = res
-	return ec.marshalOTorrentSourceAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOTorrentSourceAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_torrentSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21891,7 +21891,7 @@ func (ec *executionContext) _TorrentContentAggregations_torrentTag(ctx context.C
 	}
 	res := resTmp.([]gen.TorrentTagAgg)
 	fc.Result = res
-	return ec.marshalOTorrentTagAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOTorrentTagAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_torrentTag(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21942,7 +21942,7 @@ func (ec *executionContext) _TorrentContentAggregations_torrentFileType(ctx cont
 	}
 	res := resTmp.([]gen.TorrentFileTypeAgg)
 	fc.Result = res
-	return ec.marshalOTorrentFileTypeAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOTorrentFileTypeAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_torrentFileType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -21993,7 +21993,7 @@ func (ec *executionContext) _TorrentContentAggregations_language(ctx context.Con
 	}
 	res := resTmp.([]gen.LanguageAgg)
 	fc.Result = res
-	return ec.marshalOLanguageAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOLanguageAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_language(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22044,7 +22044,7 @@ func (ec *executionContext) _TorrentContentAggregations_genre(ctx context.Contex
 	}
 	res := resTmp.([]gen.GenreAgg)
 	fc.Result = res
-	return ec.marshalOGenreAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOGenreAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_genre(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22095,7 +22095,7 @@ func (ec *executionContext) _TorrentContentAggregations_releaseYear(ctx context.
 	}
 	res := resTmp.([]gen.ReleaseYearAgg)
 	fc.Result = res
-	return ec.marshalOReleaseYearAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOReleaseYearAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_releaseYear(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22146,7 +22146,7 @@ func (ec *executionContext) _TorrentContentAggregations_videoResolution(ctx cont
 	}
 	res := resTmp.([]gen.VideoResolutionAgg)
 	fc.Result = res
-	return ec.marshalOVideoResolutionAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOVideoResolutionAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_videoResolution(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22197,7 +22197,7 @@ func (ec *executionContext) _TorrentContentAggregations_videoSource(ctx context.
 	}
 	res := resTmp.([]gen.VideoSourceAgg)
 	fc.Result = res
-	return ec.marshalOVideoSourceAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAggᚄ(ctx, field.Selections, res)
+	return ec.marshalOVideoSourceAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAggᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentAggregations_videoSource(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22251,7 +22251,7 @@ func (ec *executionContext) _TorrentContentQuery_search(ctx context.Context, fie
 	}
 	res := resTmp.(gqlmodel.TorrentContentSearchResult)
 	fc.Result = res
-	return ec.marshalNTorrentContentSearchResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentContentSearchResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentQuery_search(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22447,7 +22447,7 @@ func (ec *executionContext) _TorrentContentSearchResult_items(ctx context.Contex
 	}
 	res := resTmp.([]gqlmodel.TorrentContent)
 	fc.Result = res
-	return ec.marshalNTorrentContent2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentᚄ(ctx, field.Selections, res)
+	return ec.marshalNTorrentContent2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentSearchResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22541,7 +22541,7 @@ func (ec *executionContext) _TorrentContentSearchResult_aggregations(ctx context
 	}
 	res := resTmp.(gen.TorrentContentAggregations)
 	fc.Result = res
-	return ec.marshalNTorrentContentAggregations2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentAggregations(ctx, field.Selections, res)
+	return ec.marshalNTorrentContentAggregations2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentAggregations(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentContentSearchResult_aggregations(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22605,7 +22605,7 @@ func (ec *executionContext) _TorrentFile_infoHash(ctx context.Context, field gra
 	}
 	res := resTmp.(protocol.ID)
 	fc.Result = res
-	return ec.marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
+	return ec.marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentFile_infoHash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22734,7 +22734,7 @@ func (ec *executionContext) _TorrentFile_extension(ctx context.Context, field gr
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentFile_extension(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22775,7 +22775,7 @@ func (ec *executionContext) _TorrentFile_fileType(ctx context.Context, field gra
 	}
 	res := resTmp.(model.NullFileType)
 	fc.Result = res
-	return ec.marshalOFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx, field.Selections, res)
+	return ec.marshalOFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentFile_fileType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -22951,7 +22951,7 @@ func (ec *executionContext) _TorrentFileTypeAgg_value(ctx context.Context, field
 	}
 	res := resTmp.(model.FileType)
 	fc.Result = res
-	return ec.marshalNFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx, field.Selections, res)
+	return ec.marshalNFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentFileTypeAgg_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -23212,7 +23212,7 @@ func (ec *executionContext) _TorrentFilesQueryResult_items(ctx context.Context, 
 	}
 	res := resTmp.([]model.TorrentFile)
 	fc.Result = res
-	return ec.marshalNTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx, field.Selections, res)
+	return ec.marshalNTorrentFile2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentFilesQueryResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -23274,7 +23274,7 @@ func (ec *executionContext) _TorrentListSourcesResult_sources(ctx context.Contex
 	}
 	res := resTmp.([]model.TorrentSource)
 	fc.Result = res
-	return ec.marshalNTorrentSource2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSourceᚄ(ctx, field.Selections, res)
+	return ec.marshalNTorrentSource2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSourceᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentListSourcesResult_sources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -23500,7 +23500,7 @@ func (ec *executionContext) _TorrentMetricsQueryResult_buckets(ctx context.Conte
 	}
 	res := resTmp.([]torrentmetrics.Bucket)
 	fc.Result = res
-	return ec.marshalNTorrentMetricsBucket2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucketᚄ(ctx, field.Selections, res)
+	return ec.marshalNTorrentMetricsBucket2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucketᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentMetricsQueryResult_buckets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -23606,7 +23606,7 @@ func (ec *executionContext) _TorrentMutation_deleteBySearch(ctx context.Context,
 	}
 	res := resTmp.(gqlmodel.TorrentBulkActionResult)
 	fc.Result = res
-	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentMutation_deleteBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -23717,7 +23717,7 @@ func (ec *executionContext) _TorrentMutation_putTagsBySearch(ctx context.Context
 	}
 	res := resTmp.(gqlmodel.TorrentBulkActionResult)
 	fc.Result = res
-	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentMutation_putTagsBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -23828,7 +23828,7 @@ func (ec *executionContext) _TorrentMutation_setTagsBySearch(ctx context.Context
 	}
 	res := resTmp.(gqlmodel.TorrentBulkActionResult)
 	fc.Result = res
-	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentMutation_setTagsBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -23939,7 +23939,7 @@ func (ec *executionContext) _TorrentMutation_deleteTagsBySearch(ctx context.Cont
 	}
 	res := resTmp.(gqlmodel.TorrentBulkActionResult)
 	fc.Result = res
-	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentMutation_deleteTagsBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24050,7 +24050,7 @@ func (ec *executionContext) _TorrentMutation_reprocessBySearch(ctx context.Conte
 	}
 	res := resTmp.(gqlmodel.TorrentBulkActionResult)
 	fc.Result = res
-	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentMutation_reprocessBySearch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24109,7 +24109,7 @@ func (ec *executionContext) _TorrentMutation_refreshPeers(ctx context.Context, f
 	}
 	res := resTmp.(gqlmodel.TorrentPeersRefreshResult)
 	fc.Result = res
-	return ec.marshalNTorrentPeersRefreshResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentPeersRefreshResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentMutation_refreshPeers(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24168,7 +24168,7 @@ func (ec *executionContext) _TorrentPeersRefreshItem_infoHash(ctx context.Contex
 	}
 	res := resTmp.(protocol.ID)
 	fc.Result = res
-	return ec.marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
+	return ec.marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_infoHash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24209,7 +24209,7 @@ func (ec *executionContext) _TorrentPeersRefreshItem_seeders(ctx context.Context
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_seeders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24250,7 +24250,7 @@ func (ec *executionContext) _TorrentPeersRefreshItem_leechers(ctx context.Contex
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentPeersRefreshItem_leechers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24376,7 +24376,7 @@ func (ec *executionContext) _TorrentPeersRefreshResult_items(ctx context.Context
 	}
 	res := resTmp.([]gqlmodel.TorrentPeersRefreshItem)
 	fc.Result = res
-	return ec.marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItemᚄ(ctx, field.Selections, res)
+	return ec.marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItemᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentPeersRefreshResult_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24432,7 +24432,7 @@ func (ec *executionContext) _TorrentQuery_files(ctx context.Context, field graph
 	}
 	res := resTmp.(query.GenericResult[model.TorrentFile])
 	fc.Result = res
-	return ec.marshalNTorrentFilesQueryResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋqueryᚐGenericResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentFilesQueryResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋqueryᚐGenericResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentQuery_files(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24495,7 +24495,7 @@ func (ec *executionContext) _TorrentQuery_listSources(ctx context.Context, field
 	}
 	res := resTmp.(gen.TorrentListSourcesResult)
 	fc.Result = res
-	return ec.marshalNTorrentListSourcesResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentListSourcesResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentListSourcesResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentListSourcesResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentQuery_listSources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24543,7 +24543,7 @@ func (ec *executionContext) _TorrentQuery_suggestTags(ctx context.Context, field
 	}
 	res := resTmp.(search.TorrentSuggestTagsResult)
 	fc.Result = res
-	return ec.marshalNTorrentSuggestTagsResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐTorrentSuggestTagsResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentSuggestTagsResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐTorrentSuggestTagsResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentQuery_suggestTags(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -24602,7 +24602,7 @@ func (ec *executionContext) _TorrentQuery_metrics(ctx context.Context, field gra
 	}
 	res := resTmp.(*gen.TorrentMetricsQueryResult)
 	fc.Result = res
-	return ec.marshalNTorrentMetricsQueryResult2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryResult(ctx, field.Selections, res)
+	return ec.marshalNTorrentMetricsQueryResult2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentQuery_metrics(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25010,7 +25010,7 @@ func (ec *executionContext) _TorrentSourceInfo_importId(ctx context.Context, fie
 	}
 	res := resTmp.(model.NullString)
 	fc.Result = res
-	return ec.marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
+	return ec.marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentSourceInfo_importId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25051,7 +25051,7 @@ func (ec *executionContext) _TorrentSourceInfo_seeders(ctx context.Context, fiel
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentSourceInfo_seeders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25092,7 +25092,7 @@ func (ec *executionContext) _TorrentSourceInfo_leechers(ctx context.Context, fie
 	}
 	res := resTmp.(model.NullUint)
 	fc.Result = res
-	return ec.marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
+	return ec.marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentSourceInfo_leechers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25136,7 +25136,7 @@ func (ec *executionContext) _TorrentSuggestTagsResult_suggestions(ctx context.Co
 	}
 	res := resTmp.([]search.SuggestedTag)
 	fc.Result = res
-	return ec.marshalNSuggestedTag2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTagᚄ(ctx, field.Selections, res)
+	return ec.marshalNSuggestedTag2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTagᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_TorrentSuggestTagsResult_suggestions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25359,7 +25359,7 @@ func (ec *executionContext) _VideoResolutionAgg_value(ctx context.Context, field
 	}
 	res := resTmp.(*model.VideoResolution)
 	fc.Result = res
-	return ec.marshalOVideoResolution2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, field.Selections, res)
+	return ec.marshalOVideoResolution2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_VideoResolutionAgg_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25532,7 +25532,7 @@ func (ec *executionContext) _VideoSourceAgg_value(ctx context.Context, field gra
 	}
 	res := resTmp.(*model.VideoSource)
 	fc.Result = res
-	return ec.marshalOVideoSource2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, field.Selections, res)
+	return ec.marshalOVideoSource2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_VideoSourceAgg_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25796,7 +25796,7 @@ func (ec *executionContext) _WorkersListAllQueryResult_workers(ctx context.Conte
 	}
 	res := resTmp.([]gen.Worker)
 	fc.Result = res
-	return ec.marshalNWorker2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkerᚄ(ctx, field.Selections, res)
+	return ec.marshalNWorker2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkerᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_WorkersListAllQueryResult_workers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -25846,7 +25846,7 @@ func (ec *executionContext) _WorkersQuery_listAll(ctx context.Context, field gra
 	}
 	res := resTmp.(gen.WorkersListAllQueryResult)
 	fc.Result = res
-	return ec.marshalNWorkersListAllQueryResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersListAllQueryResult(ctx, field.Selections, res)
+	return ec.marshalNWorkersListAllQueryResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersListAllQueryResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_WorkersQuery_listAll(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -27840,7 +27840,7 @@ func (ec *executionContext) unmarshalInputAuthCreateAPIKeyInput(ctx context.Cont
 			it.Name = data
 		case "role":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
-			data, err := ec.unmarshalNAuthRole2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, v)
+			data, err := ec.unmarshalNAuthRole2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -27888,7 +27888,7 @@ func (ec *executionContext) unmarshalInputAuthCreateUserInput(ctx context.Contex
 			it.Password = data
 		case "role":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
-			data, err := ec.unmarshalNAuthRole2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, v)
+			data, err := ec.unmarshalNAuthRole2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -27922,7 +27922,7 @@ func (ec *executionContext) unmarshalInputAuthUpdateUserInput(ctx context.Contex
 			it.ID = data
 		case "role":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
-			data, err := ec.unmarshalOAuthRole2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, v)
+			data, err := ec.unmarshalOAuthRole2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -27963,7 +27963,7 @@ func (ec *executionContext) unmarshalInputBittorrentSendInput(ctx context.Contex
 			it.ClientID = data
 		case "infoHashes":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
-			data, err := ec.unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
+			data, err := ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28018,7 +28018,7 @@ func (ec *executionContext) unmarshalInputContentTypeFacetInput(ctx context.Cont
 			it.Aggregate = graphql.OmittableOf(data)
 		case "filter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("filter"))
-			data, err := ec.unmarshalOContentType2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, v)
+			data, err := ec.unmarshalOContentType2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28086,7 +28086,7 @@ func (ec *executionContext) unmarshalInputGenreFacetInput(ctx context.Context, o
 			it.Aggregate = graphql.OmittableOf(data)
 		case "logic":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("logic"))
-			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
+			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28161,7 +28161,7 @@ func (ec *executionContext) unmarshalInputLanguageFacetInput(ctx context.Context
 			it.Aggregate = graphql.OmittableOf(data)
 		case "filter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("filter"))
-			data, err := ec.unmarshalOLanguage2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx, v)
+			data, err := ec.unmarshalOLanguage2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28209,7 +28209,7 @@ func (ec *executionContext) unmarshalInputQueueEnqueueReprocessTorrentsBatchInpu
 			it.ChunkSize = data
 		case "contentTypes":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("contentTypes"))
-			data, err := ec.unmarshalOContentType2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, v)
+			data, err := ec.unmarshalOContentType2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28314,7 +28314,7 @@ func (ec *executionContext) unmarshalInputQueueJobStatusFacetInput(ctx context.C
 			it.Aggregate = graphql.OmittableOf(data)
 		case "filter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("filter"))
-			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
+			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28341,14 +28341,14 @@ func (ec *executionContext) unmarshalInputQueueJobsFacetsInput(ctx context.Conte
 		switch k {
 		case "status":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("status"))
-			data, err := ec.unmarshalOQueueJobStatusFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusFacetInput(ctx, v)
+			data, err := ec.unmarshalOQueueJobStatusFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Status = graphql.OmittableOf(data)
 		case "queue":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("queue"))
-			data, err := ec.unmarshalOQueueJobQueueFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueFacetInput(ctx, v)
+			data, err := ec.unmarshalOQueueJobQueueFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28375,7 +28375,7 @@ func (ec *executionContext) unmarshalInputQueueJobsOrderByInput(ctx context.Cont
 		switch k {
 		case "field":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("field"))
-			data, err := ec.unmarshalNQueueJobsOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByField(ctx, v)
+			data, err := ec.unmarshalNQueueJobsOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByField(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28416,56 +28416,56 @@ func (ec *executionContext) unmarshalInputQueueJobsQueryInput(ctx context.Contex
 			it.Queues = data
 		case "statuses":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("statuses"))
-			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
+			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Statuses = data
 		case "limit":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("limit"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Limit = data
 		case "page":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("page"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Page = data
 		case "offset":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offset"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Offset = data
 		case "totalCount":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalCount"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.TotalCount = data
 		case "hasNextPage":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("hasNextPage"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.HasNextPage = data
 		case "facets":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("facets"))
-			data, err := ec.unmarshalOQueueJobsFacetsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsFacetsInput(ctx, v)
+			data, err := ec.unmarshalOQueueJobsFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsFacetsInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Facets = data
 		case "orderBy":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("orderBy"))
-			data, err := ec.unmarshalOQueueJobsOrderByInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInputᚄ(ctx, v)
+			data, err := ec.unmarshalOQueueJobsOrderByInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInputᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28492,14 +28492,14 @@ func (ec *executionContext) unmarshalInputQueueMetricsQueryInput(ctx context.Con
 		switch k {
 		case "bucketDuration":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("bucketDuration"))
-			data, err := ec.unmarshalNMetricsBucketDuration2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx, v)
+			data, err := ec.unmarshalNMetricsBucketDuration2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.BucketDuration = data
 		case "statuses":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("statuses"))
-			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
+			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28554,7 +28554,7 @@ func (ec *executionContext) unmarshalInputQueuePurgeJobsInput(ctx context.Contex
 			it.Queues = data
 		case "statuses":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("statuses"))
-			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
+			data, err := ec.unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28588,7 +28588,7 @@ func (ec *executionContext) unmarshalInputReleaseYearFacetInput(ctx context.Cont
 			it.Aggregate = graphql.OmittableOf(data)
 		case "filter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("filter"))
-			data, err := ec.unmarshalOYear2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, v)
+			data, err := ec.unmarshalOYear2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28671,7 +28671,7 @@ func (ec *executionContext) unmarshalInputRssFeedCreateInput(ctx context.Context
 			it.DefaultTags = graphql.OmittableOf(data)
 		case "headers":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("headers"))
-			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
+			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28739,7 +28739,7 @@ func (ec *executionContext) unmarshalInputRssFeedTestUrlInput(ctx context.Contex
 			it.URL = data
 		case "headers":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("headers"))
-			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
+			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28836,7 +28836,7 @@ func (ec *executionContext) unmarshalInputRssFeedUpdateInput(ctx context.Context
 			it.DefaultTags = graphql.OmittableOf(data)
 		case "headers":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("headers"))
-			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
+			data, err := ec.unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -28884,7 +28884,7 @@ func (ec *executionContext) unmarshalInputSavedSearchCreateInput(ctx context.Con
 			it.Slug = graphql.OmittableOf(data)
 		case "queryParams":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("queryParams"))
-			data, err := ec.unmarshalNSavedSearchParamsInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx, v)
+			data, err := ec.unmarshalNSavedSearchParamsInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29001,7 +29001,7 @@ func (ec *executionContext) unmarshalInputSavedSearchParamsInput(ctx context.Con
 			it.QueryString = graphql.OmittableOf(data)
 		case "searchScope":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("searchScope"))
-			data, err := ec.unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, v)
+			data, err := ec.unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29022,35 +29022,35 @@ func (ec *executionContext) unmarshalInputSavedSearchParamsInput(ctx context.Con
 			it.ContentType = graphql.OmittableOf(data)
 		case "sizeRange":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sizeRange"))
-			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
+			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.SizeRange = graphql.OmittableOf(data)
 		case "seedersRange":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("seedersRange"))
-			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
+			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.SeedersRange = graphql.OmittableOf(data)
 		case "publishedRange":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("publishedRange"))
-			data, err := ec.unmarshalOSavedSearchPublishedRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRangeInput(ctx, v)
+			data, err := ec.unmarshalOSavedSearchPublishedRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRangeInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.PublishedRange = graphql.OmittableOf(data)
 		case "facets":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("facets"))
-			data, err := ec.unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacetsInput(ctx, v)
+			data, err := ec.unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacetsInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Facets = graphql.OmittableOf(data)
 		case "orderBy":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("orderBy"))
-			data, err := ec.unmarshalOTorrentContentOrderByInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx, v)
+			data, err := ec.unmarshalOTorrentContentOrderByInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29139,7 +29139,7 @@ func (ec *executionContext) unmarshalInputSavedSearchUpdateInput(ctx context.Con
 			it.Slug = graphql.OmittableOf(data)
 		case "queryParams":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("queryParams"))
-			data, err := ec.unmarshalOSavedSearchParamsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx, v)
+			data, err := ec.unmarshalOSavedSearchParamsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29214,63 +29214,63 @@ func (ec *executionContext) unmarshalInputTorrentContentFacetsInput(ctx context.
 		switch k {
 		case "contentType":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("contentType"))
-			data, err := ec.unmarshalOContentTypeFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeFacetInput(ctx, v)
+			data, err := ec.unmarshalOContentTypeFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.ContentType = graphql.OmittableOf(data)
 		case "torrentSource":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("torrentSource"))
-			data, err := ec.unmarshalOTorrentSourceFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceFacetInput(ctx, v)
+			data, err := ec.unmarshalOTorrentSourceFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.TorrentSource = graphql.OmittableOf(data)
 		case "torrentTag":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("torrentTag"))
-			data, err := ec.unmarshalOTorrentTagFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagFacetInput(ctx, v)
+			data, err := ec.unmarshalOTorrentTagFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.TorrentTag = graphql.OmittableOf(data)
 		case "torrentFileType":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("torrentFileType"))
-			data, err := ec.unmarshalOTorrentFileTypeFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeFacetInput(ctx, v)
+			data, err := ec.unmarshalOTorrentFileTypeFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.TorrentFileType = graphql.OmittableOf(data)
 		case "language":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("language"))
-			data, err := ec.unmarshalOLanguageFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageFacetInput(ctx, v)
+			data, err := ec.unmarshalOLanguageFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Language = graphql.OmittableOf(data)
 		case "genre":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("genre"))
-			data, err := ec.unmarshalOGenreFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreFacetInput(ctx, v)
+			data, err := ec.unmarshalOGenreFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Genre = graphql.OmittableOf(data)
 		case "releaseYear":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("releaseYear"))
-			data, err := ec.unmarshalOReleaseYearFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearFacetInput(ctx, v)
+			data, err := ec.unmarshalOReleaseYearFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.ReleaseYear = graphql.OmittableOf(data)
 		case "videoResolution":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("videoResolution"))
-			data, err := ec.unmarshalOVideoResolutionFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionFacetInput(ctx, v)
+			data, err := ec.unmarshalOVideoResolutionFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.VideoResolution = graphql.OmittableOf(data)
 		case "videoSource":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("videoSource"))
-			data, err := ec.unmarshalOVideoSourceFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceFacetInput(ctx, v)
+			data, err := ec.unmarshalOVideoSourceFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceFacetInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29297,7 +29297,7 @@ func (ec *executionContext) unmarshalInputTorrentContentOrderByInput(ctx context
 		switch k {
 		case "field":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("field"))
-			data, err := ec.unmarshalNTorrentContentOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx, v)
+			data, err := ec.unmarshalNTorrentContentOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29331,14 +29331,14 @@ func (ec *executionContext) unmarshalInputTorrentContentSearchQueryInput(ctx con
 		switch k {
 		case "queryString":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("queryString"))
-			data, err := ec.unmarshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, v)
+			data, err := ec.unmarshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.QueryString = data
 		case "searchScope":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("searchScope"))
-			data, err := ec.unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, v)
+			data, err := ec.unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29352,91 +29352,91 @@ func (ec *executionContext) unmarshalInputTorrentContentSearchQueryInput(ctx con
 			it.PartialMatch = graphql.OmittableOf(data)
 		case "limit":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("limit"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Limit = data
 		case "page":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("page"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Page = data
 		case "offset":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offset"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Offset = data
 		case "totalCount":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalCount"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.TotalCount = data
 		case "hasNextPage":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("hasNextPage"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.HasNextPage = data
 		case "infoHashes":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
-			data, err := ec.unmarshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
+			data, err := ec.unmarshalOHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.InfoHashes = graphql.OmittableOf(data)
 		case "facets":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("facets"))
-			data, err := ec.unmarshalOTorrentContentFacetsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentFacetsInput(ctx, v)
+			data, err := ec.unmarshalOTorrentContentFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentFacetsInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Facets = data
 		case "sizeRange":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sizeRange"))
-			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
+			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.SizeRange = graphql.OmittableOf(data)
 		case "seedersRange":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("seedersRange"))
-			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
+			data, err := ec.unmarshalOIntRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.SeedersRange = graphql.OmittableOf(data)
 		case "publishedAtRange":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("publishedAtRange"))
-			data, err := ec.unmarshalODateTimeRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐDateTimeRangeInput(ctx, v)
+			data, err := ec.unmarshalODateTimeRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐDateTimeRangeInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.PublishedAtRange = graphql.OmittableOf(data)
 		case "orderBy":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("orderBy"))
-			data, err := ec.unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInputᚄ(ctx, v)
+			data, err := ec.unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInputᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.OrderBy = data
 		case "cached":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("cached"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Cached = data
 		case "aggregationBudget":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("aggregationBudget"))
-			data, err := ec.unmarshalOFloat2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat64(ctx, v)
+			data, err := ec.unmarshalOFloat2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat64(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29470,14 +29470,14 @@ func (ec *executionContext) unmarshalInputTorrentFileTypeFacetInput(ctx context.
 			it.Aggregate = graphql.OmittableOf(data)
 		case "logic":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("logic"))
-			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
+			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Logic = graphql.OmittableOf(data)
 		case "filter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("filter"))
-			data, err := ec.unmarshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx, v)
+			data, err := ec.unmarshalOFileType2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29504,7 +29504,7 @@ func (ec *executionContext) unmarshalInputTorrentFilesOrderByInput(ctx context.C
 		switch k {
 		case "field":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("field"))
-			data, err := ec.unmarshalNTorrentFilesOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByField(ctx, v)
+			data, err := ec.unmarshalNTorrentFilesOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByField(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29538,56 +29538,56 @@ func (ec *executionContext) unmarshalInputTorrentFilesQueryInput(ctx context.Con
 		switch k {
 		case "limit":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("limit"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Limit = data
 		case "page":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("page"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Page = data
 		case "offset":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offset"))
-			data, err := ec.unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
+			data, err := ec.unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Offset = data
 		case "totalCount":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalCount"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.TotalCount = data
 		case "hasNextPage":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("hasNextPage"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.HasNextPage = data
 		case "infoHashes":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
-			data, err := ec.unmarshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
+			data, err := ec.unmarshalOHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.InfoHashes = data
 		case "orderBy":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("orderBy"))
-			data, err := ec.unmarshalOTorrentFilesOrderByInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInputᚄ(ctx, v)
+			data, err := ec.unmarshalOTorrentFilesOrderByInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInputᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.OrderBy = data
 		case "cached":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("cached"))
-			data, err := ec.unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
+			data, err := ec.unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29614,7 +29614,7 @@ func (ec *executionContext) unmarshalInputTorrentMetricsQueryInput(ctx context.C
 		switch k {
 		case "bucketDuration":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("bucketDuration"))
-			data, err := ec.unmarshalNMetricsBucketDuration2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx, v)
+			data, err := ec.unmarshalNMetricsBucketDuration2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29662,7 +29662,7 @@ func (ec *executionContext) unmarshalInputTorrentReprocessBySearchInput(ctx cont
 		switch k {
 		case "search":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
-			data, err := ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, v)
+			data, err := ec.unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29717,7 +29717,7 @@ func (ec *executionContext) unmarshalInputTorrentReprocessInput(ctx context.Cont
 		switch k {
 		case "infoHashes":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("infoHashes"))
-			data, err := ec.unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
+			data, err := ec.unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29779,7 +29779,7 @@ func (ec *executionContext) unmarshalInputTorrentSourceFacetInput(ctx context.Co
 			it.Aggregate = graphql.OmittableOf(data)
 		case "logic":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("logic"))
-			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
+			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29820,7 +29820,7 @@ func (ec *executionContext) unmarshalInputTorrentTagFacetInput(ctx context.Conte
 			it.Aggregate = graphql.OmittableOf(data)
 		case "logic":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("logic"))
-			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
+			data, err := ec.unmarshalOFacetLogic2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29861,7 +29861,7 @@ func (ec *executionContext) unmarshalInputVideoResolutionFacetInput(ctx context.
 			it.Aggregate = graphql.OmittableOf(data)
 		case "filter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("filter"))
-			data, err := ec.unmarshalOVideoResolution2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, v)
+			data, err := ec.unmarshalOVideoResolution2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29895,7 +29895,7 @@ func (ec *executionContext) unmarshalInputVideoSourceFacetInput(ctx context.Cont
 			it.Aggregate = graphql.OmittableOf(data)
 		case "filter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("filter"))
-			data, err := ec.unmarshalOVideoSource2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, v)
+			data, err := ec.unmarshalOVideoSource2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -36629,11 +36629,11 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 
 // region    ***************************** type.gotpl *****************************
 
-func (ec *executionContext) marshalNAuthAPIKey2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKey(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthAPIKey) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthAPIKey2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKey(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthAPIKey) graphql.Marshaler {
 	return ec._AuthAPIKey(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNAuthAPIKey2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKeyᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.AuthAPIKey) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthAPIKey2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKeyᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.AuthAPIKey) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -36657,7 +36657,7 @@ func (ec *executionContext) marshalNAuthAPIKey2ᚕgithubᚗcomᚋHarry2687ᚋbit
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNAuthAPIKey2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKey(ctx, sel, v[i])
+			ret[i] = ec.marshalNAuthAPIKey2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthAPIKey(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -36677,60 +36677,60 @@ func (ec *executionContext) marshalNAuthAPIKey2ᚕgithubᚗcomᚋHarry2687ᚋbit
 	return ret
 }
 
-func (ec *executionContext) unmarshalNAuthCreateAPIKeyInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateAPIKeyInput(ctx context.Context, v any) (gen.AuthCreateAPIKeyInput, error) {
+func (ec *executionContext) unmarshalNAuthCreateAPIKeyInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateAPIKeyInput(ctx context.Context, v any) (gen.AuthCreateAPIKeyInput, error) {
 	res, err := ec.unmarshalInputAuthCreateAPIKeyInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNAuthCreateAPIKeyResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthCreateAPIKeyResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthCreateAPIKeyResult) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthCreateAPIKeyResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthCreateAPIKeyResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthCreateAPIKeyResult) graphql.Marshaler {
 	return ec._AuthCreateAPIKeyResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNAuthCreateUserInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateUserInput(ctx context.Context, v any) (gen.AuthCreateUserInput, error) {
+func (ec *executionContext) unmarshalNAuthCreateUserInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthCreateUserInput(ctx context.Context, v any) (gen.AuthCreateUserInput, error) {
 	res, err := ec.unmarshalInputAuthCreateUserInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNAuthLoginResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthLoginResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthLoginResult) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthLoginResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthLoginResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthLoginResult) graphql.Marshaler {
 	return ec._AuthLoginResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNAuthMe2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMe(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthMe) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthMe2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMe(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthMe) graphql.Marshaler {
 	return ec._AuthMe(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNAuthMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthMutation) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthMutation) graphql.Marshaler {
 	return ec._AuthMutation(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNAuthQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthQuery) graphql.Marshaler {
 	return ec._AuthQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNAuthRole2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, v any) (gen.AuthRole, error) {
+func (ec *executionContext) unmarshalNAuthRole2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, v any) (gen.AuthRole, error) {
 	var res gen.AuthRole
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNAuthRole2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, sel ast.SelectionSet, v gen.AuthRole) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthRole2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, sel ast.SelectionSet, v gen.AuthRole) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) marshalNAuthStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthStatus(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthStatus) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthStatus(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthStatus) graphql.Marshaler {
 	return ec._AuthStatus(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNAuthUpdateUserInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthUpdateUserInput(ctx context.Context, v any) (gen.AuthUpdateUserInput, error) {
+func (ec *executionContext) unmarshalNAuthUpdateUserInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthUpdateUserInput(ctx context.Context, v any) (gen.AuthUpdateUserInput, error) {
 	res, err := ec.unmarshalInputAuthUpdateUserInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNAuthUser2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthUser) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthUser2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx context.Context, sel ast.SelectionSet, v gqlmodel.AuthUser) graphql.Marshaler {
 	return ec._AuthUser(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNAuthUser2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUserᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.AuthUser) graphql.Marshaler {
+func (ec *executionContext) marshalNAuthUser2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUserᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.AuthUser) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -36754,7 +36754,7 @@ func (ec *executionContext) marshalNAuthUser2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNAuthUser2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, sel, v[i])
+			ret[i] = ec.marshalNAuthUser2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -36774,11 +36774,11 @@ func (ec *executionContext) marshalNAuthUser2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	return ret
 }
 
-func (ec *executionContext) marshalNBittorrentClientInfo2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfo(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentClientInfo) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentClientInfo2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfo(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentClientInfo) graphql.Marshaler {
 	return ec._BittorrentClientInfo(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfoᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.BittorrentClientInfo) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfoᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.BittorrentClientInfo) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -36802,7 +36802,7 @@ func (ec *executionContext) marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋHarry
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNBittorrentClientInfo2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfo(ctx, sel, v[i])
+			ret[i] = ec.marshalNBittorrentClientInfo2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentClientInfo(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -36822,24 +36822,24 @@ func (ec *executionContext) marshalNBittorrentClientInfo2ᚕgithubᚗcomᚋHarry
 	return ret
 }
 
-func (ec *executionContext) marshalNBittorrentMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentMutation) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentMutation) graphql.Marshaler {
 	return ec._BittorrentMutation(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNBittorrentQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentQuery) graphql.Marshaler {
 	return ec._BittorrentQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNBittorrentSendInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐBittorrentSendInput(ctx context.Context, v any) (gen.BittorrentSendInput, error) {
+func (ec *executionContext) unmarshalNBittorrentSendInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐBittorrentSendInput(ctx context.Context, v any) (gen.BittorrentSendInput, error) {
 	res, err := ec.unmarshalInputBittorrentSendInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNBittorrentSendItemResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentSendItemResult) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentSendItemResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentSendItemResult) graphql.Marshaler {
 	return ec._BittorrentSendItemResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResultᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.BittorrentSendItemResult) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResultᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.BittorrentSendItemResult) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -36863,7 +36863,7 @@ func (ec *executionContext) marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋH
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNBittorrentSendItemResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResult(ctx, sel, v[i])
+			ret[i] = ec.marshalNBittorrentSendItemResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendItemResult(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -36883,11 +36883,11 @@ func (ec *executionContext) marshalNBittorrentSendItemResult2ᚕgithubᚗcomᚋH
 	return ret
 }
 
-func (ec *executionContext) marshalNBittorrentSendResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentSendResult) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentSendResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentSendResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentSendResult) graphql.Marshaler {
 	return ec._BittorrentSendResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNBittorrentTestResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentTestResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentTestResult) graphql.Marshaler {
+func (ec *executionContext) marshalNBittorrentTestResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐBittorrentTestResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.BittorrentTestResult) graphql.Marshaler {
 	return ec._BittorrentTestResult(ctx, sel, &v)
 }
 
@@ -36906,11 +36906,11 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
-func (ec *executionContext) marshalNContentAttribute2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttribute(ctx context.Context, sel ast.SelectionSet, v model.ContentAttribute) graphql.Marshaler {
+func (ec *executionContext) marshalNContentAttribute2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttribute(ctx context.Context, sel ast.SelectionSet, v model.ContentAttribute) graphql.Marshaler {
 	return ec._ContentAttribute(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNContentAttribute2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttributeᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ContentAttribute) graphql.Marshaler {
+func (ec *executionContext) marshalNContentAttribute2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttributeᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ContentAttribute) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -36934,7 +36934,7 @@ func (ec *executionContext) marshalNContentAttribute2ᚕgithubᚗcomᚋHarry2687
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNContentAttribute2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttribute(ctx, sel, v[i])
+			ret[i] = ec.marshalNContentAttribute2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentAttribute(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -36954,11 +36954,11 @@ func (ec *executionContext) marshalNContentAttribute2ᚕgithubᚗcomᚋHarry2687
 	return ret
 }
 
-func (ec *executionContext) marshalNContentCollection2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollection(ctx context.Context, sel ast.SelectionSet, v model.ContentCollection) graphql.Marshaler {
+func (ec *executionContext) marshalNContentCollection2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollection(ctx context.Context, sel ast.SelectionSet, v model.ContentCollection) graphql.Marshaler {
 	return ec._ContentCollection(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNContentCollection2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollectionᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ContentCollection) graphql.Marshaler {
+func (ec *executionContext) marshalNContentCollection2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollectionᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ContentCollection) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -36982,7 +36982,7 @@ func (ec *executionContext) marshalNContentCollection2ᚕgithubᚗcomᚋHarry268
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNContentCollection2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollection(ctx, sel, v[i])
+			ret[i] = ec.marshalNContentCollection2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentCollection(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37002,13 +37002,13 @@ func (ec *executionContext) marshalNContentCollection2ᚕgithubᚗcomᚋHarry268
 	return ret
 }
 
-func (ec *executionContext) unmarshalNContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, v any) (model.ContentType, error) {
+func (ec *executionContext) unmarshalNContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, v any) (model.ContentType, error) {
 	tmp, err := graphql.UnmarshalString(v)
 	res := model.ContentType(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, sel ast.SelectionSet, v model.ContentType) graphql.Marshaler {
+func (ec *executionContext) marshalNContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, sel ast.SelectionSet, v model.ContentType) graphql.Marshaler {
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -37018,7 +37018,7 @@ func (ec *executionContext) marshalNContentType2githubᚗcomᚋHarry2687ᚋbitma
 	return res
 }
 
-func (ec *executionContext) marshalNContentTypeAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAgg(ctx context.Context, sel ast.SelectionSet, v gen.ContentTypeAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNContentTypeAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAgg(ctx context.Context, sel ast.SelectionSet, v gen.ContentTypeAgg) graphql.Marshaler {
 	return ec._ContentTypeAgg(ctx, sel, &v)
 }
 
@@ -37037,11 +37037,11 @@ func (ec *executionContext) marshalNDateTime2timeᚐTime(ctx context.Context, se
 	return res
 }
 
-func (ec *executionContext) marshalNExternalLink2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLink(ctx context.Context, sel ast.SelectionSet, v model.ExternalLink) graphql.Marshaler {
+func (ec *executionContext) marshalNExternalLink2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLink(ctx context.Context, sel ast.SelectionSet, v model.ExternalLink) graphql.Marshaler {
 	return ec._ExternalLink(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNExternalLink2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLinkᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ExternalLink) graphql.Marshaler {
+func (ec *executionContext) marshalNExternalLink2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLinkᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ExternalLink) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37065,7 +37065,7 @@ func (ec *executionContext) marshalNExternalLink2ᚕgithubᚗcomᚋHarry2687ᚋb
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNExternalLink2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLink(ctx, sel, v[i])
+			ret[i] = ec.marshalNExternalLink2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐExternalLink(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37085,13 +37085,13 @@ func (ec *executionContext) marshalNExternalLink2ᚕgithubᚗcomᚋHarry2687ᚋb
 	return ret
 }
 
-func (ec *executionContext) unmarshalNFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx context.Context, v any) (model.FileType, error) {
+func (ec *executionContext) unmarshalNFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx context.Context, v any) (model.FileType, error) {
 	tmp, err := graphql.UnmarshalString(v)
 	res := model.FileType(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx context.Context, sel ast.SelectionSet, v model.FileType) graphql.Marshaler {
+func (ec *executionContext) marshalNFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx context.Context, sel ast.SelectionSet, v model.FileType) graphql.Marshaler {
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -37101,13 +37101,13 @@ func (ec *executionContext) marshalNFileType2githubᚗcomᚋHarry2687ᚋbitmagne
 	return res
 }
 
-func (ec *executionContext) unmarshalNFilesStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFilesStatus(ctx context.Context, v any) (model.FilesStatus, error) {
+func (ec *executionContext) unmarshalNFilesStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFilesStatus(ctx context.Context, v any) (model.FilesStatus, error) {
 	tmp, err := graphql.UnmarshalString(v)
 	res := model.FilesStatus(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNFilesStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFilesStatus(ctx context.Context, sel ast.SelectionSet, v model.FilesStatus) graphql.Marshaler {
+func (ec *executionContext) marshalNFilesStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFilesStatus(ctx context.Context, sel ast.SelectionSet, v model.FilesStatus) graphql.Marshaler {
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -37117,21 +37117,21 @@ func (ec *executionContext) marshalNFilesStatus2githubᚗcomᚋHarry2687ᚋbitma
 	return res
 }
 
-func (ec *executionContext) marshalNGenreAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAgg(ctx context.Context, sel ast.SelectionSet, v gen.GenreAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNGenreAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAgg(ctx context.Context, sel ast.SelectionSet, v gen.GenreAgg) graphql.Marshaler {
 	return ec._GenreAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx context.Context, v any) (protocol.ID, error) {
+func (ec *executionContext) unmarshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx context.Context, v any) (protocol.ID, error) {
 	var res protocol.ID
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx context.Context, sel ast.SelectionSet, v protocol.ID) graphql.Marshaler {
+func (ec *executionContext) marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx context.Context, sel ast.SelectionSet, v protocol.ID) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, v any) ([]protocol.ID, error) {
+func (ec *executionContext) unmarshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, v any) ([]protocol.ID, error) {
 	var vSlice []any
 	if v != nil {
 		vSlice = graphql.CoerceList(v)
@@ -37140,7 +37140,7 @@ func (ec *executionContext) unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	res := make([]protocol.ID, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -37148,10 +37148,10 @@ func (ec *executionContext) unmarshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	return res, nil
 }
 
-func (ec *executionContext) marshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, sel ast.SelectionSet, v []protocol.ID) graphql.Marshaler {
+func (ec *executionContext) marshalNHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, sel ast.SelectionSet, v []protocol.ID) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	for i := range v {
-		ret[i] = ec.marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, sel, v[i])
+		ret[i] = ec.marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, sel, v[i])
 	}
 
 	for _, e := range ret {
@@ -37163,11 +37163,11 @@ func (ec *executionContext) marshalNHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagn
 	return ret
 }
 
-func (ec *executionContext) marshalNHealthCheck2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheck(ctx context.Context, sel ast.SelectionSet, v gen.HealthCheck) graphql.Marshaler {
+func (ec *executionContext) marshalNHealthCheck2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheck(ctx context.Context, sel ast.SelectionSet, v gen.HealthCheck) graphql.Marshaler {
 	return ec._HealthCheck(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNHealthCheck2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheckᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.HealthCheck) graphql.Marshaler {
+func (ec *executionContext) marshalNHealthCheck2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheckᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.HealthCheck) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37191,7 +37191,7 @@ func (ec *executionContext) marshalNHealthCheck2ᚕgithubᚗcomᚋHarry2687ᚋbi
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNHealthCheck2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheck(ctx, sel, v[i])
+			ret[i] = ec.marshalNHealthCheck2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthCheck(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37211,17 +37211,17 @@ func (ec *executionContext) marshalNHealthCheck2ᚕgithubᚗcomᚋHarry2687ᚋbi
 	return ret
 }
 
-func (ec *executionContext) marshalNHealthQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthQuery(ctx context.Context, sel ast.SelectionSet, v gen.HealthQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNHealthQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthQuery(ctx context.Context, sel ast.SelectionSet, v gen.HealthQuery) graphql.Marshaler {
 	return ec._HealthQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNHealthStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx context.Context, v any) (gen.HealthStatus, error) {
+func (ec *executionContext) unmarshalNHealthStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx context.Context, v any) (gen.HealthStatus, error) {
 	var res gen.HealthStatus
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNHealthStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx context.Context, sel ast.SelectionSet, v gen.HealthStatus) graphql.Marshaler {
+func (ec *executionContext) marshalNHealthStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐHealthStatus(ctx context.Context, sel ast.SelectionSet, v gen.HealthStatus) graphql.Marshaler {
 	return v
 }
 
@@ -37270,13 +37270,13 @@ func (ec *executionContext) marshalNInt2uint(ctx context.Context, sel ast.Select
 	return res
 }
 
-func (ec *executionContext) unmarshalNLanguage2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, v any) (model.Language, error) {
+func (ec *executionContext) unmarshalNLanguage2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, v any) (model.Language, error) {
 	tmp, err := graphql.UnmarshalString(v)
 	res := model.Language(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNLanguage2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, sel ast.SelectionSet, v model.Language) graphql.Marshaler {
+func (ec *executionContext) marshalNLanguage2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, sel ast.SelectionSet, v model.Language) graphql.Marshaler {
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -37286,33 +37286,33 @@ func (ec *executionContext) marshalNLanguage2githubᚗcomᚋHarry2687ᚋbitmagne
 	return res
 }
 
-func (ec *executionContext) marshalNLanguageAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAgg(ctx context.Context, sel ast.SelectionSet, v gen.LanguageAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNLanguageAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAgg(ctx context.Context, sel ast.SelectionSet, v gen.LanguageAgg) graphql.Marshaler {
 	return ec._LanguageAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNLanguageInfo2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, sel ast.SelectionSet, v model.Language) graphql.Marshaler {
+func (ec *executionContext) marshalNLanguageInfo2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, sel ast.SelectionSet, v model.Language) graphql.Marshaler {
 	return ec._LanguageInfo(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNMetadataSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx context.Context, sel ast.SelectionSet, v model.MetadataSource) graphql.Marshaler {
+func (ec *executionContext) marshalNMetadataSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐMetadataSource(ctx context.Context, sel ast.SelectionSet, v model.MetadataSource) graphql.Marshaler {
 	return ec._MetadataSource(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNMetricsBucketDuration2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx context.Context, v any) (gen.MetricsBucketDuration, error) {
+func (ec *executionContext) unmarshalNMetricsBucketDuration2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx context.Context, v any) (gen.MetricsBucketDuration, error) {
 	var res gen.MetricsBucketDuration
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNMetricsBucketDuration2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx context.Context, sel ast.SelectionSet, v gen.MetricsBucketDuration) graphql.Marshaler {
+func (ec *executionContext) marshalNMetricsBucketDuration2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐMetricsBucketDuration(ctx context.Context, sel ast.SelectionSet, v gen.MetricsBucketDuration) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) marshalNProwlarrIndexerState2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerState(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrIndexerState) graphql.Marshaler {
+func (ec *executionContext) marshalNProwlarrIndexerState2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerState(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrIndexerState) graphql.Marshaler {
 	return ec._ProwlarrIndexerState(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerStateᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.ProwlarrIndexerState) graphql.Marshaler {
+func (ec *executionContext) marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerStateᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.ProwlarrIndexerState) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37336,7 +37336,7 @@ func (ec *executionContext) marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋHarry
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNProwlarrIndexerState2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerState(ctx, sel, v[i])
+			ret[i] = ec.marshalNProwlarrIndexerState2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrIndexerState(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37356,27 +37356,27 @@ func (ec *executionContext) marshalNProwlarrIndexerState2ᚕgithubᚗcomᚋHarry
 	return ret
 }
 
-func (ec *executionContext) marshalNProwlarrMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrMutation) graphql.Marshaler {
+func (ec *executionContext) marshalNProwlarrMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrMutation) graphql.Marshaler {
 	return ec._ProwlarrMutation(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNProwlarrQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNProwlarrQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrQuery) graphql.Marshaler {
 	return ec._ProwlarrQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNProwlarrStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrStatus(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrStatus) graphql.Marshaler {
+func (ec *executionContext) marshalNProwlarrStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrStatus(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrStatus) graphql.Marshaler {
 	return ec._ProwlarrStatus(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNProwlarrSyncResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrSyncResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrSyncResult) graphql.Marshaler {
+func (ec *executionContext) marshalNProwlarrSyncResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐProwlarrSyncResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.ProwlarrSyncResult) graphql.Marshaler {
 	return ec._ProwlarrSyncResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNQueueJob2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJob(ctx context.Context, sel ast.SelectionSet, v model.QueueJob) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJob2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJob(ctx context.Context, sel ast.SelectionSet, v model.QueueJob) graphql.Marshaler {
 	return ec._QueueJob(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNQueueJob2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobᚄ(ctx context.Context, sel ast.SelectionSet, v []model.QueueJob) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJob2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobᚄ(ctx context.Context, sel ast.SelectionSet, v []model.QueueJob) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37400,7 +37400,7 @@ func (ec *executionContext) marshalNQueueJob2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNQueueJob2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJob(ctx, sel, v[i])
+			ret[i] = ec.marshalNQueueJob2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJob(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37420,17 +37420,17 @@ func (ec *executionContext) marshalNQueueJob2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	return ret
 }
 
-func (ec *executionContext) marshalNQueueJobQueueAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAgg(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobQueueAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJobQueueAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAgg(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobQueueAgg) graphql.Marshaler {
 	return ec._QueueJobQueueAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx context.Context, v any) (model.QueueJobStatus, error) {
+func (ec *executionContext) unmarshalNQueueJobStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx context.Context, v any) (model.QueueJobStatus, error) {
 	tmp, err := graphql.UnmarshalString(v)
 	res := model.QueueJobStatus(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx context.Context, sel ast.SelectionSet, v model.QueueJobStatus) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJobStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx context.Context, sel ast.SelectionSet, v model.QueueJobStatus) graphql.Marshaler {
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -37440,43 +37440,43 @@ func (ec *executionContext) marshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbi
 	return res
 }
 
-func (ec *executionContext) marshalNQueueJobStatusAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAgg(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobStatusAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJobStatusAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAgg(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobStatusAgg) graphql.Marshaler {
 	return ec._QueueJobStatusAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNQueueJobsAggregations2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsAggregations(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobsAggregations) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJobsAggregations2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsAggregations(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobsAggregations) graphql.Marshaler {
 	return ec._QueueJobsAggregations(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNQueueJobsOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByField(ctx context.Context, v any) (gen.QueueJobsOrderByField, error) {
+func (ec *executionContext) unmarshalNQueueJobsOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByField(ctx context.Context, v any) (gen.QueueJobsOrderByField, error) {
 	var res gen.QueueJobsOrderByField
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNQueueJobsOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByField(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobsOrderByField) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJobsOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByField(ctx context.Context, sel ast.SelectionSet, v gen.QueueJobsOrderByField) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalNQueueJobsOrderByInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInput(ctx context.Context, v any) (gen.QueueJobsOrderByInput, error) {
+func (ec *executionContext) unmarshalNQueueJobsOrderByInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInput(ctx context.Context, v any) (gen.QueueJobsOrderByInput, error) {
 	res, err := ec.unmarshalInputQueueJobsOrderByInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNQueueJobsQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryInput(ctx context.Context, v any) (gqlmodel.QueueJobsQueryInput, error) {
+func (ec *executionContext) unmarshalNQueueJobsQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryInput(ctx context.Context, v any) (gqlmodel.QueueJobsQueryInput, error) {
 	res, err := ec.unmarshalInputQueueJobsQueryInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNQueueJobsQueryResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.QueueJobsQueryResult) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueJobsQueryResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueJobsQueryResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.QueueJobsQueryResult) graphql.Marshaler {
 	return ec._QueueJobsQueryResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNQueueMetricsBucket2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucket(ctx context.Context, sel ast.SelectionSet, v queuemetrics.Bucket) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueMetricsBucket2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucket(ctx context.Context, sel ast.SelectionSet, v queuemetrics.Bucket) graphql.Marshaler {
 	return ec._QueueMetricsBucket(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNQueueMetricsBucket2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucketᚄ(ctx context.Context, sel ast.SelectionSet, v []queuemetrics.Bucket) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueMetricsBucket2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucketᚄ(ctx context.Context, sel ast.SelectionSet, v []queuemetrics.Bucket) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37500,7 +37500,7 @@ func (ec *executionContext) marshalNQueueMetricsBucket2ᚕgithubᚗcomᚋHarry26
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNQueueMetricsBucket2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucket(ctx, sel, v[i])
+			ret[i] = ec.marshalNQueueMetricsBucket2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋqueuemetricsᚐBucket(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37520,12 +37520,12 @@ func (ec *executionContext) marshalNQueueMetricsBucket2ᚕgithubᚗcomᚋHarry26
 	return ret
 }
 
-func (ec *executionContext) unmarshalNQueueMetricsQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryInput(ctx context.Context, v any) (gen.QueueMetricsQueryInput, error) {
+func (ec *executionContext) unmarshalNQueueMetricsQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryInput(ctx context.Context, v any) (gen.QueueMetricsQueryInput, error) {
 	res, err := ec.unmarshalInputQueueMetricsQueryInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNQueueMetricsQueryResult2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryResult(ctx context.Context, sel ast.SelectionSet, v *gen.QueueMetricsQueryResult) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueMetricsQueryResult2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueMetricsQueryResult(ctx context.Context, sel ast.SelectionSet, v *gen.QueueMetricsQueryResult) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -37535,28 +37535,28 @@ func (ec *executionContext) marshalNQueueMetricsQueryResult2ᚖgithubᚗcomᚋHa
 	return ec._QueueMetricsQueryResult(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNQueueMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.QueueMutation) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.QueueMutation) graphql.Marshaler {
 	return ec._QueueMutation(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNQueuePurgeJobsInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐPurgeJobsRequest(ctx context.Context, v any) (manager.PurgeJobsRequest, error) {
+func (ec *executionContext) unmarshalNQueuePurgeJobsInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐPurgeJobsRequest(ctx context.Context, v any) (manager.PurgeJobsRequest, error) {
 	res, err := ec.unmarshalInputQueuePurgeJobsInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNQueueQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.QueueQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNQueueQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐQueueQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.QueueQuery) graphql.Marshaler {
 	return ec._QueueQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNReleaseYearAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAgg(ctx context.Context, sel ast.SelectionSet, v gen.ReleaseYearAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNReleaseYearAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAgg(ctx context.Context, sel ast.SelectionSet, v gen.ReleaseYearAgg) graphql.Marshaler {
 	return ec._ReleaseYearAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNRssFeed2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeed) graphql.Marshaler {
+func (ec *executionContext) marshalNRssFeed2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeed) graphql.Marshaler {
 	return ec._RssFeed(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNRssFeed2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.RssFeed) graphql.Marshaler {
+func (ec *executionContext) marshalNRssFeed2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.RssFeed) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37580,7 +37580,7 @@ func (ec *executionContext) marshalNRssFeed2ᚕgithubᚗcomᚋHarry2687ᚋbitmag
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNRssFeed2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, sel, v[i])
+			ret[i] = ec.marshalNRssFeed2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeed(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37600,51 +37600,51 @@ func (ec *executionContext) marshalNRssFeed2ᚕgithubᚗcomᚋHarry2687ᚋbitmag
 	return ret
 }
 
-func (ec *executionContext) unmarshalNRssFeedCreateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedCreateInput(ctx context.Context, v any) (gen.RssFeedCreateInput, error) {
+func (ec *executionContext) unmarshalNRssFeedCreateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedCreateInput(ctx context.Context, v any) (gen.RssFeedCreateInput, error) {
 	res, err := ec.unmarshalInputRssFeedCreateInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNRssFeedHeaderInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInput(ctx context.Context, v any) (gen.RssFeedHeaderInput, error) {
+func (ec *executionContext) unmarshalNRssFeedHeaderInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInput(ctx context.Context, v any) (gen.RssFeedHeaderInput, error) {
 	res, err := ec.unmarshalInputRssFeedHeaderInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNRssFeedListResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedListResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedListResult) graphql.Marshaler {
+func (ec *executionContext) marshalNRssFeedListResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedListResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedListResult) graphql.Marshaler {
 	return ec._RssFeedListResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNRssFeedMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedMutation) graphql.Marshaler {
+func (ec *executionContext) marshalNRssFeedMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedMutation) graphql.Marshaler {
 	return ec._RssFeedMutation(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNRssFeedPollResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedPollResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedPollResult) graphql.Marshaler {
+func (ec *executionContext) marshalNRssFeedPollResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedPollResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedPollResult) graphql.Marshaler {
 	return ec._RssFeedPollResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNRssFeedQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNRssFeedQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedQuery) graphql.Marshaler {
 	return ec._RssFeedQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNRssFeedTestResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedTestResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedTestResult) graphql.Marshaler {
+func (ec *executionContext) marshalNRssFeedTestResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐRssFeedTestResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.RssFeedTestResult) graphql.Marshaler {
 	return ec._RssFeedTestResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNRssFeedTestUrlInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedTestURLInput(ctx context.Context, v any) (gen.RssFeedTestURLInput, error) {
+func (ec *executionContext) unmarshalNRssFeedTestUrlInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedTestURLInput(ctx context.Context, v any) (gen.RssFeedTestURLInput, error) {
 	res, err := ec.unmarshalInputRssFeedTestUrlInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNRssFeedUpdateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedUpdateInput(ctx context.Context, v any) (gen.RssFeedUpdateInput, error) {
+func (ec *executionContext) unmarshalNRssFeedUpdateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedUpdateInput(ctx context.Context, v any) (gen.RssFeedUpdateInput, error) {
 	res, err := ec.unmarshalInputRssFeedUpdateInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNSavedSearch2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearch) graphql.Marshaler {
+func (ec *executionContext) marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearch) graphql.Marshaler {
 	return ec._SavedSearch(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNSavedSearch2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.SavedSearch) graphql.Marshaler {
+func (ec *executionContext) marshalNSavedSearch2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.SavedSearch) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37668,7 +37668,7 @@ func (ec *executionContext) marshalNSavedSearch2ᚕgithubᚗcomᚋHarry2687ᚋbi
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNSavedSearch2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, sel, v[i])
+			ret[i] = ec.marshalNSavedSearch2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearch(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37688,46 +37688,46 @@ func (ec *executionContext) marshalNSavedSearch2ᚕgithubᚗcomᚋHarry2687ᚋbi
 	return ret
 }
 
-func (ec *executionContext) unmarshalNSavedSearchCreateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchCreateInput(ctx context.Context, v any) (gen.SavedSearchCreateInput, error) {
+func (ec *executionContext) unmarshalNSavedSearchCreateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchCreateInput(ctx context.Context, v any) (gen.SavedSearchCreateInput, error) {
 	res, err := ec.unmarshalInputSavedSearchCreateInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNSavedSearchFacets2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacets(ctx context.Context, sel ast.SelectionSet, v gen.SavedSearchFacets) graphql.Marshaler {
+func (ec *executionContext) marshalNSavedSearchFacets2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacets(ctx context.Context, sel ast.SelectionSet, v gen.SavedSearchFacets) graphql.Marshaler {
 	return ec._SavedSearchFacets(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNSavedSearchListResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchListResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchListResult) graphql.Marshaler {
+func (ec *executionContext) marshalNSavedSearchListResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchListResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchListResult) graphql.Marshaler {
 	return ec._SavedSearchListResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNSavedSearchMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchMutation) graphql.Marshaler {
+func (ec *executionContext) marshalNSavedSearchMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchMutation) graphql.Marshaler {
 	return ec._SavedSearchMutation(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNSavedSearchParams2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParams(ctx context.Context, sel ast.SelectionSet, v gen.SavedSearchParams) graphql.Marshaler {
+func (ec *executionContext) marshalNSavedSearchParams2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParams(ctx context.Context, sel ast.SelectionSet, v gen.SavedSearchParams) graphql.Marshaler {
 	return ec._SavedSearchParams(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNSavedSearchParamsInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx context.Context, v any) (gen.SavedSearchParamsInput, error) {
+func (ec *executionContext) unmarshalNSavedSearchParamsInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx context.Context, v any) (gen.SavedSearchParamsInput, error) {
 	res, err := ec.unmarshalInputSavedSearchParamsInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNSavedSearchQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNSavedSearchQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐSavedSearchQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.SavedSearchQuery) graphql.Marshaler {
 	return ec._SavedSearchQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNSavedSearchUpdateInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchUpdateInput(ctx context.Context, v any) (gen.SavedSearchUpdateInput, error) {
+func (ec *executionContext) unmarshalNSavedSearchUpdateInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchUpdateInput(ctx context.Context, v any) (gen.SavedSearchUpdateInput, error) {
 	res, err := ec.unmarshalInputSavedSearchUpdateInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNSeason2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeason(ctx context.Context, sel ast.SelectionSet, v model.Season) graphql.Marshaler {
+func (ec *executionContext) marshalNSeason2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeason(ctx context.Context, sel ast.SelectionSet, v model.Season) graphql.Marshaler {
 	return ec._Season(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNSeason2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeasonᚄ(ctx context.Context, sel ast.SelectionSet, v []model.Season) graphql.Marshaler {
+func (ec *executionContext) marshalNSeason2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeasonᚄ(ctx context.Context, sel ast.SelectionSet, v []model.Season) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37751,7 +37751,7 @@ func (ec *executionContext) marshalNSeason2ᚕgithubᚗcomᚋHarry2687ᚋbitmagn
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNSeason2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeason(ctx, sel, v[i])
+			ret[i] = ec.marshalNSeason2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐSeason(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37818,11 +37818,11 @@ func (ec *executionContext) marshalNString2ᚕstringᚄ(ctx context.Context, sel
 	return ret
 }
 
-func (ec *executionContext) marshalNSuggestedTag2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTag(ctx context.Context, sel ast.SelectionSet, v search.SuggestedTag) graphql.Marshaler {
+func (ec *executionContext) marshalNSuggestedTag2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTag(ctx context.Context, sel ast.SelectionSet, v search.SuggestedTag) graphql.Marshaler {
 	return ec._SuggestedTag(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNSuggestedTag2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTagᚄ(ctx context.Context, sel ast.SelectionSet, v []search.SuggestedTag) graphql.Marshaler {
+func (ec *executionContext) marshalNSuggestedTag2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTagᚄ(ctx context.Context, sel ast.SelectionSet, v []search.SuggestedTag) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37846,7 +37846,7 @@ func (ec *executionContext) marshalNSuggestedTag2ᚕgithubᚗcomᚋHarry2687ᚋb
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNSuggestedTag2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTag(ctx, sel, v[i])
+			ret[i] = ec.marshalNSuggestedTag2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐSuggestedTag(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37866,19 +37866,19 @@ func (ec *executionContext) marshalNSuggestedTag2ᚕgithubᚗcomᚋHarry2687ᚋb
 	return ret
 }
 
-func (ec *executionContext) marshalNTorrent2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrent(ctx context.Context, sel ast.SelectionSet, v model.Torrent) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrent2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrent(ctx context.Context, sel ast.SelectionSet, v model.Torrent) graphql.Marshaler {
 	return ec._Torrent(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentBulkActionResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentBulkActionResult) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentBulkActionResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentBulkActionResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentBulkActionResult) graphql.Marshaler {
 	return ec._TorrentBulkActionResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentContent2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContent(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentContent) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentContent2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContent(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentContent) graphql.Marshaler {
 	return ec._TorrentContent(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentContent2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.TorrentContent) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentContent2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.TorrentContent) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37902,7 +37902,7 @@ func (ec *executionContext) marshalNTorrentContent2ᚕgithubᚗcomᚋHarry2687�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentContent2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContent(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentContent2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContent(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -37922,43 +37922,43 @@ func (ec *executionContext) marshalNTorrentContent2ᚕgithubᚗcomᚋHarry2687�
 	return ret
 }
 
-func (ec *executionContext) marshalNTorrentContentAggregations2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentAggregations(ctx context.Context, sel ast.SelectionSet, v gen.TorrentContentAggregations) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentContentAggregations2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentAggregations(ctx context.Context, sel ast.SelectionSet, v gen.TorrentContentAggregations) graphql.Marshaler {
 	return ec._TorrentContentAggregations(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNTorrentContentOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx context.Context, v any) (gen.TorrentContentOrderByField, error) {
+func (ec *executionContext) unmarshalNTorrentContentOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx context.Context, v any) (gen.TorrentContentOrderByField, error) {
 	var res gen.TorrentContentOrderByField
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNTorrentContentOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx context.Context, sel ast.SelectionSet, v gen.TorrentContentOrderByField) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentContentOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByField(ctx context.Context, sel ast.SelectionSet, v gen.TorrentContentOrderByField) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalNTorrentContentOrderByInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx context.Context, v any) (gen.TorrentContentOrderByInput, error) {
+func (ec *executionContext) unmarshalNTorrentContentOrderByInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx context.Context, v any) (gen.TorrentContentOrderByInput, error) {
 	res, err := ec.unmarshalInputTorrentContentOrderByInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNTorrentContentQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentContentQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentContentQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentContentQuery) graphql.Marshaler {
 	return ec._TorrentContentQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx context.Context, v any) (gqlmodel.TorrentContentSearchQueryInput, error) {
+func (ec *executionContext) unmarshalNTorrentContentSearchQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchQueryInput(ctx context.Context, v any) (gqlmodel.TorrentContentSearchQueryInput, error) {
 	res, err := ec.unmarshalInputTorrentContentSearchQueryInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNTorrentContentSearchResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentContentSearchResult) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentContentSearchResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentContentSearchResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentContentSearchResult) graphql.Marshaler {
 	return ec._TorrentContentSearchResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentFile2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFile(ctx context.Context, sel ast.SelectionSet, v model.TorrentFile) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentFile2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFile(ctx context.Context, sel ast.SelectionSet, v model.TorrentFile) graphql.Marshaler {
 	return ec._TorrentFile(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx context.Context, sel ast.SelectionSet, v []model.TorrentFile) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentFile2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx context.Context, sel ast.SelectionSet, v []model.TorrentFile) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -37982,7 +37982,7 @@ func (ec *executionContext) marshalNTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbi
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentFile2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFile(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentFile2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFile(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38002,43 +38002,43 @@ func (ec *executionContext) marshalNTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbi
 	return ret
 }
 
-func (ec *executionContext) marshalNTorrentFileTypeAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAgg(ctx context.Context, sel ast.SelectionSet, v gen.TorrentFileTypeAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentFileTypeAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAgg(ctx context.Context, sel ast.SelectionSet, v gen.TorrentFileTypeAgg) graphql.Marshaler {
 	return ec._TorrentFileTypeAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNTorrentFilesOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByField(ctx context.Context, v any) (gen.TorrentFilesOrderByField, error) {
+func (ec *executionContext) unmarshalNTorrentFilesOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByField(ctx context.Context, v any) (gen.TorrentFilesOrderByField, error) {
 	var res gen.TorrentFilesOrderByField
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNTorrentFilesOrderByField2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByField(ctx context.Context, sel ast.SelectionSet, v gen.TorrentFilesOrderByField) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentFilesOrderByField2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByField(ctx context.Context, sel ast.SelectionSet, v gen.TorrentFilesOrderByField) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalNTorrentFilesOrderByInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInput(ctx context.Context, v any) (gen.TorrentFilesOrderByInput, error) {
+func (ec *executionContext) unmarshalNTorrentFilesOrderByInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInput(ctx context.Context, v any) (gen.TorrentFilesOrderByInput, error) {
 	res, err := ec.unmarshalInputTorrentFilesOrderByInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNTorrentFilesQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentFilesQueryInput(ctx context.Context, v any) (gqlmodel.TorrentFilesQueryInput, error) {
+func (ec *executionContext) unmarshalNTorrentFilesQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentFilesQueryInput(ctx context.Context, v any) (gqlmodel.TorrentFilesQueryInput, error) {
 	res, err := ec.unmarshalInputTorrentFilesQueryInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNTorrentFilesQueryResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋqueryᚐGenericResult(ctx context.Context, sel ast.SelectionSet, v query.GenericResult[model.TorrentFile]) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentFilesQueryResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋqueryᚐGenericResult(ctx context.Context, sel ast.SelectionSet, v query.GenericResult[model.TorrentFile]) graphql.Marshaler {
 	return ec._TorrentFilesQueryResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentListSourcesResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentListSourcesResult(ctx context.Context, sel ast.SelectionSet, v gen.TorrentListSourcesResult) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentListSourcesResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentListSourcesResult(ctx context.Context, sel ast.SelectionSet, v gen.TorrentListSourcesResult) graphql.Marshaler {
 	return ec._TorrentListSourcesResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentMetricsBucket2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucket(ctx context.Context, sel ast.SelectionSet, v torrentmetrics.Bucket) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentMetricsBucket2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucket(ctx context.Context, sel ast.SelectionSet, v torrentmetrics.Bucket) graphql.Marshaler {
 	return ec._TorrentMetricsBucket(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentMetricsBucket2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucketᚄ(ctx context.Context, sel ast.SelectionSet, v []torrentmetrics.Bucket) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentMetricsBucket2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucketᚄ(ctx context.Context, sel ast.SelectionSet, v []torrentmetrics.Bucket) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -38062,7 +38062,7 @@ func (ec *executionContext) marshalNTorrentMetricsBucket2ᚕgithubᚗcomᚋHarry
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentMetricsBucket2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucket(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentMetricsBucket2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmetricsᚋtorrentmetricsᚐBucket(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38082,12 +38082,12 @@ func (ec *executionContext) marshalNTorrentMetricsBucket2ᚕgithubᚗcomᚋHarry
 	return ret
 }
 
-func (ec *executionContext) unmarshalNTorrentMetricsQueryInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryInput(ctx context.Context, v any) (gen.TorrentMetricsQueryInput, error) {
+func (ec *executionContext) unmarshalNTorrentMetricsQueryInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryInput(ctx context.Context, v any) (gen.TorrentMetricsQueryInput, error) {
 	res, err := ec.unmarshalInputTorrentMetricsQueryInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNTorrentMetricsQueryResult2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryResult(ctx context.Context, sel ast.SelectionSet, v *gen.TorrentMetricsQueryResult) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentMetricsQueryResult2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentMetricsQueryResult(ctx context.Context, sel ast.SelectionSet, v *gen.TorrentMetricsQueryResult) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -38097,15 +38097,15 @@ func (ec *executionContext) marshalNTorrentMetricsQueryResult2ᚖgithubᚗcomᚋ
 	return ec._TorrentMetricsQueryResult(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNTorrentMutation2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentMutation) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentMutation2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentMutation(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentMutation) graphql.Marshaler {
 	return ec._TorrentMutation(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentPeersRefreshItem2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItem(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentPeersRefreshItem) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentPeersRefreshItem2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItem(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentPeersRefreshItem) graphql.Marshaler {
 	return ec._TorrentPeersRefreshItem(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItemᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.TorrentPeersRefreshItem) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItemᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.TorrentPeersRefreshItem) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -38129,7 +38129,7 @@ func (ec *executionContext) marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋHa
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentPeersRefreshItem2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItem(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentPeersRefreshItem2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshItem(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38149,29 +38149,29 @@ func (ec *executionContext) marshalNTorrentPeersRefreshItem2ᚕgithubᚗcomᚋHa
 	return ret
 }
 
-func (ec *executionContext) marshalNTorrentPeersRefreshResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentPeersRefreshResult) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentPeersRefreshResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentPeersRefreshResult(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentPeersRefreshResult) graphql.Marshaler {
 	return ec._TorrentPeersRefreshResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentQuery(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentQuery) graphql.Marshaler {
 	return ec._TorrentQuery(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNTorrentReprocessBySearchInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentReprocessBySearchInput(ctx context.Context, v any) (gqlmodel.TorrentReprocessBySearchInput, error) {
+func (ec *executionContext) unmarshalNTorrentReprocessBySearchInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentReprocessBySearchInput(ctx context.Context, v any) (gqlmodel.TorrentReprocessBySearchInput, error) {
 	res, err := ec.unmarshalInputTorrentReprocessBySearchInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNTorrentReprocessInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentReprocessInput(ctx context.Context, v any) (gen.TorrentReprocessInput, error) {
+func (ec *executionContext) unmarshalNTorrentReprocessInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentReprocessInput(ctx context.Context, v any) (gen.TorrentReprocessInput, error) {
 	res, err := ec.unmarshalInputTorrentReprocessInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNTorrentSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSource(ctx context.Context, sel ast.SelectionSet, v model.TorrentSource) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSource(ctx context.Context, sel ast.SelectionSet, v model.TorrentSource) graphql.Marshaler {
 	return ec._TorrentSource(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentSource2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSourceᚄ(ctx context.Context, sel ast.SelectionSet, v []model.TorrentSource) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentSource2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSourceᚄ(ctx context.Context, sel ast.SelectionSet, v []model.TorrentSource) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -38195,7 +38195,7 @@ func (ec *executionContext) marshalNTorrentSource2ᚕgithubᚗcomᚋHarry2687ᚋ
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSource(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentSource(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38215,15 +38215,15 @@ func (ec *executionContext) marshalNTorrentSource2ᚕgithubᚗcomᚋHarry2687ᚋ
 	return ret
 }
 
-func (ec *executionContext) marshalNTorrentSourceAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAgg(ctx context.Context, sel ast.SelectionSet, v gen.TorrentSourceAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentSourceAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAgg(ctx context.Context, sel ast.SelectionSet, v gen.TorrentSourceAgg) graphql.Marshaler {
 	return ec._TorrentSourceAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentSourceInfo2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfo(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentSourceInfo) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentSourceInfo2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfo(ctx context.Context, sel ast.SelectionSet, v gqlmodel.TorrentSourceInfo) graphql.Marshaler {
 	return ec._TorrentSourceInfo(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentSourceInfo2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfoᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.TorrentSourceInfo) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentSourceInfo2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfoᚄ(ctx context.Context, sel ast.SelectionSet, v []gqlmodel.TorrentSourceInfo) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -38247,7 +38247,7 @@ func (ec *executionContext) marshalNTorrentSourceInfo2ᚕgithubᚗcomᚋHarry268
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentSourceInfo2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfo(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentSourceInfo2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐTorrentSourceInfo(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38267,27 +38267,27 @@ func (ec *executionContext) marshalNTorrentSourceInfo2ᚕgithubᚗcomᚋHarry268
 	return ret
 }
 
-func (ec *executionContext) marshalNTorrentSuggestTagsResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐTorrentSuggestTagsResult(ctx context.Context, sel ast.SelectionSet, v search.TorrentSuggestTagsResult) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentSuggestTagsResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋdatabaseᚋsearchᚐTorrentSuggestTagsResult(ctx context.Context, sel ast.SelectionSet, v search.TorrentSuggestTagsResult) graphql.Marshaler {
 	return ec._TorrentSuggestTagsResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTorrentTagAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAgg(ctx context.Context, sel ast.SelectionSet, v gen.TorrentTagAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNTorrentTagAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAgg(ctx context.Context, sel ast.SelectionSet, v gen.TorrentTagAgg) graphql.Marshaler {
 	return ec._TorrentTagAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNVideoResolutionAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAgg(ctx context.Context, sel ast.SelectionSet, v gen.VideoResolutionAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNVideoResolutionAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAgg(ctx context.Context, sel ast.SelectionSet, v gen.VideoResolutionAgg) graphql.Marshaler {
 	return ec._VideoResolutionAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNVideoSourceAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAgg(ctx context.Context, sel ast.SelectionSet, v gen.VideoSourceAgg) graphql.Marshaler {
+func (ec *executionContext) marshalNVideoSourceAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAgg(ctx context.Context, sel ast.SelectionSet, v gen.VideoSourceAgg) graphql.Marshaler {
 	return ec._VideoSourceAgg(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNWorker2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorker(ctx context.Context, sel ast.SelectionSet, v gen.Worker) graphql.Marshaler {
+func (ec *executionContext) marshalNWorker2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorker(ctx context.Context, sel ast.SelectionSet, v gen.Worker) graphql.Marshaler {
 	return ec._Worker(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNWorker2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkerᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.Worker) graphql.Marshaler {
+func (ec *executionContext) marshalNWorker2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkerᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.Worker) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -38311,7 +38311,7 @@ func (ec *executionContext) marshalNWorker2ᚕgithubᚗcomᚋHarry2687ᚋbitmagn
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNWorker2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorker(ctx, sel, v[i])
+			ret[i] = ec.marshalNWorker2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorker(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38331,11 +38331,11 @@ func (ec *executionContext) marshalNWorker2ᚕgithubᚗcomᚋHarry2687ᚋbitmagn
 	return ret
 }
 
-func (ec *executionContext) marshalNWorkersListAllQueryResult2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersListAllQueryResult(ctx context.Context, sel ast.SelectionSet, v gen.WorkersListAllQueryResult) graphql.Marshaler {
+func (ec *executionContext) marshalNWorkersListAllQueryResult2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersListAllQueryResult(ctx context.Context, sel ast.SelectionSet, v gen.WorkersListAllQueryResult) graphql.Marshaler {
 	return ec._WorkersListAllQueryResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNWorkersQuery2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersQuery(ctx context.Context, sel ast.SelectionSet, v gen.WorkersQuery) graphql.Marshaler {
+func (ec *executionContext) marshalNWorkersQuery2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐWorkersQuery(ctx context.Context, sel ast.SelectionSet, v gen.WorkersQuery) graphql.Marshaler {
 	return ec._WorkersQuery(ctx, sel, &v)
 }
 
@@ -38592,7 +38592,7 @@ func (ec *executionContext) marshalN__TypeKind2string(ctx context.Context, sel a
 	return res
 }
 
-func (ec *executionContext) unmarshalOAuthRole2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, v any) (*gen.AuthRole, error) {
+func (ec *executionContext) unmarshalOAuthRole2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, v any) (*gen.AuthRole, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38601,14 +38601,14 @@ func (ec *executionContext) unmarshalOAuthRole2ᚖgithubᚗcomᚋHarry2687ᚋbit
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOAuthRole2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, sel ast.SelectionSet, v *gen.AuthRole) graphql.Marshaler {
+func (ec *executionContext) marshalOAuthRole2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐAuthRole(ctx context.Context, sel ast.SelectionSet, v *gen.AuthRole) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return v
 }
 
-func (ec *executionContext) marshalOAuthUser2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx context.Context, sel ast.SelectionSet, v *gqlmodel.AuthUser) graphql.Marshaler {
+func (ec *executionContext) marshalOAuthUser2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐAuthUser(ctx context.Context, sel ast.SelectionSet, v *gqlmodel.AuthUser) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -38625,13 +38625,13 @@ func (ec *executionContext) marshalOBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
-func (ec *executionContext) unmarshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx context.Context, v any) (model.NullBool, error) {
+func (ec *executionContext) unmarshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx context.Context, v any) (model.NullBool, error) {
 	var res model.NullBool
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOBoolean2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx context.Context, sel ast.SelectionSet, v model.NullBool) graphql.Marshaler {
+func (ec *executionContext) marshalOBoolean2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullBool(ctx context.Context, sel ast.SelectionSet, v model.NullBool) graphql.Marshaler {
 	return v
 }
 
@@ -38651,24 +38651,24 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
-func (ec *executionContext) marshalOContent2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContent(ctx context.Context, sel ast.SelectionSet, v *model.Content) graphql.Marshaler {
+func (ec *executionContext) marshalOContent2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContent(ctx context.Context, sel ast.SelectionSet, v *model.Content) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._Content(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalOContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, v any) (model.NullContentType, error) {
+func (ec *executionContext) unmarshalOContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, v any) (model.NullContentType, error) {
 	var res model.NullContentType
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, sel ast.SelectionSet, v model.NullContentType) graphql.Marshaler {
+func (ec *executionContext) marshalOContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, sel ast.SelectionSet, v model.NullContentType) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOContentType2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, v any) ([]model.NullContentType, error) {
+func (ec *executionContext) unmarshalOContentType2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, v any) ([]model.NullContentType, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38680,7 +38680,7 @@ func (ec *executionContext) unmarshalOContentType2ᚕgithubᚗcomᚋHarry2687ᚋ
 	res := make([]model.NullContentType, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalOContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, vSlice[i])
+		res[i], err = ec.unmarshalOContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -38688,7 +38688,7 @@ func (ec *executionContext) unmarshalOContentType2ᚕgithubᚗcomᚋHarry2687ᚋ
 	return res, nil
 }
 
-func (ec *executionContext) marshalOContentType2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, sel ast.SelectionSet, v []model.NullContentType) graphql.Marshaler {
+func (ec *executionContext) marshalOContentType2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx context.Context, sel ast.SelectionSet, v []model.NullContentType) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -38715,7 +38715,7 @@ func (ec *executionContext) marshalOContentType2ᚕgithubᚗcomᚋHarry2687ᚋbi
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalOContentType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, sel, v[i])
+			ret[i] = ec.marshalOContentType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullContentType(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38729,7 +38729,7 @@ func (ec *executionContext) marshalOContentType2ᚕgithubᚗcomᚋHarry2687ᚋbi
 	return ret
 }
 
-func (ec *executionContext) unmarshalOContentType2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, v any) ([]*model.ContentType, error) {
+func (ec *executionContext) unmarshalOContentType2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, v any) ([]*model.ContentType, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38741,7 +38741,7 @@ func (ec *executionContext) unmarshalOContentType2ᚕᚖgithubᚗcomᚋHarry2687
 	res := make([]*model.ContentType, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalOContentType2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, vSlice[i])
+		res[i], err = ec.unmarshalOContentType2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -38749,7 +38749,7 @@ func (ec *executionContext) unmarshalOContentType2ᚕᚖgithubᚗcomᚋHarry2687
 	return res, nil
 }
 
-func (ec *executionContext) marshalOContentType2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, sel ast.SelectionSet, v []*model.ContentType) graphql.Marshaler {
+func (ec *executionContext) marshalOContentType2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, sel ast.SelectionSet, v []*model.ContentType) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -38776,7 +38776,7 @@ func (ec *executionContext) marshalOContentType2ᚕᚖgithubᚗcomᚋHarry2687�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalOContentType2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, sel, v[i])
+			ret[i] = ec.marshalOContentType2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38790,7 +38790,7 @@ func (ec *executionContext) marshalOContentType2ᚕᚖgithubᚗcomᚋHarry2687�
 	return ret
 }
 
-func (ec *executionContext) unmarshalOContentType2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, v any) (*model.ContentType, error) {
+func (ec *executionContext) unmarshalOContentType2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, v any) (*model.ContentType, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38799,7 +38799,7 @@ func (ec *executionContext) unmarshalOContentType2ᚖgithubᚗcomᚋHarry2687ᚋ
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOContentType2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, sel ast.SelectionSet, v *model.ContentType) graphql.Marshaler {
+func (ec *executionContext) marshalOContentType2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐContentType(ctx context.Context, sel ast.SelectionSet, v *model.ContentType) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -38807,7 +38807,7 @@ func (ec *executionContext) marshalOContentType2ᚖgithubᚗcomᚋHarry2687ᚋbi
 	return res
 }
 
-func (ec *executionContext) marshalOContentTypeAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.ContentTypeAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOContentTypeAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.ContentTypeAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -38834,7 +38834,7 @@ func (ec *executionContext) marshalOContentTypeAgg2ᚕgithubᚗcomᚋHarry2687�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNContentTypeAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNContentTypeAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -38854,7 +38854,7 @@ func (ec *executionContext) marshalOContentTypeAgg2ᚕgithubᚗcomᚋHarry2687�
 	return ret
 }
 
-func (ec *executionContext) unmarshalOContentTypeFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeFacetInput(ctx context.Context, v any) (*gen.ContentTypeFacetInput, error) {
+func (ec *executionContext) unmarshalOContentTypeFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐContentTypeFacetInput(ctx context.Context, v any) (*gen.ContentTypeFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38862,13 +38862,13 @@ func (ec *executionContext) unmarshalOContentTypeFacetInput2ᚖgithubᚗcomᚋHa
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalODate2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐDate(ctx context.Context, v any) (model.Date, error) {
+func (ec *executionContext) unmarshalODate2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐDate(ctx context.Context, v any) (model.Date, error) {
 	var res model.Date
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalODate2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐDate(ctx context.Context, sel ast.SelectionSet, v model.Date) graphql.Marshaler {
+func (ec *executionContext) marshalODate2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐDate(ctx context.Context, sel ast.SelectionSet, v model.Date) graphql.Marshaler {
 	return v
 }
 
@@ -38898,7 +38898,7 @@ func (ec *executionContext) marshalODateTime2ᚖtimeᚐTime(ctx context.Context,
 	return res
 }
 
-func (ec *executionContext) unmarshalODateTimeRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐDateTimeRangeInput(ctx context.Context, v any) (*gen.DateTimeRangeInput, error) {
+func (ec *executionContext) unmarshalODateTimeRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐDateTimeRangeInput(ctx context.Context, v any) (*gen.DateTimeRangeInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38922,14 +38922,14 @@ func (ec *executionContext) marshalODuration2ᚖtimeᚐDuration(ctx context.Cont
 	return res
 }
 
-func (ec *executionContext) marshalOEpisodes2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐEpisodes(ctx context.Context, sel ast.SelectionSet, v *gqlmodel.Episodes) graphql.Marshaler {
+func (ec *executionContext) marshalOEpisodes2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚐEpisodes(ctx context.Context, sel ast.SelectionSet, v *gqlmodel.Episodes) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._Episodes(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx context.Context, v any) (*model.FacetLogic, error) {
+func (ec *executionContext) unmarshalOFacetLogic2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx context.Context, v any) (*model.FacetLogic, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38938,7 +38938,7 @@ func (ec *executionContext) unmarshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋb
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx context.Context, sel ast.SelectionSet, v *model.FacetLogic) graphql.Marshaler {
+func (ec *executionContext) marshalOFacetLogic2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFacetLogic(ctx context.Context, sel ast.SelectionSet, v *model.FacetLogic) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -38946,17 +38946,17 @@ func (ec *executionContext) marshalOFacetLogic2ᚖgithubᚗcomᚋHarry2687ᚋbit
 	return res
 }
 
-func (ec *executionContext) unmarshalOFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx context.Context, v any) (model.NullFileType, error) {
+func (ec *executionContext) unmarshalOFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx context.Context, v any) (model.NullFileType, error) {
 	var res model.NullFileType
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx context.Context, sel ast.SelectionSet, v model.NullFileType) graphql.Marshaler {
+func (ec *executionContext) marshalOFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFileType(ctx context.Context, sel ast.SelectionSet, v model.NullFileType) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx context.Context, v any) ([]model.FileType, error) {
+func (ec *executionContext) unmarshalOFileType2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx context.Context, v any) ([]model.FileType, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -38968,7 +38968,7 @@ func (ec *executionContext) unmarshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbit
 	res := make([]model.FileType, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -38976,7 +38976,7 @@ func (ec *executionContext) unmarshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbit
 	return res, nil
 }
 
-func (ec *executionContext) marshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx context.Context, sel ast.SelectionSet, v []model.FileType) graphql.Marshaler {
+func (ec *executionContext) marshalOFileType2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileTypeᚄ(ctx context.Context, sel ast.SelectionSet, v []model.FileType) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39003,7 +39003,7 @@ func (ec *executionContext) marshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNFileType2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx, sel, v[i])
+			ret[i] = ec.marshalNFileType2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐFileType(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39023,27 +39023,27 @@ func (ec *executionContext) marshalOFileType2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	return ret
 }
 
-func (ec *executionContext) unmarshalOFloat2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx context.Context, v any) (model.NullFloat32, error) {
+func (ec *executionContext) unmarshalOFloat2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx context.Context, v any) (model.NullFloat32, error) {
 	var res model.NullFloat32
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOFloat2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx context.Context, sel ast.SelectionSet, v model.NullFloat32) graphql.Marshaler {
+func (ec *executionContext) marshalOFloat2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat32(ctx context.Context, sel ast.SelectionSet, v model.NullFloat32) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOFloat2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat64(ctx context.Context, v any) (model.NullFloat64, error) {
+func (ec *executionContext) unmarshalOFloat2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat64(ctx context.Context, v any) (model.NullFloat64, error) {
 	var res model.NullFloat64
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOFloat2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat64(ctx context.Context, sel ast.SelectionSet, v model.NullFloat64) graphql.Marshaler {
+func (ec *executionContext) marshalOFloat2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullFloat64(ctx context.Context, sel ast.SelectionSet, v model.NullFloat64) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) marshalOGenreAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.GenreAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOGenreAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.GenreAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39070,7 +39070,7 @@ func (ec *executionContext) marshalOGenreAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNGenreAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNGenreAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39090,7 +39090,7 @@ func (ec *executionContext) marshalOGenreAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	return ret
 }
 
-func (ec *executionContext) unmarshalOGenreFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreFacetInput(ctx context.Context, v any) (*gen.GenreFacetInput, error) {
+func (ec *executionContext) unmarshalOGenreFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐGenreFacetInput(ctx context.Context, v any) (*gen.GenreFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39098,7 +39098,7 @@ func (ec *executionContext) unmarshalOGenreFacetInput2ᚖgithubᚗcomᚋHarry268
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, v any) ([]protocol.ID, error) {
+func (ec *executionContext) unmarshalOHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, v any) ([]protocol.ID, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39110,7 +39110,7 @@ func (ec *executionContext) unmarshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	res := make([]protocol.ID, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -39118,13 +39118,13 @@ func (ec *executionContext) unmarshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	return res, nil
 }
 
-func (ec *executionContext) marshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, sel ast.SelectionSet, v []protocol.ID) graphql.Marshaler {
+func (ec *executionContext) marshalOHash202ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐIDᚄ(ctx context.Context, sel ast.SelectionSet, v []protocol.ID) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	ret := make(graphql.Array, len(v))
 	for i := range v {
-		ret[i] = ec.marshalNHash202githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, sel, v[i])
+		ret[i] = ec.marshalNHash202githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋprotocolᚐID(ctx, sel, v[i])
 	}
 
 	for _, e := range ret {
@@ -39136,23 +39136,23 @@ func (ec *executionContext) marshalOHash202ᚕgithubᚗcomᚋHarry2687ᚋbitmagn
 	return ret
 }
 
-func (ec *executionContext) unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx context.Context, v any) (model.NullUint, error) {
+func (ec *executionContext) unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx context.Context, v any) (model.NullUint, error) {
 	var res model.NullUint
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx context.Context, sel ast.SelectionSet, v model.NullUint) graphql.Marshaler {
+func (ec *executionContext) marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint(ctx context.Context, sel ast.SelectionSet, v model.NullUint) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint16(ctx context.Context, v any) (model.NullUint16, error) {
+func (ec *executionContext) unmarshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint16(ctx context.Context, v any) (model.NullUint16, error) {
 	var res model.NullUint16
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOInt2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint16(ctx context.Context, sel ast.SelectionSet, v model.NullUint16) graphql.Marshaler {
+func (ec *executionContext) marshalOInt2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullUint16(ctx context.Context, sel ast.SelectionSet, v model.NullUint16) graphql.Marshaler {
 	return v
 }
 
@@ -39220,7 +39220,7 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	return res
 }
 
-func (ec *executionContext) unmarshalOIntRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx context.Context, v any) (*gen.IntRangeInput, error) {
+func (ec *executionContext) unmarshalOIntRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐIntRangeInput(ctx context.Context, v any) (*gen.IntRangeInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39228,7 +39228,7 @@ func (ec *executionContext) unmarshalOIntRangeInput2ᚖgithubᚗcomᚋHarry2687�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOLanguage2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx context.Context, v any) ([]model.Language, error) {
+func (ec *executionContext) unmarshalOLanguage2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx context.Context, v any) ([]model.Language, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39240,7 +39240,7 @@ func (ec *executionContext) unmarshalOLanguage2ᚕgithubᚗcomᚋHarry2687ᚋbit
 	res := make([]model.Language, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNLanguage2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNLanguage2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -39248,7 +39248,7 @@ func (ec *executionContext) unmarshalOLanguage2ᚕgithubᚗcomᚋHarry2687ᚋbit
 	return res, nil
 }
 
-func (ec *executionContext) marshalOLanguage2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx context.Context, sel ast.SelectionSet, v []model.Language) graphql.Marshaler {
+func (ec *executionContext) marshalOLanguage2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx context.Context, sel ast.SelectionSet, v []model.Language) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39275,7 +39275,7 @@ func (ec *executionContext) marshalOLanguage2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNLanguage2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, sel, v[i])
+			ret[i] = ec.marshalNLanguage2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39295,7 +39295,7 @@ func (ec *executionContext) marshalOLanguage2ᚕgithubᚗcomᚋHarry2687ᚋbitma
 	return ret
 }
 
-func (ec *executionContext) marshalOLanguageAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.LanguageAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOLanguageAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.LanguageAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39322,7 +39322,7 @@ func (ec *executionContext) marshalOLanguageAgg2ᚕgithubᚗcomᚋHarry2687ᚋbi
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNLanguageAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNLanguageAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39342,7 +39342,7 @@ func (ec *executionContext) marshalOLanguageAgg2ᚕgithubᚗcomᚋHarry2687ᚋbi
 	return ret
 }
 
-func (ec *executionContext) unmarshalOLanguageFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageFacetInput(ctx context.Context, v any) (*gen.LanguageFacetInput, error) {
+func (ec *executionContext) unmarshalOLanguageFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐLanguageFacetInput(ctx context.Context, v any) (*gen.LanguageFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39350,7 +39350,7 @@ func (ec *executionContext) unmarshalOLanguageFacetInput2ᚖgithubᚗcomᚋHarry
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOLanguageInfo2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx context.Context, sel ast.SelectionSet, v []model.Language) graphql.Marshaler {
+func (ec *executionContext) marshalOLanguageInfo2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguageᚄ(ctx context.Context, sel ast.SelectionSet, v []model.Language) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39377,7 +39377,7 @@ func (ec *executionContext) marshalOLanguageInfo2ᚕgithubᚗcomᚋHarry2687ᚋb
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNLanguageInfo2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, sel, v[i])
+			ret[i] = ec.marshalNLanguageInfo2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39397,19 +39397,19 @@ func (ec *executionContext) marshalOLanguageInfo2ᚕgithubᚗcomᚋHarry2687ᚋb
 	return ret
 }
 
-func (ec *executionContext) marshalOLanguageInfo2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, sel ast.SelectionSet, v *model.Language) graphql.Marshaler {
+func (ec *executionContext) marshalOLanguageInfo2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐLanguage(ctx context.Context, sel ast.SelectionSet, v *model.Language) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._LanguageInfo(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalOQueueEnqueueReprocessTorrentsBatchInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐEnqueueReprocessTorrentsBatchRequest(ctx context.Context, v any) (manager.EnqueueReprocessTorrentsBatchRequest, error) {
+func (ec *executionContext) unmarshalOQueueEnqueueReprocessTorrentsBatchInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐEnqueueReprocessTorrentsBatchRequest(ctx context.Context, v any) (manager.EnqueueReprocessTorrentsBatchRequest, error) {
 	res, err := ec.unmarshalInputQueueEnqueueReprocessTorrentsBatchInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOQueueEnqueueReprocessTorrentsBatchInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐEnqueueReprocessTorrentsBatchRequest(ctx context.Context, v any) (*manager.EnqueueReprocessTorrentsBatchRequest, error) {
+func (ec *executionContext) unmarshalOQueueEnqueueReprocessTorrentsBatchInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋqueueᚋmanagerᚐEnqueueReprocessTorrentsBatchRequest(ctx context.Context, v any) (*manager.EnqueueReprocessTorrentsBatchRequest, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39417,7 +39417,7 @@ func (ec *executionContext) unmarshalOQueueEnqueueReprocessTorrentsBatchInput2�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOQueueJobQueueAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.QueueJobQueueAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOQueueJobQueueAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.QueueJobQueueAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39444,7 +39444,7 @@ func (ec *executionContext) marshalOQueueJobQueueAgg2ᚕgithubᚗcomᚋHarry2687
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNQueueJobQueueAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNQueueJobQueueAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39464,7 +39464,7 @@ func (ec *executionContext) marshalOQueueJobQueueAgg2ᚕgithubᚗcomᚋHarry2687
 	return ret
 }
 
-func (ec *executionContext) unmarshalOQueueJobQueueFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueFacetInput(ctx context.Context, v any) (*gen.QueueJobQueueFacetInput, error) {
+func (ec *executionContext) unmarshalOQueueJobQueueFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobQueueFacetInput(ctx context.Context, v any) (*gen.QueueJobQueueFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39472,7 +39472,7 @@ func (ec *executionContext) unmarshalOQueueJobQueueFacetInput2ᚖgithubᚗcomᚋ
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx context.Context, v any) ([]model.QueueJobStatus, error) {
+func (ec *executionContext) unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx context.Context, v any) ([]model.QueueJobStatus, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39484,7 +39484,7 @@ func (ec *executionContext) unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687
 	res := make([]model.QueueJobStatus, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNQueueJobStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -39492,7 +39492,7 @@ func (ec *executionContext) unmarshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687
 	return res, nil
 }
 
-func (ec *executionContext) marshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx context.Context, sel ast.SelectionSet, v []model.QueueJobStatus) graphql.Marshaler {
+func (ec *executionContext) marshalOQueueJobStatus2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatusᚄ(ctx context.Context, sel ast.SelectionSet, v []model.QueueJobStatus) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39519,7 +39519,7 @@ func (ec *executionContext) marshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNQueueJobStatus2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, sel, v[i])
+			ret[i] = ec.marshalNQueueJobStatus2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐQueueJobStatus(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39539,7 +39539,7 @@ func (ec *executionContext) marshalOQueueJobStatus2ᚕgithubᚗcomᚋHarry2687�
 	return ret
 }
 
-func (ec *executionContext) marshalOQueueJobStatusAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.QueueJobStatusAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOQueueJobStatusAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.QueueJobStatusAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39566,7 +39566,7 @@ func (ec *executionContext) marshalOQueueJobStatusAgg2ᚕgithubᚗcomᚋHarry268
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNQueueJobStatusAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNQueueJobStatusAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39586,7 +39586,7 @@ func (ec *executionContext) marshalOQueueJobStatusAgg2ᚕgithubᚗcomᚋHarry268
 	return ret
 }
 
-func (ec *executionContext) unmarshalOQueueJobStatusFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusFacetInput(ctx context.Context, v any) (*gen.QueueJobStatusFacetInput, error) {
+func (ec *executionContext) unmarshalOQueueJobStatusFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobStatusFacetInput(ctx context.Context, v any) (*gen.QueueJobStatusFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39594,7 +39594,7 @@ func (ec *executionContext) unmarshalOQueueJobStatusFacetInput2ᚖgithubᚗcom�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOQueueJobsFacetsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsFacetsInput(ctx context.Context, v any) (*gen.QueueJobsFacetsInput, error) {
+func (ec *executionContext) unmarshalOQueueJobsFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsFacetsInput(ctx context.Context, v any) (*gen.QueueJobsFacetsInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39602,7 +39602,7 @@ func (ec *executionContext) unmarshalOQueueJobsFacetsInput2ᚖgithubᚗcomᚋHar
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOQueueJobsOrderByInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInputᚄ(ctx context.Context, v any) ([]gen.QueueJobsOrderByInput, error) {
+func (ec *executionContext) unmarshalOQueueJobsOrderByInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInputᚄ(ctx context.Context, v any) ([]gen.QueueJobsOrderByInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39614,7 +39614,7 @@ func (ec *executionContext) unmarshalOQueueJobsOrderByInput2ᚕgithubᚗcomᚋHa
 	res := make([]gen.QueueJobsOrderByInput, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNQueueJobsOrderByInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInput(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNQueueJobsOrderByInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐQueueJobsOrderByInput(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -39622,7 +39622,7 @@ func (ec *executionContext) unmarshalOQueueJobsOrderByInput2ᚕgithubᚗcomᚋHa
 	return res, nil
 }
 
-func (ec *executionContext) marshalOReleaseYearAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.ReleaseYearAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOReleaseYearAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.ReleaseYearAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39649,7 +39649,7 @@ func (ec *executionContext) marshalOReleaseYearAgg2ᚕgithubᚗcomᚋHarry2687�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNReleaseYearAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNReleaseYearAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39669,7 +39669,7 @@ func (ec *executionContext) marshalOReleaseYearAgg2ᚕgithubᚗcomᚋHarry2687�
 	return ret
 }
 
-func (ec *executionContext) unmarshalOReleaseYearFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearFacetInput(ctx context.Context, v any) (*gen.ReleaseYearFacetInput, error) {
+func (ec *executionContext) unmarshalOReleaseYearFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐReleaseYearFacetInput(ctx context.Context, v any) (*gen.ReleaseYearFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39677,7 +39677,7 @@ func (ec *executionContext) unmarshalOReleaseYearFacetInput2ᚖgithubᚗcomᚋHa
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx context.Context, v any) ([]gen.RssFeedHeaderInput, error) {
+func (ec *executionContext) unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInputᚄ(ctx context.Context, v any) ([]gen.RssFeedHeaderInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39689,7 +39689,7 @@ func (ec *executionContext) unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋHarry
 	res := make([]gen.RssFeedHeaderInput, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNRssFeedHeaderInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInput(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNRssFeedHeaderInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐRssFeedHeaderInput(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -39697,7 +39697,7 @@ func (ec *executionContext) unmarshalORssFeedHeaderInput2ᚕgithubᚗcomᚋHarry
 	return res, nil
 }
 
-func (ec *executionContext) unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacetsInput(ctx context.Context, v any) (*gen.SavedSearchFacetsInput, error) {
+func (ec *executionContext) unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchFacetsInput(ctx context.Context, v any) (*gen.SavedSearchFacetsInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39705,21 +39705,21 @@ func (ec *executionContext) unmarshalOSavedSearchFacetsInput2ᚖgithubᚗcomᚋH
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchIntRange) graphql.Marshaler {
+func (ec *executionContext) marshalOSavedSearchIntRange2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchIntRange(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchIntRange) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._SavedSearchIntRange(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalOSavedSearchOrderBy2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchOrderBy(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchOrderBy) graphql.Marshaler {
+func (ec *executionContext) marshalOSavedSearchOrderBy2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchOrderBy(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchOrderBy) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._SavedSearchOrderBy(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalOSavedSearchParamsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx context.Context, v any) (*gen.SavedSearchParamsInput, error) {
+func (ec *executionContext) unmarshalOSavedSearchParamsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchParamsInput(ctx context.Context, v any) (*gen.SavedSearchParamsInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39727,14 +39727,14 @@ func (ec *executionContext) unmarshalOSavedSearchParamsInput2ᚖgithubᚗcomᚋH
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOSavedSearchPublishedRange2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRange(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchPublishedRange) graphql.Marshaler {
+func (ec *executionContext) marshalOSavedSearchPublishedRange2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRange(ctx context.Context, sel ast.SelectionSet, v *gen.SavedSearchPublishedRange) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return ec._SavedSearchPublishedRange(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalOSavedSearchPublishedRangeInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRangeInput(ctx context.Context, v any) (*gen.SavedSearchPublishedRangeInput, error) {
+func (ec *executionContext) unmarshalOSavedSearchPublishedRangeInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSavedSearchPublishedRangeInput(ctx context.Context, v any) (*gen.SavedSearchPublishedRangeInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39742,13 +39742,13 @@ func (ec *executionContext) unmarshalOSavedSearchPublishedRangeInput2ᚖgithub�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx context.Context, v any) (model.NullString, error) {
+func (ec *executionContext) unmarshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx context.Context, v any) (model.NullString, error) {
 	var res model.NullString
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOString2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx context.Context, sel ast.SelectionSet, v model.NullString) graphql.Marshaler {
+func (ec *executionContext) marshalOString2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullString(ctx context.Context, sel ast.SelectionSet, v model.NullString) graphql.Marshaler {
 	return v
 }
 
@@ -39816,7 +39816,7 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	return res
 }
 
-func (ec *executionContext) unmarshalOSuggestTagsQueryInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSuggestTagsQueryInput(ctx context.Context, v any) (*gen.SuggestTagsQueryInput, error) {
+func (ec *executionContext) unmarshalOSuggestTagsQueryInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐSuggestTagsQueryInput(ctx context.Context, v any) (*gen.SuggestTagsQueryInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39824,7 +39824,7 @@ func (ec *executionContext) unmarshalOSuggestTagsQueryInput2ᚖgithubᚗcomᚋHa
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOTorrentContentFacetsInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentFacetsInput(ctx context.Context, v any) (*gen.TorrentContentFacetsInput, error) {
+func (ec *executionContext) unmarshalOTorrentContentFacetsInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentFacetsInput(ctx context.Context, v any) (*gen.TorrentContentFacetsInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39832,7 +39832,7 @@ func (ec *executionContext) unmarshalOTorrentContentFacetsInput2ᚖgithubᚗcom�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInputᚄ(ctx context.Context, v any) ([]gen.TorrentContentOrderByInput, error) {
+func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInputᚄ(ctx context.Context, v any) ([]gen.TorrentContentOrderByInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39844,7 +39844,7 @@ func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcom
 	res := make([]gen.TorrentContentOrderByInput, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNTorrentContentOrderByInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNTorrentContentOrderByInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -39852,7 +39852,7 @@ func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚕgithubᚗcom
 	return res, nil
 }
 
-func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx context.Context, v any) (*gen.TorrentContentOrderByInput, error) {
+func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentOrderByInput(ctx context.Context, v any) (*gen.TorrentContentOrderByInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39860,7 +39860,7 @@ func (ec *executionContext) unmarshalOTorrentContentOrderByInput2ᚖgithubᚗcom
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx context.Context, v any) (*gen.TorrentContentSearchScope, error) {
+func (ec *executionContext) unmarshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx context.Context, v any) (*gen.TorrentContentSearchScope, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39869,14 +39869,14 @@ func (ec *executionContext) unmarshalOTorrentContentSearchScope2ᚖgithubᚗcom�
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx context.Context, sel ast.SelectionSet, v *gen.TorrentContentSearchScope) graphql.Marshaler {
+func (ec *executionContext) marshalOTorrentContentSearchScope2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentContentSearchScope(ctx context.Context, sel ast.SelectionSet, v *gen.TorrentContentSearchScope) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return v
 }
 
-func (ec *executionContext) marshalOTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx context.Context, sel ast.SelectionSet, v []model.TorrentFile) graphql.Marshaler {
+func (ec *executionContext) marshalOTorrentFile2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFileᚄ(ctx context.Context, sel ast.SelectionSet, v []model.TorrentFile) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39903,7 +39903,7 @@ func (ec *executionContext) marshalOTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbi
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentFile2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFile(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentFile2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐTorrentFile(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39923,7 +39923,7 @@ func (ec *executionContext) marshalOTorrentFile2ᚕgithubᚗcomᚋHarry2687ᚋbi
 	return ret
 }
 
-func (ec *executionContext) marshalOTorrentFileTypeAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.TorrentFileTypeAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOTorrentFileTypeAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.TorrentFileTypeAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -39950,7 +39950,7 @@ func (ec *executionContext) marshalOTorrentFileTypeAgg2ᚕgithubᚗcomᚋHarry26
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentFileTypeAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentFileTypeAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -39970,7 +39970,7 @@ func (ec *executionContext) marshalOTorrentFileTypeAgg2ᚕgithubᚗcomᚋHarry26
 	return ret
 }
 
-func (ec *executionContext) unmarshalOTorrentFileTypeFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeFacetInput(ctx context.Context, v any) (*gen.TorrentFileTypeFacetInput, error) {
+func (ec *executionContext) unmarshalOTorrentFileTypeFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFileTypeFacetInput(ctx context.Context, v any) (*gen.TorrentFileTypeFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39978,7 +39978,7 @@ func (ec *executionContext) unmarshalOTorrentFileTypeFacetInput2ᚖgithubᚗcom�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOTorrentFilesOrderByInput2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInputᚄ(ctx context.Context, v any) ([]gen.TorrentFilesOrderByInput, error) {
+func (ec *executionContext) unmarshalOTorrentFilesOrderByInput2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInputᚄ(ctx context.Context, v any) ([]gen.TorrentFilesOrderByInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -39990,7 +39990,7 @@ func (ec *executionContext) unmarshalOTorrentFilesOrderByInput2ᚕgithubᚗcom�
 	res := make([]gen.TorrentFilesOrderByInput, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNTorrentFilesOrderByInput2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInput(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNTorrentFilesOrderByInput2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentFilesOrderByInput(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -39998,7 +39998,7 @@ func (ec *executionContext) unmarshalOTorrentFilesOrderByInput2ᚕgithubᚗcom�
 	return res, nil
 }
 
-func (ec *executionContext) marshalOTorrentSourceAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.TorrentSourceAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOTorrentSourceAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.TorrentSourceAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40025,7 +40025,7 @@ func (ec *executionContext) marshalOTorrentSourceAgg2ᚕgithubᚗcomᚋHarry2687
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentSourceAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentSourceAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -40045,7 +40045,7 @@ func (ec *executionContext) marshalOTorrentSourceAgg2ᚕgithubᚗcomᚋHarry2687
 	return ret
 }
 
-func (ec *executionContext) unmarshalOTorrentSourceFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceFacetInput(ctx context.Context, v any) (*gen.TorrentSourceFacetInput, error) {
+func (ec *executionContext) unmarshalOTorrentSourceFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentSourceFacetInput(ctx context.Context, v any) (*gen.TorrentSourceFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40053,7 +40053,7 @@ func (ec *executionContext) unmarshalOTorrentSourceFacetInput2ᚖgithubᚗcomᚋ
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOTorrentTagAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.TorrentTagAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOTorrentTagAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.TorrentTagAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40080,7 +40080,7 @@ func (ec *executionContext) marshalOTorrentTagAgg2ᚕgithubᚗcomᚋHarry2687ᚋ
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTorrentTagAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNTorrentTagAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -40100,7 +40100,7 @@ func (ec *executionContext) marshalOTorrentTagAgg2ᚕgithubᚗcomᚋHarry2687ᚋ
 	return ret
 }
 
-func (ec *executionContext) unmarshalOTorrentTagFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagFacetInput(ctx context.Context, v any) (*gen.TorrentTagFacetInput, error) {
+func (ec *executionContext) unmarshalOTorrentTagFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐTorrentTagFacetInput(ctx context.Context, v any) (*gen.TorrentTagFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40108,47 +40108,47 @@ func (ec *executionContext) unmarshalOTorrentTagFacetInput2ᚖgithubᚗcomᚋHar
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOVideo3D2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideo3D(ctx context.Context, v any) (model.NullVideo3D, error) {
+func (ec *executionContext) unmarshalOVideo3D2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideo3D(ctx context.Context, v any) (model.NullVideo3D, error) {
 	var res model.NullVideo3D
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOVideo3D2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideo3D(ctx context.Context, sel ast.SelectionSet, v model.NullVideo3D) graphql.Marshaler {
+func (ec *executionContext) marshalOVideo3D2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideo3D(ctx context.Context, sel ast.SelectionSet, v model.NullVideo3D) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOVideoCodec2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoCodec(ctx context.Context, v any) (model.NullVideoCodec, error) {
+func (ec *executionContext) unmarshalOVideoCodec2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoCodec(ctx context.Context, v any) (model.NullVideoCodec, error) {
 	var res model.NullVideoCodec
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOVideoCodec2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoCodec(ctx context.Context, sel ast.SelectionSet, v model.NullVideoCodec) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoCodec2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoCodec(ctx context.Context, sel ast.SelectionSet, v model.NullVideoCodec) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOVideoModifier2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoModifier(ctx context.Context, v any) (model.NullVideoModifier, error) {
+func (ec *executionContext) unmarshalOVideoModifier2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoModifier(ctx context.Context, v any) (model.NullVideoModifier, error) {
 	var res model.NullVideoModifier
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOVideoModifier2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoModifier(ctx context.Context, sel ast.SelectionSet, v model.NullVideoModifier) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoModifier2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoModifier(ctx context.Context, sel ast.SelectionSet, v model.NullVideoModifier) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOVideoResolution2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoResolution(ctx context.Context, v any) (model.NullVideoResolution, error) {
+func (ec *executionContext) unmarshalOVideoResolution2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoResolution(ctx context.Context, v any) (model.NullVideoResolution, error) {
 	var res model.NullVideoResolution
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOVideoResolution2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoResolution(ctx context.Context, sel ast.SelectionSet, v model.NullVideoResolution) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoResolution2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoResolution(ctx context.Context, sel ast.SelectionSet, v model.NullVideoResolution) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOVideoResolution2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, v any) ([]*model.VideoResolution, error) {
+func (ec *executionContext) unmarshalOVideoResolution2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, v any) ([]*model.VideoResolution, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40160,7 +40160,7 @@ func (ec *executionContext) unmarshalOVideoResolution2ᚕᚖgithubᚗcomᚋHarry
 	res := make([]*model.VideoResolution, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalOVideoResolution2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, vSlice[i])
+		res[i], err = ec.unmarshalOVideoResolution2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -40168,7 +40168,7 @@ func (ec *executionContext) unmarshalOVideoResolution2ᚕᚖgithubᚗcomᚋHarry
 	return res, nil
 }
 
-func (ec *executionContext) marshalOVideoResolution2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, sel ast.SelectionSet, v []*model.VideoResolution) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoResolution2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, sel ast.SelectionSet, v []*model.VideoResolution) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40195,7 +40195,7 @@ func (ec *executionContext) marshalOVideoResolution2ᚕᚖgithubᚗcomᚋHarry26
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalOVideoResolution2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, sel, v[i])
+			ret[i] = ec.marshalOVideoResolution2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -40209,7 +40209,7 @@ func (ec *executionContext) marshalOVideoResolution2ᚕᚖgithubᚗcomᚋHarry26
 	return ret
 }
 
-func (ec *executionContext) unmarshalOVideoResolution2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, v any) (*model.VideoResolution, error) {
+func (ec *executionContext) unmarshalOVideoResolution2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, v any) (*model.VideoResolution, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40218,7 +40218,7 @@ func (ec *executionContext) unmarshalOVideoResolution2ᚖgithubᚗcomᚋHarry268
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOVideoResolution2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, sel ast.SelectionSet, v *model.VideoResolution) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoResolution2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoResolution(ctx context.Context, sel ast.SelectionSet, v *model.VideoResolution) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40226,7 +40226,7 @@ func (ec *executionContext) marshalOVideoResolution2ᚖgithubᚗcomᚋHarry2687�
 	return res
 }
 
-func (ec *executionContext) marshalOVideoResolutionAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.VideoResolutionAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoResolutionAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.VideoResolutionAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40253,7 +40253,7 @@ func (ec *executionContext) marshalOVideoResolutionAgg2ᚕgithubᚗcomᚋHarry26
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNVideoResolutionAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNVideoResolutionAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -40273,7 +40273,7 @@ func (ec *executionContext) marshalOVideoResolutionAgg2ᚕgithubᚗcomᚋHarry26
 	return ret
 }
 
-func (ec *executionContext) unmarshalOVideoResolutionFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionFacetInput(ctx context.Context, v any) (*gen.VideoResolutionFacetInput, error) {
+func (ec *executionContext) unmarshalOVideoResolutionFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoResolutionFacetInput(ctx context.Context, v any) (*gen.VideoResolutionFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40281,17 +40281,17 @@ func (ec *executionContext) unmarshalOVideoResolutionFacetInput2ᚖgithubᚗcom�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOVideoSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoSource(ctx context.Context, v any) (model.NullVideoSource, error) {
+func (ec *executionContext) unmarshalOVideoSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoSource(ctx context.Context, v any) (model.NullVideoSource, error) {
 	var res model.NullVideoSource
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOVideoSource2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoSource(ctx context.Context, sel ast.SelectionSet, v model.NullVideoSource) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoSource2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐNullVideoSource(ctx context.Context, sel ast.SelectionSet, v model.NullVideoSource) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOVideoSource2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, v any) ([]*model.VideoSource, error) {
+func (ec *executionContext) unmarshalOVideoSource2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, v any) ([]*model.VideoSource, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40303,7 +40303,7 @@ func (ec *executionContext) unmarshalOVideoSource2ᚕᚖgithubᚗcomᚋHarry2687
 	res := make([]*model.VideoSource, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalOVideoSource2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, vSlice[i])
+		res[i], err = ec.unmarshalOVideoSource2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -40311,7 +40311,7 @@ func (ec *executionContext) unmarshalOVideoSource2ᚕᚖgithubᚗcomᚋHarry2687
 	return res, nil
 }
 
-func (ec *executionContext) marshalOVideoSource2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, sel ast.SelectionSet, v []*model.VideoSource) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoSource2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, sel ast.SelectionSet, v []*model.VideoSource) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40338,7 +40338,7 @@ func (ec *executionContext) marshalOVideoSource2ᚕᚖgithubᚗcomᚋHarry2687�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalOVideoSource2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, sel, v[i])
+			ret[i] = ec.marshalOVideoSource2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -40352,7 +40352,7 @@ func (ec *executionContext) marshalOVideoSource2ᚕᚖgithubᚗcomᚋHarry2687�
 	return ret
 }
 
-func (ec *executionContext) unmarshalOVideoSource2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, v any) (*model.VideoSource, error) {
+func (ec *executionContext) unmarshalOVideoSource2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, v any) (*model.VideoSource, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40361,7 +40361,7 @@ func (ec *executionContext) unmarshalOVideoSource2ᚖgithubᚗcomᚋHarry2687ᚋ
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOVideoSource2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, sel ast.SelectionSet, v *model.VideoSource) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoSource2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐVideoSource(ctx context.Context, sel ast.SelectionSet, v *model.VideoSource) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40369,7 +40369,7 @@ func (ec *executionContext) marshalOVideoSource2ᚖgithubᚗcomᚋHarry2687ᚋbi
 	return res
 }
 
-func (ec *executionContext) marshalOVideoSourceAgg2ᚕgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.VideoSourceAgg) graphql.Marshaler {
+func (ec *executionContext) marshalOVideoSourceAgg2ᚕgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAggᚄ(ctx context.Context, sel ast.SelectionSet, v []gen.VideoSourceAgg) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -40396,7 +40396,7 @@ func (ec *executionContext) marshalOVideoSourceAgg2ᚕgithubᚗcomᚋHarry2687�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNVideoSourceAgg2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAgg(ctx, sel, v[i])
+			ret[i] = ec.marshalNVideoSourceAgg2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceAgg(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -40416,7 +40416,7 @@ func (ec *executionContext) marshalOVideoSourceAgg2ᚕgithubᚗcomᚋHarry2687�
 	return ret
 }
 
-func (ec *executionContext) unmarshalOVideoSourceFacetInput2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceFacetInput(ctx context.Context, v any) (*gen.VideoSourceFacetInput, error) {
+func (ec *executionContext) unmarshalOVideoSourceFacetInput2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋgqlᚋgqlmodelᚋgenᚐVideoSourceFacetInput(ctx context.Context, v any) (*gen.VideoSourceFacetInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40440,17 +40440,17 @@ func (ec *executionContext) marshalOVoid2ᚖstring(ctx context.Context, sel ast.
 	return res
 }
 
-func (ec *executionContext) unmarshalOYear2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, v any) (model.Year, error) {
+func (ec *executionContext) unmarshalOYear2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, v any) (model.Year, error) {
 	var res model.Year
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOYear2githubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, sel ast.SelectionSet, v model.Year) graphql.Marshaler {
+func (ec *executionContext) marshalOYear2githubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, sel ast.SelectionSet, v model.Year) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) unmarshalOYear2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, v any) ([]*model.Year, error) {
+func (ec *executionContext) unmarshalOYear2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, v any) ([]*model.Year, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40462,7 +40462,7 @@ func (ec *executionContext) unmarshalOYear2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitm
 	res := make([]*model.Year, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalOYear2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, vSlice[i])
+		res[i], err = ec.unmarshalOYear2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -40470,19 +40470,19 @@ func (ec *executionContext) unmarshalOYear2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitm
 	return res, nil
 }
 
-func (ec *executionContext) marshalOYear2ᚕᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, sel ast.SelectionSet, v []*model.Year) graphql.Marshaler {
+func (ec *executionContext) marshalOYear2ᚕᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, sel ast.SelectionSet, v []*model.Year) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	ret := make(graphql.Array, len(v))
 	for i := range v {
-		ret[i] = ec.marshalOYear2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, sel, v[i])
+		ret[i] = ec.marshalOYear2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx, sel, v[i])
 	}
 
 	return ret
 }
 
-func (ec *executionContext) unmarshalOYear2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, v any) (*model.Year, error) {
+func (ec *executionContext) unmarshalOYear2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, v any) (*model.Year, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -40491,7 +40491,7 @@ func (ec *executionContext) unmarshalOYear2ᚖgithubᚗcomᚋHarry2687ᚋbitmagn
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOYear2ᚖgithubᚗcomᚋHarry2687ᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, sel ast.SelectionSet, v *model.Year) graphql.Marshaler {
+func (ec *executionContext) marshalOYear2ᚖgithubᚗcomᚋbitmagnetᚑngᚋbitmagnetᚑngᚋinternalᚋmodelᚐYear(ctx context.Context, sel ast.SelectionSet, v *model.Year) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}

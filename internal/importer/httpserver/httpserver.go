@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
-	"github.com/Harry2687/bitmagnet-ng/internal/importer"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/httpserver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/importer"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

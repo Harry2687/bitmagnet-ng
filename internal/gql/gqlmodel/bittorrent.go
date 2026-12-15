@@ -3,9 +3,9 @@ package gqlmodel
 import (
 	"context"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/bittorrent"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/bittorrent"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 type BittorrentQuery struct {

@@ -3,12 +3,12 @@ package classifier
 import (
 	"net/http"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/llm"
-	"github.com/Harry2687/bitmagnet-ng/internal/matchlab"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/omdb"
-	"github.com/Harry2687/bitmagnet-ng/internal/theporndb"
-	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/llm"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/matchlab"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/omdb"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/theporndb"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/tmdb"
 )
 
 type dependencies struct {

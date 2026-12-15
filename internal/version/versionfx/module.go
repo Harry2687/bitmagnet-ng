@@ -1,8 +1,8 @@
 package versionfx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/version"
-	"github.com/Harry2687/bitmagnet-ng/internal/version/healthcheck"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/version"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/version/healthcheck"
 	"go.uber.org/fx"
 )
 

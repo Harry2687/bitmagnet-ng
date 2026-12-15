@@ -6,7 +6,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 - **Drop-in compatibility:** Keep the `bitmagnet` binary name, CLI commands, environment variables, XDG config/data paths, PostgreSQL schema (forward-compatible from upstream `v0.10.x`), and HTTP/API endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`).
 - **Database:** PostgreSQL only. SQLite is explicitly out of scope due to deep reliance on `tsvector`/GIN search, `EXPLAIN` budgeted counts, `pg_largeobject` bloom filters, and concurrent queue locking.
-- **Go module path:** `github.com/Harry2687/bitmagnet-ng` (renamed from `github.com/bitmagnet-io/bitmagnet` in Phase 4 once Phases 1–3 PR/fork consolidation completed).
+- **Go module path:** `github.com/bitmagnet-ng/bitmagnet-ng` (renamed from `github.com/bitmagnet-io/bitmagnet` in Phase 4 once Phases 1–3 PR/fork consolidation completed).
 - **Web UI:** Currently Angular 21 to preserve drop-in compatibility and existing CI tests; Phase 4 rewrites the frontend using React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` stable.
 - **Documentation:** Phase 4 migrates upstream `bitmagnet.io` Jekyll docs to VitePress for `bitmagnet-ng` and deploys to GitHub Pages.
 - **Extensibility / Plugins:** Stay on native Go modules (`main` architecture) with YAML/CEL workflows and webhook actions rather than rebasing onto upstream's unfinished `upstream/next` WASM (`wazero`) rewrite. Selectively port/adapt high-value components from `upstream/next` (such as auth/RBAC, pre-persistence classification, and Angular upgrades) cleanly into native Go modules.
@@ -100,6 +100,6 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ## Phase 4: Modernization, Docs & Module Identity
 
-- [x] Rename Go module path to `github.com/Harry2687/bitmagnet-ng` (`go.mod`, internal imports, codegen configs, Dockerfiles, Taskfile, and GoReleaser ldflags)
+- [x] Rename Go module path to `github.com/bitmagnet-ng/bitmagnet-ng` (`go.mod`, internal imports, codegen configs, Dockerfiles, Taskfile, and GoReleaser ldflags)
 - [x] Replace `bitmagnet.io` Jekyll docs with VitePress documentation for `bitmagnet-ng` and deploy via GitHub Pages
 - [x] Rewrite Web UI frontend with React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` API, embedded `/webui` serving, reverse-proxy base path, and existing i18n translations intact

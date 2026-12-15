@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/worker"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/worker"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/fx"
 )

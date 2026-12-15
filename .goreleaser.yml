@@ -31,7 +31,7 @@ builds:
     main: ./main.go
     binary: bitmagnet
     ldflags:
-      - "-s -w -X github.com/Harry2687/bitmagnet-ng/internal/version.GitTag={{.Version}}"
+      - "-s -w -X github.com/bitmagnet-ng/bitmagnet-ng/internal/version.GitTag={{.Version}}"
 
 archives:
   - id: bitmagnet
@@ -50,16 +50,16 @@ archives:
 release:
   prerelease: auto
   footer: |
-    **Full Changelog**: https://github.com/Harry2687/bitmagnet-ng/compare/{{ .PreviousTag }}...{{ .Tag }}
+    **Full Changelog**: https://github.com/bitmagnet-ng/bitmagnet-ng/compare/{{ .PreviousTag }}...{{ .Tag }}
 
     ## Docker images
 
-    - `docker pull ghcr.io/harry2687/bitmagnet-ng:{{ .Tag }}`
+    - `docker pull ghcr.io/bitmagnet-ng/bitmagnet-ng:{{ .Tag }}`
 
     ## What to do next?
 
-    - Read the [README](https://github.com/Harry2687/bitmagnet-ng#readme) and [documentation](https://harry2687.github.io/bitmagnet-ng/)
-    - Report issues or contribute on [GitHub](https://github.com/Harry2687/bitmagnet-ng/issues)
+    - Read the [README](https://github.com/bitmagnet-ng/bitmagnet-ng#readme) and [documentation](https://bitmagnet-ng.github.io/bitmagnet-ng/)
+    - Report issues or contribute on [GitHub](https://github.com/bitmagnet-ng/bitmagnet-ng/issues)
 
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
@@ -84,8 +84,8 @@ changelog:
 
 nfpms:
   - package_name: bitmagnet
-    homepage: https://github.com/Harry2687/bitmagnet-ng
-    maintainer: bitmagnet-ng contributors <https://github.com/Harry2687/bitmagnet-ng>
+    homepage: https://github.com/bitmagnet-ng/bitmagnet-ng
+    maintainer: bitmagnet-ng contributors <https://github.com/bitmagnet-ng/bitmagnet-ng>
     description: |-
       bitmagnet-ng is a community-maintained drop-in fork of bitmagnet, a self-hosted BitTorrent indexer.
     formats:

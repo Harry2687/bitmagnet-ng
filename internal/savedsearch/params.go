@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/fts"
-	q "github.com/Harry2687/bitmagnet-ng/internal/database/query"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
-	"github.com/Harry2687/bitmagnet-ng/internal/maps"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/fts"
+	q "github.com/bitmagnet-ng/bitmagnet-ng/internal/database/query"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/maps"
 )
 
 const (

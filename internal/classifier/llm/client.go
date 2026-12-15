@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 )
 
 const systemPrompt = `You classify BitTorrent releases from their name, total size, and largest files.

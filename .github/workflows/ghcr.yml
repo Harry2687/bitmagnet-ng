@@ -7,7 +7,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  REGISTRY_IMAGE: ghcr.io/harry2687/bitmagnet-ng
+  REGISTRY_IMAGE: ghcr.io/bitmagnet-ng/bitmagnet-ng
 
 permissions:
   contents: write

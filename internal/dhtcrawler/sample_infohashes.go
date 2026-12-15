@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable"
 )
 
 func (c *crawler) getNodesForSampleInfoHashes(ctx context.Context) {

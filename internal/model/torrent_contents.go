@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/fts"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/fts"
 )
 
 func (tc TorrentContent) InferID() string {

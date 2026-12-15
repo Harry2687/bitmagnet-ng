@@ -3,8 +3,8 @@ package gqlmodel
 import (
 	"context"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
-	"github.com/Harry2687/bitmagnet-ng/internal/metrics/torrentmetrics"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/metrics/torrentmetrics"
 )
 
 func (t TorrentQuery) Metrics(

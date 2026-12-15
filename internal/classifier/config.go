@@ -3,7 +3,7 @@ package classifier
 import (
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/llm"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/llm"
 )
 
 const (

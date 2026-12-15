@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht"
 	"go.uber.org/zap"
 )
 

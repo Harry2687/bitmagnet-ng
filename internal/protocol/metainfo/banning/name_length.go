@@ -3,7 +3,7 @@ package banning
 import (
 	"errors"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/metainfo"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/metainfo"
 )
 
 const maxIndexedStringBytes = 2048

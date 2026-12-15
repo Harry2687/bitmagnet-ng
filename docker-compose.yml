@@ -1,10 +1,10 @@
 # This is a full-featured example for running bitmagnet through a gluetun VPN connection with Grafana/Prometheus observability services.
-# See https://harry2687.github.io/bitmagnet-ng/setup/installation for a minimal docker-compose example.
+# See https://bitmagnet-ng.github.io/bitmagnet-ng/setup/installation for a minimal docker-compose example.
 
 services:
   bitmagnet:
     container_name: bitmagnet
-    image: ghcr.io/harry2687/bitmagnet-ng:latest
+    image: ghcr.io/bitmagnet-ng/bitmagnet-ng:latest
     volumes:
       - ./config:/root/.config/bitmagnet
       # Mount data folder (currently only used for logs when file rotation is enabled):
