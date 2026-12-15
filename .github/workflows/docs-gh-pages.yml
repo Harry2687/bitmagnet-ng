@@ -14,15 +14,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,29 +29,37 @@ jobs:
           fetch-depth: 0
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
-      - name: Setup Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
       - name: Install dependencies
         working-directory: docs
         run: bun install --frozen-lockfile
       - name: Build VitePress site
         working-directory: docs
         run: bun run build
-      - name: Upload artifact
+      - name: Deploy to bitmagnet-ng/bitmagnet-ng.github.io
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs/.vitepress/dist
+        env:
+          DOCS_DEPLOY_TOKEN: ${{ secrets.DOCS_DEPLOY_TOKEN }}
+          DOCS_DEPLOY_KEY: ${{ secrets.DOCS_DEPLOY_KEY }}
+        run: |
+          cd docs/.vitepress/dist
+          touch .nojekyll
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy docs from bitmagnet-ng@${GITHUB_SHA::7}"
 
-  deploy:
-    if: github.event_name != 'pull_request'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          if [ -n "$DOCS_DEPLOY_TOKEN" ]; then
+            git push --force "https://x-access-token:${DOCS_DEPLOY_TOKEN}@github.com/bitmagnet-ng/bitmagnet-ng.github.io.git" gh-pages
+          elif [ -n "$DOCS_DEPLOY_KEY" ]; then
+            SSH_DIR="$(mktemp -d)"
+            trap 'rm -rf "$SSH_DIR"' EXIT
+            chmod 700 "$SSH_DIR"
+            printf '%s\n' "$DOCS_DEPLOY_KEY" > "$SSH_DIR/id_ed25519"
+            chmod 600 "$SSH_DIR/id_ed25519"
+            GIT_SSH_COMMAND="ssh -i $SSH_DIR/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+              git push --force git@github.com:bitmagnet-ng/bitmagnet-ng.github.io.git gh-pages
+          else
+            echo "::error::Set either DOCS_DEPLOY_TOKEN (fine-grained PAT) or DOCS_DEPLOY_KEY (SSH deploy key) with write access to bitmagnet-ng/bitmagnet-ng.github.io."
+            exit 1
+          fi

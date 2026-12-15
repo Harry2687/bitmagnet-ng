@@ -85,7 +85,7 @@ services:
 
 ## Documentation, Roadmap & Contributing
 
-- Full documentation is published at [bitmagnet-ng.github.io/bitmagnet-ng](https://bitmagnet-ng.github.io/bitmagnet-ng/) (source in [`docs/`](docs/)).
+- Full documentation is published at [bitmagnet-ng.github.io](https://bitmagnet-ng.github.io/) (source in [`docs/`](docs/)).
 - Compatibility guarantees and supported PostgreSQL versions (16 & 17) are in the [Compatibility & Support Policy](docs/reference/compatibility.md).
 - Release history is tracked in [CHANGELOG.md](CHANGELOG.md).
 - Active development plans live in [ROADMAP.md](ROADMAP.md).

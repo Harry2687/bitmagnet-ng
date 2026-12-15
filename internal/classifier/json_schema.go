@@ -11,10 +11,12 @@ func (s JSONSchema) MarshalJSON() ([]byte, error) {
 }
 
 const (
-	schemaID       = "https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-1.0.json"
-	compatSchemaID = "https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json"
-	legacySchemaID = "https://bitmagnet.io/schemas/classifier-0.1.json"
-	schemaKeyEnum  = "enum"
+	schemaID               = "https://bitmagnet-ng.github.io/schemas/classifier-1.0.json"
+	compatSchemaID         = "https://bitmagnet-ng.github.io/schemas/classifier-0.1.json"
+	prevRepoSchemaID       = "https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-1.0.json"
+	prevRepoCompatSchemaID = "https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json"
+	legacySchemaID         = "https://bitmagnet.io/schemas/classifier-0.1.json"
+	schemaKeyEnum          = "enum"
 )
 
 func (f features) JSONSchema() JSONSchema {
@@ -24,7 +26,13 @@ func (f features) JSONSchema() JSONSchema {
 		"type":    "object",
 		"properties": map[string]any{
 			"$schema": map[string]any{
-				schemaKeyEnum: []string{schemaID, compatSchemaID, legacySchemaID},
+				schemaKeyEnum: []string{
+					schemaID,
+					compatSchemaID,
+					prevRepoSchemaID,
+					prevRepoCompatSchemaID,
+					legacySchemaID,
+				},
 			},
 			"workflows": map[string]any{
 				"type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/import-0.1.json",
+  "$id": "https://bitmagnet-ng.github.io/schemas/import-0.1.json",
   "title": "bitmagnet Import Item",
   "type": "object",
   "required": ["source"],

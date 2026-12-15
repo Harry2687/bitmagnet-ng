@@ -299,7 +299,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <a
-                    href="https://bitmagnet-ng.github.io/bitmagnet-ng/"
+                    href="https://bitmagnet-ng.github.io/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >

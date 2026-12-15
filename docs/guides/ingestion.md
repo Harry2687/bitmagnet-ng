@@ -66,7 +66,7 @@ Set `rss.allow_private: true` only if you intentionally poll feeds hosted on pri
 
 ## HTTP `/import` Endpoint
 
-`POST /import` accepts newline-delimited JSON (NDJSON) conforming to [import-1.0.json](https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/import-1.0.json) (with [import-0.1.json](https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/import-0.1.json) preserved as a compatibility alias).
+`POST /import` accepts newline-delimited JSON (NDJSON) conforming to [import-1.0.json](https://bitmagnet-ng.github.io/schemas/import-1.0.json) (with [import-0.1.json](https://bitmagnet-ng.github.io/schemas/import-0.1.json) preserved as a compatibility alias).
 
 ### Supported Fields
 

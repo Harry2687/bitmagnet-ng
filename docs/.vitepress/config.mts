@@ -1,7 +1,7 @@
 import { defineConfig } from "vitepress";
 
 export default defineConfig({
-  base: "/bitmagnet-ng/",
+  base: "/",
   title: "bitmagnet-ng",
   description:
     "Self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine with Web UI, GraphQL API and Servarr stack integration.",
@@ -14,7 +14,7 @@ export default defineConfig({
       {
         rel: "icon",
         type: "image/svg+xml",
-        href: "/bitmagnet-ng/images/logo.svg",
+        href: "/images/logo.svg",
       },
     ],
     [
@@ -22,7 +22,7 @@ export default defineConfig({
       {
         rel: "icon",
         type: "image/png",
-        href: "/bitmagnet-ng/images/favicon.png",
+        href: "/images/favicon.png",
       },
     ],
   ],
