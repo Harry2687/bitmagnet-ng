@@ -167,14 +167,18 @@ func startLiveServer(t *testing.T, workers []string, basePath string, extraEnv m
 		fx.Populate(&reg),
 	)
 
-	startCtx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
-	defer cancel()
+	startCtx, startCancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer startCancel()
 
 	require.NoError(t, app.Start(startCtx))
 	require.NoError(t, reg.Enable(workers...))
-	require.NoError(t, reg.Start(startCtx))
+
+	serverCtx, serverCancel := context.WithCancel(t.Context())
+	require.NoError(t, reg.Start(serverCtx))
 
 	t.Cleanup(func() {
+		serverCancel()
+
 		stopCtx, stopCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer stopCancel()
 
@@ -325,14 +329,27 @@ func TestHTTPStackIntegration(t *testing.T) {
 		require.Empty(t, gqlEnv.Errors)
 		assert.Contains(t, string(gqlEnv.Data), "version")
 
-		rootStatus, _, _ := doHTTPRequest(
-			t,
+		noRedirectClient := &http.Client{
+			Timeout: 5 * time.Second,
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		}
+
+		req, reqErr := http.NewRequestWithContext(
+			t.Context(),
 			http.MethodGet,
-			strings.TrimSuffix(baseURL, "/bitmagnet")+"/status",
-			nil,
+			strings.TrimSuffix(baseURL, "/bitmagnet")+"/",
 			nil,
 		)
-		assert.Equal(t, http.StatusNotFound, rootStatus)
+		require.NoError(t, reqErr)
+
+		redirResp, redirErr := noRedirectClient.Do(req)
+		require.NoError(t, redirErr)
+		defer redirResp.Body.Close()
+
+		assert.Equal(t, http.StatusMovedPermanently, redirResp.StatusCode)
+		assert.Equal(t, "/bitmagnet/webui/", redirResp.Header.Get("Location"))
 	})
 }
 
@@ -343,7 +360,7 @@ func verifyStatusAndSecurityHeaders(t *testing.T, baseURL string) {
 	assert.Equal(t, http.StatusOK, status)
 	assert.Equal(t, "nosniff", headers.Get("X-Content-Type-Options"))
 	assert.Equal(t, "DENY", headers.Get("X-Frame-Options"))
-	assert.Equal(t, "no-referrer", headers.Get("Referrer-Policy"))
+	assert.Equal(t, "strict-origin-when-cross-origin", headers.Get("Referrer-Policy"))
 	assert.NotEmpty(t, headers.Get("Permissions-Policy"))
 }
 
