@@ -7,7 +7,7 @@ assignees: ""
 ---
 
 <!--
-Please do not open issues asking for general support with setting up the app and configuring Docker, as such requests are too time-consuming to handle. All the information you need to get up and running is in the Bitmagnet docs, the Docker docs, and on Google. If you're still stuck, someone on the Discord channel may be able to help: https://discord.gg/6mFNszX8qM
+Please do not open issues asking for general support with setting up the app and configuring Docker. Setup and troubleshooting documentation is available at https://bitmagnet-ng.github.io/bitmagnet-ng/ and community Q&A is hosted in GitHub Issues/Discussions on https://github.com/bitmagnet-ng/bitmagnet-ng.
 If you'd like to suggest improvements or corrections to the docs, please open a PR. If you think you've found a bug, then please help us out by letting us know!
 Please do not paste logs or screenshots without first redacting any info hashes and content metadata.
 -->
@@ -33,9 +33,9 @@ A clear and concise description of what you expected to happen.
 
 ### Environment Information (Required)
 
-- Bitmagnet version: `[e.g. 0.7.2]`
-- OS and version: `[e.g. macOS Ventura v13.0]`
-- Browser and version (if issue is with WebUI): `[e.g. Chrome 117.0.5938.149]`
+- Bitmagnet version: `[e.g. 0.14.0]`
+- OS and version: `[e.g. Debian 12 / Docker 27 / macOS 15]`
+- Browser and version (if issue is with WebUI): `[e.g. Firefox 133 / Chrome 131]`
 - Please specify any config values for which you have overridden the defaults: `(e.g. dht_crawler.save_pieces: true)`
 
 ### Additional context

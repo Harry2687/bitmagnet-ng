@@ -17,7 +17,7 @@ description: Prometheus metrics, Grafana dashboards, structured logs, and Go ppr
 Included observability components:
 
 - [Grafana](https://grafana.com/oss/grafana/) — Dashboards and visualization
-- [Grafana Agent](https://grafana.com/oss/agent/) — Metrics and log collection
+- [Grafana Alloy](https://grafana.com/docs/alloy/latest/) — Metrics and log collection (configured via `observability/grafana-alloy.config.alloy`)
 - [Prometheus](https://prometheus.io/) — Time-series metrics storage
 - [Loki](https://grafana.com/oss/loki/) — Log aggregation (pairs with `log.file_rotator.enabled: true` or `log.json: true`)
 - [Pyroscope](https://pyroscope.io/) — Continuous profiling
