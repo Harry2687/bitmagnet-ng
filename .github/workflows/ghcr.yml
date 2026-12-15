@@ -190,10 +190,10 @@ jobs:
           DIGEST="$(cat /tmp/amd64-digest/digest.txt)"
           IMAGE="${{ env.REGISTRY_IMAGE }}@${DIGEST}"
           docker pull "$IMAGE"
-          docker run --rm "$IMAGE" --version
-          docker run --rm "$IMAGE" --help >/dev/null
+          docker run --rm "$IMAGE" --help | grep -q "bitmagnet"
+          docker run --rm "$IMAGE" worker list | grep -q "http_server"
           docker run --rm "$IMAGE" classifier schema --format json | jq -e '."$id"' >/dev/null
-          docker run --rm --user 1000:1000 -e HOME=/home/bitmagnet "$IMAGE" --version
+          docker run --rm --user 1000:1000 -e HOME=/home/bitmagnet "$IMAGE" worker list | grep -q "http_server"
 
   docker-merge:
     name: Publish Docker multi-arch manifest

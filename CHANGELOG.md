@@ -6,7 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Phase 5 release readiness work in progress (see [ROADMAP.md](ROADMAP.md)).
+- Live `v1.0.0-rc.1` soak verification and `1.0.0` GA release preparation (see [ROADMAP.md](ROADMAP.md)).
+
+## [1.0.0-rc.1] - 2026-12-15
+
+### Added
+
+- Custom `bitmagnet-ng` brand mark, navbar logo component, favicons, and refreshed React Web UI documentation screenshots (#66).
+- `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/dependabot.yml`, `docs/reference/compatibility.md` (1.x stability guarantees and PostgreSQL 16/17 support), and VitePress CI build checks (#64, #68, #71).
+- Promoted `classifier-1.0.json` and `import-1.0.json` JSON Schemas while retaining `0.1` compatibility aliases (#71).
+- Core unit test coverage across `internal/worker`, `internal/torznab`, `internal/queue`, and `internal/app` (#74).
+- Live PostgreSQL integration suite (`internal/integration`), upstream `v0.10.x` to `00030` upgrade test across PostgreSQL 16 and 17, and full-stack Playwright E2E smoke test in CI (#75).
+
+### Changed
+
+- Completed Web UI translations across all 14 non-English locales and extended `webui/scripts/check-i18n.mjs` with missing-key, empty-value, and placeholder parity checks (#65).
+- Cleaned up upstream repository leftovers, updated `docker-compose.yml` from EOL `grafana/agent` to `grafana/alloy`, and replaced `go install` guidance in `docs/setup/installation.md` with supported binary/Docker/source install paths (#64, #71).
+- Pinned Docker base images (`golang:1.26.12-alpine3.24`, `alpine:3.24`), added container `HEALTHCHECK` and uid/gid `1000` user, enabled Docker provenance/SBOM attestations, added `v{{major}}` floating tags, pinned GoReleaser `v2.20.6`, added `windows/arm64` and `freebsd/arm64` targets, and added `govulncheck` + `bun audit` CI checks (#68).
+
+### Security
+
+- Added HTTP security headers middleware (`http_server.security_headers`), tightened default CORS `AllowedHeaders`, and added JWT revocation via `POST /auth/logout`, user disablement, and password changes (#67).
 
 ## [0.14.0] - 2026-12-14
 
