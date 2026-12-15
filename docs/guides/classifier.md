@@ -36,13 +36,13 @@ bitmagnet classifier show
 
 ### JSON Schema
 
-A [JSON Schema for the classifier](https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json) is published for editor validation:
+A [JSON Schema for the classifier](https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-1.0.json) is published for editor validation:
 
 ```yaml
-$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json
+$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-1.0.json
 ```
 
-(The legacy upstream URL `https://bitmagnet.io/schemas/classifier-0.1.json` remains accepted for drop-in compatibility.)
+(The compatibility aliases `https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json` and `https://bitmagnet.io/schemas/classifier-0.1.json` remain published and accepted.)
 
 You can also print the schema directly via CLI:
 
@@ -102,7 +102,7 @@ When enabled, the core classifier workflow automatically uses OMDb, MatchLab, an
 Use the `webhook` action in a custom workflow to run arbitrary classification or tagging logic in any language out-of-process over HTTP:
 
 ```yaml
-$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json
+$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-1.0.json
 workflows:
   custom:
     - run_workflow: default
@@ -172,7 +172,7 @@ keywords:
 ### Add Custom Tags by File Extension & Keyword
 
 ```yaml
-$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json
+$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-1.0.json
 extensions:
   interesting_documents:
     - doc

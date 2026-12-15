@@ -124,9 +124,6 @@ func TestItemNormalizeValidateAndCreateTorrentModel(t *testing.T) {
 func TestImportJSONSchema(t *testing.T) {
 	t.Parallel()
 
-	schemaBytes, err := os.ReadFile(filepath.Join("..", "..", "docs", "public", "schemas", "import-0.1.json"))
-	require.NoError(t, err)
-
 	sample := map[string]any{
 		"source":        "rss-feed",
 		"infoHash":      "0123456789abcdef0123456789abcdef01234567",
@@ -143,10 +140,15 @@ func TestImportJSONSchema(t *testing.T) {
 	sampleJSON, err := json.Marshal(sample)
 	require.NoError(t, err)
 
-	res, err := gojsonschema.Validate(
-		gojsonschema.NewBytesLoader(schemaBytes),
-		gojsonschema.NewBytesLoader(sampleJSON),
-	)
-	require.NoError(t, err)
-	assert.True(t, res.Valid(), "validation errors: %v", res.Errors())
+	for _, schemaName := range []string{"import-1.0.json", "import-0.1.json"} {
+		schemaBytes, readErr := os.ReadFile(filepath.Join("..", "..", "docs", "public", "schemas", schemaName))
+		require.NoError(t, readErr)
+
+		res, valErr := gojsonschema.Validate(
+			gojsonschema.NewBytesLoader(schemaBytes),
+			gojsonschema.NewBytesLoader(sampleJSON),
+		)
+		require.NoError(t, valErr)
+		assert.True(t, res.Valid(), "%s validation errors: %v", schemaName, res.Errors())
+	}
 }

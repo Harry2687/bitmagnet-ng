@@ -118,10 +118,10 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ### API, Schema & SemVer Stability
 
-- [ ] Finalize and freeze public contracts for 1.x SemVer compatibility (GraphQL schema, CLI flags, environment variables, HTTP routes, and forward-only migrations)
-- [ ] Decide on `0.1` -> `1.0` JSON Schema versioning for `classifier` and `import` schemas (preserving `0.1` URL aliases for compatibility)
-- [ ] Fix or remove the `go install github.com/bitmagnet-ng/bitmagnet-ng@latest` documentation in `docs/setup/installation.md` (since `webui/dist` is gitignored and built at release/Docker time)
-- [ ] Document the 1.x compatibility guarantees and supported PostgreSQL versions
+- [x] Finalize and freeze public contracts for 1.x SemVer compatibility (GraphQL schema, CLI flags, environment variables, HTTP routes, and forward-only migrations)
+- [x] Decide on `0.1` -> `1.0` JSON Schema versioning for `classifier` and `import` schemas (preserving `0.1` URL aliases for compatibility)
+- [x] Fix or remove the `go install github.com/bitmagnet-ng/bitmagnet-ng@latest` documentation in `docs/setup/installation.md` (since `webui/dist` is gitignored and built at release/Docker time)
+- [x] Document the 1.x compatibility guarantees and supported PostgreSQL versions
 
 ### Security & Container Hardening
 

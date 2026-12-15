@@ -38,7 +38,8 @@ tasks:
 
   gen-classifier-schema:
     cmds:
-      - go run . classifier schema --format json > ./docs/public/schemas/classifier-0.1.json
+      - go run . classifier schema --format json > ./docs/public/schemas/classifier-1.0.json
+      - cp ./docs/public/schemas/classifier-1.0.json ./docs/public/schemas/classifier-0.1.json
 
   gen-webui-graphql:
     dir: ./webui
