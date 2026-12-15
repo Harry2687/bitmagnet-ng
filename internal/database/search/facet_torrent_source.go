@@ -1,7 +1,7 @@
 package search
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/database/query"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/query"
 	"gorm.io/gen"
 )
 

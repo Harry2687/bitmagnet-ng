@@ -3,10 +3,10 @@ package client
 import (
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/server"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/server"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"

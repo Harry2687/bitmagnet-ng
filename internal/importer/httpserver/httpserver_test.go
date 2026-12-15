@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/importer"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/importer"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

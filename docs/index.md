@@ -17,7 +17,7 @@ hero:
       link: /setup/configuration
     - theme: alt
       text: GitHub
-      link: https://github.com/Harry2687/bitmagnet-ng
+      link: https://github.com/bitmagnet-ng/bitmagnet-ng
 
 features:
   - title: Hardened DHT Crawler
@@ -43,7 +43,7 @@ To migrate an existing Docker Compose deployment from upstream `bitmagnet`, back
 ```yaml
 services:
   bitmagnet:
-    image: ghcr.io/harry2687/bitmagnet-ng:latest
+    image: ghcr.io/bitmagnet-ng/bitmagnet-ng:latest
 ```
 
 ## How the DHT crawler works
@@ -54,4 +54,4 @@ This allows **bitmagnet-ng** to operate as a self-contained BitTorrent indexer w
 
 ## Attribution & License
 
-`bitmagnet-ng` is derived from [bitmagnet-io/bitmagnet](https://github.com/bitmagnet-io/bitmagnet) and remains licensed under the [MIT License](https://github.com/Harry2687/bitmagnet-ng/blob/main/LICENSE). All original copyright notices and contributor attributions are preserved.
+`bitmagnet-ng` is derived from [bitmagnet-io/bitmagnet](https://github.com/bitmagnet-io/bitmagnet) and remains licensed under the [MIT License](https://github.com/bitmagnet-ng/bitmagnet-ng/blob/main/LICENSE). All original copyright notices and contributor attributions are preserved.

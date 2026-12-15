@@ -1,8 +1,8 @@
 package migratecmd
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/database/migrations"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/migrations"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/fx"
 )

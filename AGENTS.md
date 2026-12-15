@@ -2,16 +2,16 @@
 
 ## Project Identity
 
-- **Repository:** `Harry2687/bitmagnet-ng` (standalone continuation of `bitmagnet-io/bitmagnet`, MIT licensed)
-- **Git remotes:** `origin` -> `Harry2687/bitmagnet-ng`, `upstream` -> `bitmagnet-io/bitmagnet`
+- **Repository:** `bitmagnet-ng/bitmagnet-ng` (standalone continuation of `bitmagnet-io/bitmagnet`, MIT licensed)
+- **Git remotes:** `origin` -> `bitmagnet-ng/bitmagnet-ng`, `upstream` -> `bitmagnet-io/bitmagnet`
 - **Goal:** Consolidate stalled community PRs, downstream fork stability/performance fixes, and unimplemented upstream roadmap features while remaining a **drop-in replacement** for `bitmagnet`.
 
 ## Drop-In Compatibility Rules
 
 - Keep the binary name `bitmagnet`, CLI flags, XDG config/data paths (`~/.config/bitmagnet`, `~/.local/share/bitmagnet`), environment variable names, and HTTP endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`).
 - Keep PostgreSQL migrations forward-compatible from upstream `v0.10.x`.
-- Go module path is `github.com/Harry2687/bitmagnet-ng` (renamed from `github.com/bitmagnet-io/bitmagnet` in Phase 4); binary name remains `bitmagnet`.
-- Keep `REGISTRY_IMAGE` in `.github/workflows/ghcr.yml` explicitly lowercase (`ghcr.io/harry2687/bitmagnet-ng`).
+- Go module path is `github.com/bitmagnet-ng/bitmagnet-ng` (renamed from `github.com/bitmagnet-io/bitmagnet` in Phase 4); binary name remains `bitmagnet`.
+- Keep `REGISTRY_IMAGE` in `.github/workflows/ghcr.yml` explicitly lowercase (`ghcr.io/bitmagnet-ng/bitmagnet-ng`).
 
 ## Architecture & Scope Decisions
 

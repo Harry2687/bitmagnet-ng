@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
-	"github.com/Harry2687/bitmagnet-ng/internal/savedsearch"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/savedsearch"
 )
 
 type SavedSearchQuery struct {

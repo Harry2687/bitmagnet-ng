@@ -1,8 +1,8 @@
 package classifier
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/regex"
 	"github.com/agnivade/levenshtein"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/regex"
 	"github.com/mozillazg/go-unidecode"
 )
 

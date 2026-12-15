@@ -280,7 +280,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
                   <a
-                    href="https://github.com/Harry2687/bitmagnet-ng"
+                    href="https://github.com/bitmagnet-ng/bitmagnet-ng"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -289,7 +289,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <a
-                    href="https://github.com/Harry2687/bitmagnet-ng/issues"
+                    href="https://github.com/bitmagnet-ng/bitmagnet-ng/issues"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -298,7 +298,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <a
-                    href="https://harry2687.github.io/bitmagnet-ng/"
+                    href="https://bitmagnet-ng.github.io/bitmagnet-ng/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >

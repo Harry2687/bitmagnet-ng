@@ -1,7 +1,7 @@
 package healthfx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/health"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/health"
 	"go.uber.org/fx"
 )
 

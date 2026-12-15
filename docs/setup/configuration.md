@@ -109,7 +109,7 @@ Configuration values are loaded in the following order (highest precedence first
 
 ## VPN Configuration
 
-Running **bitmagnet-ng** behind a VPN is recommended whenever the DHT crawler is enabled. For Docker deployments, [Gluetun](https://github.com/qdm12/gluetun-wiki) works well; see [docker-compose.yml](https://github.com/Harry2687/bitmagnet-ng/blob/main/docker-compose.yml) for an example Gluetun configuration.
+Running **bitmagnet-ng** behind a VPN is recommended whenever the DHT crawler is enabled. For Docker deployments, [Gluetun](https://github.com/qdm12/gluetun-wiki) works well; see [docker-compose.yml](https://github.com/bitmagnet-ng/bitmagnet-ng/blob/main/docker-compose.yml) for an example Gluetun configuration.
 
 ## Obtaining a Personal TMDB API Key
 

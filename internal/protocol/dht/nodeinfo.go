@@ -10,9 +10,9 @@ import (
 	"net"
 	"reflect"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
 	"github.com/anacrolix/missinggo/v2/slices"
 	"github.com/anacrolix/torrent/bencode"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 type NodeInfo struct {

@@ -66,8 +66,8 @@ nullable_input_omittable: true
 # gqlgen will search for any type names in the schema in these go packages
 # if they match it will use them, otherwise it will generate them.
 autobind:
-  - "github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel"
-  - "github.com/Harry2687/bitmagnet-ng/internal/model"
+  - "github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel"
+  - "github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 
 # This section declares type mapping between the GraphQL and go type systems
 #
@@ -84,7 +84,7 @@ models:
   String:
     model:
       - github.com/99designs/gqlgen/graphql.String
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullString
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullString
   Int:
     model:
       - github.com/99designs/gqlgen/graphql.Int
@@ -93,20 +93,20 @@ models:
       - github.com/99designs/gqlgen/graphql.Uint
       - github.com/99designs/gqlgen/graphql.Uint32
       - github.com/99designs/gqlgen/graphql.Uint64
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullUint
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullUint16
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullUint
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullUint16
   Float:
     model:
       - github.com/99designs/gqlgen/graphql.Float
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullFloat32
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullFloat64
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullFloat32
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullFloat64
   Boolean:
     model:
       - github.com/99designs/gqlgen/graphql.Boolean
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullBool
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullBool
   Date:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.Date
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.Date
   DateTime:
     model:
       - github.com/99designs/gqlgen/graphql.Time
@@ -115,68 +115,68 @@ models:
       - github.com/99designs/gqlgen/graphql.Duration
   Hash20:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/protocol.ID
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol.ID
   ContentType:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.ContentType
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullContentType
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.ContentType
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullContentType
   FileType:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.FileType
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullFileType
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.FileType
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullFileType
   Year:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.Year
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.Year
   LanguageInfo:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.Language
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.Language
   VideoResolution:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.VideoResolution
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullVideoResolution
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.VideoResolution
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullVideoResolution
   VideoSource:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.VideoSource
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullVideoSource
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.VideoSource
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullVideoSource
   VideoCodec:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.VideoCodec
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullVideoCodec
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.VideoCodec
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullVideoCodec
   Video3D:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.Video3D
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullVideo3D
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.Video3D
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullVideo3D
   VideoModifier:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/model.VideoModifier
-      - github.com/Harry2687/bitmagnet-ng/internal/model.NullVideoModifier
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.VideoModifier
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/model.NullVideoModifier
   SearchQueryInput:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/database/query.SearchParams
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/database/query.SearchParams
   TorrentContentResult:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/database/search.TorrentContentResult
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search.TorrentContentResult
   TorrentFilesQueryResult:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/database/search.TorrentFilesResult
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search.TorrentFilesResult
   TorrentSuggestTagsResult:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/database/search.TorrentSuggestTagsResult
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search.TorrentSuggestTagsResult
   SuggestedTag:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/database/search.SuggestedTag
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search.SuggestedTag
   FacetAggregationInput:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/database/query.FacetAggregationConfig
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/database/query.FacetAggregationConfig
   QueueMetricsBucket:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/metrics/queuemetrics.Bucket
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/metrics/queuemetrics.Bucket
   QueuePurgeJobsInput:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/queue/manager.PurgeJobsRequest
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/manager.PurgeJobsRequest
   QueueEnqueueReprocessTorrentsBatchInput:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/queue/manager.EnqueueReprocessTorrentsBatchRequest
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/manager.EnqueueReprocessTorrentsBatchRequest
   TorrentMetricsBucket:
     model:
-      - github.com/Harry2687/bitmagnet-ng/internal/metrics/torrentmetrics.Bucket
+      - github.com/bitmagnet-ng/bitmagnet-ng/internal/metrics/torrentmetrics.Bucket

@@ -13,7 +13,7 @@ To switch an existing Docker deployment, replace the image reference (back up yo
 ```yaml
 services:
   bitmagnet:
-    image: ghcr.io/harry2687/bitmagnet-ng:latest
+    image: ghcr.io/bitmagnet-ng/bitmagnet-ng:latest
 ```
 
 ## Planned Consolidation Roadmap
@@ -41,6 +41,6 @@ services:
 
 ## Documentation & Attribution
 
-Full documentation for **bitmagnet-ng** (installation, configuration, authentication, classifier, ingestion, Servarr/BitTorrent integrations, and export/restore) is available at [harry2687.github.io/bitmagnet-ng](https://harry2687.github.io/bitmagnet-ng/) (source in [`docs/`](docs/)).
+Full documentation for **bitmagnet-ng** (installation, configuration, authentication, classifier, ingestion, Servarr/BitTorrent integrations, and export/restore) is available at [bitmagnet-ng.github.io/bitmagnet-ng](https://bitmagnet-ng.github.io/bitmagnet-ng/) (source in [`docs/`](docs/)).
 
 `bitmagnet-ng` is derived from [bitmagnet-io/bitmagnet](https://github.com/bitmagnet-io/bitmagnet) and remains licensed under the [MIT License](LICENSE). All original copyright notices and contributor attribution are preserved.

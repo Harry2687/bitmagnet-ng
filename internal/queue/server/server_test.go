@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/queue/handler"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/queue/handler"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"

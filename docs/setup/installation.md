@@ -7,12 +7,12 @@ description: Installation and drop-in migration instructions for bitmagnet-ng
 
 ## Docker Compose
 
-The fastest way to run **bitmagnet-ng** is with [Docker Compose](https://docs.docker.com/compose/). The minimal configuration below starts **bitmagnet-ng** with PostgreSQL 16. For a fuller example including VPN routing (Gluetun) and observability services, see [docker-compose.yml in the GitHub repository](https://github.com/Harry2687/bitmagnet-ng/blob/main/docker-compose.yml).
+The fastest way to run **bitmagnet-ng** is with [Docker Compose](https://docs.docker.com/compose/). The minimal configuration below starts **bitmagnet-ng** with PostgreSQL 16. For a fuller example including VPN routing (Gluetun) and observability services, see [docker-compose.yml in the GitHub repository](https://github.com/bitmagnet-ng/bitmagnet-ng/blob/main/docker-compose.yml).
 
 ```yaml
 services:
   bitmagnet:
-    image: ghcr.io/harry2687/bitmagnet-ng:latest
+    image: ghcr.io/bitmagnet-ng/bitmagnet-ng:latest
     container_name: bitmagnet
     ports:
       # API and Web UI port:
@@ -69,7 +69,7 @@ To upgrade an existing Docker deployment:
 
 ```sh
 docker compose down bitmagnet
-docker pull ghcr.io/harry2687/bitmagnet-ng:latest
+docker pull ghcr.io/bitmagnet-ng/bitmagnet-ng:latest
 docker compose up -d bitmagnet
 ```
 
@@ -81,16 +81,16 @@ docker compose up -d bitmagnet
 - Same HTTP endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`, `/status`)
 - Forward-compatible PostgreSQL migrations (new migrations apply automatically on startup)
 
-Before upgrading from upstream `bitmagnet`, take a database backup (see [Backup, Export & Restore](/guides/backup-restore-merge)), then replace the image reference with `ghcr.io/harry2687/bitmagnet-ng:latest`.
+Before upgrading from upstream `bitmagnet`, take a database backup (see [Backup, Export & Restore](/guides/backup-restore-merge)), then replace the image reference with `ghcr.io/bitmagnet-ng/bitmagnet-ng:latest`.
 
 ## Native Installation (`go install` / Release Binaries)
 
-Prebuilt archives and Linux packages (`deb`, `rpm`, `apk`, `archlinux`) are published on [GitHub Releases](https://github.com/Harry2687/bitmagnet-ng/releases).
+Prebuilt archives and Linux packages (`deb`, `rpm`, `apk`, `archlinux`) are published on [GitHub Releases](https://github.com/bitmagnet-ng/bitmagnet-ng/releases).
 
 You can also install from source with Go:
 
 ```sh
-go install github.com/Harry2687/bitmagnet-ng@latest
+go install github.com/bitmagnet-ng/bitmagnet-ng@latest
 ```
 
 When running natively, ensure a PostgreSQL instance is running and configured as described in [Configuration](/setup/configuration).

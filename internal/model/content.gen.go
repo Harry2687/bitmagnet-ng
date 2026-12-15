@@ -7,7 +7,7 @@ package model
 import (
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/fts"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/fts"
 )
 
 const TableNameContent = "content"

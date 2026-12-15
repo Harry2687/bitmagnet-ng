@@ -3,7 +3,7 @@ package classifier
 import (
 	"fmt"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
 )
 
 const runWorkflowName = "run_workflow"

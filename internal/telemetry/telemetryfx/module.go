@@ -1,8 +1,8 @@
 package telemetryfx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/telemetry/httpserver"
-	"github.com/Harry2687/bitmagnet-ng/internal/telemetry/prometheus"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/telemetry/httpserver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/telemetry/prometheus"
 	"go.uber.org/fx"
 )
 

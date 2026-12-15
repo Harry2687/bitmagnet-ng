@@ -7,12 +7,12 @@ package resolvers
 import (
 	"context"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
-	"github.com/Harry2687/bitmagnet-ng/internal/processor"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/processor"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 )
 
 // Torrent is the resolver for the torrent field.

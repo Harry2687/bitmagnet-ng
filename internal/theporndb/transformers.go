@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 )
 
 func SceneToModel(scene Scene) (model.Content, error) {

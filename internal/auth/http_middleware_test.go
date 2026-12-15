@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/auth"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/auth"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

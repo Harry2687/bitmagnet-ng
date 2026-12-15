@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/fx"
 	"gopkg.in/yaml.v3"

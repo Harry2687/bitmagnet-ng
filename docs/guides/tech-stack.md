@@ -18,7 +18,7 @@ Because of these dependencies, SQLite is explicitly out of scope.
 
 ## Go Backend
 
-The backend is implemented in Go (`github.com/Harry2687/bitmagnet-ng`) with native modular `fx` packages:
+The backend is implemented in Go (`github.com/bitmagnet-ng/bitmagnet-ng`) with native modular `fx` packages:
 
 - [anacrolix/torrent](https://github.com/anacrolix/torrent) & `anacrolix/dht` — BitTorrent & DHT primitives
 - [uber-go/fx](https://uber-go.github.io/fx/) — Dependency injection and worker lifecycle management

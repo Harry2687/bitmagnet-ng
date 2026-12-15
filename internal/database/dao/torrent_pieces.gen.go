@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/plugin/dbresolver"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 )
 
 func newTorrentPieces(db *gorm.DB, opts ...gen.DOOption) torrentPieces {

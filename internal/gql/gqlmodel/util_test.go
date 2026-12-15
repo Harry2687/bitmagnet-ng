@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	q "github.com/Harry2687/bitmagnet-ng/internal/database/query"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	q "github.com/bitmagnet-ng/bitmagnet-ng/internal/database/query"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 	"github.com/stretchr/testify/assert"
 )
 

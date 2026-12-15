@@ -1,7 +1,7 @@
 package query
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/maps"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/maps"
 	"gorm.io/gen/field"
 	"gorm.io/gorm"
 )

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/torznab"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/torznab"
 	"github.com/gin-gonic/gin"
 )
 

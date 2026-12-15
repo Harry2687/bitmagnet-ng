@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"math"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht"
 	"github.com/bits-and-blooms/bloom/v3"
 )
 

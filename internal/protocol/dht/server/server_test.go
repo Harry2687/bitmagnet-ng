@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/responder"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/responder"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"

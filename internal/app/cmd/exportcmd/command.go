@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
-	"github.com/Harry2687/bitmagnet-ng/internal/export"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/export"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

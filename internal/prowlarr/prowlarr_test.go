@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/importer"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/importer"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"

@@ -11,7 +11,7 @@ func (s JSONSchema) MarshalJSON() ([]byte, error) {
 }
 
 const (
-	schemaID       = "https://harry2687.github.io/bitmagnet-ng/schemas/classifier-0.1.json"
+	schemaID       = "https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json"
 	legacySchemaID = "https://bitmagnet.io/schemas/classifier-0.1.json"
 	schemaKeyEnum  = "enum"
 )

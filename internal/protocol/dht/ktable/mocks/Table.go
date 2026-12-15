@@ -3,14 +3,14 @@
 package ktable_mocks
 
 import (
-	ktable "github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
-	btree "github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable/btree"
+	ktable "github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable"
+	btree "github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable/btree"
 
 	mock "github.com/stretchr/testify/mock"
 
 	netip "net/netip"
 
-	protocol "github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	protocol "github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 
 	time "time"
 )

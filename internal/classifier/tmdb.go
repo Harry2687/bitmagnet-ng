@@ -3,9 +3,9 @@ package classifier
 import (
 	"errors"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/tmdb"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/tmdb"
 )
 
 const maxAlternativeTitleCandidates = 3

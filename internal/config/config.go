@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configresolver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configresolver"
 	"github.com/go-playground/validator/v10"
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/iancoleman/strcase"

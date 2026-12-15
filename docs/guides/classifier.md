@@ -17,13 +17,13 @@ When `dht_crawler.pre_classify_enabled` is enabled (the default), **bitmagnet-ng
 
 ## YAML/CEL Classifier DSL
 
-The classifier is declared in YAML using [CEL (Common Expression Language)](https://cel.dev/) expressions. **bitmagnet-ng** ships with a [core classifier](https://github.com/Harry2687/bitmagnet-ng/blob/main/internal/classifier/classifier.core.yml) that you can extend or override.
+The classifier is declared in YAML using [CEL (Common Expression Language)](https://cel.dev/) expressions. **bitmagnet-ng** ships with a [core classifier](https://github.com/bitmagnet-ng/bitmagnet-ng/blob/main/internal/classifier/classifier.core.yml) that you can extend or override.
 
 ### Source Precedence
 
 Classifier sources are loaded and merged in order:
 
-1. Built-in [core classifier](https://github.com/Harry2687/bitmagnet-ng/blob/main/internal/classifier/classifier.core.yml)
+1. Built-in [core classifier](https://github.com/bitmagnet-ng/bitmagnet-ng/blob/main/internal/classifier/classifier.core.yml)
 2. `classifier.yml` in the user's XDG config directory (e.g. `~/.config/bitmagnet/classifier.yml`)
 3. `classifier.yml` in the current working directory
 4. Inline classifier overrides in `config.yml` / environment variables
@@ -36,10 +36,10 @@ bitmagnet classifier show
 
 ### JSON Schema
 
-A [JSON Schema for the classifier](https://harry2687.github.io/bitmagnet-ng/schemas/classifier-0.1.json) is published for editor validation:
+A [JSON Schema for the classifier](https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json) is published for editor validation:
 
 ```yaml
-$schema: https://harry2687.github.io/bitmagnet-ng/schemas/classifier-0.1.json
+$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json
 ```
 
 (The legacy upstream URL `https://bitmagnet.io/schemas/classifier-0.1.json` remains accepted for drop-in compatibility.)
@@ -69,7 +69,7 @@ A **workflow** is an ordered list of **actions** executed on each torrent (`defa
 
 Conditions evaluate CEL expressions (or boolean combinators `and`, `or`, `not`) with these variables:
 
-- `torrent`: Current torrent (`bitmagnet.Torrent` protobuf — see [bitmagnet.proto](https://github.com/Harry2687/bitmagnet-ng/blob/main/internal/protobuf/bitmagnet.proto))
+- `torrent`: Current torrent (`bitmagnet.Torrent` protobuf — see [bitmagnet.proto](https://github.com/bitmagnet-ng/bitmagnet-ng/blob/main/internal/protobuf/bitmagnet.proto))
 - `result`: Current classification result (`bitmagnet.Classification`)
 - `keywords`: Map of keyword lists compiled to boundary-aware regexes
 - `extensions`: Map of file extension lists
@@ -102,7 +102,7 @@ When enabled, the core classifier workflow automatically uses OMDb, MatchLab, an
 Use the `webhook` action in a custom workflow to run arbitrary classification or tagging logic in any language out-of-process over HTTP:
 
 ```yaml
-$schema: https://harry2687.github.io/bitmagnet-ng/schemas/classifier-0.1.json
+$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json
 workflows:
   custom:
     - run_workflow: default
@@ -172,7 +172,7 @@ keywords:
 ### Add Custom Tags by File Extension & Keyword
 
 ```yaml
-$schema: https://harry2687.github.io/bitmagnet-ng/schemas/classifier-0.1.json
+$schema: https://bitmagnet-ng.github.io/bitmagnet-ng/schemas/classifier-0.1.json
 extensions:
   interesting_documents:
     - doc

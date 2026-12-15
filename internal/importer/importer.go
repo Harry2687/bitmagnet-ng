@@ -7,11 +7,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
-	"github.com/Harry2687/bitmagnet-ng/internal/dhtcrawler"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
-	"github.com/Harry2687/bitmagnet-ng/internal/processor"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/dhtcrawler"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/processor"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 	"gorm.io/gorm/clause"
 )
 

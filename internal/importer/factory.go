@@ -3,8 +3,8 @@ package importer
 import (
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"go.uber.org/fx"
 	"gorm.io/gorm"
 )

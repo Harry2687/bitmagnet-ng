@@ -1,9 +1,9 @@
 package app
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/app/appfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/app/cli/hooks"
-	"github.com/Harry2687/bitmagnet-ng/internal/logging/loggingfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/app/appfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/app/cli/hooks"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/logging/loggingfx"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

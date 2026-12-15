@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/Harry2687/bitmagnet-ng/internal/gql/gqlmodel/gen"
-	"github.com/Harry2687/bitmagnet-ng/internal/rss"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/gql/gqlmodel/gen"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/rss"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

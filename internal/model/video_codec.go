@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/keywords"
-	"github.com/Harry2687/bitmagnet-ng/internal/regex"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/keywords"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/regex"
 	"github.com/hedhyw/rex/pkg/rex"
 )
 

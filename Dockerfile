@@ -24,7 +24,7 @@ RUN go mod download
 COPY . /build
 COPY --from=webui-builder /src/webui/dist /build/webui/dist
 
-RUN go build -ldflags "-s -w -X github.com/Harry2687/bitmagnet-ng/internal/version.GitTag=$(git describe --tags --always --dirty)"
+RUN go build -ldflags "-s -w -X github.com/bitmagnet-ng/bitmagnet-ng/internal/version.GitTag=$(git describe --tags --always --dirty)"
 
 FROM alpine:3.24
 

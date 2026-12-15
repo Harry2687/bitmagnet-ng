@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/health"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/health"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"go.uber.org/fx"
 )
 

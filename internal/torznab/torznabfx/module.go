@@ -1,12 +1,12 @@
 package torznabfx
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/search"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
-	"github.com/Harry2687/bitmagnet-ng/internal/torznab"
-	"github.com/Harry2687/bitmagnet-ng/internal/torznab/adapter"
-	"github.com/Harry2687/bitmagnet-ng/internal/torznab/httpserver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/torznab"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/torznab/adapter"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/torznab/httpserver"
 	"go.uber.org/fx"
 )
 

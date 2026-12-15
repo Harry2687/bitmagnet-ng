@@ -3,11 +3,11 @@ package authfx
 import (
 	"context"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/auth"
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configfx"
-	"github.com/Harry2687/bitmagnet-ng/internal/database/dao"
-	"github.com/Harry2687/bitmagnet-ng/internal/httpserver"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/auth"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configfx"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/httpserver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 )

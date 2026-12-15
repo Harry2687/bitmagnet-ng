@@ -9,8 +9,8 @@ description: Prometheus metrics, Grafana dashboards, structured logs, and Go ppr
 
 **bitmagnet-ng** exposes Prometheus metrics at `/metrics` and ships with ready-to-use observability configurations in the repository:
 
-- See the optional observability services in [docker-compose.yml](https://github.com/Harry2687/bitmagnet-ng/blob/main/docker-compose.yml)
-- See Grafana, Prometheus, Loki, and Pyroscope configuration files and provisioned dashboards in [observability/](https://github.com/Harry2687/bitmagnet-ng/tree/main/observability)
+- See the optional observability services in [docker-compose.yml](https://github.com/bitmagnet-ng/bitmagnet-ng/blob/main/docker-compose.yml)
+- See Grafana, Prometheus, Loki, and Pyroscope configuration files and provisioned dashboards in [observability/](https://github.com/bitmagnet-ng/bitmagnet-ng/tree/main/observability)
 
 ![Grafana dashboard](/images/grafana-1.png)
 

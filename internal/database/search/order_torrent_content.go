@@ -3,9 +3,9 @@ package search
 import (
 	"fmt"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/database/query"
-	"github.com/Harry2687/bitmagnet-ng/internal/maps"
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/query"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/maps"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 	"gorm.io/gorm/clause"
 )
 

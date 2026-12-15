@@ -4,8 +4,8 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
-	migrationssql "github.com/Harry2687/bitmagnet-ng/migrations"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
+	migrationssql "github.com/bitmagnet-ng/bitmagnet-ng/migrations"
 	goose "github.com/pressly/goose/v3"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

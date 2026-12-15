@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/metainfo"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/metainfo"
 )
 
 type utf8Checker struct{}

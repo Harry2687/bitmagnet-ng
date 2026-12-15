@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/auth"
-	"github.com/Harry2687/bitmagnet-ng/internal/lazy"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/auth"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/urfave/cli/v2"
 	"go.uber.org/fx"

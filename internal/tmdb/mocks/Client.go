@@ -5,7 +5,7 @@ package tmdb_mocks
 import (
 	context "context"
 
-	tmdb "github.com/Harry2687/bitmagnet-ng/internal/tmdb"
+	tmdb "github.com/bitmagnet-ng/bitmagnet-ng/internal/tmdb"
 	mock "github.com/stretchr/testify/mock"
 )
 

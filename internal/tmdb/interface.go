@@ -5,7 +5,7 @@ package tmdb
 import (
 	"context"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/model"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 )
 
 type Client interface {

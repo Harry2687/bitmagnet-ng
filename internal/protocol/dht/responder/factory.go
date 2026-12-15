@@ -3,9 +3,9 @@ package responder
 import (
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/concurrency"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/concurrency"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable"
 	"github.com/prometheus/client_golang/prometheus"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

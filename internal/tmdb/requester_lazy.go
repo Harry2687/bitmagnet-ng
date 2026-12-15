@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/concurrency"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/concurrency"
 	"github.com/go-resty/resty/v2"
 	"go.uber.org/zap"
 	"golang.org/x/sync/semaphore"

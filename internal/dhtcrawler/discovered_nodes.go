@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/concurrency"
-	"github.com/Harry2687/bitmagnet-ng/internal/protocol/dht/ktable"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/concurrency"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol/dht/ktable"
 	lru "github.com/hashicorp/golang-lru/v2/expirable"
 	"go.uber.org/fx"
 )

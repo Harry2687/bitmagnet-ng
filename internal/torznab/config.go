@@ -3,7 +3,7 @@ package torznab
 import (
 	"strings"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/slice"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/slice"
 )
 
 type Config struct {

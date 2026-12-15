@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/config"
-	"github.com/Harry2687/bitmagnet-ng/internal/config/configresolver"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/config/configresolver"
 	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

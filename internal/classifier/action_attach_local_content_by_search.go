@@ -1,7 +1,7 @@
 package classifier
 
 import (
-	"github.com/Harry2687/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
 )
 
 const attachLocalContentBySearchName = "attach_local_content_by_search"

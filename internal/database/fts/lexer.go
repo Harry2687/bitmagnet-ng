@@ -3,7 +3,7 @@ package fts
 import (
 	"errors"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/lexer"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lexer"
 )
 
 func newLexer(str string) ftsLexer {

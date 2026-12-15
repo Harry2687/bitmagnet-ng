@@ -3,7 +3,7 @@ package regex_test
 import (
 	"testing"
 
-	"github.com/Harry2687/bitmagnet-ng/internal/regex"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/regex"
 	"github.com/stretchr/testify/assert"
 )
 
