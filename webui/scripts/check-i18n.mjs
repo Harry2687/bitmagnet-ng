@@ -5,17 +5,25 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const translationsDir = path.resolve(__dirname, "../src/lib/i18n/translations");
 
-const flattenKeys = (obj, prefix = "") => {
-  const keys = [];
+const flattenEntries = (obj, prefix = "") => {
+  const entries = [];
   for (const [key, value] of Object.entries(obj)) {
     const fullKey = prefix ? `${prefix}.${key}` : key;
     if (value && typeof value === "object" && !Array.isArray(value)) {
-      keys.push(...flattenKeys(value, fullKey));
+      entries.push(...flattenEntries(value, fullKey));
     } else {
-      keys.push(fullKey);
+      entries.push([fullKey, value]);
     }
   }
-  return keys;
+  return entries;
+};
+
+const extractPlaceholders = (text) => {
+  if (typeof text !== "string") {
+    return [];
+  }
+  const matches = text.match(/\{\{[^}]+\}\}/g);
+  return matches ? matches.sort() : [];
 };
 
 const files = fs
@@ -31,18 +39,59 @@ if (!files.includes("en.json")) {
 const enData = JSON.parse(
   fs.readFileSync(path.join(translationsDir, "en.json"), "utf8"),
 );
-const enKeys = new Set(flattenKeys(enData));
+const enMap = new Map(flattenEntries(enData));
 
 let hasErrors = false;
 for (const file of files) {
   const fullPath = path.join(translationsDir, file);
   try {
     const data = JSON.parse(fs.readFileSync(fullPath, "utf8"));
-    const keys = flattenKeys(data);
-    const unknownKeys = keys.filter((k) => !enKeys.has(k));
+    const entries = flattenEntries(data);
+    const entryMap = new Map(entries);
+
+    const missingKeys = [...enMap.keys()].filter((k) => !entryMap.has(k));
+    if (missingKeys.length > 0) {
+      console.error(
+        `[i18n] ${file} is missing ${missingKeys.length} key(s): ${missingKeys.join(", ")}`,
+      );
+      hasErrors = true;
+    }
+
+    const emptyOrPlaceholderKeys = entries
+      .filter(
+        ([, val]) =>
+          typeof val !== "string" || val.trim() === "" || val === "__missing__",
+      )
+      .map(([k]) => k);
+    if (emptyOrPlaceholderKeys.length > 0) {
+      console.error(
+        `[i18n] ${file} has ${emptyOrPlaceholderKeys.length} untranslated or blank key(s): ${emptyOrPlaceholderKeys.join(", ")}`,
+      );
+      hasErrors = true;
+    }
+
+    const mismatchedPlaceholders = [];
+    for (const [key, enVal] of enMap.entries()) {
+      if (!entryMap.has(key)) {
+        continue;
+      }
+      const expected = extractPlaceholders(enVal).join(",");
+      const actual = extractPlaceholders(entryMap.get(key)).join(",");
+      if (expected !== actual) {
+        mismatchedPlaceholders.push(`${key} (${expected} vs ${actual})`);
+      }
+    }
+    if (mismatchedPlaceholders.length > 0) {
+      console.error(
+        `[i18n] ${file} has interpolation placeholder mismatches: ${mismatchedPlaceholders.join("; ")}`,
+      );
+      hasErrors = true;
+    }
+
+    const unknownKeys = [...entryMap.keys()].filter((k) => !enMap.has(k));
     if (unknownKeys.length > 0) {
       console.warn(
-        `[i18n] ${file} has ${unknownKeys.length} extra key(s) not in en.json`,
+        `[i18n] ${file} has ${unknownKeys.length} extra key(s) not in en.json: ${unknownKeys.join(", ")}`,
       );
     }
   } catch (err) {
@@ -56,5 +105,5 @@ if (hasErrors) {
 }
 
 console.log(
-  `[i18n] Verified ${files.length} locale files (${enKeys.size} base keys in en.json).`,
+  `[i18n] Verified ${files.length} locale files (${enMap.size} base keys in en.json).`,
 );

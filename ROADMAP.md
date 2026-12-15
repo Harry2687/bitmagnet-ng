@@ -142,7 +142,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [ ] Replace the original upstream `bitmagnet` logo and favicon with a new `bitmagnet-ng` brand mark and icon set across `webui/` (navbar brand logo and favicons), `docs/` (VitePress navbar logo and favicons), `README.md`, and the GitHub organization avatar
 - [ ] Refresh Web UI screenshots in `docs/public/images/` (`webui-1.png`, `webui-reprocess.png`, `webui-health-check.png`) from the React UI
 - [x] Clean up upstream leftovers in `.github/FUNDING.yml`, `.github/ISSUE_TEMPLATE/`, and `docker-compose.yml` (replace EOL `grafana/agent` and remove leftover `REDIS_HOST`)
-- [ ] Complete missing Web UI i18n keys across all 14 non-English locales and extend `webui/scripts/check-i18n.mjs` to check missing keys against `en.json`
+- [x] Complete missing Web UI i18n keys across all 14 non-English locales and extend `webui/scripts/check-i18n.mjs` to check missing keys against `en.json`
 
 ### Release Cut
 
