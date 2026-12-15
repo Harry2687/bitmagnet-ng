@@ -9,7 +9,7 @@ RUN bun install --frozen-lockfile
 COPY webui ./
 RUN bun run build
 
-FROM golang:1.26.12-alpine3.24 AS build
+FROM golang:1.27.5-alpine3.24 AS build
 
 RUN apk --update add \
     gcc \
