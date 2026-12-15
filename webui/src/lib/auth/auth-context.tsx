@@ -158,6 +158,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async (): Promise<AuthState> => {
     const token = getStoredAuthToken();
+    setStoredAuthToken(null);
+    queryClient.clear();
     if (token) {
       try {
         await fetch(getAuthLogoutEndpoint(), {
@@ -170,8 +172,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Ignore network errors and always clear local session state.
       }
     }
-    setStoredAuthToken(null);
-    queryClient.clear();
     return refresh();
   }, [queryClient, refresh]);
 

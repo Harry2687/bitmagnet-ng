@@ -2232,6 +2232,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (
+    (pathname === "/auth/logout" || pathname === "/subpath/auth/logout") &&
+    req.method === "POST"
+  ) {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  if (
     pathname.startsWith("/feeds/") ||
     pathname.startsWith("/subpath/feeds/")
   ) {
