@@ -39,8 +39,13 @@ func TestJSONSchema(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, result.Valid())
 
-	// validate 0.1, previous /bitmagnet-ng/, and legacy upstream $schema URLs remain accepted for drop-in compatibility
-	for _, alias := range []string{compatSchemaID, prevRepoSchemaID, prevRepoCompatSchemaID, legacySchemaID} {
+	// validate 0.1, previous /bitmagnet-ng/, and legacy upstream $schema URLs remain accepted
+	for _, alias := range []string{
+		compatSchemaID,
+		prevRepoSchemaID,
+		prevRepoCompatSchemaID,
+		legacySchemaID,
+	} {
 		aliasDocLoader := gojsonschema.NewGoLoader(map[string]any{
 			"$schema": alias,
 		})
