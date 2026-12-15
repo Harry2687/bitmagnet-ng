@@ -56,6 +56,7 @@ func (m authMiddleware) Apply(g *gin.Engine) error {
 	}
 
 	g.Use(auth.GinMiddleware(svc))
+	g.POST("/auth/logout", auth.LogoutHandler(svc))
 
 	return nil
 }

@@ -1,6 +1,7 @@
 package cors
 
 import (
+	"slices"
 	"time"
 
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/httpserver"
@@ -25,6 +26,14 @@ type Result struct {
 
 func New(p Params) Result {
 	config := p.Config.Cors
+	if config.AllowCredentials && slices.Contains(config.AllowedOrigins, "*") && p.Logger != nil {
+		p.Logger.Warn("http_server.cors.allow_credentials should not be combined with wildcard allowed_origins")
+	}
+
+	logger := zap.NewNop().Sugar()
+	if p.Logger != nil {
+		logger = p.Logger
+	}
 
 	return Result{
 		Option: corsOption{gincors.New(cors.Options{
@@ -39,7 +48,7 @@ func New(p Params) Result {
 			OptionsSuccessStatus: config.OptionsSuccessStatus,
 			Debug:                config.Debug,
 			// we don't need every request logged so apply sampling
-			Logger: corsLogger{p.Logger.WithOptions(zap.WrapCore(func(core zapcore.Core) zapcore.Core {
+			Logger: corsLogger{logger.WithOptions(zap.WrapCore(func(core zapcore.Core) zapcore.Core {
 				return zapcore.NewSamplerWithOptions(core, time.Hour, 10, 0)
 			})).Named("cors")},
 		})},

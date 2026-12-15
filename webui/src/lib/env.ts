@@ -15,6 +15,13 @@ export const getGraphqlEndpoint = (): string => {
   return new URL("../graphql", getDocumentBaseUri()).toString();
 };
 
+export const getAuthLogoutEndpoint = (): string => {
+  if (import.meta.env.DEV) {
+    return "/auth/logout";
+  }
+  return new URL("../auth/logout", getDocumentBaseUri()).toString();
+};
+
 export const getFeedsBaseUrl = (): string => {
   if (import.meta.env.DEV) {
     return "http://localhost:3333/feeds/";

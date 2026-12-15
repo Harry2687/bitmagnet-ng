@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"errors"
@@ -104,6 +105,7 @@ type Service interface {
 	EnsureInitialAdmin(ctx context.Context) error
 	SetupInitialAdmin(ctx context.Context, username, password string) (User, string, error)
 	Login(ctx context.Context, username, password string) (User, string, error)
+	RevokeToken(ctx context.Context, rawToken string) error
 	Authenticate(ctx context.Context, req Request) (Identity, error)
 
 	ListUsers(ctx context.Context) ([]User, error)
@@ -134,6 +136,7 @@ type service struct {
 	proxyAuth       *ProxyAuthenticator
 	loginLimiter    concurrency.KeyedLimiter
 	verifiedAPIKeys *lru.LRU[string, cachedAPIKey]
+	revokedTokens   *lru.LRU[string, time.Time]
 }
 
 func NewService(cfg Config, q *dao.Query) Service {
@@ -144,6 +147,8 @@ func NewService(cfg Config, q *dao.Query) Service {
 		proxyAuth = nil
 	}
 
+	revocationTTL := max(cfg.TokenDuration, 7*24*time.Hour)
+
 	return &service{
 		cfg:             cfg,
 		dao:             q,
@@ -151,6 +156,7 @@ func NewService(cfg Config, q *dao.Query) Service {
 		proxyAuth:       proxyAuth,
 		loginLimiter:    concurrency.NewKeyedLimiter(rate.Every(6*time.Second), 10, 10_000, 15*time.Minute),
 		verifiedAPIKeys: lru.NewLRU[string, cachedAPIKey](1024, nil, 5*time.Minute),
+		revokedTokens:   lru.NewLRU[string, time.Time](4096, nil, revocationTTL),
 	}
 }
 
@@ -358,6 +364,10 @@ func (s *service) authenticateJWT(ctx context.Context, token string) (Identity, 
 		return Identity{}, false, err
 	}
 
+	if s.isTokenRevoked(tokenRevocationKey(claims, token)) {
+		return Identity{}, false, nil
+	}
+
 	row, err := s.dao.AuthUser.WithContext(ctx).
 		Where(s.dao.AuthUser.ID.Eq(claims.Sub)).
 		First()
@@ -373,7 +383,11 @@ func (s *service) authenticateJWT(ctx context.Context, token string) (Identity, 
 		return Identity{}, false, nil
 	}
 
-	if claims.Iat < row.UpdatedAt.Truncate(time.Second).Unix() {
+	if claims.IatNano > 0 {
+		if claims.IatNano < row.UpdatedAt.UTC().UnixNano() {
+			return Identity{}, false, nil
+		}
+	} else if claims.Iat < row.UpdatedAt.Truncate(time.Second).Unix() {
 		return Identity{}, false, nil
 	}
 
@@ -728,7 +742,7 @@ func (s *service) UpdateUser(ctx context.Context, input UpdateUserInput) (User, 
 			}
 		}
 
-		now := s.now().UTC()
+		now := nextUpdatedAt(s.now().UTC(), existing.UpdatedAt.UTC())
 		updates := map[string]any{
 			"role":       nextRole.String(),
 			"enabled":    nextEnabled,
@@ -826,7 +840,7 @@ func (s *service) ChangePassword(ctx context.Context, userID, currentPassword, n
 		return ErrInvalidCredentials
 	}
 
-	return s.updatePasswordHash(ctx, row.ID, newPassword)
+	return s.updatePasswordHash(ctx, row.ID, newPassword, row.UpdatedAt)
 }
 
 func (s *service) SetPasswordByUsername(ctx context.Context, username, newPassword string) error {
@@ -846,10 +860,14 @@ func (s *service) SetPasswordByUsername(ctx context.Context, username, newPasswo
 		return err
 	}
 
-	return s.updatePasswordHash(ctx, row.ID, newPassword)
+	return s.updatePasswordHash(ctx, row.ID, newPassword, row.UpdatedAt)
 }
 
-func (s *service) updatePasswordHash(ctx context.Context, userID, newPassword string) error {
+func (s *service) updatePasswordHash(
+	ctx context.Context,
+	userID, newPassword string,
+	prevUpdatedAt time.Time,
+) error {
 	passwordHash, err := hashPassword(newPassword)
 	if err != nil {
 		return err
@@ -859,7 +877,7 @@ func (s *service) updatePasswordHash(ctx context.Context, userID, newPassword st
 		Where(s.dao.AuthUser.ID.Eq(userID)).
 		UpdateColumns(map[string]any{
 			"password_hash": passwordHash,
-			"updated_at":    s.now().UTC(),
+			"updated_at":    nextUpdatedAt(s.now().UTC(), prevUpdatedAt.UTC()),
 		})
 
 	return updateErr
@@ -995,6 +1013,49 @@ func (s *service) DeleteAPIKey(ctx context.Context, actor Identity, id string) e
 	return nil
 }
 
+func (s *service) RevokeToken(ctx context.Context, rawToken string) error {
+	trimmed := strings.TrimSpace(rawToken)
+	if trimmed == "" || s.revokedTokens == nil {
+		return nil
+	}
+
+	secret, err := s.resolveJWTSecret(ctx)
+	if err != nil {
+		return err
+	}
+
+	claims, err := VerifyToken(secret, trimmed, s.now().UTC())
+	if err != nil {
+		if errors.Is(err, errInvalidToken) || errors.Is(err, errExpiredToken) {
+			return nil
+		}
+
+		return err
+	}
+
+	s.revokedTokens.Add(tokenRevocationKey(claims, trimmed), time.Unix(claims.Exp, 0).UTC())
+
+	return nil
+}
+
+func (s *service) isTokenRevoked(key string) bool {
+	if s.revokedTokens == nil || key == "" {
+		return false
+	}
+
+	exp, ok := s.revokedTokens.Get(key)
+	if !ok {
+		return false
+	}
+
+	if !exp.After(s.now().UTC()) {
+		s.revokedTokens.Remove(key)
+		return false
+	}
+
+	return true
+}
+
 func (s *service) issueToken(ctx context.Context, user User) (string, error) {
 	secret, err := s.resolveJWTSecret(ctx)
 	if err != nil {
@@ -1006,6 +1067,11 @@ func (s *service) issueToken(ctx context.Context, user User) (string, error) {
 		duration = 7 * 24 * time.Hour
 	}
 
+	jti, err := generateTokenID()
+	if err != nil {
+		return "", err
+	}
+
 	now := s.now().UTC()
 
 	return SignToken(secret, Claims{
@@ -1013,9 +1079,39 @@ func (s *service) issueToken(ctx context.Context, user User) (string, error) {
 		Username: user.Username,
 		Role:     user.Role,
 		Iss:      jwtIssuer,
+		Jti:      jti,
 		Iat:      now.Unix(),
+		IatNano:  now.UnixNano(),
 		Exp:      now.Add(duration).Unix(),
 	})
+}
+
+func generateTokenID() (string, error) {
+	buf := make([]byte, 16)
+	if _, err := rand.Read(buf); err != nil {
+		return "", fmt.Errorf("failed to generate token id: %w", err)
+	}
+
+	return hex.EncodeToString(buf), nil
+}
+
+func tokenRevocationKey(claims Claims, rawToken string) string {
+	if claims.Jti != "" {
+		return claims.Jti
+	}
+
+	sum := sha256.Sum256([]byte(rawToken))
+
+	return hex.EncodeToString(sum[:])
+}
+
+func nextUpdatedAt(now, prev time.Time) time.Time {
+	// Advance by 1us when updating within the same tick so Postgres timestamptz preserves monotonicity.
+	if !now.After(prev) {
+		return prev.Add(time.Microsecond)
+	}
+
+	return now
 }
 
 func (s *service) resolveJWTSecret(ctx context.Context) ([]byte, error) {

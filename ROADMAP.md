@@ -125,7 +125,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ### Security & Container Hardening
 
-- [ ] Review default CORS policy (`internal/httpserver/config.go`), add standard HTTP security headers, and review JWT session storage / revocation behavior (password change, user disable, logout)
+- [x] Review default CORS policy (`internal/httpserver/config.go`), add standard HTTP security headers, and review JWT session storage / revocation behavior (password change, user disable, logout)
 - [ ] Align and pin Docker base images across `Dockerfile`, `ci.Dockerfile`, and `goreleaser.Dockerfile`, add container `HEALTHCHECK`, and evaluate non-root execution while preserving config mount compatibility
 - [ ] Enable Docker build provenance/SBOM attestations in `.github/workflows/ghcr.yml`
 - [ ] Add `govulncheck` and `bun audit` to CI, configure `.github/dependabot.yml`, and add `SECURITY.md`

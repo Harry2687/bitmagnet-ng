@@ -72,6 +72,8 @@ Configuration values are loaded in the following order (highest precedence first
 
 - `http_server.local_address` (default: `:3333`): Bind address and port
 - `http_server.base_path` (default: empty): Subpath prefix when hosting behind a reverse proxy (for example `/bitmagnet` serves the UI at `/bitmagnet/webui/` and rewrites `<base href>` automatically)
+- `http_server.security_headers` (default: `true`): Adds defensive response headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`)
+- `http_server.cors.*`: Cross-origin defaults allow `*` without credentials and restrict preflight headers to `Authorization`, `Content-Type`, `Accept`, and `X-Api-Key`. Restrict `http_server.cors.allowed_origins` when exposing directly to untrusted origins.
 - `http_server.options` (default: `["*"]`): Enabled HTTP components (`cors`, `feeds`, `graphql`, `import`, `prometheus`, `torznab`, `status`, `webui`). `pprof` is opt-in and excluded from `"*"`; add `"pprof"` explicitly (for example `HTTP_SERVER_OPTIONS=*,pprof`) to enable `/debug/pprof/*`, or prefix any option with `"-"` (for example `["*", "-prometheus"]`) to disable it.
 
 ### DHT Crawler, Networking & Disk Limits (`dht_crawler.*`, `dht_server.*`, `metainfo_requester.*`)

@@ -13,8 +13,9 @@ import (
 )
 
 type stubAuthService struct {
-	cfg    auth.Config
-	authFn func(ctx context.Context, req auth.Request) (auth.Identity, error)
+	cfg      auth.Config
+	authFn   func(ctx context.Context, req auth.Request) (auth.Identity, error)
+	revokeFn func(ctx context.Context, rawToken string) error
 }
 
 func (s *stubAuthService) Config() auth.Config { return s.cfg }
@@ -31,6 +32,14 @@ func (*stubAuthService) SetupInitialAdmin(context.Context, string, string) (auth
 
 func (*stubAuthService) Login(context.Context, string, string) (auth.User, string, error) {
 	return auth.User{}, "", nil
+}
+
+func (s *stubAuthService) RevokeToken(ctx context.Context, rawToken string) error {
+	if s.revokeFn != nil {
+		return s.revokeFn(ctx, rawToken)
+	}
+
+	return nil
 }
 
 func (s *stubAuthService) Authenticate(ctx context.Context, req auth.Request) (auth.Identity, error) {
@@ -89,6 +98,7 @@ func setupRouter(svc auth.Service) *gin.Engine {
 	g.POST("/import", okHandler)
 	g.GET("/metrics", okHandler)
 	g.POST("/graphql", okHandler)
+	g.POST("/auth/logout", auth.LogoutHandler(svc))
 
 	return g
 }
@@ -211,5 +221,37 @@ func TestGinMiddleware(t *testing.T) {
 		g.ServeHTTP(rec, req)
 		assert.Equal(t, http.StatusUnauthorized, rec.Code)
 		assert.Equal(t, "203.0.113.50:12345", gotReq.RemoteAddr)
+	})
+
+	t.Run("logout handler revokes presented bearer token idempotently", func(t *testing.T) {
+		t.Parallel()
+
+		var revoked []string
+
+		g := setupRouter(&stubAuthService{
+			cfg: auth.Config{Enabled: true},
+			authFn: func(context.Context, auth.Request) (auth.Identity, error) {
+				return auth.Identity{Authenticated: true, Role: auth.RoleReadOnly}, nil
+			},
+			revokeFn: func(_ context.Context, rawToken string) error {
+				revoked = append(revoked, rawToken)
+				return nil
+			},
+		})
+
+		rec := httptest.NewRecorder()
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "/auth/logout", nil)
+		require.NoError(t, err)
+		req.Header.Set("Authorization", "Bearer header.payload.sig")
+		g.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusNoContent, rec.Code)
+		assert.Equal(t, []string{"header.payload.sig"}, revoked)
+
+		recEmpty := httptest.NewRecorder()
+		reqEmpty, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "/auth/logout", nil)
+		require.NoError(t, err)
+		g.ServeHTTP(recEmpty, reqEmpty)
+		assert.Equal(t, http.StatusNoContent, recEmpty.Code)
+		assert.Len(t, revoked, 1)
 	})
 }

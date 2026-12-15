@@ -27,7 +27,9 @@ type Claims struct {
 	Username string `json:"username"`
 	Role     Role   `json:"role"`
 	Iss      string `json:"iss"`
+	Jti      string `json:"jti,omitempty"`
 	Iat      int64  `json:"iat"`
+	IatNano  int64  `json:"iat_nano,omitempty"`
 	Exp      int64  `json:"exp"`
 }
 

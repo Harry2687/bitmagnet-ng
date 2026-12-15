@@ -52,6 +52,9 @@ func New(p Params) Result {
 						ginzap.Ginzap(ginLogger, time.RFC3339, true),
 						ginzap.RecoveryWithZap(ginLogger, true),
 					)
+					if p.Config.SecurityHeaders {
+						g.Use(securityHeadersMiddleware())
+					}
 					options, optionsErr := resolveOptions(p.Config.Options, p.Options)
 					if optionsErr != nil {
 						return optionsErr

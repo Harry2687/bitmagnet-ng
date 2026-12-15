@@ -115,3 +115,17 @@ func extractAPIKey(c *gin.Context) string {
 
 	return strings.TrimSpace(c.Query(APIKeyQueryParam))
 }
+
+// LogoutHandler revokes the presented Bearer JWT session token (idempotent).
+func LogoutHandler(svc Service) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if token := extractBearerToken(c); token != "" {
+			if err := svc.RevokeToken(c.Request.Context(), token); err != nil {
+				c.AbortWithStatus(http.StatusInternalServerError)
+				return
+			}
+		}
+
+		c.Status(http.StatusNoContent)
+	}
+}
