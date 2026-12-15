@@ -126,14 +126,14 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 ### Security & Container Hardening
 
 - [x] Review default CORS policy (`internal/httpserver/config.go`), add standard HTTP security headers, and review JWT session storage / revocation behavior (password change, user disable, logout)
-- [ ] Align and pin Docker base images across `Dockerfile`, `ci.Dockerfile`, and `goreleaser.Dockerfile`, add container `HEALTHCHECK`, and evaluate non-root execution while preserving config mount compatibility
-- [ ] Enable Docker build provenance/SBOM attestations in `.github/workflows/ghcr.yml`
-- [ ] Add `govulncheck` and `bun audit` to CI, configure `.github/dependabot.yml`, and add `SECURITY.md`
+- [x] Align and pin Docker base images across `Dockerfile`, `ci.Dockerfile`, and `goreleaser.Dockerfile`, add container `HEALTHCHECK`, and evaluate non-root execution while preserving config mount compatibility
+- [x] Enable Docker build provenance/SBOM attestations in `.github/workflows/ghcr.yml`
+- [x] Add `govulncheck` and `bun audit` to CI, configure `.github/dependabot.yml`, and add `SECURITY.md`
 
 ### Release Engineering & CI Polish
 
-- [ ] Add `v{{major}}` (`v1`) floating Docker tags, remove dead PR logic, pin GoReleaser version, and add a pre-manifest container smoke test in `.github/workflows/ghcr.yml`
-- [ ] Evaluate adding `windows/arm64` and `freebsd/arm64` targets in `.goreleaser.yml`
+- [x] Add `v{{major}}` (`v1`) floating Docker tags, remove dead PR logic, pin GoReleaser version, and add a pre-manifest container smoke test in `.github/workflows/ghcr.yml`
+- [x] Evaluate adding `windows/arm64` and `freebsd/arm64` targets in `.goreleaser.yml`
 - [x] Add VitePress docs build verification (`task build-docsite`) to `.github/workflows/checks.yml`
 
 ### Documentation, i18n & Repository Hygiene

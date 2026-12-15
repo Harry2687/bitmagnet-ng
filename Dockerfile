@@ -9,7 +9,7 @@ RUN bun install --frozen-lockfile
 COPY webui ./
 RUN bun run build
 
-FROM golang:1.25.14-alpine3.24 AS build
+FROM golang:1.26.12-alpine3.24 AS build
 
 RUN apk --update add \
     gcc \
@@ -29,10 +29,21 @@ RUN go build -ldflags "-s -w -X github.com/bitmagnet-ng/bitmagnet-ng/internal/ve
 FROM alpine:3.24
 
 RUN apk --update add \
+    ca-certificates \
     curl \
     iproute2-ss \
-    && rm -rf /var/cache/apk/*
+    tzdata \
+    && rm -rf /var/cache/apk/* \
+    && addgroup -g 1000 -S bitmagnet \
+    && adduser -u 1000 -S -G bitmagnet -h /home/bitmagnet bitmagnet \
+    && mkdir -p /home/bitmagnet/.config/bitmagnet /home/bitmagnet/.local/share/bitmagnet \
+    && chown -R bitmagnet:bitmagnet /home/bitmagnet
 
 COPY --from=build /build/bitmagnet /usr/bin/bitmagnet
+
+# Preserve root by default for drop-in /root/.config/bitmagnet mount compatibility;
+# deployments may opt into non-root execution with user: "1000:1000" and HOME=/home/bitmagnet.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD ["curl", "-fsS", "http://127.0.0.1:3333/status"]
 
 ENTRYPOINT ["bitmagnet"]
