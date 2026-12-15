@@ -92,6 +92,111 @@ jobs:
       - name: Run E2E tests
         run: bun run test:e2e
 
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["16", "17"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}-alpine
+        env:
+          PGUSER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bitmagnet
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Run PostgreSQL integration and upgrade tests
+        run: go test -v -count=1 -tags=integration -timeout=10m ./internal/integration/...
+        env:
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: "5432"
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+
+  fullstack-e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          PGUSER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bitmagnet
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install and build Web UI
+        working-directory: webui
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+      - name: Build bitmagnet binary
+        run: go build -o /tmp/bitmagnet .
+      - name: Install Playwright Chromium
+        working-directory: webui
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Run full-stack E2E smoke test
+        run: |
+          /tmp/bitmagnet worker run --keys=http_server --keys=queue_server &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3333/status >/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          curl -sf http://127.0.0.1:3333/status >/dev/null
+          cd webui
+          PLAYWRIGHT_FULLSTACK=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3333 bun run test:e2e
+        env:
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: "5432"
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_NAME: bitmagnet
+          HTTP_SERVER_LOCAL_ADDRESS: 127.0.0.1:3333
+          AUTH_ENABLED: "true"
+          AUTH_JWT_SECRET: fullstack-e2e-test-secret-0123456789
+          AUTH_INITIAL_ADMIN_USERNAME: admin
+          AUTH_INITIAL_ADMIN_PASSWORD: Password123!
+          TMDB_ENABLED: "false"
+          LOG_LEVEL: error
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fullstack-playwright-report
+          path: webui/playwright-report
+          retention-days: 7
+
   docs:
     runs-on: ubuntu-latest
     defaults:

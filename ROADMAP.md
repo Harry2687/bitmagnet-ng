@@ -110,9 +110,9 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 
 ### Verification, Integration & Upgrade Testing
 
-- [ ] Add live Go + PostgreSQL integration tests in CI covering GraphQL, auth/API keys, Torznab, `/feeds`, `/import`, `/metrics`, `/status`, and `http_server.base_path`
-- [ ] Add a full-stack Playwright E2E smoke test against the compiled Go binary + PostgreSQL (in addition to the mocked UI E2E suite)
-- [ ] Add an automated upstream `v0.10.x` -> current schema migration test and verify compatibility across supported PostgreSQL versions (16, 17)
+- [x] Add live Go + PostgreSQL integration tests in CI covering GraphQL, auth/API keys, Torznab, `/feeds`, `/import`, `/metrics`, `/status`, and `http_server.base_path`
+- [x] Add a full-stack Playwright E2E smoke test against the compiled Go binary + PostgreSQL (in addition to the mocked UI E2E suite)
+- [x] Add an automated upstream `v0.10.x` -> current schema migration test and verify compatibility across supported PostgreSQL versions (16, 17)
 - [x] Expand unit test coverage in thin core packages (`internal/torznab`, `internal/queue`, `internal/worker`, `internal/app`)
 - [ ] Run a multi-day live soak test on `v1.0.0-rc.1` (DHT crawler, queue, RSS/Prowlarr ingestion, auth, and React Web UI)
 
