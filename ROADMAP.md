@@ -7,7 +7,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - **Drop-in compatibility:** Keep the `bitmagnet` binary name, CLI commands, environment variables, XDG config/data paths, PostgreSQL schema (forward-compatible from upstream `v0.10.x`), and HTTP/API endpoints (`/webui`, `/graphql`, `/torznab`, `/import`, `/metrics`).
 - **Database:** PostgreSQL only. SQLite is explicitly out of scope due to deep reliance on `tsvector`/GIN search, `EXPLAIN` budgeted counts, `pg_largeobject` bloom filters, and concurrent queue locking.
 - **Go module path:** `github.com/bitmagnet-ng/bitmagnet-ng` (renamed from `github.com/bitmagnet-io/bitmagnet` in Phase 4 once Phases 1–3 PR/fork consolidation completed).
-- **Web UI:** Currently Angular 21 to preserve drop-in compatibility and existing CI tests; Phase 4 rewrites the frontend using React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` stable.
+- **Web UI:** React 19 + Vite + TypeScript + Tailwind CSS v4 / shadcn/ui + TanStack (Router, Query, Table) + Recharts + i18next, built with Bun into `webui/dist` and embedded into the Go binary while keeping `/graphql` stable (rewritten from Angular in Phase 4).
 - **Documentation:** Phase 4 migrates upstream `bitmagnet.io` Jekyll docs to VitePress for `bitmagnet-ng` and deploys to GitHub Pages.
 - **Extensibility / Plugins:** Stay on native Go modules (`main` architecture) with YAML/CEL workflows and webhook actions rather than rebasing onto upstream's unfinished `upstream/next` WASM (`wazero`) rewrite. Selectively port/adapt high-value components from `upstream/next` (such as auth/RBAC, pre-persistence classification, and Angular upgrades) cleanly into native Go modules.
 - **Explicitly out of scope / deferred:**
@@ -103,3 +103,46 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Rename Go module path to `github.com/bitmagnet-ng/bitmagnet-ng` (`go.mod`, internal imports, codegen configs, Dockerfiles, Taskfile, and GoReleaser ldflags)
 - [x] Replace `bitmagnet.io` Jekyll docs with VitePress documentation for `bitmagnet-ng` and deploy via GitHub Pages
 - [x] Rewrite Web UI frontend with React + Vite + TypeScript + Tailwind CSS / shadcn/ui + TanStack (Router, Query, Table) while keeping `/graphql` API, embedded `/webui` serving, reverse-proxy base path, and existing i18n translations intact
+
+---
+
+## Phase 5: 1.0.0 Release Readiness
+
+### Verification, Integration & Upgrade Testing
+
+- [ ] Add live Go + PostgreSQL integration tests in CI covering GraphQL, auth/API keys, Torznab, `/feeds`, `/import`, `/metrics`, `/status`, and `http_server.base_path`
+- [ ] Add a full-stack Playwright E2E smoke test against the compiled Go binary + PostgreSQL (in addition to the mocked UI E2E suite)
+- [ ] Add an automated upstream `v0.10.x` -> current schema migration test and verify compatibility across supported PostgreSQL versions (16, 17)
+- [ ] Expand unit test coverage in thin core packages (`internal/torznab`, `internal/queue`, `internal/worker`, `internal/app`)
+- [ ] Run a multi-day live soak test on `v1.0.0-rc.1` (DHT crawler, queue, RSS/Prowlarr ingestion, auth, and React Web UI)
+
+### API, Schema & SemVer Stability
+
+- [ ] Finalize and freeze public contracts for 1.x SemVer compatibility (GraphQL schema, CLI flags, environment variables, HTTP routes, and forward-only migrations)
+- [ ] Decide on `0.1` -> `1.0` JSON Schema versioning for `classifier` and `import` schemas (preserving `0.1` URL aliases for compatibility)
+- [ ] Fix or remove the `go install github.com/bitmagnet-ng/bitmagnet-ng@latest` documentation in `docs/setup/installation.md` (since `webui/dist` is gitignored and built at release/Docker time)
+- [ ] Document the 1.x compatibility guarantees and supported PostgreSQL versions
+
+### Security & Container Hardening
+
+- [ ] Review default CORS policy (`internal/httpserver/config.go`), add standard HTTP security headers, and review JWT session storage / revocation behavior (password change, user disable, logout)
+- [ ] Align and pin Docker base images across `Dockerfile`, `ci.Dockerfile`, and `goreleaser.Dockerfile`, add container `HEALTHCHECK`, and evaluate non-root execution while preserving config mount compatibility
+- [ ] Enable Docker build provenance/SBOM attestations in `.github/workflows/ghcr.yml`
+- [ ] Add `govulncheck` and `bun audit` to CI, configure `.github/dependabot.yml`, and add `SECURITY.md`
+
+### Release Engineering & CI Polish
+
+- [ ] Add `v{{major}}` (`v1`) floating Docker tags, remove dead PR logic, pin GoReleaser version, and add a pre-manifest container smoke test in `.github/workflows/ghcr.yml`
+- [ ] Evaluate adding `windows/arm64` and `freebsd/arm64` targets in `.goreleaser.yml`
+- [ ] Add VitePress docs build verification (`task build-docsite`) to `.github/workflows/checks.yml`
+
+### Documentation, i18n & Repository Hygiene
+
+- [ ] Update `README.md` (replace "Planned Consolidation Roadmap" with current feature overview and quickstart) and add `CHANGELOG.md` and `CONTRIBUTING.md`
+- [ ] Refresh Web UI screenshots in `docs/public/images/` (`webui-1.png`, `webui-reprocess.png`, `webui-health-check.png`) from the React UI
+- [ ] Clean up upstream leftovers in `.github/FUNDING.yml`, `.github/ISSUE_TEMPLATE/`, and `docker-compose.yml` (replace EOL `grafana/agent` and remove leftover `REDIS_HOST`)
+- [ ] Complete missing Web UI i18n keys across all 14 non-English locales and extend `webui/scripts/check-i18n.mjs` to check missing keys against `en.json`
+
+### Release Cut
+
+- [ ] Cut `v1.0.0-rc.1`, verify upgrade path and multi-day soak stability, and tag `v1.0.0`
