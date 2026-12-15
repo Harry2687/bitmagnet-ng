@@ -66,6 +66,10 @@ export default defineConfig({
         target: "http://localhost:3333",
         changeOrigin: true,
       },
+      "/auth": {
+        target: "http://localhost:3333",
+        changeOrigin: true,
+      },
       "/feeds": {
         target: "http://localhost:3333",
         changeOrigin: true,

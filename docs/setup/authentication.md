@@ -31,6 +31,18 @@ Key options:
 - `auth.allow_anonymous_read` (default: `false`): When `true`, unauthenticated requests may perform read-only queries while mutations and admin actions still require authentication.
 - `auth.initial_admin_username` / `auth.initial_admin_password`: Bootstraps an initial admin account on startup when no users exist yet. If left unset, the Web UI prompts you to create the initial admin user on first visit.
 
+## Session Storage & Token Revocation
+
+When signing in via the Web UI, the issued HS256 JWT is stored in browser `localStorage` and sent as `Authorization: Bearer <token>`.
+
+Previously issued JWTs are invalidated immediately in the following events:
+
+- **Sign out (`POST /auth/logout`):** The Web UI calls `POST /auth/logout` with the active bearer token before clearing local storage, revoking that token's unique `jti` on the server until expiration.
+- **Password change / admin password reset:** Updating a user's password advances `updated_at` and invalidates all earlier JWTs for that user.
+- **Role change or account disable/deletion:** Disabling or changing a user's role immediately invalidates prior tokens on the next authenticated request.
+
+For stateless headless integrations (Prowlarr, Sonarr, Radarr, `/import`), use revocable scoped **API Keys** rather than short-lived login JWTs.
+
 ## Roles & Permissions
 
 - **`read_only`**: Can browse/search torrents, view files and details, and use read-only API/Torznab endpoints.

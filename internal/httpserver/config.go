@@ -8,8 +8,11 @@ type Config struct {
 	// under a sub-path (for example "/bitmagnet"). Leave empty when serving at the root path.
 	BasePath string
 	GinMode  string
-	Cors     CorsConfig
-	Options  []string
+	// SecurityHeaders adds standard defensive HTTP response headers (X-Content-Type-Options,
+	// X-Frame-Options, Referrer-Policy, and Permissions-Policy) across HTTP responses.
+	SecurityHeaders bool
+	Cors            CorsConfig
+	Options         []string
 }
 
 // NormalizedBasePath returns BasePath normalized to either "" (root) or a leading-slash path
@@ -36,7 +39,8 @@ type CorsConfig struct {
 	// An origin may contain a wildcard (*) to replace 0 or more characters
 	// (i.e.: http://*.domain.com). Usage of wildcards implies a small performance penalty.
 	// Only one wildcard can be used per origin.
-	// Default value is ["*"]
+	// Default value is ["*"] with AllowCredentials disabled (Bearer / API key auth);
+	// restrict this list when exposing bitmagnet directly to untrusted browsers.
 	AllowedOrigins []string
 	// AllowedMethods is a list of methods the client is allowed to use with
 	// cross-domain requests. Default value is simple methods (HEAD, GET and POST).
@@ -44,7 +48,7 @@ type CorsConfig struct {
 	// AllowedHeaders is list of non simple headers the client is allowed to use with
 	// cross-domain requests.
 	// If the special "*" value is present in the list, all headers will be allowed.
-	// Default value is [].
+	// Default value is ["Authorization", "Content-Type", "Accept", "X-Api-Key"].
 	AllowedHeaders []string
 	// ExposedHeaders indicates which headers are safe to expose to the API of a CORS
 	// API specification
@@ -73,13 +77,13 @@ type CorsConfig struct {
 
 func NewDefaultConfig() Config {
 	return Config{
-		LocalAddress: ":3333",
-		BasePath:     "",
-		GinMode:      "release",
-		// todo review
+		LocalAddress:    ":3333",
+		BasePath:        "",
+		GinMode:         "release",
+		SecurityHeaders: true,
 		Cors: CorsConfig{
 			AllowedOrigins: []string{"*"},
-			AllowedHeaders: []string{"*"},
+			AllowedHeaders: []string{"Authorization", "Content-Type", "Accept", "X-Api-Key"},
 			Debug:          false,
 		},
 		Options: []string{"*"},

@@ -30,6 +30,8 @@ func (stubGQLAuthService) Login(context.Context, string, string) (auth.User, str
 	return auth.User{}, "", nil
 }
 
+func (stubGQLAuthService) RevokeToken(context.Context, string) error { return nil }
+
 func (stubGQLAuthService) Authenticate(context.Context, auth.Request) (auth.Identity, error) {
 	return auth.Identity{}, nil
 }

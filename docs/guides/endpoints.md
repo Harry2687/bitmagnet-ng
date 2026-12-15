@@ -15,6 +15,7 @@ description: HTTP endpoints exposed by bitmagnet-ng
 | `/torznab/*`     | `torznab`    | Torznab API for Prowlarr, Sonarr, Radarr, and compatible apps                                     |
 | `/feeds/:slug`   | `feeds`      | Custom RSS/Atom feeds backed by [Saved Searches](/guides/text-search#saved-searches-custom-feeds) |
 | `/import`        | `import`     | Batch torrent import endpoint (`POST /import`, async status via `GET /import/:id`)                |
+| `/auth/logout`   | _(auth)_     | Revokes the presented Bearer JWT session token (`POST /auth/logout` -> `204 No Content`)          |
 | `/metrics`       | `prometheus` | Prometheus metrics endpoint                                                                       |
 | `/debug/pprof/*` | `pprof`      | Go pprof profiling endpoints (opt-in; disabled by default)                                        |
 | `/status`        | `status`     | Health check and worker status endpoint                                                           |

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/graphql/api";
+import { getAuthLogoutEndpoint } from "@/lib/env";
 import { getStoredAuthToken, setStoredAuthToken } from "@/lib/graphql/client";
 import type * as generated from "@/lib/graphql/generated";
 
@@ -156,6 +157,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async (): Promise<AuthState> => {
+    const token = getStoredAuthToken();
+    if (token) {
+      try {
+        await fetch(getAuthLogoutEndpoint(), {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      } catch {
+        // Ignore network errors and always clear local session state.
+      }
+    }
     setStoredAuthToken(null);
     queryClient.clear();
     return refresh();
