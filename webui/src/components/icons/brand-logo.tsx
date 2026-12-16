@@ -2,9 +2,8 @@ import { useId, type SVGProps } from "react";
 
 export function BrandLogo(props: SVGProps<SVGSVGElement>) {
   const uid = useId().replaceAll(":", "");
-  const bgId = `bm-bg-${uid}`;
-  const arcId = `bm-arc-${uid}`;
-  const sparkId = `bm-spark-${uid}`;
+  const northId = `bm-north-${uid}`;
+  const southId = `bm-south-${uid}`;
 
   return (
     <svg
@@ -16,66 +15,61 @@ export function BrandLogo(props: SVGProps<SVGSVGElement>) {
     >
       <defs>
         <linearGradient
-          id={bgId}
-          x1="8"
-          y1="6"
-          x2="56"
-          y2="58"
+          id={northId}
+          x1="12"
+          y1="12"
+          x2="36"
+          y2="52"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#0f172a" />
-          <stop offset="100%" stopColor="#1e1b4b" />
+          <stop offset="0%" stopColor="#fb7185" />
+          <stop offset="100%" stopColor="#e11d48" />
         </linearGradient>
         <linearGradient
-          id={arcId}
-          x1="15"
-          y1="16"
-          x2="49"
-          y2="49"
+          id={southId}
+          x1="28"
+          y1="12"
+          x2="52"
+          y2="52"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="55%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#818cf8" />
-        </linearGradient>
-        <linearGradient
-          id={sparkId}
-          x1="32"
-          y1="12"
-          x2="32"
-          y2="30"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#e0f2fe" />
-          <stop offset="100%" stopColor="#38bdf8" />
+          <stop offset="100%" stopColor="#2563eb" />
         </linearGradient>
       </defs>
+      <path
+        d="M17.5 16v19.5c0 8.008 6.492 14.5 14.5 14.5"
+        stroke={`url(#${northId})`}
+        strokeWidth="10"
+        strokeLinecap="butt"
+      />
+      <path
+        d="M32 50c8.008 0 14.5-6.492 14.5-14.5V16"
+        stroke={`url(#${southId})`}
+        strokeWidth="10"
+        strokeLinecap="butt"
+      />
       <rect
-        x="2"
-        y="2"
-        width="60"
-        height="60"
-        rx="15"
-        fill={`url(#${bgId})`}
-        stroke="#334155"
-        strokeWidth="1.5"
+        x="12.5"
+        y="9.5"
+        width="10"
+        height="7"
+        rx="1.6"
+        fill="#e2e8f0"
+        stroke="#475569"
+        strokeWidth="1.2"
       />
-      <path
-        d="M19.5 21v14.5C19.5 42.404 25.096 48 32 48s12.5-5.596 12.5-12.5V21"
-        stroke={`url(#${arcId})`}
-        strokeWidth="6.5"
-        strokeLinecap="round"
+      <rect
+        x="41.5"
+        y="9.5"
+        width="10"
+        height="7"
+        rx="1.6"
+        fill="#e2e8f0"
+        stroke="#475569"
+        strokeWidth="1.2"
       />
-      <rect x="16.25" y="15" width="6.5" height="6.5" rx="2" fill="#e0f2fe" />
-      <rect x="41.25" y="15" width="6.5" height="6.5" rx="2" fill="#a5b4fc" />
-      <path
-        d="M32 14v11.5m-4.25-3.75L32 26l4.25-4.25"
-        stroke={`url(#${sparkId})`}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="32" cy="13.5" r="2.2" fill="#38bdf8" />
+      <path d="M32 9 L37 14 L32 19 L27 14 Z" fill="#f59e0b" />
     </svg>
   );
 }
