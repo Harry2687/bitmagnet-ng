@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Installation and drop-in migration instructions for bitmagnet-ng
+description: Install bitmagnet-ng with Docker Compose, PostgreSQL 16 or 17, prebuilt release binaries, or source builds, and migrate from upstream bitmagnet.
 ---
 
 # Installation
@@ -85,7 +85,7 @@ docker compose up -d bitmagnet
 - Same HTTP endpoints (`/webui`, `/graphql`, `/torznab`, `/feeds`, `/import`, `/metrics`, `/status`, `/auth/logout`)
 - Forward-compatible PostgreSQL migrations on PostgreSQL 16 and 17 (new migrations apply automatically on startup)
 
-Before upgrading from upstream `bitmagnet`, take a database backup (see [Backup, Export & Restore](/guides/backup-restore-merge)), then replace the image reference with `ghcr.io/bitmagnet-ng/bitmagnet-ng:latest`.
+Before upgrading from upstream `bitmagnet`, take a database backup (see [Backup, Export & Restore](/guides/backup-restore-merge)), then replace the image reference with `ghcr.io/bitmagnet-ng/bitmagnet-ng:latest`. For a full step-by-step walkthrough and feature comparison, see [Migrating from bitmagnet](/setup/migrating-from-bitmagnet).
 
 ## Native Installation (Release Binaries & Building from Source)
 

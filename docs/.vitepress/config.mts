@@ -1,12 +1,31 @@
 import { defineConfig } from "vitepress";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  buildLlmsArtifacts,
+  buildTransformHead,
+} from "./seo";
 
 export default defineConfig({
   base: "/",
-  title: "bitmagnet-ng",
-  description:
-    "Self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine with Web UI, GraphQL API and Servarr stack integration.",
+  lang: "en-US",
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
   cleanUrls: true,
   lastUpdated: true,
+
+  sitemap: {
+    hostname: SITE_URL,
+  },
+
+  transformHead(context) {
+    return buildTransformHead(context);
+  },
+
+  buildEnd(siteConfig) {
+    buildLlmsArtifacts(siteConfig);
+  },
 
   head: [
     [
@@ -46,6 +65,10 @@ export default defineConfig({
         text: "Setup",
         items: [
           { text: "Installation", link: "/setup/installation" },
+          {
+            text: "Migrating from bitmagnet",
+            link: "/setup/migrating-from-bitmagnet",
+          },
           { text: "Configuration", link: "/setup/configuration" },
           {
             text: "Authentication & Access Control",

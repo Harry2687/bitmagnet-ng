@@ -1,6 +1,6 @@
 ---
 title: FAQ
-description: Frequently asked questions about bitmagnet-ng
+description: Frequently asked questions about bitmagnet-ng, upstream bitmagnet migration, VPN/Gluetun setup, PostgreSQL requirements, DHT scraping, and classification.
 ---
 
 # Frequently Asked Questions
