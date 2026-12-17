@@ -327,7 +327,7 @@ func createTorrentModel(
 		FilesCount:  filesCount,
 		Sources: []model.TorrentsTorrentSource{
 			{
-				Source:   "dht",
+				Source:   torrentSourceDHT,
 				InfoHash: hash,
 			},
 		},
@@ -597,7 +597,7 @@ func createTorrentSourceModel(
 	leechers := model.NewNullUint(bloom.SafeApproximatedSize(&result.bfpe))
 
 	return model.TorrentsTorrentSource{
-		Source:   "dht",
+		Source:   torrentSourceDHT,
 		InfoHash: result.infoHash,
 		Seeders:  seeders,
 		Leechers: leechers,

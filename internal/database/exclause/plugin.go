@@ -2,6 +2,13 @@ package exclause
 
 import "gorm.io/gorm"
 
+const (
+	clauseWith      = "WITH"
+	clauseUnion     = "UNION"
+	clauseIntersect = "INTERSECT"
+	clauseExcept    = "EXCEPT"
+)
+
 // ExtraClausePlugin support plugin that not supported clause by gorm
 type ExtraClausePlugin struct{}
 
@@ -13,27 +20,27 @@ func (*ExtraClausePlugin) Name() string {
 // Initialize register BuildClauses
 func (*ExtraClausePlugin) Initialize(db *gorm.DB) error {
 	db.Callback().Query().Clauses = []string{
-		"WITH",
+		clauseWith,
 		"SELECT",
 		"FROM",
 		"WHERE",
 		"GROUP BY",
-		"UNION",
-		"INTERSECT",
-		"EXCEPT",
+		clauseUnion,
+		clauseIntersect,
+		clauseExcept,
 		"ORDER BY",
 		"LIMIT",
 		"FOR",
 	}
 	db.Callback().Row().Clauses = []string{
-		"WITH",
+		clauseWith,
 		"SELECT",
 		"FROM",
 		"WHERE",
 		"GROUP BY",
-		"UNION",
-		"INTERSECT",
-		"EXCEPT",
+		clauseUnion,
+		clauseIntersect,
+		clauseExcept,
 		"ORDER BY",
 		"LIMIT",
 		"FOR",

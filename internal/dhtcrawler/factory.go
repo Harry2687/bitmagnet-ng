@@ -42,6 +42,12 @@ type Params struct {
 	Logger           *zap.SugaredLogger
 }
 
+const (
+	metricsNamespace = "bitmagnet"
+	metricsSubsystem = "dht_crawler"
+	torrentSourceDHT = "dht"
+)
+
 type Result struct {
 	fx.Out
 	Worker worker.Worker `group:"workers"`
@@ -61,29 +67,29 @@ func New(params Params) Result {
 	var c crawler
 
 	persistedTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "bitmagnet",
-		Subsystem: "dht_crawler",
+		Namespace: metricsNamespace,
+		Subsystem: metricsSubsystem,
 		Name:      "persisted_total",
 		Help:      "A counter of persisted database entities.",
 	}, []string{"entity"})
 
 	preBlockedTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "bitmagnet",
-		Subsystem: "dht_crawler",
+		Namespace: metricsNamespace,
+		Subsystem: metricsSubsystem,
 		Name:      "pre_blocked_total",
 		Help:      "A counter of torrents blocked before database persistence.",
 	}, []string{"reason"})
 
 	dbSizeLimitExceeded := prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: "bitmagnet",
-		Subsystem: "dht_crawler",
+		Namespace: metricsNamespace,
+		Subsystem: metricsSubsystem,
 		Name:      "db_size_limit_exceeded",
 		Help:      "Whether the DHT crawler is paused due to exceeding db_size_limit (1 = paused, 0 = active).",
 	})
 
 	return Result{
 		Worker: worker.NewWorker(
-			"dht_crawler",
+			metricsSubsystem,
 			fx.Hook{
 				OnStart: func(context.Context) error {
 					active.Set(true)
@@ -128,7 +134,7 @@ func New(params Params) Result {
 						reseedInterval = time.Minute * 10
 					}
 
-					logger := params.Logger.Named("dht_crawler")
+					logger := params.Logger.Named(metricsSubsystem)
 
 					c = crawler{
 						kTable:                       params.KTable,

@@ -69,6 +69,8 @@ func NewProxyAuthenticator(cfg ProxyConfig) (*ProxyAuthenticator, error) {
 	}, nil
 }
 
+const authMethodProxy = "proxy"
+
 // Authenticate implements Authenticator for trusted reverse-proxy requests.
 func (p *ProxyAuthenticator) Authenticate(_ context.Context, req Request) (Identity, bool, error) {
 	username, ok := p.Extract(req)
@@ -78,7 +80,7 @@ func (p *ProxyAuthenticator) Authenticate(_ context.Context, req Request) (Ident
 
 	return Identity{
 		Authenticated: true,
-		AuthMethod:    "proxy",
+		AuthMethod:    authMethodProxy,
 		Username:      username,
 		Role:          p.ResolveRole(req.Headers, username, nil),
 	}, true, nil

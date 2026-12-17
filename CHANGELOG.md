@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Upgraded core Go dependencies across `go.mod` (Go `1.26.7`, `gorm v1.31.2`, `gorm.io/gen v0.3.29`, `pgx/v5 v5.13.0`, `gin v1.12.0`, `gqlgen v0.17.98`, `goose/v3 v3.30.2`, `anacrolix/dht/v2 v2.25.0`, `anacrolix/missinggo/v2 v2.13.0`, `golang.org/x/crypto v0.61.0`), regenerated DAO/GraphQL/enum/mock outputs, and bumped CI `golangci-lint` to `v2.16.0` (#82, #83).
+- Upgraded core Go dependencies across `go.mod` (Go `1.26.12`, `gorm v1.31.2`, `gorm.io/gen v0.3.29`, `pgx/v5 v5.13.0`, `gin v1.12.0`, `gqlgen v0.17.98`, `goose/v3 v3.30.2`, `anacrolix/dht/v2 v2.25.0`, `anacrolix/missinggo/v2 v2.13.0`, `golang.org/x/crypto v0.61.0`), regenerated DAO/GraphQL/enum/mock outputs, and bumped CI `golangci-lint` to `v2.16.0` (#82, #83).
 - Updated `actions/setup-node` to `v7` in CI workflows (#78).
 
 ### Fixed

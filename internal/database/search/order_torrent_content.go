@@ -9,6 +9,13 @@ import (
 	"gorm.io/gorm/clause"
 )
 
+const (
+	colPublishedAt = "published_at"
+	colInfoHash    = "info_hash"
+	colSize        = "size"
+	colName        = "name"
+)
+
 // TorrentContentOrderBy represents sort orders for torrent content search results
 // ENUM(relevance, published_at, updated_at, size, files_count, seeders, leechers, name, info_hash)
 type TorrentContentOrderBy string
@@ -31,7 +38,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "published_at",
+					Name:  colPublishedAt,
 				},
 				Desc: desc,
 			},
@@ -39,7 +46,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "info_hash",
+					Name:  colInfoHash,
 				},
 				Desc: desc,
 			},
@@ -57,7 +64,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "info_hash",
+					Name:  colInfoHash,
 				},
 				Desc: desc,
 			},
@@ -67,7 +74,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "size",
+					Name:  colSize,
 				},
 				Desc: desc,
 			},
@@ -75,7 +82,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "info_hash",
+					Name:  colInfoHash,
 				},
 				Desc: desc,
 			},
@@ -93,7 +100,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "info_hash",
+					Name:  colInfoHash,
 				},
 				Desc: desc,
 			},
@@ -111,7 +118,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "info_hash",
+					Name:  colInfoHash,
 				},
 				Desc: desc,
 			},
@@ -129,7 +136,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "info_hash",
+					Name:  colInfoHash,
 				},
 				Desc: desc,
 			},
@@ -139,7 +146,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrent,
-					Name:  "name",
+					Name:  colName,
 				},
 				Desc: desc,
 			},
@@ -150,7 +157,7 @@ func (ob TorrentContentOrderBy) Clauses(direction OrderDirection) []query.OrderB
 			OrderByColumn: clause.OrderByColumn{
 				Column: clause.Column{
 					Table: model.TableNameTorrentContent,
-					Name:  "info_hash",
+					Name:  colInfoHash,
 				},
 				Desc: desc,
 			},
