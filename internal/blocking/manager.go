@@ -181,7 +181,11 @@ func (m *manager) flush(ctx context.Context) error {
 	}
 
 	if len(hashes) > 0 {
-		if _, execErr := tx.Exec(ctx, "DELETE FROM torrents WHERE info_hash = any($1)", hashes); execErr != nil {
+		if _, execErr := tx.Exec(
+			ctx,
+			"DELETE FROM torrents WHERE info_hash = any($1)",
+			hashes,
+		); execErr != nil {
 			return fmt.Errorf("failed to delete from torrents table: %w", execErr)
 		}
 	}

@@ -24,7 +24,6 @@ func (k *nodeKeyspace) getLastRespondedBefore(t time.Time) []Node {
 }
 
 func (k *nodeKeyspace) getCandidatesForSampleInfoHashes(n int) []Node {
-	//nolint:prealloc
 	var candidates []Node
 
 	for _, it := range k.items {

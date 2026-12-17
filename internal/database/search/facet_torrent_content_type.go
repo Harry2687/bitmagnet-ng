@@ -20,7 +20,10 @@ func TorrentContentTypeFacet(options ...query.FacetOption) query.Facet {
 				}, options...)...,
 			),
 			field: func(q *dao.Query) field.Field {
-				return field.Field(q.TorrentContent.ContentType)
+				return field.NewField(
+					q.TorrentContent.TableName(),
+					string(q.TorrentContent.ContentType.ColumnName()),
+				)
 			},
 			parse: model.ParseContentType,
 		},

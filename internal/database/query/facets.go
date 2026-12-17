@@ -264,11 +264,13 @@ func (b optionBuilder) calculateAggregations(ctx context.Context) (Aggregations,
 	}
 
 	for _, facet := range b.facets {
-		go (func(facet Facet) {
+		go func(facet Facet) {
 			defer wgOuter.Done()
+
 			if !facet.IsAggregated() {
 				return
 			}
+
 			values, valuesErr := facet.Values(facetContext{
 				optionBuilder: b,
 				ctx:           ctx,
@@ -277,17 +279,21 @@ func (b optionBuilder) calculateAggregations(ctx context.Context) (Aggregations,
 				addErr(fmt.Errorf("failed to get values for key '%s': %w",
 					facet.Key(),
 					valuesErr))
+
 				return
 			}
+
 			filter := facet.Filter()
 			items := make(AggregationItems, len(values))
 			addItem := func(key string, item AggregationItem) {
 				mtx.Lock()
 				defer mtx.Unlock()
+
 				items[key] = item
 			}
 			wgInner := sync.WaitGroup{}
 			wgInner.Add(len(values))
+
 			for key, label := range values {
 				go func(key, label string) {
 					defer wgInner.Done()
@@ -301,13 +307,16 @@ func (b optionBuilder) calculateAggregations(ctx context.Context) (Aggregations,
 					}
 
 					criterias := facet.Criteria(FacetFilter{key: struct{}{}})
+
 					var criteria Criteria
+
 					switch facet.Logic() {
 					case model.FacetLogicAnd:
 						criteria = AndCriteria{criterias}
 					case model.FacetLogicOr:
 						criteria = OrCriteria{criterias}
 					}
+
 					aggBuilder, aggBuilderErr := Options(
 						facet.AggregationOption,
 						withCurrentFacet(facet.Key()),
@@ -316,20 +325,44 @@ func (b optionBuilder) calculateAggregations(ctx context.Context) (Aggregations,
 					if aggBuilderErr != nil {
 						addErr(
 							fmt.Errorf(
-								"failed to create aggregation option for key '%s': %w", facet.Key(), aggBuilderErr),
+								"failed to create aggregation option for key '%s': %w",
+								facet.Key(),
+								aggBuilderErr,
+							),
 						)
+
 						return
 					}
+
 					q := aggBuilder.NewSubQuery(ctx)
 					if preErr := aggBuilder.applyPre(q, false); preErr != nil {
-						addErr(fmt.Errorf("failed to apply pre for key '%s': %w", facet.Key(), preErr))
+						addErr(
+							fmt.Errorf(
+								"failed to apply pre for key '%s': %w",
+								facet.Key(),
+								preErr,
+							),
+						)
+
 						return
 					}
-					countResult, countErr := dao.BudgetedCount(q.UnderlyingDB(), b.aggregationBudget)
+
+					countResult, countErr := dao.BudgetedCount(
+						q.UnderlyingDB(),
+						b.aggregationBudget,
+					)
 					if countErr != nil {
-						addErr(fmt.Errorf("failed to get count for key '%s': %w", facet.Key(), countErr))
+						addErr(
+							fmt.Errorf(
+								"failed to get count for key '%s': %w",
+								facet.Key(),
+								countErr,
+							),
+						)
+
 						return
 					}
+
 					if countResult.Count > 0 || countResult.BudgetExceeded || filter.HasKey(key) {
 						addItem(key, AggregationItem{
 							Label:      label,
@@ -339,13 +372,14 @@ func (b optionBuilder) calculateAggregations(ctx context.Context) (Aggregations,
 					}
 				}(key, label)
 			}
+
 			wgInner.Wait()
 			addAggregation(facet.Key(), AggregationGroup{
 				Label: facet.Label(),
 				Logic: facet.Logic(),
 				Items: items,
 			})
-		})(facet)
+		}(facet)
 	}
 
 	wgOuter.Wait()

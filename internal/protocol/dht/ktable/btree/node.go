@@ -354,9 +354,11 @@ func (n branchNode) furthestXor() (NodeID, bool) {
 }
 
 func (n branchNode) allXors() []NodeID {
-	var xors []NodeID
-	xors = append(xors, n.branches[Bit0].allXors()...)
-	xors = append(xors, n.branches[Bit1].allXors()...)
+	b0 := n.branches[Bit0].allXors()
+	b1 := n.branches[Bit1].allXors()
+	xors := make([]NodeID, 0, len(b0)+len(b1))
+	xors = append(xors, b0...)
+	xors = append(xors, b1...)
 
 	return xors
 }

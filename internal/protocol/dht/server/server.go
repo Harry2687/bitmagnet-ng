@@ -287,7 +287,7 @@ func (s *server) Query(
 	s.queries[key] = ch
 	s.mutex.Unlock()
 
-	defer (func() {
+	defer func() {
 		if delivered {
 			return
 		}
@@ -295,7 +295,7 @@ func (s *server) Query(
 		s.mutex.Lock()
 		delete(s.queries, key)
 		s.mutex.Unlock()
-	})()
+	}()
 
 	msg := dht.Msg{
 		Q: q,
