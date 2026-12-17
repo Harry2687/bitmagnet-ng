@@ -48,7 +48,7 @@ LABEL org.opencontainers.image.url="https://bitmagnet-ng.github.io/"
 LABEL org.opencontainers.image.documentation="https://bitmagnet-ng.github.io/"
 LABEL org.opencontainers.image.source="https://github.com/bitmagnet-ng/bitmagnet-ng"
 LABEL org.opencontainers.image.licenses="MIT"
-LABEL org.opencontainers.image.base.name="alpine:3.24"
+LABEL org.opencontainers.image.base.name="alpine:3.25"
 
 RUN apk --no-cache add ca-certificates curl tzdata jq iproute2-ss \
     && addgroup -g 1000 -S bitmagnet \
