@@ -40,6 +40,8 @@ func (p Profile) MergeDefaults() Profile {
 	return p
 }
 
+const capAvailableYes = "yes"
+
 func (p Profile) Caps() Caps {
 	return Caps{
 		Server: CapsServer{
@@ -51,7 +53,7 @@ func (p Profile) Caps() Caps {
 		},
 		Searching: CapsSearching{
 			Search: CapsSearch{
-				Available: "yes",
+				Available: capAvailableYes,
 				SupportedParams: strings.Join([]string{
 					ParamQuery,
 					ParamIMDBID,
@@ -60,7 +62,7 @@ func (p Profile) Caps() Caps {
 				}, ","),
 			},
 			TvSearch: CapsSearch{
-				Available: "yes",
+				Available: capAvailableYes,
 				SupportedParams: strings.Join([]string{
 					ParamQuery,
 					ParamIMDBID,
@@ -71,7 +73,7 @@ func (p Profile) Caps() Caps {
 				}, ","),
 			},
 			MovieSearch: CapsSearch{
-				Available: "yes",
+				Available: capAvailableYes,
 				SupportedParams: strings.Join([]string{
 					ParamQuery,
 					ParamIMDBID,
@@ -79,14 +81,14 @@ func (p Profile) Caps() Caps {
 				}, ","),
 			},
 			MusicSearch: CapsSearch{
-				Available:       "yes",
+				Available:       capAvailableYes,
 				SupportedParams: ParamQuery,
 			},
 			AudioSearch: CapsSearch{
 				Available: "no",
 			},
 			BookSearch: CapsSearch{
-				Available:       "yes",
+				Available:       capAvailableYes,
 				SupportedParams: ParamQuery,
 			},
 		},

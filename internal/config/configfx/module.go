@@ -25,7 +25,7 @@ func New() fx.Option {
 		options = append(options,
 			fx.Provide(
 				fx.Annotated{
-					Group: "config_resolvers",
+					Group: configResolversGroup,
 					Target: func(val *validator.Validate) (configresolver.Resolver, error) {
 						return configresolver.NewFromYamlFile(
 							file,
@@ -41,7 +41,7 @@ func New() fx.Option {
 	options = append(options,
 		fx.Provide(config.New),
 		fx.Provide(fx.Annotated{
-			Group: "config_resolvers",
+			Group: configResolversGroup,
 			Target: func() (configresolver.Resolver, error) {
 				return configresolver.NewEnv(
 					osEnv,
@@ -51,7 +51,7 @@ func New() fx.Option {
 		}),
 		fx.Provide(
 			fx.Annotated{
-				Group: "config_resolvers",
+				Group: configResolversGroup,
 				Target: func(val *validator.Validate) (configresolver.Resolver, error) {
 					return configresolver.NewFromYamlFile(
 						"./config.yml",
@@ -67,7 +67,7 @@ func New() fx.Option {
 		options = append(options,
 			fx.Provide(
 				fx.Annotated{
-					Group: "config_resolvers",
+					Group: configResolversGroup,
 					Target: func(val *validator.Validate) (configresolver.Resolver, error) {
 						return configresolver.NewFromYamlFile(
 							configFilePath,
@@ -99,4 +99,7 @@ func ReadOsEnv() map[string]string {
 	return env
 }
 
-const extraFilesKey = "EXTRA_CONFIG_FILES"
+const (
+	extraFilesKey        = "EXTRA_CONFIG_FILES"
+	configResolversGroup = "config_resolvers"
+)

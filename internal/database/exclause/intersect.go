@@ -12,7 +12,7 @@ type Intersect struct {
 
 // Name intersect clause name
 func (Intersect) Name() string {
-	return "INTERSECT"
+	return clauseIntersect
 }
 
 // Build build intersect clause

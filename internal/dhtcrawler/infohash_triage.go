@@ -72,7 +72,7 @@ func (c *crawler) runInfoHashTriage(ctx context.Context) {
 			).LeftJoin(
 				c.dao.TorrentsTorrentSource,
 				c.dao.Torrent.InfoHash.EqCol(c.dao.TorrentsTorrentSource.InfoHash),
-				c.dao.TorrentsTorrentSource.Source.Eq("dht"),
+				c.dao.TorrentsTorrentSource.Source.Eq(torrentSourceDHT),
 			).Where(
 				c.dao.Torrent.InfoHash.In(valuers...),
 			).UnderlyingDB().Find(&result).Error; queryErr != nil {

@@ -391,7 +391,7 @@ func (p *peerRefresher) persistCounts(
 		}
 
 		src := model.TorrentsTorrentSource{
-			Source:    "dht",
+			Source:    torrentSourceDHT,
 			InfoHash:  infoHash,
 			Seeders:   model.NewNullUint(seeders),
 			Leechers:  model.NewNullUint(leechers),

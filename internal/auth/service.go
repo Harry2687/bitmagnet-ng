@@ -497,7 +497,7 @@ func (s *service) authenticateProxy(ctx context.Context, req Request) (Identity,
 	if s.dao == nil {
 		return Identity{
 			Authenticated: true,
-			AuthMethod:    "proxy",
+			AuthMethod:    authMethodProxy,
 			Username:      username,
 			Role:          s.proxyAuth.ResolveRole(req.Headers, username, nil),
 		}, true, nil
@@ -515,7 +515,7 @@ func (s *service) authenticateProxy(ctx context.Context, req Request) (Identity,
 
 		return Identity{
 			Authenticated: true,
-			AuthMethod:    "proxy",
+			AuthMethod:    authMethodProxy,
 			UserID:        row.ID,
 			Username:      row.Username,
 			Role:          s.proxyAuth.ResolveRole(req.Headers, row.Username, &dbRole),
@@ -541,7 +541,7 @@ func (s *service) authenticateProxy(ctx context.Context, req Request) (Identity,
 
 			return Identity{
 				Authenticated: true,
-				AuthMethod:    "proxy",
+				AuthMethod:    authMethodProxy,
 				UserID:        provisioned.ID,
 				Username:      provisioned.Username,
 				Role:          role,
@@ -551,7 +551,7 @@ func (s *service) authenticateProxy(ctx context.Context, req Request) (Identity,
 
 	return Identity{
 		Authenticated: true,
-		AuthMethod:    "proxy",
+		AuthMethod:    authMethodProxy,
 		Username:      username,
 		Role:          role,
 	}, true, nil

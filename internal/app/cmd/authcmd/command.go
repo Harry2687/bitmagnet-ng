@@ -11,6 +11,11 @@ import (
 	"go.uber.org/fx"
 )
 
+const (
+	flagUsername = "username"
+	flagRole     = "role"
+)
+
 type Params struct {
 	fx.In
 	Auth lazy.Lazy[auth.Service]
@@ -30,9 +35,9 @@ func New(p Params) (Result, error) {
 				Name:  "create-user",
 				Usage: "Create a new user",
 				Flags: []cli.Flag{
-					&cli.StringFlag{Name: "username", Required: true},
+					&cli.StringFlag{Name: flagUsername, Required: true},
 					&cli.StringFlag{Name: "password", Required: true},
-					&cli.StringFlag{Name: "role", Value: auth.RoleAdmin.String()},
+					&cli.StringFlag{Name: flagRole, Value: auth.RoleAdmin.String()},
 				},
 				Action: func(ctx *cli.Context) error {
 					svc, err := p.Auth.Get()
@@ -40,13 +45,13 @@ func New(p Params) (Result, error) {
 						return err
 					}
 
-					role, err := auth.ParseRole(ctx.String("role"))
+					role, err := auth.ParseRole(ctx.String(flagRole))
 					if err != nil {
 						return err
 					}
 
 					user, err := svc.CreateUser(ctx.Context, auth.CreateUserInput{
-						Username: ctx.String("username"),
+						Username: ctx.String(flagUsername),
 						Password: ctx.String("password"),
 						Role:     role,
 					})
@@ -102,7 +107,7 @@ func New(p Params) (Result, error) {
 				Name:  "set-password",
 				Usage: "Reset a user's password",
 				Flags: []cli.Flag{
-					&cli.StringFlag{Name: "username", Required: true},
+					&cli.StringFlag{Name: flagUsername, Required: true},
 					&cli.StringFlag{Name: "password", Required: true},
 				},
 				Action: func(ctx *cli.Context) error {
@@ -113,7 +118,7 @@ func New(p Params) (Result, error) {
 
 					if err := svc.SetPasswordByUsername(
 						ctx.Context,
-						ctx.String("username"),
+						ctx.String(flagUsername),
 						ctx.String("password"),
 					); err != nil {
 						return err
@@ -122,7 +127,7 @@ func New(p Params) (Result, error) {
 					_, _ = fmt.Fprintf(
 						ctx.App.Writer,
 						"Updated password for %q\n",
-						ctx.String("username"),
+						ctx.String(flagUsername),
 					)
 
 					return nil
@@ -132,8 +137,8 @@ func New(p Params) (Result, error) {
 				Name:  "set-role",
 				Usage: "Change a user's role ('read_only' or 'admin')",
 				Flags: []cli.Flag{
-					&cli.StringFlag{Name: "username", Required: true},
-					&cli.StringFlag{Name: "role", Required: true},
+					&cli.StringFlag{Name: flagUsername, Required: true},
+					&cli.StringFlag{Name: flagRole, Required: true},
 				},
 				Action: func(ctx *cli.Context) error {
 					svc, err := p.Auth.Get()
@@ -141,12 +146,12 @@ func New(p Params) (Result, error) {
 						return err
 					}
 
-					role, err := auth.ParseRole(ctx.String("role"))
+					role, err := auth.ParseRole(ctx.String(flagRole))
 					if err != nil {
 						return err
 					}
 
-					u, err := svc.GetUserByUsername(ctx.Context, ctx.String("username"))
+					u, err := svc.GetUserByUsername(ctx.Context, ctx.String(flagUsername))
 					if err != nil {
 						return err
 					}
@@ -173,7 +178,7 @@ func New(p Params) (Result, error) {
 				Name:  "delete-user",
 				Usage: "Delete a user",
 				Flags: []cli.Flag{
-					&cli.StringFlag{Name: "username", Required: true},
+					&cli.StringFlag{Name: flagUsername, Required: true},
 				},
 				Action: func(ctx *cli.Context) error {
 					svc, err := p.Auth.Get()
@@ -181,7 +186,7 @@ func New(p Params) (Result, error) {
 						return err
 					}
 
-					u, err := svc.GetUserByUsername(ctx.Context, ctx.String("username"))
+					u, err := svc.GetUserByUsername(ctx.Context, ctx.String(flagUsername))
 					if err != nil {
 						return err
 					}
@@ -199,9 +204,9 @@ func New(p Params) (Result, error) {
 				Name:  "create-api-key",
 				Usage: "Create an API key for a user",
 				Flags: []cli.Flag{
-					&cli.StringFlag{Name: "username", Required: true},
+					&cli.StringFlag{Name: flagUsername, Required: true},
 					&cli.StringFlag{Name: "name", Required: true},
-					&cli.StringFlag{Name: "role", Value: auth.RoleReadOnly.String()},
+					&cli.StringFlag{Name: flagRole, Value: auth.RoleReadOnly.String()},
 				},
 				Action: func(ctx *cli.Context) error {
 					svc, err := p.Auth.Get()
@@ -209,12 +214,12 @@ func New(p Params) (Result, error) {
 						return err
 					}
 
-					role, err := auth.ParseRole(ctx.String("role"))
+					role, err := auth.ParseRole(ctx.String(flagRole))
 					if err != nil {
 						return err
 					}
 
-					u, err := svc.GetUserByUsername(ctx.Context, ctx.String("username"))
+					u, err := svc.GetUserByUsername(ctx.Context, ctx.String(flagUsername))
 					if err != nil {
 						return err
 					}

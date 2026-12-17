@@ -10,6 +10,13 @@ import (
 	"gorm.io/gorm"
 )
 
+const (
+	foreignKeySource   = "Source"
+	foreignKeyInfoHash = "InfoHash"
+	tagForeignKey      = "foreignKey"
+	tagReferences      = "references"
+)
+
 func BuildGenerator(db *gorm.DB) *gen.Generator {
 	_, filename, _, _ := runtime.Caller(0)
 	internal := path.Dir(path.Dir(path.Dir(filename)))
@@ -89,7 +96,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			torrentSources,
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": []string{"Source"},
+					tagForeignKey: []string{foreignKeySource},
 				},
 			},
 		),
@@ -117,7 +124,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			),
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": []string{"InfoHash"},
+					tagForeignKey: []string{foreignKeyInfoHash},
 				},
 			},
 		),
@@ -130,7 +137,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			),
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": []string{"InfoHash"},
+					tagForeignKey: []string{foreignKeyInfoHash},
 				},
 			},
 		),
@@ -141,7 +148,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			&field.RelateConfig{
 				RelateSlice: true,
 				GORMTag: field.GormTag{
-					"foreignKey": []string{"InfoHash"},
+					tagForeignKey: []string{foreignKeyInfoHash},
 				},
 			},
 		),
@@ -152,7 +159,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			&field.RelateConfig{
 				RelateSlice: true,
 				GORMTag: field.GormTag{
-					"foreignKey": []string{"InfoHash"},
+					tagForeignKey: []string{foreignKeyInfoHash},
 				},
 			},
 		),
@@ -162,7 +169,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			torrentPieces,
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": []string{"InfoHash"},
+					tagForeignKey: []string{foreignKeyInfoHash},
 				},
 				JSONTag: "-",
 			},
@@ -174,7 +181,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			&field.RelateConfig{
 				RelateSlice: true,
 				GORMTag: field.GormTag{
-					"foreignKey": []string{"InfoHash"},
+					tagForeignKey: []string{foreignKeyInfoHash},
 				},
 			},
 		),
@@ -209,7 +216,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			metadataSources,
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": {"Source"},
+					tagForeignKey: {foreignKeySource},
 				},
 			},
 		),
@@ -228,7 +235,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			metadataSources,
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": {"Source"},
+					tagForeignKey: {foreignKeySource},
 				},
 			},
 		),
@@ -262,7 +269,7 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			metadataSources,
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": {"Source"},
+					tagForeignKey: {foreignKeySource},
 				},
 			},
 		),
@@ -299,10 +306,10 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			contentCollections,
 			&field.RelateConfig{
 				GORMTag: field.GormTag{
-					"foreignKey": {
+					tagForeignKey: {
 						"ContentCollectionType,ContentCollectionSource,ContentCollectionID",
 					},
-					"references": {"Type,Source,ID"},
+					tagReferences: {"Type,Source,ID"},
 				},
 			},
 		),
@@ -348,8 +355,8 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 					torrents,
 					&field.RelateConfig{
 						GORMTag: field.GormTag{
-							"foreignKey": {"InfoHash"},
-							"references": {"InfoHash"},
+							tagForeignKey: {foreignKeyInfoHash},
+							tagReferences: {foreignKeyInfoHash},
 						},
 					},
 				),
@@ -359,8 +366,8 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 					content,
 					&field.RelateConfig{
 						GORMTag: field.GormTag{
-							"foreignKey": []string{"ContentType,ContentSource,ContentID"},
-							"references": []string{"Type,Source,ID"},
+							tagForeignKey: []string{"ContentType,ContentSource,ContentID"},
+							tagReferences: []string{"Type,Source,ID"},
 						},
 					},
 				),
