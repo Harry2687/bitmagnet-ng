@@ -136,10 +136,10 @@ func (r responder) Respond(_ context.Context, msg dht.RecvMsg) (ret dht.Return, 
 // https://www.bittorrent.org/beps/bep_0005.html
 func (r responder) announceToken(infoHash protocol.ID, nodeID protocol.ID, nodeAddr netip.Addr) string {
 	mac := hmac.New(sha256.New, r.tokenSecret)
-	mac.Write(r.nodeID[:])
-	mac.Write(infoHash[:])
-	mac.Write(nodeID[:])
-	mac.Write([]byte(nodeAddr.String()))
+	_, _ = mac.Write(r.nodeID[:])
+	_, _ = mac.Write(infoHash[:])
+	_, _ = mac.Write(nodeID[:])
+	_, _ = mac.Write([]byte(nodeAddr.String()))
 
 	return hex.EncodeToString(mac.Sum(nil)[:16])
 }

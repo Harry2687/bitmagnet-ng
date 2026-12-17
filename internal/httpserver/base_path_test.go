@@ -50,7 +50,7 @@ func TestWrapWithBasePath(t *testing.T) {
 
 		seenPath, h := newCaptureHandler("/bitmagnet")
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/bitmagnet", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/bitmagnet", nil)
 
 		h.ServeHTTP(rec, req)
 
@@ -65,7 +65,7 @@ func TestWrapWithBasePath(t *testing.T) {
 		for _, path := range []string{"/bitmagnet/", "/"} {
 			seenPath, h := newCaptureHandler("/bitmagnet")
 			rec := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodGet, path, nil)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 
 			h.ServeHTTP(rec, req)
 
@@ -81,7 +81,7 @@ func TestWrapWithBasePath(t *testing.T) {
 		for _, path := range []string{"/bitmagnet/webui?query=test", "/webui?query=test"} {
 			seenPath, h := newCaptureHandler("/bitmagnet")
 			rec := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodGet, path, nil)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 
 			h.ServeHTTP(rec, req)
 
@@ -107,7 +107,7 @@ func TestWrapWithBasePath(t *testing.T) {
 		for _, tc := range cases {
 			seenPath, h := newCaptureHandler("/bitmagnet")
 			rec := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodGet, tc.reqPath, nil)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, tc.reqPath, nil)
 
 			h.ServeHTTP(rec, req)
 
@@ -121,7 +121,7 @@ func TestWrapWithBasePath(t *testing.T) {
 
 		seenPath, h := newCaptureHandler("/bitmagnet")
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/graphql", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/graphql", nil)
 
 		h.ServeHTTP(rec, req)
 
@@ -134,7 +134,7 @@ func TestWrapWithBasePath(t *testing.T) {
 
 		seenPath, h := newCaptureHandler("/bitmagnet")
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/bitmagnet2/graphql", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/bitmagnet2/graphql", nil)
 
 		h.ServeHTTP(rec, req)
 

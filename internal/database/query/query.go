@@ -61,7 +61,6 @@ func GenericQuery[T interface{}](
 	wg := sync.WaitGroup{}
 	wg.Add(3)
 
-	//nolint:contextcheck
 	go func() {
 		defer wg.Done()
 		gq.doItems()
@@ -226,7 +225,9 @@ func (gq *genericQuery[T]) doItems() {
 				cte := gq.factory(raceCtx, gq.daoQ).UnderlyingDB().Clauses(
 					exclause.NewWith("cte", sql, true),
 					exclause.NewWith("cte_count", "SELECT COUNT(*) AS total_count FROM cte", true),
-				).Table("cte").Where("(SELECT MAX(total_count) FROM cte_count) < " + strconv.Itoa(stoppingPoint))
+				).Table("cte").Select("*").Where(
+					"(SELECT MAX(total_count) FROM cte_count) < " + strconv.Itoa(stoppingPoint),
+				)
 				if postErr := gq.builder.applyPost(cte); postErr != nil {
 					done(nil, postErr)
 					return

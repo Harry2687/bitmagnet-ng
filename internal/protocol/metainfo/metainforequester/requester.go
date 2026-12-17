@@ -300,10 +300,10 @@ func requestAllPieces(w io.Writer, metadataSize uint, utMetadata uint8) error {
 		}
 
 		binary.BigEndian.PutUint32(lenBuf[:], uint32(2+len(extDictDump)))
-		buf.Write(lenBuf[:])
-		buf.WriteByte(byte(peer_protocol.Extended))
-		buf.WriteByte(utMetadata)
-		buf.Write(extDictDump)
+		_, _ = buf.Write(lenBuf[:])
+		_ = buf.WriteByte(byte(peer_protocol.Extended))
+		_ = buf.WriteByte(utMetadata)
+		_, _ = buf.Write(extDictDump)
 	}
 
 	_, writeErr := w.Write(buf.Bytes())

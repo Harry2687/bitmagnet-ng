@@ -97,7 +97,7 @@ func New(p Params) Result {
 					if listenErr != nil {
 						return listenErr
 					}
-					go (func() {
+					go func() {
 						serveErr := s.Serve(ln)
 						if serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
 							p.Logger.Error(
@@ -108,7 +108,7 @@ func New(p Params) Result {
 								_ = p.Shutdowner.Shutdown(fx.ExitCode(1))
 							}
 						}
-					})()
+					}()
 					return nil
 				},
 				OnStop: func(ctx context.Context) error {

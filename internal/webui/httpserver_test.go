@@ -31,12 +31,12 @@ func TestApplyWithFS_BasePath(t *testing.T) {
 		applyWithFS(engine, mockFS, "")
 
 		rec := httptest.NewRecorder()
-		engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+		engine.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil))
 		assert.Equal(t, http.StatusMovedPermanently, rec.Code)
 		assert.Equal(t, "/webui/", rec.Header().Get("Location"))
 
 		rec = httptest.NewRecorder()
-		engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/webui/", nil))
+		engine.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/webui/", nil))
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Contains(t, rec.Body.String(), `<base href="/webui/">`)
 	})
@@ -48,24 +48,27 @@ func TestApplyWithFS_BasePath(t *testing.T) {
 		applyWithFS(engine, mockFS, "/bitmagnet")
 
 		rec := httptest.NewRecorder()
-		engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+		engine.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil))
 		assert.Equal(t, http.StatusMovedPermanently, rec.Code)
 		assert.Equal(t, "/bitmagnet/webui/", rec.Header().Get("Location"))
 
 		rec = httptest.NewRecorder()
-		engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/webui/", nil))
+		engine.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/webui/", nil))
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Contains(t, rec.Header().Get("Content-Type"), "text/html")
 		assert.Contains(t, rec.Body.String(), `<base href="/bitmagnet/webui/">`)
 
 		rec = httptest.NewRecorder()
-		engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/webui/torrents", nil))
+		engine.ServeHTTP(
+			rec,
+			httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/webui/torrents", nil),
+		)
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Contains(t, rec.Header().Get("Content-Type"), "text/html")
 		assert.Contains(t, rec.Body.String(), `<base href="/bitmagnet/webui/">`)
 
 		rec = httptest.NewRecorder()
-		engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/webui/app.js", nil))
+		engine.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/webui/app.js", nil))
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Equal(t, `console.log("hi");`, rec.Body.String())
 	})
