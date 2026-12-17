@@ -6,7 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Live `v1.0.0-rc.1` soak verification and `1.0.0` GA release preparation (see [ROADMAP.md](ROADMAP.md)).
+- Live `v1.0.0-rc.2` soak verification and `1.0.0` GA release preparation (see [ROADMAP.md](ROADMAP.md)).
+
+## [1.0.0-rc.2] - 2026-12-16
+
+### Changed
+
+- Updated the `bitmagnet-ng` brand mark, favicons, and React Web UI documentation screenshots to the standalone N/S polar magnet logo.
+- Served documentation from `https://bitmagnet-ng.github.io/` (#77) and added search engine and AI agent discoverability metadata, `robots.txt`, `sitemap.xml`, `llms.txt` / `llms-full.txt`, and a migration guide (#79).
 
 ## [1.0.0-rc.1] - 2026-12-15
 
