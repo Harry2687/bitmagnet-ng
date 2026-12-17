@@ -17,11 +17,21 @@ func configureSocketFD(fd uintptr, isIPv6 bool) error {
 		}
 	}
 
-	if err := unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_RCVBUFFORCE, defaultSocketBufferBytes); err != nil {
+	if err := unix.SetsockoptInt(
+		int(fd),
+		unix.SOL_SOCKET,
+		unix.SO_RCVBUFFORCE,
+		defaultSocketBufferBytes,
+	); err != nil {
 		_ = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_RCVBUF, defaultSocketBufferBytes)
 	}
 
-	if err := unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_SNDBUFFORCE, defaultSocketBufferBytes); err != nil {
+	if err := unix.SetsockoptInt(
+		int(fd),
+		unix.SOL_SOCKET,
+		unix.SO_SNDBUFFORCE,
+		defaultSocketBufferBytes,
+	); err != nil {
 		_ = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_SNDBUF, defaultSocketBufferBytes)
 	}
 
