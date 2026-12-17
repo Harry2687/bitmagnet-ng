@@ -6,7 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Live `v1.0.0-rc.2` soak verification and `1.0.0` GA release preparation (see [ROADMAP.md](ROADMAP.md)).
+- Live `v1.0.0-rc.3` soak verification and `1.0.0` GA release preparation (see [ROADMAP.md](ROADMAP.md)).
+
+## [1.0.0-rc.3] - 2026-12-17
+
+### Security
+
+- Upgraded Docker builder images and GoReleaser/security CI workflows to Go `1.27.5` and Alpine `3.25` (#69, #70, #81), patching Go stdlib HTTP/2, JSON, and multipart advisories (`GO-2026-7037`, `GO-2026-7038`, `GO-2026-7039`, `GO-2026-7049`, `GO-2026-7051`, `GO-2026-7052`) and making `govulncheck` a blocking CI check.
+- Upgraded `golang.org/x/net` to `v0.64.0`, `github.com/anacrolix/torrent` to `v1.66.1`, and `github.com/quic-go/quic-go` to `v0.59.1` (#82, #83), resolving all reachable third-party `govulncheck` advisories (`GO-2026-5676`, `GO-2026-6603`, `GO-2026-6610`, `GO-2026-6611`, `GO-2026-6612`, `GO-2026-6617`, `GO-2026-6894`, `GO-2026-7051`, `GO-2026-7052`).
+
+### Changed
+
+- Upgraded core Go dependencies across `go.mod` (Go `1.26.7`, `gorm v1.31.2`, `gorm.io/gen v0.3.29`, `pgx/v5 v5.13.0`, `gin v1.12.0`, `gqlgen v0.17.98`, `goose/v3 v3.30.2`, `anacrolix/dht/v2 v2.25.0`, `anacrolix/missinggo/v2 v2.13.0`, `golang.org/x/crypto v0.61.0`), regenerated DAO/GraphQL/enum/mock outputs, and bumped CI `golangci-lint` to `v2.16.0` (#82, #83).
+- Updated `actions/setup-node` to `v7` in CI workflows (#78).
+
+### Fixed
+
+- Added explicit `.Select("*")` to the CTE outer query in `internal/database/query/query.go` for `gorm v1.31` compatibility so embedded `ResultItem.QueryStringRank` is not expanded as a CTE column (#82).
 
 ## [1.0.0-rc.2] - 2026-12-16
 
