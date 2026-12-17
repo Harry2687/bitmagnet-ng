@@ -11,7 +11,7 @@ COPY webui ./
 RUN bun run build
 
 # build app
-FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine3.24 AS app-builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.24 AS app-builder
 RUN apk add --no-cache git tzdata
 
 ENV SERVICE=bitmagnet
