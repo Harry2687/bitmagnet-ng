@@ -4,8 +4,10 @@ import "github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 
 type Result struct {
 	ContentAttributes
-	Content *model.Content
-	Tags    map[string]struct{}
+	Content           *model.Content
+	Tags              map[string]struct{}
+	RemoveTags        map[string]struct{}
+	RemoveTagPrefixes map[string]struct{}
 }
 
 func (r *Result) ApplyHint(h model.TorrentHint) {

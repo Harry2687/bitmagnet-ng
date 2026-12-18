@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
@@ -220,18 +221,25 @@ func executeClassifyExternal(
 			continue
 		}
 
+		if hasDeleteTag(pCfg.DeleteTags, out.Tags, out.AddTags) {
+			out.Delete = true
+		}
+
+		removePrefixes := slices.Concat(out.RemoveTagPrefixes, pCfg.ReplaceTagPrefixes)
+
 		patch := ClassificationPatch{
-			ContentType: out.ContentType,
-			BaseTitle:   out.BaseTitle,
-			Year:        out.Year,
-			Episodes:    out.Episodes,
-			Languages:   out.Languages,
-			Tags:        out.Tags,
-			AddTags:     out.AddTags,
-			RemoveTags:  out.RemoveTags,
-			Delete:      out.Delete,
-			Unmatched:   out.Unmatched,
-			Confidence:  out.Confidence,
+			ContentType:       out.ContentType,
+			BaseTitle:         out.BaseTitle,
+			Year:              out.Year,
+			Episodes:          out.Episodes,
+			Languages:         out.Languages,
+			Tags:              out.Tags,
+			AddTags:           out.AddTags,
+			RemoveTags:        out.RemoveTags,
+			RemoveTagPrefixes: removePrefixes,
+			Delete:            out.Delete,
+			Unmatched:         out.Unmatched,
+			Confidence:        out.Confidence,
 		}
 
 		nextResult, patchErr := applyPatch(curResult, patch, PatchOptions{
@@ -291,4 +299,25 @@ func handleExternalActionError(
 	default:
 		return cl, nil
 	}
+}
+
+func hasDeleteTag(deleteTags []string, tagSlices ...[]string) bool {
+	if len(deleteTags) == 0 {
+		return false
+	}
+
+	for _, tags := range tagSlices {
+		for _, rawTag := range tags {
+			tag := strings.ToLower(strings.TrimSpace(rawTag))
+			if tag == "" {
+				continue
+			}
+
+			if slices.Contains(deleteTags, tag) {
+				return true
+			}
+		}
+	}
+
+	return false
 }

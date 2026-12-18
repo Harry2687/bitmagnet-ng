@@ -22,4 +22,5 @@ const (
 	AttrImdb       = "imdb"
 	AttrTmdb       = "tmdb"
 	AttrTvdb       = "tvdbid"
+	AttrTag        = "tag"
 )

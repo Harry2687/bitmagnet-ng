@@ -88,4 +88,35 @@ func TestApplyPatch(t *testing.T) {
 		assert.Contains(t, res.Tags, "valid-tag")
 		assert.NotContains(t, res.Tags, "INVALID TAG")
 	})
+
+	t.Run("removes tags by prefix and explicit list before adding replacements", func(t *testing.T) {
+		t.Parallel()
+
+		base := classification.Result{
+			Tags: map[string]struct{}{
+				"armiger-viability-dead":     {},
+				"armiger-movie":              {},
+				"custom-manual-keep":         {},
+				"explicit-remove-then-readd": {},
+				"explicit-remove-only":       {},
+				"armiger-mondrian-failed":    {},
+			},
+		}
+
+		res, err := applyPatch(base, ClassificationPatch{
+			RemoveTagPrefixes: []string{" Armiger- "},
+			AddTags:           []string{"armiger-viability-alive-viable", "explicit-remove-then-readd"},
+			RemoveTags:        []string{"explicit-remove-only"},
+		}, PatchOptions{})
+		require.NoError(t, err)
+		assert.Contains(t, res.Tags, "custom-manual-keep")
+		assert.Contains(t, res.Tags, "armiger-viability-alive-viable")
+		assert.Contains(t, res.Tags, "explicit-remove-then-readd")
+		assert.NotContains(t, res.Tags, "armiger-viability-dead")
+		assert.NotContains(t, res.Tags, "armiger-mondrian-failed")
+		assert.NotContains(t, res.Tags, "explicit-remove-only")
+		assert.Contains(t, res.RemoveTagPrefixes, "armiger-")
+		assert.Contains(t, res.RemoveTags, "explicit-remove-only")
+		assert.NotContains(t, res.RemoveTags, "explicit-remove-then-readd")
+	})
 }

@@ -12,17 +12,18 @@ import (
 
 // ClassificationPatch represents a normalized set of updates returned by an external classifier, webhook, or LLM.
 type ClassificationPatch struct {
-	ContentType *string
-	BaseTitle   *string
-	Year        *uint16
-	Episodes    *string
-	Languages   []string
-	Tags        []string
-	AddTags     []string
-	RemoveTags  []string
-	Delete      bool
-	Unmatched   bool
-	Confidence  *float64
+	ContentType       *string
+	BaseTitle         *string
+	Year              *uint16
+	Episodes          *string
+	Languages         []string
+	Tags              []string
+	AddTags           []string
+	RemoveTags        []string
+	RemoveTagPrefixes []string
+	Delete            bool
+	Unmatched         bool
+	Confidence        *float64
 }
 
 // PatchOptions controls validation, confidence gating, and overwrite semantics when applying a ClassificationPatch.
@@ -61,6 +62,14 @@ func applyPatch(
 
 	if cl.Tags != nil {
 		cl.Tags = maps.Clone(cl.Tags)
+	}
+
+	if cl.RemoveTags != nil {
+		cl.RemoveTags = maps.Clone(cl.RemoveTags)
+	}
+
+	if cl.RemoveTagPrefixes != nil {
+		cl.RemoveTagPrefixes = maps.Clone(cl.RemoveTagPrefixes)
 	}
 
 	if cl.Languages != nil {
@@ -163,6 +172,27 @@ func applyPatch(
 		applied = true
 	}
 
+	for _, rawPrefix := range patch.RemoveTagPrefixes {
+		prefix := strings.ToLower(strings.TrimSpace(rawPrefix))
+		if prefix == "" {
+			continue
+		}
+
+		if cl.RemoveTagPrefixes == nil {
+			cl.RemoveTagPrefixes = make(map[string]struct{})
+		}
+
+		cl.RemoveTagPrefixes[prefix] = struct{}{}
+
+		for tag := range cl.Tags {
+			if strings.HasPrefix(tag, prefix) {
+				delete(cl.Tags, tag)
+			}
+		}
+
+		applied = true
+	}
+
 	for _, rawTag := range slices.Concat(patch.Tags, patch.AddTags) {
 		tag := strings.TrimSpace(rawTag)
 		if err := model.ValidateTagName(tag); err != nil {
@@ -178,15 +208,27 @@ func applyPatch(
 		}
 
 		cl.Tags[tag] = struct{}{}
+		delete(cl.RemoveTags, tag)
+
 		applied = true
 	}
 
-	for _, tag := range patch.RemoveTags {
+	for _, rawTag := range patch.RemoveTags {
+		tag := strings.TrimSpace(rawTag)
+		if tag == "" {
+			continue
+		}
+
 		if cl.Tags != nil {
 			delete(cl.Tags, tag)
-
-			applied = true
 		}
+
+		if cl.RemoveTags == nil {
+			cl.RemoveTags = make(map[string]struct{})
+		}
+
+		cl.RemoveTags[tag] = struct{}{}
+		applied = true
 	}
 
 	if opts.RequireApplied && (!applied || (!cl.ContentType.Valid && !cl.BaseTitle.Valid)) {

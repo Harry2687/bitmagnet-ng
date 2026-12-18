@@ -66,17 +66,18 @@ type ClassificationPayload struct {
 
 // Output represents normalized updates returned by an external classifier.
 type Output struct {
-	ContentType *string  `json:"content_type,omitempty"`
-	BaseTitle   *string  `json:"base_title,omitempty"`
-	Year        *uint16  `json:"year,omitempty"`
-	Episodes    *string  `json:"episodes,omitempty"`
-	Languages   []string `json:"languages,omitempty"`
-	Tags        []string `json:"tags,omitempty"`
-	AddTags     []string `json:"add_tags,omitempty"`
-	RemoveTags  []string `json:"remove_tags,omitempty"`
-	Delete      bool     `json:"delete,omitempty"`
-	Unmatched   bool     `json:"unmatched,omitempty"`
-	Confidence  *float64 `json:"confidence,omitempty"`
+	ContentType       *string  `json:"content_type,omitempty"`
+	BaseTitle         *string  `json:"base_title,omitempty"`
+	Year              *uint16  `json:"year,omitempty"`
+	Episodes          *string  `json:"episodes,omitempty"`
+	Languages         []string `json:"languages,omitempty"`
+	Tags              []string `json:"tags,omitempty"`
+	AddTags           []string `json:"add_tags,omitempty"`
+	RemoveTags        []string `json:"remove_tags,omitempty"`
+	RemoveTagPrefixes []string `json:"remove_tag_prefixes,omitempty"`
+	Delete            bool     `json:"delete,omitempty"`
+	Unmatched         bool     `json:"unmatched,omitempty"`
+	Confidence        *float64 `json:"confidence,omitempty"`
 }
 
 // BuildInput constructs an Input payload from a torrent model and current classification result.

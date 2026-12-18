@@ -87,14 +87,15 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Pre-persistence classification and malware/bait blocking: drop deceptive executable-dominant releases (`deceptive`) and fake size-bait scams (`claimedSizeBait`) before database persistence, feeding rejected hashes into `blocking.Manager` (adapting `upstream/next` and `BitTrawler/bittrawler`)
 - [x] Quick classifier rule fixes: move `.bin` out of `extensions.software` (treat as archive/disk image so `bin`/`cue` video releases aren't misclassified) and evaluate TV episode markers before weak `xxx` keywords (drawing from `BitTrawler/bittrawler`)
 - [x] Webhook classifier action (upstream PR #531)
-- [x] Pluggable batched external HTTP classifiers (`classify_external` action, `bitmagnet` batch protocol, `armiger` adapter, and opt-in pre-persistence filtering)
+- [x] Pluggable batched external HTTP classifiers (`classify_external` action, `bitmagnet` batch protocol, `armiger` adapter surfacing `mondrianPassed`/`junk` signals, `delete_tags`, `replace_tag_prefixes` / reprocess tag replacement, and opt-in pre-persistence filtering)
+- [x] Opt-in background DHT peer refresh loop (`dht_crawler.peer_refresh_*`) with optional liveness-change classifier reprocessing
 - [x] Improved deterministic release-name parsing (CJK/anime `Title - NN (1080p)` numbering, multi-language season keywords, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports)
 - [x] Optional AI / LLM fallback classifier action (OpenAI-compatible / Ollama endpoint) targeting unclassified (`unknown`) or low-confidence torrents with batching and rate limits (upstream #474, #493)
 - [x] Optional additional metadata providers (e.g., OMDb, ThePornDB, MatchLab)
 
 ### Servarr & BitTorrent Client Ecosystem
 
-- [x] Torznab fixes: include missing `<link>` tag (upstream #349), permalinks and `<comments>` links (PR #411, `BitTrawler/bittrawler`), daily episode `MM/dd` queries, season-pack prioritization (`PacksFirst`), and ID-search query optimization
+- [x] Torznab fixes: include missing `<link>` tag (upstream #349), permalinks and `<comments>` links (PR #411, `BitTrawler/bittrawler`), daily episode `MM/dd` queries, season-pack prioritization (`PacksFirst`), compound tag/seeder profile filtering (`required_tags`, `excluded_tags`, `min_seeders`, `include_tags`), native ID-search fallback for unlinked torrents (`fallback_title_search`), and ID-search query optimization
 - [x] Direct BitTorrent client integrations (qBittorrent and Transmission — upstream PR #301)
 
 ---

@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"database/sql/driver"
+	"slices"
 	"sort"
+	"strings"
 
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
@@ -14,10 +16,12 @@ import (
 )
 
 type persistPayload struct {
-	torrentContents  []model.TorrentContent
-	deleteIDs        []string
-	deleteInfoHashes []protocol.ID
-	addTags          map[protocol.ID]map[string]struct{}
+	torrentContents   []model.TorrentContent
+	deleteIDs         []string
+	deleteInfoHashes  []protocol.ID
+	addTags           map[protocol.ID]map[string]struct{}
+	removeTags        map[protocol.ID]map[string]struct{}
+	removeTagPrefixes map[protocol.ID]map[string]struct{}
 }
 
 func (c processor) persist(ctx context.Context, payload persistPayload) error {
@@ -96,8 +100,21 @@ func (c processor) persist(ctx context.Context, payload persistPayload) error {
 			}
 		}
 
-		if len(torrentContentsPtr) > 0 || len(torrentTagsPtr) > 0 {
-			surviving, filterErr := lockSurvivingTorrentHashes(ctx, tx, torrentContentsPtr, torrentTagsPtr)
+		hasTagDeletes := len(payload.removeTags) > 0 || len(payload.removeTagPrefixes) > 0
+
+		var surviving map[protocol.ID]struct{}
+
+		if len(torrentContentsPtr) > 0 || len(torrentTagsPtr) > 0 || hasTagDeletes {
+			var filterErr error
+
+			surviving, filterErr = lockSurvivingTorrentHashes(
+				ctx,
+				tx,
+				torrentContentsPtr,
+				torrentTagsPtr,
+				payload.removeTags,
+				payload.removeTagPrefixes,
+			)
 			if filterErr != nil {
 				return filterErr
 			}
@@ -113,6 +130,19 @@ func (c processor) persist(ctx context.Context, payload persistPayload) error {
 				},
 			).CreateInBatches(torrentContentsPtr, 100); createErr != nil {
 				return createErr
+			}
+		}
+
+		if hasTagDeletes {
+			if deleteTagErr := deleteStaleTorrentTags(
+				ctx,
+				tx,
+				surviving,
+				payload.addTags,
+				payload.removeTagPrefixes,
+				payload.removeTags,
+			); deleteTagErr != nil {
+				return deleteTagErr
 			}
 		}
 
@@ -170,23 +200,30 @@ func lockSurvivingTorrentHashes(
 	tx *dao.Query,
 	tcs []*model.TorrentContent,
 	tags []*model.TorrentTag,
+	extraHashMaps ...map[protocol.ID]map[string]struct{},
 ) (map[protocol.ID]struct{}, error) {
 	seen := make(map[protocol.ID]struct{}, len(tcs)+len(tags))
 	hashes := make([]protocol.ID, 0, len(tcs)+len(tags))
 
-	for _, tc := range tcs {
-		if _, ok := seen[tc.InfoHash]; !ok {
-			seen[tc.InfoHash] = struct{}{}
+	addHash := func(h protocol.ID) {
+		if _, ok := seen[h]; !ok {
+			seen[h] = struct{}{}
 
-			hashes = append(hashes, tc.InfoHash)
+			hashes = append(hashes, h)
 		}
 	}
 
-	for _, tag := range tags {
-		if _, ok := seen[tag.InfoHash]; !ok {
-			seen[tag.InfoHash] = struct{}{}
+	for _, tc := range tcs {
+		addHash(tc.InfoHash)
+	}
 
-			hashes = append(hashes, tag.InfoHash)
+	for _, tag := range tags {
+		addHash(tag.InfoHash)
+	}
+
+	for _, m := range extraHashMaps {
+		for h := range m {
+			addHash(h)
 		}
 	}
 
@@ -260,4 +297,96 @@ func filterTorrentTagsBySurviving(
 	}
 
 	return filtered
+}
+
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+func deleteStaleTorrentTags(
+	ctx context.Context,
+	tx *dao.Query,
+	surviving map[protocol.ID]struct{},
+	addTags map[protocol.ID]map[string]struct{},
+	removeTagPrefixes map[protocol.ID]map[string]struct{},
+	removeTags map[protocol.ID]map[string]struct{},
+) error {
+	for _, infoHash := range sortedSurvivingHashes(removeTagPrefixes, surviving) {
+		prefixes := sortedSetKeys(removeTagPrefixes[infoHash])
+		keptTags := sortedSetKeys(addTags[infoHash])
+
+		for _, prefix := range prefixes {
+			likePattern := likeEscaper.Replace(prefix) + "%"
+
+			q := tx.TorrentTag.WithContext(ctx).Where(tx.TorrentTag.InfoHash.Eq(infoHash))
+			if len(keptTags) > 0 {
+				q = q.Where(tx.TorrentTag.Name.NotIn(keptTags...))
+			}
+
+			if err := q.UnderlyingDB().
+				Where(`name LIKE ? ESCAPE '\'`, likePattern).
+				Delete(&model.TorrentTag{}).Error; err != nil {
+				return err
+			}
+		}
+	}
+
+	for _, infoHash := range sortedSurvivingHashes(removeTags, surviving) {
+		added := addTags[infoHash]
+
+		var delNames []string
+
+		for name := range removeTags[infoHash] {
+			if _, reAdded := added[name]; !reAdded {
+				delNames = append(delNames, name)
+			}
+		}
+
+		if len(delNames) == 0 {
+			continue
+		}
+
+		slices.Sort(delNames)
+
+		if _, err := tx.TorrentTag.WithContext(ctx).Where(
+			tx.TorrentTag.InfoHash.Eq(infoHash),
+			tx.TorrentTag.Name.In(delNames...),
+		).Delete(); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func sortedSurvivingHashes(
+	m map[protocol.ID]map[string]struct{},
+	surviving map[protocol.ID]struct{},
+) []protocol.ID {
+	hashes := make([]protocol.ID, 0, len(m))
+
+	for h := range m {
+		if _, ok := surviving[h]; ok {
+			hashes = append(hashes, h)
+		}
+	}
+
+	sort.Slice(hashes, func(i, j int) bool {
+		return bytes.Compare(hashes[i][:], hashes[j][:]) < 0
+	})
+
+	return hashes
+}
+
+func sortedSetKeys(m map[string]struct{}) []string {
+	if len(m) == 0 {
+		return nil
+	}
+
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+
+	slices.Sort(keys)
+
+	return keys
 }

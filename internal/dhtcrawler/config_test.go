@@ -33,3 +33,14 @@ func TestDefaultBootstrapNodesValid(t *testing.T) {
 		seen[node] = struct{}{}
 	}
 }
+
+func TestDefaultPeerRefreshConfig(t *testing.T) {
+	t.Parallel()
+
+	cfg := NewDefaultConfig()
+	assert.False(t, cfg.PeerRefreshEnabled)
+	assert.Equal(t, defaultPeerRefreshInterval, cfg.PeerRefreshInterval)
+	assert.Equal(t, uint(peerRefreshMaxBatchSize), cfg.PeerRefreshBatchSize)
+	assert.Equal(t, defaultPeerRefreshStaleAfter, cfg.PeerRefreshStaleAfter)
+	assert.False(t, cfg.PeerRefreshReprocessOnChange)
+}

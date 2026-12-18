@@ -63,6 +63,7 @@ type crawler struct {
 	// It is rotated every 10 seconds.
 	soughtNodeID    *concurrency.AtomicValue[protocol.ID]
 	dbSizeMonitor   *dbSizeMonitor
+	peerRefreshLoop *peerRefreshLoop
 	stopped         chan struct{}
 	stopOnce        sync.Once
 	done            chan struct{}
@@ -86,6 +87,10 @@ func (c *crawler) start() {
 	if c.dbSizeMonitor != nil {
 		c.dbSizeMonitor.check(ctx)
 		go c.dbSizeMonitor.run(ctx)
+	}
+
+	if c.peerRefreshLoop != nil {
+		go c.peerRefreshLoop.run(ctx)
 	}
 
 	var persistWG sync.WaitGroup

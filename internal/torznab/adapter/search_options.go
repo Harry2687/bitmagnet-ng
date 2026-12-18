@@ -225,6 +225,19 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 		options = append(options, query.TryCte(true))
 	}
 
+	limit := effectiveLimit(r)
+
+	options = append(options, query.Limit(limit))
+	if r.Offset.Valid {
+		options = append(options, query.Offset(r.Offset.Uint))
+	}
+
+	options = appendProfileFilterOptions(options, r.Profile)
+
+	return options, nil
+}
+
+func effectiveLimit(r torznab.SearchRequest) uint {
 	limit := r.Profile.DefaultLimit
 	if r.Limit.Valid {
 		limit = r.Limit.Uint
@@ -233,16 +246,30 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 		}
 	}
 
-	options = append(options, query.Limit(limit))
-	if r.Offset.Valid {
-		options = append(options, query.Offset(r.Offset.Uint))
+	return limit
+}
+
+func appendProfileFilterOptions(options []query.Option, profile torznab.Profile) []query.Option {
+	if len(profile.Tags) > 0 {
+		options = append(options, query.Where(search.TorrentTagCriteria(profile.Tags...)))
 	}
 
-	if len(r.Profile.Tags) > 0 {
-		options = append(options, query.Where(search.TorrentTagCriteria(r.Profile.Tags...)))
+	if len(profile.RequiredTags) > 0 {
+		options = append(options, query.Where(search.TorrentRequiredTagsCriteria(profile.RequiredTags...)))
 	}
 
-	return options, nil
+	if len(profile.ExcludedTags) > 0 {
+		options = append(options, query.Where(search.TorrentTagNotCriteria(profile.ExcludedTags...)))
+	}
+
+	if profile.MinSeeders != nil {
+		options = append(
+			options,
+			query.Where(search.TorrentContentSeedersRangeCriteria(profile.MinSeeders, nil)),
+		)
+	}
+
+	return options
 }
 
 func idSearchContentType(reqType string) model.ContentType {

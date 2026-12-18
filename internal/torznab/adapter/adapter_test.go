@@ -91,7 +91,7 @@ func TestTorrentContentResultItemIMDBPrefix(t *testing.T) {
 				},
 			}
 
-			got := torrentContentResultItemToTorznabResultItem(item, "")
+			got := torrentContentResultItemToTorznabResultItem(item, "", false)
 
 			var found string
 
@@ -139,7 +139,7 @@ func TestTorrentContentResultItemPermalinksSubcategoriesAndTVDB(t *testing.T) {
 		},
 	}
 
-	got := torrentContentResultItemToTorznabResultItem(item, "https://bitmagnet.example.com/bm")
+	got := torrentContentResultItemToTorznabResultItem(item, "https://bitmagnet.example.com/bm", false)
 
 	expectedPermalink := "https://bitmagnet.example.com/bm/webui/torrents/permalink/" + hash.String()
 
@@ -165,6 +165,47 @@ func TestTorrentContentResultItemPermalinksSubcategoriesAndTVDB(t *testing.T) {
 
 	assert.Equal(t, []string{"2000", "2040", "2045", "2060"}, cats)
 	assert.Equal(t, "99999", tvdbID)
+}
+
+func TestTorrentContentResultItemIncludeTags(t *testing.T) {
+	t.Parallel()
+
+	hash := protocol.MustParseID("abcdef0123456789abcdef0123456789abcdef01")
+	item := search.TorrentContentResultItem{
+		TorrentContent: model.TorrentContent{
+			InfoHash:    hash,
+			ContentType: model.NewNullContentType(model.ContentTypeMovie),
+			PublishedAt: time.Unix(1_700_000_000, 0).UTC(),
+			Torrent: model.Torrent{
+				InfoHash: hash,
+				Name:     "Example.2026.1080p.mkv",
+				Size:     1_000_000_000,
+				Tags: []model.TorrentTag{
+					{InfoHash: hash, Name: "armiger-viability-alive-viable"},
+					{InfoHash: hash, Name: "armiger-lang-english"},
+					{InfoHash: hash, Name: "armiger-lang-english"},
+				},
+			},
+		},
+	}
+
+	withTags := torrentContentResultItemToTorznabResultItem(item, "", true)
+
+	var emittedTags []string
+
+	for _, attr := range withTags.TorznabAttrs {
+		if attr.AttrName == torznab.AttrTag {
+			emittedTags = append(emittedTags, attr.AttrValue)
+		}
+	}
+
+	assert.Equal(t, []string{"armiger-lang-english", "armiger-viability-alive-viable"}, emittedTags)
+
+	withoutTags := torrentContentResultItemToTorznabResultItem(item, "", false)
+
+	for _, attr := range withoutTags.TorznabAttrs {
+		assert.NotEqual(t, torznab.AttrTag, attr.AttrName)
+	}
 }
 
 func TestSearchRequestToQueryOptionsCategoryBooksOR(t *testing.T) {

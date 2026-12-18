@@ -93,6 +93,8 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 	tcs := make([]model.TorrentContent, 0, len(searchResult.Torrents))
 
 	tagsToAdd := make(map[protocol.ID]map[string]struct{})
+	tagsToRemove := make(map[protocol.ID]map[string]struct{})
+	tagPrefixesToRemove := make(map[protocol.ID]map[string]struct{})
 
 	failedHashes := make([]protocol.ID, 0, len(searchResult.MissingInfoHashes))
 	failedHashes = append(failedHashes, searchResult.MissingInfoHashes...)
@@ -166,6 +168,14 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 				if len(cl.Tags) > 0 {
 					tagsToAdd[torrent.InfoHash] = cl.Tags
 				}
+
+				if len(cl.RemoveTags) > 0 {
+					tagsToRemove[torrent.InfoHash] = cl.RemoveTags
+				}
+
+				if len(cl.RemoveTagPrefixes) > 0 {
+					tagPrefixesToRemove[torrent.InfoHash] = cl.RemoveTagPrefixes
+				}
 			}
 		}(torrent)
 	}
@@ -175,7 +185,9 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 	hasChanges := len(tcs) > 0 ||
 		len(idsToDelete) > 0 ||
 		len(infoHashesToDelete) > 0 ||
-		len(tagsToAdd) > 0
+		len(tagsToAdd) > 0 ||
+		len(tagsToRemove) > 0 ||
+		len(tagPrefixesToRemove) > 0
 
 	if len(failedHashes) > 0 {
 		if !hasChanges {
@@ -204,10 +216,12 @@ func (c processor) Process(ctx context.Context, params MessageParams) error {
 	}
 
 	return c.persist(ctx, persistPayload{
-		torrentContents:  tcs,
-		deleteIDs:        idsToDelete,
-		deleteInfoHashes: infoHashesToDelete,
-		addTags:          tagsToAdd,
+		torrentContents:   tcs,
+		deleteIDs:         idsToDelete,
+		deleteInfoHashes:  infoHashesToDelete,
+		addTags:           tagsToAdd,
+		removeTags:        tagsToRemove,
+		removeTagPrefixes: tagPrefixesToRemove,
 	})
 }
 

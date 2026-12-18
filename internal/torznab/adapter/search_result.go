@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -23,7 +24,7 @@ func TorrentContentResultToFeedResult(
 	entries := make([]torznab.SearchResultItem, 0, len(res.Items))
 
 	for _, item := range res.Items {
-		entries = append(entries, torrentContentResultItemToTorznabResultItem(item, baseURL))
+		entries = append(entries, torrentContentResultItemToTorznabResultItem(item, baseURL, false))
 	}
 
 	return torznab.SearchResult{
@@ -49,7 +50,10 @@ func torrentContentResultToTorznabResult(
 ) torznab.SearchResult {
 	entries := make([]torznab.SearchResultItem, 0, len(res.Items))
 	for _, item := range res.Items {
-		entries = append(entries, torrentContentResultItemToTorznabResultItem(item, req.BaseURL))
+		entries = append(
+			entries,
+			torrentContentResultItemToTorznabResultItem(item, req.BaseURL, req.Profile.IncludeTags),
+		)
 	}
 
 	return torznab.SearchResult{
@@ -67,6 +71,7 @@ func torrentContentResultToTorznabResult(
 func torrentContentResultItemToTorznabResultItem(
 	item search.TorrentContentResultItem,
 	baseURL string,
+	includeTags bool,
 ) torznab.SearchResultItem {
 	category := "Unknown"
 	if item.ContentType.Valid {
@@ -199,6 +204,35 @@ func torrentContentResultItemToTorznabResultItem(
 			AttrName:  torznab.AttrTvdb,
 			AttrValue: tvdbID,
 		})
+	}
+
+	if includeTags && len(item.Torrent.Tags) > 0 {
+		tagNames := make([]string, 0, len(item.Torrent.Tags))
+		seen := make(map[string]struct{}, len(item.Torrent.Tags))
+
+		for _, tag := range item.Torrent.Tags {
+			name := strings.TrimSpace(tag.Name)
+			if name == "" {
+				continue
+			}
+
+			if _, ok := seen[name]; ok {
+				continue
+			}
+
+			seen[name] = struct{}{}
+
+			tagNames = append(tagNames, name)
+		}
+
+		slices.Sort(tagNames)
+
+		for _, name := range tagNames {
+			attrs = append(attrs, torznab.SearchResultItemTorznabAttr{
+				AttrName:  torznab.AttrTag,
+				AttrValue: name,
+			})
+		}
 	}
 
 	guid := &torznab.SearchResultItemGUID{

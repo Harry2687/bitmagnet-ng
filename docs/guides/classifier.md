@@ -150,7 +150,12 @@ CLASSIFIER_EXTERNAL_MAX_BATCH_WAIT=100ms
 CLASSIFIER_EXTERNAL_ALLOW_PRE_PERSIST=false
 ```
 
-The `armiger` protocol adapter supports both the Armiger Bitmagnet connector batch endpoint (`/v1/bitmagnet/classify`, sending `applyMutations: false` with `torrents` including `files`, `seeders`, and `leechers`) and the standalone Armiger HTTP server (`/v1/classify`).
+The `armiger` protocol adapter supports both the Armiger Bitmagnet connector batch endpoint (`/v1/bitmagnet/classify`, sending `applyMutations: false` with `torrents` including `files`, `seeders`, and `leechers`, and surfacing `mondrianPassed: false` as `armiger-mondrian-failed`) and the standalone Armiger HTTP server (`/v1/classify`, also surfacing `junk: "junk"` as `armiger-junk` and deleting `disguised_executable: true`). It automatically emits `remove_tag_prefixes: ["armiger-"]` so stale `armiger-*` tags (such as viability transitions) are replaced cleanly on reprocess.
+
+External providers also support:
+
+- `delete_tags` (env `CLASSIFIER_EXTERNAL_DELETE_TAGS`): Automatically delete/pre-block any torrent receiving a matching tag (for example `armiger-mondrian-failed,armiger-junk`).
+- `replace_tag_prefixes` (env `CLASSIFIER_EXTERNAL_REPLACE_TAG_PREFIXES`): Replace existing tags matching the given prefix(es) when a provider classifies successfully without error.
 
 ### Multi-Provider Configuration (`config.yml`)
 
@@ -246,6 +251,7 @@ Respond with `{"results": [...]}` containing any subset of fields to apply per i
       "languages": ["en"],
       "add_tags": ["verified-release"],
       "remove_tags": ["needs-review"],
+      "remove_tag_prefixes": ["custom-prefix-"],
       "delete": false,
       "unmatched": false,
       "confidence": 0.95
