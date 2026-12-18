@@ -87,6 +87,8 @@ Configuration values are loaded in the following order (highest precedence first
 - `dht_crawler.pre_classify_enabled` (default: `true`): Enables pre-persistence classification and malware/size-bait blocking before writing to PostgreSQL
 - `dht_crawler.db_size_limit` (default: `0`, disabled): Database size cap in bytes; when exceeded, pauses DHT crawling (checked every `dht_crawler.db_size_check_interval`, default `1m`)
 - `dht_crawler.db_prune_on_limit` (default: `false`) & `dht_crawler.db_prune_batch_size` (default: `1000`): Optionally prune old/unclassified torrents when the database size limit is reached
+- `dht_crawler.peer_refresh_enabled` (default: `false`): Opt-in background loop that periodically re-scrapes stale DHT torrent peer counts (`peer_refresh_interval` default `5m`, `peer_refresh_batch_size` default/cap `25`, `peer_refresh_stale_after` default `168h`)
+- `dht_crawler.peer_refresh_reprocess_on_change` (default: `false`): When enabled alongside `peer_refresh_enabled`, queues lightweight classifier reprocessing (`apis_enabled: false`) whenever a torrent's peer liveness or seeders validity changes
 
 ### Logging (`log.*`)
 
