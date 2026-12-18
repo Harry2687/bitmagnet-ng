@@ -1,12 +1,8 @@
 package classifier
 
 import (
-	"maps"
-	"strings"
-
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/llm"
-	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 )
 
 const (
@@ -83,67 +79,31 @@ func executeClassifyLLM(ctx executionContext) (classification.Result, error) {
 }
 
 func applyLLMOutput(cl classification.Result, out llm.Output) (classification.Result, error) {
-	if cl.Tags != nil {
-		cl.Tags = maps.Clone(cl.Tags)
+	patch := ClassificationPatch{
+		ContentType: &out.ContentType,
+		BaseTitle:   &out.Title,
+		Languages:   out.Languages,
+		AddTags:     out.Tags,
+		Confidence:  &out.Confidence,
 	}
 
-	if cl.Languages != nil {
-		cl.Languages = maps.Clone(cl.Languages)
+	if out.Year != 0 {
+		year := out.Year
+		patch.Year = &year
 	}
 
-	applied := false
-
-	rawContentType := strings.TrimSpace(out.ContentType)
-	if rawContentType != "" && rawContentType != webhookContentTypeUnknown {
-		if parsedCT, err := model.ParseContentType(rawContentType); err == nil {
-			cl.ContentType = model.NewNullContentType(parsedCT)
-			applied = true
-		}
+	if out.Episodes != "" {
+		episodes := out.Episodes
+		patch.Episodes = &episodes
 	}
 
-	if trimmedTitle := strings.TrimSpace(out.Title); trimmedTitle != "" {
-		cl.BaseTitle = model.NewNullString(trimmedTitle)
-		applied = true
-	}
-
-	if out.Year >= minWebhookYear && out.Year <= maxWebhookYear && cl.Date.Year == 0 {
-		cl.Date.Year = model.Year(out.Year)
-		applied = true
-	}
-
-	if trimmedEpisodes := strings.TrimSpace(out.Episodes); trimmedEpisodes != "" && len(cl.Episodes) == 0 {
-		if parsedEpisodes := model.ParseEpisodes(trimmedEpisodes); len(parsedEpisodes) > 0 {
-			cl.Episodes = parsedEpisodes
-			applied = true
-		}
-	}
-
-	for _, rawLang := range out.Languages {
-		if parsedLang := model.ParseLanguage(strings.TrimSpace(rawLang)); parsedLang.Valid {
-			if cl.Languages == nil {
-				cl.Languages = make(model.Languages)
-			}
-
-			cl.Languages[parsedLang.Language] = struct{}{}
-			applied = true
-		}
-	}
-
-	for _, rawTag := range out.Tags {
-		tag := strings.TrimSpace(rawTag)
-		if err := model.ValidateTagName(tag); err == nil {
-			if cl.Tags == nil {
-				cl.Tags = make(map[string]struct{})
-			}
-
-			cl.Tags[tag] = struct{}{}
-			applied = true
-		}
-	}
-
-	if !applied || (!cl.ContentType.Valid && !cl.BaseTitle.Valid) {
-		return classification.Result{}, classification.ErrUnmatched
-	}
-
-	return cl, nil
+	return applyPatch(cl, patch, PatchOptions{
+		OverwriteContentType: true,
+		OverwriteBaseTitle:   true,
+		OverwriteYear:        false,
+		OverwriteEpisodes:    false,
+		StrictValidation:     false,
+		RequireApplied:       true,
+		ErrorContext:         "llm",
+	})
 }

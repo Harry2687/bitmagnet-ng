@@ -317,6 +317,8 @@ type webhookTorrentPayload struct {
 	FilesStatus string               `json:"files_status"`
 	FilesCount  *uint                `json:"files_count,omitempty"`
 	Extension   string               `json:"extension,omitempty"`
+	Seeders     *uint                `json:"seeders,omitempty"`
+	Leechers    *uint                `json:"leechers,omitempty"`
 	Files       []webhookFilePayload `json:"files,omitempty"`
 }
 
@@ -347,12 +349,14 @@ type webhookResponse struct {
 	ContentType *string  `json:"content_type"`
 	BaseTitle   *string  `json:"base_title"`
 	Year        *uint16  `json:"year"`
+	Episodes    *string  `json:"episodes"`
 	Languages   []string `json:"languages"`
 	Tags        []string `json:"tags"`
 	AddTags     []string `json:"add_tags"`
 	RemoveTags  []string `json:"remove_tags"`
 	Delete      bool     `json:"delete"`
 	Unmatched   bool     `json:"unmatched"`
+	Confidence  *float64 `json:"confidence"`
 }
 
 func buildWebhookRequest(t model.Torrent, cl classification.Result) webhookRequest {
@@ -371,6 +375,16 @@ func buildWebhookRequest(t model.Torrent, cl classification.Result) webhookReque
 
 	if t.Extension.Valid {
 		torrentPayload.Extension = t.Extension.String
+	}
+
+	if seeders := t.Seeders(); seeders.Valid {
+		s := seeders.Uint
+		torrentPayload.Seeders = &s
+	}
+
+	if leechers := t.Leechers(); leechers.Valid {
+		l := leechers.Uint
+		torrentPayload.Leechers = &l
 	}
 
 	if len(t.Files) > 0 {
@@ -552,92 +566,15 @@ func executeWebhook(ctx executionContext, cfg compiledWebhook) (classification.R
 }
 
 func applyWebhookResponse(cl classification.Result, resp webhookResponse) (classification.Result, error) {
-	if resp.Delete {
-		return classification.Result{}, classification.ErrDeleteTorrent
-	}
-
-	if resp.Unmatched {
-		return classification.Result{}, classification.ErrUnmatched
-	}
-
-	if cl.Tags != nil {
-		cl.Tags = maps.Clone(cl.Tags)
-	}
-
-	if cl.Languages != nil {
-		cl.Languages = maps.Clone(cl.Languages)
-	}
-
-	if resp.ContentType != nil {
-		trimmed := strings.TrimSpace(*resp.ContentType)
-		if trimmed == "" || trimmed == webhookContentTypeUnknown {
-			cl.ContentType = model.NullContentType{}
-		} else {
-			ct, err := model.ParseContentType(trimmed)
-			if err != nil {
-				return classification.Result{}, fmt.Errorf(
-					"invalid webhook content_type %q: %w",
-					trimmed,
-					err,
-				)
-			}
-
-			cl.ContentType = model.NewNullContentType(ct)
-		}
-	}
-
-	if resp.BaseTitle != nil {
-		trimmed := strings.TrimSpace(*resp.BaseTitle)
-		if trimmed == "" {
-			cl.BaseTitle = model.NullString{}
-		} else {
-			cl.BaseTitle = model.NewNullString(trimmed)
-		}
-	}
-
-	if resp.Year != nil {
-		switch {
-		case *resp.Year == 0:
-			cl.Date.Year = 0
-		case *resp.Year < minWebhookYear || *resp.Year > maxWebhookYear:
-			return classification.Result{}, fmt.Errorf("invalid webhook year %d", *resp.Year)
-		default:
-			cl.Date.Year = model.Year(*resp.Year)
-		}
-	}
-
-	if len(resp.Languages) > 0 {
-		if cl.Languages == nil {
-			cl.Languages = make(model.Languages, len(resp.Languages))
-		}
-
-		for _, rawLang := range resp.Languages {
-			parsedLang := model.ParseLanguage(strings.TrimSpace(rawLang))
-			if !parsedLang.Valid {
-				return classification.Result{}, fmt.Errorf("invalid webhook language %q", rawLang)
-			}
-
-			cl.Languages[parsedLang.Language] = struct{}{}
-		}
-	}
-
-	for _, tag := range slices.Concat(resp.Tags, resp.AddTags) {
-		if err := model.ValidateTagName(tag); err != nil {
-			return classification.Result{}, fmt.Errorf("invalid webhook tag %q: %w", tag, err)
-		}
-
-		if cl.Tags == nil {
-			cl.Tags = make(map[string]struct{})
-		}
-
-		cl.Tags[tag] = struct{}{}
-	}
-
-	for _, tag := range resp.RemoveTags {
-		delete(cl.Tags, tag)
-	}
-
-	return cl, nil
+	return applyPatch(cl, ClassificationPatch(resp), PatchOptions{
+		OverwriteContentType: true,
+		OverwriteBaseTitle:   true,
+		OverwriteYear:        true,
+		OverwriteEpisodes:    true,
+		StrictValidation:     true,
+		RequireApplied:       false,
+		ErrorContext:         "webhook",
+	})
 }
 
 func handleWebhookError(
