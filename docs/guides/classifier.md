@@ -63,6 +63,7 @@ A **workflow** is an ordered list of **actions** executed on each torrent (`defa
 - `attach_theporndb_content_by_search`
 - `attach_matchlab_content_by_search`
 - `webhook` — invoke an external HTTP classifier/enricher service
+- `classify_external` — invoke one or more pluggable batched external HTTP classifiers (e.g. Armiger or custom sidecars)
 - `classify_llm` — invoke an OpenAI-compatible or Ollama LLM fallback
 
 ### CEL Environment
@@ -123,6 +124,135 @@ Global webhook safety settings in `config.yml`:
 - `classifier.webhook.max_body_bytes` (default: `65536`)
 - `classifier.webhook.allow_private` (default: `true`)
 - `classifier.webhook.allowed_hosts`: Optional allowlist of permitted webhook hostnames
+
+## External Classifiers (Armiger & Custom HTTP Sidecars)
+
+Use `classify_external` to integrate fast, batched local or remote HTTP classifiers (such as [Armiger](https://github.com/spencernorton/armiger), custom ONNX/Python sidecars, or release-name parsers) directly into the classification pipeline.
+
+Unlike `classify_llm` (which is a slow, rate-limited fallback at the end of the workflow for remaining `unknown` torrents), `classify_external` runs **early** — right after deterministic rules and `parse_video_content`, and **before** TMDB/OMDb/MatchLab lookups and delete rules. That means:
+
+- Tags and content types are persisted atomically in a single workflow pass without out-of-band GraphQL polling or synthetic `/import` re-ingestion
+- Misclassified releases (for example `movie` vs `xxx` or `music`) are corrected or deleted before wasting TMDB requests
+- Extracted titles/years/episodes feed directly into local and TMDB matching when `parse_video_content` could not parse them
+- Fast local classifiers can optionally opt into pre-persistence filtering (`allow_pre_persist: true`) to block malware or unwanted categories before PostgreSQL insertion
+
+### Single-Provider Setup via Environment Variables (Armiger)
+
+When running Armiger alongside **bitmagnet-ng** in Docker, switch Armiger to stateless HTTP mode (`ARMIGER_CONNECTOR_MODE=http`, `ARMIGER_ENABLE_TORZNAB_PROXY=false`) and point `bitmagnet` at it:
+
+```sh
+CLASSIFIER_EXTERNAL_ENABLED=true
+CLASSIFIER_EXTERNAL_NAME=armiger
+CLASSIFIER_EXTERNAL_PROTOCOL=armiger
+CLASSIFIER_EXTERNAL_URL=http://armiger-ultra:8096/v1/bitmagnet/classify
+CLASSIFIER_EXTERNAL_BATCH_SIZE=32
+CLASSIFIER_EXTERNAL_MAX_BATCH_WAIT=100ms
+CLASSIFIER_EXTERNAL_ALLOW_PRE_PERSIST=false
+```
+
+The `armiger` protocol adapter supports both the Armiger Bitmagnet connector batch endpoint (`/v1/bitmagnet/classify`, sending `applyMutations: false` with `torrents` including `files`, `seeders`, and `leechers`) and the standalone Armiger HTTP server (`/v1/classify`).
+
+### Multi-Provider Configuration (`config.yml`)
+
+Configure multiple external classifiers in execution order under `classifier.external.providers`:
+
+```yaml
+classifier:
+  external:
+    timeout: 5s
+    batch_size: 32
+    max_batch_wait: 100ms
+    max_concurrent_requests: 4
+    allow_private: true
+    providers:
+      - name: armiger
+        protocol: armiger
+        url: http://armiger-ultra:8096/v1/bitmagnet/classify
+        allow_pre_persist: true
+        overwrite_content_type: true
+        overwrite_base_title: false
+      - name: custom_parser
+        protocol: bitmagnet
+        url: http://custom-classifier:8080/classify
+        api_key: optional-bearer-token
+        min_confidence: 0.7
+        on_error: ignore
+```
+
+Supported protocols:
+
+- `bitmagnet` (default): Batched JSON protocol (`{"items": [{"index": 0, "torrent": ..., "classification": ...}]}` -> `{"results": [{"index": 0, ...}]}`), also accepting a flat single-object response when `batch_size: 1`.
+- `armiger`: Native adapter for Armiger `/v1/bitmagnet/classify` (batched) and `/v1/classify` (single-item).
+- `webhook`: Single-item legacy webhook request/response shape.
+
+### Workflow Action (`classify_external`)
+
+The core workflow runs all enabled external classifiers automatically when `flags.external_classifiers_enabled` is `true`. In custom workflows, `classify_external` supports three forms:
+
+```yaml
+workflows:
+  custom:
+    - classify_external # run all configured providers in order
+    - classify_external: armiger # run a specific named provider
+    - classify_external:
+        provider: custom_parser
+        on_error: ignore
+        min_confidence: 0.75
+        overwrite_content_type: true
+        overwrite_base_title: false
+        allow_pre_persist: false
+```
+
+### Standard `bitmagnet` Batch Request & Response Contract
+
+Each `POST` request with `protocol: bitmagnet` sends:
+
+```json
+{
+  "items": [
+    {
+      "index": 0,
+      "torrent": {
+        "info_hash": "0123456789abcdef0123456789abcdef01234567",
+        "name": "Example.Movie.2024.1080p.mkv",
+        "base_name": "Example.Movie.2024.1080p",
+        "size": 2000000000,
+        "files_status": "single",
+        "extension": "mkv",
+        "seeders": 42,
+        "leechers": 5
+      },
+      "classification": {
+        "content_type": "movie",
+        "base_title": "Example Movie",
+        "year": 2024
+      }
+    }
+  ]
+}
+```
+
+Respond with `{"results": [...]}` containing any subset of fields to apply per index:
+
+```json
+{
+  "results": [
+    {
+      "index": 0,
+      "content_type": "movie",
+      "base_title": "Example Movie",
+      "year": 2024,
+      "episodes": "S01E01",
+      "languages": ["en"],
+      "add_tags": ["verified-release"],
+      "remove_tags": ["needs-review"],
+      "delete": false,
+      "unmatched": false,
+      "confidence": 0.95
+    }
+  ]
+}
+```
 
 ## Optional AI / LLM Fallback Classifier
 

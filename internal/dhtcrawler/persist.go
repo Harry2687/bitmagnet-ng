@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"sort"
+	"sync"
 	"time"
 
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/bloom"
@@ -158,6 +159,13 @@ func (c *crawler) preparePersistBatch(ctx context.Context, is []infoHashWithMeta
 		hashesToClassify = make([]protocol.ID, 0, classifyBatchSize)
 	}
 
+	type persistCandidate struct {
+		item    infoHashWithMetaInfo
+		torrent model.Torrent
+	}
+
+	candidates := make([]persistCandidate, 0, len(is))
+
 	for _, i := range is {
 		if _, ok := seen[i.infoHash]; ok {
 			continue
@@ -174,7 +182,51 @@ func (c *crawler) preparePersistBatch(ctx context.Context, is []infoHashWithMeta
 			continue
 		}
 
-		if c.shouldBlockPrePersist(ctx, t) {
+		candidates = append(candidates, persistCandidate{
+			item:    i,
+			torrent: t,
+		})
+	}
+
+	blocked := make([]bool, len(candidates))
+
+	if c.preClassifyEnabled && c.classifierRunner != nil && len(candidates) > 0 {
+		classifyCandidate := func(cand persistCandidate) bool {
+			tForClassify := cand.torrent
+
+			if cand.item.scrape != nil {
+				if src, srcErr := createTorrentSourceModel(*cand.item.scrape); srcErr == nil {
+					tForClassify.Sources = []model.TorrentsTorrentSource{src}
+				}
+			}
+
+			return c.shouldBlockPrePersist(ctx, tForClassify)
+		}
+
+		if len(candidates) == 1 {
+			blocked[0] = classifyCandidate(candidates[0])
+		} else {
+			var wg sync.WaitGroup
+
+			for idx, cand := range candidates {
+				wg.Add(1)
+
+				go func(i int, pc persistCandidate) {
+					defer wg.Done()
+
+					blocked[i] = classifyCandidate(pc)
+				}(idx, cand)
+			}
+
+			wg.Wait()
+		}
+	}
+
+	for idx, cand := range candidates {
+		i := cand.item
+		t := cand.torrent
+
+		if blocked[idx] {
 			batch.hashesToBlock = append(batch.hashesToBlock, i.infoHash)
 
 			if c.preBlockedTotal != nil {
@@ -347,6 +399,7 @@ func (c *crawler) shouldBlockPrePersist(ctx context.Context, t model.Torrent) bo
 	_, err := c.classifierRunner.Run(ctx, workflow, classifier.Flags{
 		"apis_enabled":         false,
 		"local_search_enabled": false,
+		"pre_persist":          true,
 	}, t)
 	if err == nil {
 		return false

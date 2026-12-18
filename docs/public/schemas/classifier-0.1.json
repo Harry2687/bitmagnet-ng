@@ -61,6 +61,64 @@
       "const": "attach_tmdb_content_by_search",
       "description": "Attempt to attach content from the TMDB API with a search on the torrent name"
     },
+    "action__classify_external": {
+      "oneOf": [
+        {
+          "const": "classify_external",
+          "description": "Run all configured external classifiers in order"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Run one or all configured external HTTP classifiers",
+          "properties": {
+            "classify_external": {
+              "oneOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "allow_pre_persist": {
+                      "type": "boolean"
+                    },
+                    "min_confidence": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "on_error": {
+                      "enum": [
+                        "ignore",
+                        "unmatched",
+                        "fail"
+                      ],
+                      "type": "string"
+                    },
+                    "overwrite_base_title": {
+                      "type": "boolean"
+                    },
+                    "overwrite_content_type": {
+                      "type": "boolean"
+                    },
+                    "provider": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "classify_external"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "action__classify_llm": {
       "const": "classify_llm",
       "description": "Classify unknown or unattached torrents using the configured OpenAI-compatible/Ollama LLM endpoint"
@@ -257,6 +315,9 @@
         },
         {
           "$ref": "#/definitions/action__attach_tmdb_content_by_search"
+        },
+        {
+          "$ref": "#/definitions/action__classify_external"
         },
         {
           "$ref": "#/definitions/action__classify_llm"

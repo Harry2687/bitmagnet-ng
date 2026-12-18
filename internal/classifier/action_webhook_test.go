@@ -202,6 +202,64 @@ webhook:
 	assert.Contains(t, res.Tags, "featured")
 }
 
+func TestWebhookAction_IncludesSwarmStatsAndAppliesEpisodes(t *testing.T) {
+	t.Parallel()
+
+	var capturedReq webhookRequest
+
+	client := newHandlerTestClient(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			_ = r.Body.Close()
+		}()
+
+		if err := json.NewDecoder(r.Body).Decode(&capturedReq); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{
+			"content_type": "tv_show",
+			"base_title": "Andor",
+			"episodes": "S02E03",
+			"confidence": 0.92
+		}`))
+	})
+
+	runner := compileTestWebhookWorkflow(
+		t,
+		WebhookConfig{AllowPrivate: true},
+		client,
+		"webhook:\n  url: https://webhook.example.test/classify\n",
+	)
+
+	res, err := runner.Run(
+		t.Context(),
+		"default",
+		nil,
+		model.Torrent{
+			InfoHash: protocol.MustParseID("0123456789abcdef0123456789abcdef01234567"),
+			Name:     "Andor.S02E03.1080p.mkv",
+			Sources: []model.TorrentsTorrentSource{
+				{
+					Source:   "dht",
+					Seeders:  model.NewNullUint(42),
+					Leechers: model.NewNullUint(7),
+				},
+			},
+		},
+	)
+	require.NoError(t, err)
+
+	require.NotNil(t, capturedReq.Torrent.Seeders)
+	require.NotNil(t, capturedReq.Torrent.Leechers)
+	assert.Equal(t, uint(42), *capturedReq.Torrent.Seeders)
+	assert.Equal(t, uint(7), *capturedReq.Torrent.Leechers)
+	assert.Equal(t, model.NewNullContentType(model.ContentTypeTvShow), res.ContentType)
+	assert.Equal(t, model.NewNullString("Andor"), res.BaseTitle)
+	assert.Equal(t, model.Episodes{}.AddEpisode(2, 3), res.Episodes)
+}
+
 func TestWebhookAction_ControlSignalsAndApplyResponseFalse(t *testing.T) {
 	t.Parallel()
 

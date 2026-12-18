@@ -158,6 +158,7 @@ func (c configSourceProvider) source() (Source, error) {
 		fs["tmdb_enabled"] = false
 	}
 
+	applyOptionalFlag(fs, flagExternalClassifiersEnabled, c.config.External.HasEnabledProviders())
 	applyOptionalFlag(fs, flagLLMEnabled, c.config.LLM.Enabled)
 	applyOptionalFlag(fs, flagOmdbEnabled, c.omdbEnabled)
 	applyOptionalFlag(fs, flagThePornDBEnabled, c.theporndbEnabled)

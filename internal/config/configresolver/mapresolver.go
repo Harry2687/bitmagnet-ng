@@ -82,7 +82,8 @@ func (r mapResolver) resolveSlice(currentPath []string, sliceV []any, valueType 
 		resolvedValue := reflect.New(valueType.Elem())
 
 		decoder, decoderErr := mapstructure.NewDecoder(&mapstructure.DecoderConfig{
-			Result: resolvedValue.Interface(),
+			DecodeHook: mapstructure.StringToTimeDurationHookFunc(),
+			Result:     resolvedValue.Interface(),
 			MatchName: func(mapKey, fieldName string) bool {
 				return mapKey == strcase.ToSnake(fieldName)
 			},

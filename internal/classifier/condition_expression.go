@@ -15,9 +15,9 @@ type expressionCondition struct{}
 var celProgramPayload = payloadTransformer[string, cel.Program]{
 	spec: payloadGeneric[string]{
 		jsonSchema: JSONSchema{
-			schemaKeyType: schemaTypeString,
-			"minLength":   1,
-			"description": "A CEL expression describing a condition",
+			schemaKeyType:      schemaTypeString,
+			schemaKeyMinLength: 1,
+			"description":      "A CEL expression describing a condition",
 		},
 	},
 	transform: func(s string, ctx compilerContext) (cel.Program, error) {

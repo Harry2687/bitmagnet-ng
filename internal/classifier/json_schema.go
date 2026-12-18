@@ -24,6 +24,7 @@ const (
 	schemaKeyItems                = "items"
 	schemaKeyOneOf                = "oneOf"
 	schemaKeyCondition            = "condition"
+	schemaKeyMinLength            = "minLength"
 	schemaTypeString              = "string"
 	schemaTypeObject              = "object"
 	schemaTypeArray               = "array"
