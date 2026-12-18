@@ -40,6 +40,7 @@ var defaultFeatures = newFeatures(
 		attachThePornDBContentBySearchAction{},
 		attachTMDBContentByIDAction{},
 		attachTmdbContentBySearchAction{},
+		classifyExternalAction{},
 		classifyLLMAction{},
 		deleteAction{},
 		findMatchAction{},

@@ -20,8 +20,8 @@ var runWorkflowPayloadSpec = payloadSingleKeyValue[[]string]{
 		payloadList[string]{
 			itemSpec: payloadGeneric[string]{
 				jsonSchema: map[string]interface{}{
-					schemaKeyType: schemaTypeString,
-					"minLength":   1,
+					schemaKeyType:      schemaTypeString,
+					schemaKeyMinLength: 1,
 				},
 			},
 		},

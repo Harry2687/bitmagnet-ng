@@ -2,8 +2,10 @@ package classifier
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
 
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/external"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/llm"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
@@ -17,16 +19,17 @@ import (
 
 type Params struct {
 	fx.In
-	Config          Config
-	TmdbConfig      tmdb.Config
-	OmdbConfig      omdb.Config
-	ThePornDBConfig theporndb.Config
-	MatchLabConfig  matchlab.Config
-	Search          lazy.Lazy[search.Search]
-	TmdbClient      lazy.Lazy[tmdb.Client]
-	OmdbClient      lazy.Lazy[omdb.Client]
-	ThePornDBClient lazy.Lazy[theporndb.Client]
-	MatchLabClient  lazy.Lazy[matchlab.Client]
+	Config             Config
+	TmdbConfig         tmdb.Config
+	OmdbConfig         omdb.Config
+	ThePornDBConfig    theporndb.Config
+	MatchLabConfig     matchlab.Config
+	ExternalHTTPClient *http.Client `name:"classifier_external_http_client" optional:"true"`
+	Search             lazy.Lazy[search.Search]
+	TmdbClient         lazy.Lazy[tmdb.Client]
+	OmdbClient         lazy.Lazy[omdb.Client]
+	ThePornDBClient    lazy.Lazy[theporndb.Client]
+	MatchLabClient     lazy.Lazy[matchlab.Client]
 }
 
 type Result struct {
@@ -51,6 +54,14 @@ func New(params Params) Result {
 		var tmdbLanguage model.NullString
 		if lang := strings.TrimSpace(params.TmdbConfig.Language); lang != "" {
 			tmdbLanguage = model.NewNullString(lang)
+		}
+
+		var externalRegistry *external.Registry
+		if params.Config.External.HasEnabledProviders() {
+			externalRegistry, err = external.NewRegistry(params.Config.External, params.ExternalHTTPClient)
+			if err != nil {
+				return nil, fmt.Errorf("configure external classifiers: %w", err)
+			}
 		}
 
 		var llmClassifier llm.Classifier
@@ -92,15 +103,16 @@ func New(params Params) Result {
 					search:    localSearch{s},
 					semaphore: make(chan struct{}, 1),
 				},
-				tmdbClient:       newCachedTMDBClient(tmdbClient),
-				tmdbLanguage:     tmdbLanguage,
-				omdbClient:       omdbClient,
-				theporndbClient:  theporndbClient,
-				matchlabClient:   matchlabClient,
-				webhookClient:    newWebhookHTTPClient(params.Config.Webhook),
-				webhookConfig:    params.Config.Webhook,
-				llmClassifier:    llmClassifier,
-				llmMinConfidence: params.Config.LLM.MinConfidence,
+				tmdbClient:          newCachedTMDBClient(tmdbClient),
+				tmdbLanguage:        tmdbLanguage,
+				omdbClient:          omdbClient,
+				theporndbClient:     theporndbClient,
+				matchlabClient:      matchlabClient,
+				webhookClient:       newWebhookHTTPClient(params.Config.Webhook),
+				webhookConfig:       params.Config.Webhook,
+				externalClassifiers: externalRegistry,
+				llmClassifier:       llmClassifier,
+				llmMinConfidence:    params.Config.LLM.MinConfidence,
 			},
 		}, nil
 	})

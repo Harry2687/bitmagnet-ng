@@ -3,6 +3,7 @@ package classifier
 import (
 	"time"
 
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/external"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/llm"
 )
 
@@ -27,6 +28,7 @@ type Config struct {
 	DeleteXxx   bool
 	Concurrency int
 	Webhook     WebhookConfig
+	External    external.Config
 	LLM         llm.Config
 }
 
@@ -39,6 +41,7 @@ func NewDefaultConfig() Config {
 			Timeout:      defaultWebhookTimeout,
 			MaxBodyBytes: defaultWebhookMaxBodyBytes,
 		},
-		LLM: llm.NewDefaultConfig(),
+		External: external.NewDefaultConfig(),
+		LLM:      llm.NewDefaultConfig(),
 	}
 }

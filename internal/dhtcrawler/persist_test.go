@@ -3,11 +3,17 @@ package dhtcrawler
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
+	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/external"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/dao"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/database/search"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/lazy"
@@ -304,6 +310,10 @@ func TestShouldBlockPrePersist(t *testing.T) {
 		localSearchEnabled, ok := gotFlags["local_search_enabled"].(bool)
 		require.True(t, ok)
 		assert.False(t, localSearchEnabled)
+
+		prePersist, ok := gotFlags["pre_persist"].(bool)
+		require.True(t, ok)
+		assert.True(t, prePersist)
 	})
 
 	t.Run("fail-open on non-delete error and normal result", func(t *testing.T) {
@@ -434,4 +444,145 @@ func TestPrePersistBatchWithCoreClassifier(t *testing.T) {
 
 	require.Len(t, bm.blocked, 1)
 	assert.Equal(t, []protocol.ID{bannedHash, xxxHash}, bm.blocked[0])
+}
+
+type persistRoundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f persistRoundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
+
+func TestPrePersistBatchCoalescesExternalClassifier(t *testing.T) {
+	t.Parallel()
+
+	var httpCalls atomic.Int32
+
+	httpClient := &http.Client{
+		Transport: persistRoundTripFunc(func(r *http.Request) (*http.Response, error) {
+			httpCalls.Add(1)
+
+			defer func() {
+				_ = r.Body.Close()
+			}()
+
+			rec := httptest.NewRecorder()
+
+			type torrentItem struct {
+				InfoHash string `json:"infoHash"`
+				Name     string `json:"name"`
+			}
+
+			var body struct {
+				Torrents []torrentItem `json:"torrents"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				rec.WriteHeader(http.StatusBadRequest)
+				resp := rec.Result()
+				resp.Request = r
+
+				return resp, nil
+			}
+
+			type actionItem struct {
+				InfoHash    string `json:"infoHash"`
+				Action      string `json:"action"`
+				ContentType string `json:"contentType,omitempty"`
+			}
+
+			actions := make([]actionItem, 0, len(body.Torrents))
+
+			for _, tr := range body.Torrents {
+				if tr.Name == "Drop.Malware.Release" {
+					actions = append(actions, actionItem{
+						InfoHash: tr.InfoHash,
+						Action:   "delete",
+					})
+				} else {
+					actions = append(actions, actionItem{
+						InfoHash:    tr.InfoHash,
+						Action:      "tag",
+						ContentType: "movie",
+					})
+				}
+			}
+
+			rec.Header().Set("Content-Type", "application/json")
+
+			if err := json.NewEncoder(rec).Encode(map[string]any{"actions": actions}); err != nil {
+				rec.WriteHeader(http.StatusInternalServerError)
+			}
+
+			resp := rec.Result()
+			resp.Request = r
+
+			return resp, nil
+		}),
+	}
+
+	runWithPrePersist := func(allowPrePersist bool) (persistBatch, int32) {
+		httpCalls.Store(0)
+
+		cfg := classifier.NewDefaultConfig()
+		cfg.External.Enabled = true
+		cfg.External.Protocol = external.ProtocolArmiger
+		cfg.External.URL = "http://armiger-ultra:8096/v1/bitmagnet/classify"
+		cfg.External.BatchSize = 2
+		cfg.External.MaxBatchWait = 200 * time.Millisecond
+		cfg.External.AllowPrePersist = allowPrePersist
+
+		res := classifier.New(classifier.Params{
+			Config:             cfg,
+			ExternalHTTPClient: httpClient,
+			TmdbConfig: tmdb.Config{
+				Enabled: false,
+			},
+			Search: lazy.New(func() (search.Search, error) {
+				return noopSearch{}, nil
+			}),
+			TmdbClient: lazy.New(func() (tmdb.Client, error) {
+				return tmdb_mocks.NewClient(t), nil
+			}),
+		})
+
+		runner, err := res.Runner.Get()
+		require.NoError(t, err)
+
+		bm := &stubBlockingManager{}
+		c := &crawler{
+			preClassifyEnabled: true,
+			classifierWorkflow: cfg.Workflow,
+			classifierRunner:   runner,
+			blockingManager:    bm,
+			saveFilesThreshold: 100,
+		}
+
+		dropHash := protocol.MustParseID("4444444444444444444444444444444444444444")
+		keepHash := protocol.MustParseID("5555555555555555555555555555555555555555")
+
+		batch := c.preparePersistBatch(t.Context(), []infoHashWithMetaInfo{
+			{
+				nodeHasPeersForHash: nodeHasPeersForHash{infoHash: dropHash},
+				metaInfo:            metainfo.Info{Name: "Drop.Malware.Release", Length: 100_000_000},
+			},
+			{
+				nodeHasPeersForHash: nodeHasPeersForHash{infoHash: keepHash},
+				metaInfo: metainfo.Info{
+					Name:   "Good.Movie.2025.1080p.mkv",
+					Length: 2_000_000_000,
+				},
+			},
+		})
+
+		return batch, httpCalls.Load()
+	}
+
+	disabledBatch, disabledCalls := runWithPrePersist(false)
+	assert.Equal(t, int32(0), disabledCalls)
+	assert.Len(t, disabledBatch.torrents, 2)
+	assert.Empty(t, disabledBatch.hashesToBlock)
+
+	enabledBatch, enabledCalls := runWithPrePersist(true)
+	assert.Equal(t, int32(1), enabledCalls)
+	assert.Len(t, enabledBatch.torrents, 1)
+	assert.Len(t, enabledBatch.hashesToBlock, 1)
 }
