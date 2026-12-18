@@ -9,18 +9,42 @@ import (
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/model"
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/protocol"
 	"github.com/prometheus/client_golang/prometheus"
-	dto "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func readCounterValue(cv *prometheus.CounterVec, label string) float64 {
-	var m dto.Metric
-	if err := cv.With(prometheus.Labels{"status": label}).Write(&m); err != nil {
+func newTestStatusCounter(t *testing.T, name string) (*prometheus.CounterVec, func(string) float64) {
+	t.Helper()
+
+	cv := prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: name,
+		Help: "test",
+	}, []string{"status"})
+
+	reg := prometheus.NewRegistry()
+	require.NoError(t, reg.Register(cv))
+
+	read := func(label string) float64 {
+		// Force child initialization so Gather includes the label value even at 0.
+		_ = cv.With(prometheus.Labels{"status": label})
+
+		families, err := reg.Gather()
+		require.NoError(t, err)
+
+		for _, mf := range families {
+			for _, m := range mf.GetMetric() {
+				for _, lp := range m.GetLabel() {
+					if lp.GetName() == "status" && lp.GetValue() == label {
+						return m.GetCounter().GetValue()
+					}
+				}
+			}
+		}
+
 		return 0
 	}
 
-	return m.GetCounter().GetValue()
+	return cv, read
 }
 
 func TestPeerRefreshLoop(t *testing.T) {
@@ -67,10 +91,7 @@ func TestPeerRefreshLoop(t *testing.T) {
 		h3 := protocol.ID{3}
 
 		now := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
-		counter := prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "test_peer_refreshed_cooldown_total",
-			Help: "test",
-		}, []string{"status"})
+		counter, readCount := newTestStatusCounter(t, "test_peer_refreshed_cooldown_total")
 
 		var refreshedBatches [][]protocol.ID
 
@@ -109,8 +130,8 @@ func TestPeerRefreshLoop(t *testing.T) {
 		loop.tick(t.Context())
 		require.Len(t, refreshedBatches, 1)
 		assert.Equal(t, []protocol.ID{h1, h2}, refreshedBatches[0])
-		assert.InDelta(t, 1.0, readCounterValue(counter, peerRefreshStatusFailed), 0.001)
-		assert.InDelta(t, 1.0, readCounterValue(counter, peerRefreshStatusUpdated), 0.001)
+		assert.InDelta(t, 1.0, readCount(peerRefreshStatusFailed), 0.001)
+		assert.InDelta(t, 1.0, readCount(peerRefreshStatusUpdated), 0.001)
 
 		// Tick 2 skips h1 (still within cooldown) and picks h2, h3.
 		now = now.Add(15 * time.Minute)
@@ -136,10 +157,7 @@ func TestPeerRefreshLoop(t *testing.T) {
 		hStillAlive := protocol.ID{13}
 		hStillDead := protocol.ID{14}
 
-		counter := prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "test_peer_refreshed_reprocess_total",
-			Help: "test",
-		}, []string{"status"})
+		counter, readCount := newTestStatusCounter(t, "test_peer_refreshed_reprocess_total")
 
 		var enqueued []protocol.ID
 
@@ -178,7 +196,7 @@ func TestPeerRefreshLoop(t *testing.T) {
 
 		loop.tick(t.Context())
 		assert.Equal(t, []protocol.ID{hDeadToAlive, hAliveToDead, hNullToZero}, enqueued)
-		assert.InDelta(t, 5.0, readCounterValue(counter, peerRefreshStatusUpdated), 0.001)
-		assert.InDelta(t, 3.0, readCounterValue(counter, peerRefreshStatusReprocessQueued), 0.001)
+		assert.InDelta(t, 5.0, readCount(peerRefreshStatusUpdated), 0.001)
+		assert.InDelta(t, 3.0, readCount(peerRefreshStatusReprocessQueued), 0.001)
 	})
 }
