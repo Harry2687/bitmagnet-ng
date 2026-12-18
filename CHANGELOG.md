@@ -6,7 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Live `v1.0.0-rc.3` soak verification and `1.0.0` GA release preparation (see [ROADMAP.md](ROADMAP.md)).
+- Live `v1.0.0-rc.4` soak verification and `1.0.0` GA release preparation (see [ROADMAP.md](ROADMAP.md)).
+
+## [1.0.0-rc.4] - 2026-12-18
+
+### Added
+
+- Pluggable batched external HTTP classifiers (`classifier.external.*` / `classify_external` workflow action) supporting the standard `bitmagnet` batch JSON protocol, native `armiger` adapter (`/v1/bitmagnet/classify` batch and `/v1/classify` standalone), and legacy `webhook` single-item protocol (#86).
+- Concurrent pre-persistence external classification batching (`allow_pre_persist`) in `internal/dhtcrawler` to block malware or unwanted content types before PostgreSQL persistence (#86).
+- Shared generic micro-batcher (`internal/classifier/batcher`) and unified `ClassificationPatch` applicator (`internal/classifier/patch.go`) across `classify_external`, `classify_llm`, and `webhook`, plus `seeders`/`leechers`/`episodes`/`confidence` fields on `webhook` payloads (#86).
+
+### Changed
+
+- Added `time.Duration` decode hook support for structured config slices in `internal/config/configresolver` (#86).
+- Re-enabled `goconst`, preserved nil `allXors` in `internal/database/search`, and corrected the `1.0.0-rc.3` Go version note (#85).
 
 ## [1.0.0-rc.3] - 2026-12-17
 
