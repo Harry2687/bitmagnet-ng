@@ -36,6 +36,16 @@ type Config struct {
 	// PreClassifyEnabled runs the deterministic classifier rules before persisting DHT torrents
 	// so banned or deleted releases can be blocked without hitting the database.
 	PreClassifyEnabled bool
+	// PeerRefreshEnabled periodically refreshes stale DHT torrent seeder/leecher counts in the background.
+	PeerRefreshEnabled bool
+	// PeerRefreshInterval specifies how often the background peer refresh loop wakes up.
+	PeerRefreshInterval time.Duration
+	// PeerRefreshBatchSize limits how many stale info hashes are refreshed per tick (capped at 25).
+	PeerRefreshBatchSize uint
+	// PeerRefreshStaleAfter specifies the age after which a DHT source's peer counts are eligible for refresh.
+	PeerRefreshStaleAfter time.Duration
+	// PeerRefreshReprocessOnChange enqueues lightweight classifier reprocessing when peer liveness changes.
+	PeerRefreshReprocessOnChange bool
 }
 
 func NewDefaultConfig() Config {
@@ -51,6 +61,11 @@ func NewDefaultConfig() Config {
 		DBPruneOnLimit:               false,
 		DBPruneBatchSize:             1000,
 		PreClassifyEnabled:           true,
+		PeerRefreshEnabled:           false,
+		PeerRefreshInterval:          time.Minute * 5,
+		PeerRefreshBatchSize:         peerRefreshMaxBatchSize,
+		PeerRefreshStaleAfter:        time.Hour * 24 * 7,
+		PeerRefreshReprocessOnChange: false,
 	}
 }
 

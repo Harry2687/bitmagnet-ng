@@ -36,6 +36,7 @@ type Params struct {
 
 	ClassifierRunner lazy.Lazy[classifier.Runner] `optional:"true"`
 	ClassifierConfig classifier.Config            `optional:"true"`
+	PeerRefresher    PeerRefresher                `optional:"true"`
 
 	DiscoveredNodes  concurrency.BatchingChannel[ktable.Node]           `name:"dht_discovered_nodes"`
 	DiscoveredHashes concurrency.BatchingChannel[ktable.DiscoveredHash] `name:"dht_discovered_hashes"`
@@ -58,6 +59,7 @@ type Result struct {
 	PersistedTotal      prometheus.Collector `group:"prometheus_collectors"`
 	PreBlockedTotal     prometheus.Collector `group:"prometheus_collectors"`
 	DBSizeLimitExceeded prometheus.Collector `group:"prometheus_collectors"`
+	PeerRefreshedTotal  prometheus.Collector `group:"prometheus_collectors"`
 }
 
 func New(params Params) Result {
@@ -86,6 +88,13 @@ func New(params Params) Result {
 		Name:      "db_size_limit_exceeded",
 		Help:      "Whether the DHT crawler is paused due to exceeding db_size_limit (1 = paused, 0 = active).",
 	})
+
+	peerRefreshedTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
+		Namespace: metricsNamespace,
+		Subsystem: metricsSubsystem,
+		Name:      "peer_refreshed_total",
+		Help:      "Number of background peer refresh attempts by outcome.",
+	}, []string{"status"})
 
 	return Result{
 		Worker: worker.NewWorker(
@@ -203,6 +212,14 @@ func New(params Params) Result {
 							paused,
 							logger,
 						),
+						peerRefreshLoop: newPeerRefreshLoop(
+							params.Config,
+							query,
+							params.PeerRefresher,
+							paused.Get,
+							peerRefreshedTotal,
+							logger,
+						),
 						stopped:         make(chan struct{}),
 						done:            make(chan struct{}),
 						persistedTotal:  persistedTotal,
@@ -241,6 +258,7 @@ func New(params Params) Result {
 		PersistedTotal:      persistedTotal,
 		PreBlockedTotal:     preBlockedTotal,
 		DBSizeLimitExceeded: dbSizeLimitExceeded,
+		PeerRefreshedTotal:  peerRefreshedTotal,
 		DhtCrawlerActive:    active,
 		DhtCrawlerPaused:    paused,
 	}
