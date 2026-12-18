@@ -238,11 +238,29 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 		options = append(options, query.Offset(r.Offset.Uint))
 	}
 
-	if len(r.Profile.Tags) > 0 {
-		options = append(options, query.Where(search.TorrentTagCriteria(r.Profile.Tags...)))
-	}
+	options = appendProfileFilterOptions(options, r.Profile)
 
 	return options, nil
+}
+
+func appendProfileFilterOptions(options []query.Option, profile torznab.Profile) []query.Option {
+	if len(profile.Tags) > 0 {
+		options = append(options, query.Where(search.TorrentTagCriteria(profile.Tags...)))
+	}
+
+	if len(profile.RequiredTags) > 0 {
+		options = append(options, query.Where(search.TorrentRequiredTagsCriteria(profile.RequiredTags...)))
+	}
+
+	if len(profile.ExcludedTags) > 0 {
+		options = append(options, query.Where(search.TorrentTagNotCriteria(profile.ExcludedTags...)))
+	}
+
+	if profile.MinSeeders != nil {
+		options = append(options, query.Where(search.TorrentContentSeedersRangeCriteria(profile.MinSeeders, nil)))
+	}
+
+	return options
 }
 
 func idSearchContentType(reqType string) model.ContentType {

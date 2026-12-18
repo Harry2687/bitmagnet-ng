@@ -10,6 +10,11 @@ type Profile struct {
 	DefaultLimit            uint
 	MaxLimit                uint
 	Tags                    []string
+	RequiredTags            []string
+	ExcludedTags            []string
+	MinSeeders              *uint
+	FallbackTitleSearch     bool
+	IncludeTags             bool
 }
 
 var ProfileDefault = Profile{
