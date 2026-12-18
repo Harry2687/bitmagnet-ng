@@ -114,6 +114,18 @@ workflows:
     # if the name contains a full date, attach it to the result as it's a good indicator of content type:
     - find_match:
         - parse_date
+    # parse video-related attributes for video torrents (including the base title, needed for the next steps):
+    - if_else:
+        condition:
+          or:
+            - "result.contentType in [contentType.movie, contentType.tv_show]"
+            - "torrent.files.map(f, f.extension in extensions.video ? f.size : - f.size).sum() > 100*mb"
+            - "torrent.files.map(f, f.size).sum() == 0 && result.contentType == contentType.unknown && (torrent.files.filter(f, f.extension in extensions.video).size() > 0 || torrent.baseName.matches('(?i)((^|[^a-z0-9])(2160p|1080p|720p|480p|4k|uhd|web-?dl|webrip|bluray|bdrip|brrip|hdrip|dvdrip|hdtv|x264|x265|h[.]?264|h[.]?265|hevc|av1|xvid)([^a-z0-9]|$)|第[0-9]{1,2}季|第[0-9]{1,4}[集話话回])'))"
+        if_action:
+          find_match:
+            # parse video-related attributes from the torrent name;
+            # if the content type wasn't previously specified and the name format doesn't suggest a movie or TV show, a "no match" will be returned:
+            - parse_video_content
     # optional pluggable external classifiers (e.g. Armiger, ONNX/parser sidecars):
     - if_else:
         condition: "flags.external_classifiers_enabled"
@@ -145,18 +157,6 @@ workflows:
                 condition: "flags.apis_enabled && flags.omdb_enabled"
                 if_action: attach_omdb_content_by_id
                 else_action: unmatched
-    # parse video-related attributes for video torrents (including the base title, needed for the next step):
-    - if_else:
-        condition:
-          or:
-            - "result.contentType in [contentType.movie, contentType.tv_show]"
-            - "torrent.files.map(f, f.extension in extensions.video ? f.size : - f.size).sum() > 100*mb"
-            - "torrent.files.map(f, f.size).sum() == 0 && result.contentType == contentType.unknown && (torrent.files.filter(f, f.extension in extensions.video).size() > 0 || torrent.baseName.matches('(?i)((^|[^a-z0-9])(2160p|1080p|720p|480p|4k|uhd|web-?dl|webrip|bluray|bdrip|brrip|hdrip|dvdrip|hdtv|x264|x265|h[.]?264|h[.]?265|hevc|av1|xvid)([^a-z0-9]|$)|第[0-9]{1,2}季|第[0-9]{1,4}[集話话回])'))"
-        if_action:
-          find_match:
-            # parse video-related attributes from the torrent name;
-            # if the content type wasn't previously specified and the name format doesn't suggest a movie or TV show, a "no match" will be returned:
-            - parse_video_content
     # if content isn't already attached, and a base title has been parsed, then search for the content, either from the local `content` table or an API integration:
     - if_else:
         condition: "!result.hasAttachedContent && result.hasBaseTitle && result.contentType in [contentType.movie, contentType.tv_show]"
