@@ -51,6 +51,7 @@ type ProviderConfig struct {
 	OverwriteBaseTitle    *bool
 	AllowPrePersist       *bool
 	DeleteTags            []string
+	ReplaceTagPrefixes    []string
 }
 
 // Config configures one top-level external classifier (env-friendly) and/or multiple named Providers.
@@ -76,6 +77,7 @@ type Config struct {
 	OverwriteBaseTitle    bool
 	AllowPrePersist       bool
 	DeleteTags            []string
+	ReplaceTagPrefixes    []string
 	Providers             []ProviderConfig
 }
 
@@ -102,6 +104,7 @@ type ResolvedProvider struct {
 	OverwriteBaseTitle    bool
 	AllowPrePersist       bool
 	DeleteTags            []string
+	ReplaceTagPrefixes    []string
 }
 
 // NewDefaultConfig returns default external classifier configuration (disabled by default).
@@ -373,6 +376,13 @@ func resolveProvider(base Config, p ProviderConfig) (ResolvedProvider, error) {
 
 	deleteTags := normalizeLowerSlice(rawDeleteTags)
 
+	rawReplacePrefixes := base.ReplaceTagPrefixes
+	if len(p.ReplaceTagPrefixes) > 0 {
+		rawReplacePrefixes = p.ReplaceTagPrefixes
+	}
+
+	replaceTagPrefixes := normalizeLowerSlice(rawReplacePrefixes)
+
 	return ResolvedProvider{
 		Name:                  name,
 		Protocol:              protocol,
@@ -395,6 +405,7 @@ func resolveProvider(base Config, p ProviderConfig) (ResolvedProvider, error) {
 		OverwriteBaseTitle:    overwriteTitle,
 		AllowPrePersist:       allowPrePersist,
 		DeleteTags:            deleteTags,
+		ReplaceTagPrefixes:    replaceTagPrefixes,
 	}, nil
 }
 

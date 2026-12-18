@@ -225,18 +225,21 @@ func executeClassifyExternal(
 			out.Delete = true
 		}
 
+		removePrefixes := slices.Concat(out.RemoveTagPrefixes, pCfg.ReplaceTagPrefixes)
+
 		patch := ClassificationPatch{
-			ContentType: out.ContentType,
-			BaseTitle:   out.BaseTitle,
-			Year:        out.Year,
-			Episodes:    out.Episodes,
-			Languages:   out.Languages,
-			Tags:        out.Tags,
-			AddTags:     out.AddTags,
-			RemoveTags:  out.RemoveTags,
-			Delete:      out.Delete,
-			Unmatched:   out.Unmatched,
-			Confidence:  out.Confidence,
+			ContentType:       out.ContentType,
+			BaseTitle:         out.BaseTitle,
+			Year:              out.Year,
+			Episodes:          out.Episodes,
+			Languages:         out.Languages,
+			Tags:              out.Tags,
+			AddTags:           out.AddTags,
+			RemoveTags:        out.RemoveTags,
+			RemoveTagPrefixes: removePrefixes,
+			Delete:            out.Delete,
+			Unmatched:         out.Unmatched,
+			Confidence:        out.Confidence,
 		}
 
 		nextResult, patchErr := applyPatch(curResult, patch, PatchOptions{

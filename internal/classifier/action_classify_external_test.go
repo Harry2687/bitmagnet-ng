@@ -383,3 +383,68 @@ func TestClassifyExternalAction_DeleteTags(t *testing.T) {
 	)
 	require.ErrorIs(t, err, classification.ErrDeleteTorrent)
 }
+
+func TestClassifyExternalAction_ReplaceTagPrefixes(t *testing.T) {
+	t.Parallel()
+
+	t.Run("records configured replace_tag_prefixes on successful classification", func(t *testing.T) {
+		t.Parallel()
+
+		httpClient := newHandlerTestClient(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"results":[{"index":0,"add_tags":["ext-fresh"]}]}`))
+		})
+
+		cfg := external.NewDefaultConfig()
+		cfg.Enabled = true
+		cfg.URL = "https://sidecar.example.test/classify"
+		cfg.BatchSize = 1
+		cfg.ReplaceTagPrefixes = []string{"Ext-"}
+
+		runner, _, _ := compileCoreWorkflowWithExternal(t, cfg, httpClient)
+
+		out, err := runner.Run(
+			t.Context(),
+			"default",
+			Flags{
+				flagExternalClassifiersEnabled: true,
+				"apis_enabled":                 false,
+				"local_search_enabled":         false,
+			},
+			model.Torrent{Name: "Test.Torrent"},
+		)
+		require.NoError(t, err)
+		assert.Contains(t, out.Tags, "ext-fresh")
+		assert.Contains(t, out.RemoveTagPrefixes, "ext-")
+	})
+
+	t.Run("does not wipe prefixes when provider errors with on_error ignore", func(t *testing.T) {
+		t.Parallel()
+
+		httpClient := newHandlerTestClient(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusInternalServerError)
+		})
+
+		cfg := external.NewDefaultConfig()
+		cfg.Enabled = true
+		cfg.URL = "https://sidecar.example.test/classify"
+		cfg.BatchSize = 1
+		cfg.OnError = external.OnErrorIgnore
+		cfg.ReplaceTagPrefixes = []string{"ext-"}
+
+		runner, _, _ := compileCoreWorkflowWithExternal(t, cfg, httpClient)
+
+		out, err := runner.Run(
+			t.Context(),
+			"default",
+			Flags{
+				flagExternalClassifiersEnabled: true,
+				"apis_enabled":                 false,
+				"local_search_enabled":         false,
+			},
+			model.Torrent{Name: "Test.Torrent"},
+		)
+		require.NoError(t, err)
+		assert.Empty(t, out.RemoveTagPrefixes)
+	})
+}

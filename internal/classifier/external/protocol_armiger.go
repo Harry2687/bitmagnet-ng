@@ -16,6 +16,7 @@ const (
 	maxTagLength             = 30
 	contentTypeEbook         = "ebook"
 	contentTypeXxx           = "xxx"
+	armigerTagPrefix         = "armiger-"
 	armigerTagMondrianFailed = "armiger-mondrian-failed"
 	armigerTagJunk           = "armiger-junk"
 )
@@ -383,6 +384,10 @@ func mapArmigerAction(act armigerAction) Output {
 		out.AddTags = sanitizeArmigerTags(rawTags)
 	}
 
+	if len(out.AddTags) > 0 {
+		out.RemoveTagPrefixes = []string{armigerTagPrefix}
+	}
+
 	applyArmigerSpanBio(&out, act.SpanBio)
 
 	return out
@@ -449,6 +454,10 @@ func mapArmigerStandalone(resp armigerStandaloneResponse) Output {
 	}
 
 	out.AddTags = sanitizeArmigerTags(rawTags)
+	if len(out.AddTags) > 0 {
+		out.RemoveTagPrefixes = []string{armigerTagPrefix}
+	}
+
 	applyArmigerSpanBio(&out, resp.Heads.SpanBio)
 
 	return out

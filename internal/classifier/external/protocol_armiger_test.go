@@ -142,6 +142,7 @@ func TestArmigerBatchProtocol(t *testing.T) {
 	assert.Equal(t, uint16(2024), *outs[0].Year)
 	assert.Nil(t, outs[0].Episodes)
 	assert.Equal(t, []string{"armiger-movie", "armiger-lang-english"}, outs[0].AddTags)
+	assert.Equal(t, []string{armigerTagPrefix}, outs[0].RemoveTagPrefixes)
 
 	require.NoError(t, errs[1])
 	require.NotNil(t, outs[1].ContentType)
@@ -227,6 +228,7 @@ func TestArmigerStandaloneProtocol(t *testing.T) {
 	assert.Contains(t, out.AddTags, "armiger-dub-subbed-only")
 	assert.Contains(t, out.AddTags, "armiger-eng-subs")
 	assert.Contains(t, out.AddTags, "armiger-viability-alive-viable")
+	assert.Equal(t, []string{armigerTagPrefix}, out.RemoveTagPrefixes)
 }
 
 func TestArmigerMondrianJunkAndDisguisedSignals(t *testing.T) {

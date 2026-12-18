@@ -346,17 +346,18 @@ type webhookClassificationPayload struct {
 }
 
 type webhookResponse struct {
-	ContentType *string  `json:"content_type"`
-	BaseTitle   *string  `json:"base_title"`
-	Year        *uint16  `json:"year"`
-	Episodes    *string  `json:"episodes"`
-	Languages   []string `json:"languages"`
-	Tags        []string `json:"tags"`
-	AddTags     []string `json:"add_tags"`
-	RemoveTags  []string `json:"remove_tags"`
-	Delete      bool     `json:"delete"`
-	Unmatched   bool     `json:"unmatched"`
-	Confidence  *float64 `json:"confidence"`
+	ContentType       *string  `json:"content_type"`
+	BaseTitle         *string  `json:"base_title"`
+	Year              *uint16  `json:"year"`
+	Episodes          *string  `json:"episodes"`
+	Languages         []string `json:"languages"`
+	Tags              []string `json:"tags"`
+	AddTags           []string `json:"add_tags"`
+	RemoveTags        []string `json:"remove_tags"`
+	RemoveTagPrefixes []string `json:"remove_tag_prefixes"`
+	Delete            bool     `json:"delete"`
+	Unmatched         bool     `json:"unmatched"`
+	Confidence        *float64 `json:"confidence"`
 }
 
 func buildWebhookRequest(t model.Torrent, cl classification.Result) webhookRequest {
