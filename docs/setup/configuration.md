@@ -105,7 +105,7 @@ Configuration values are loaded in the following order (highest precedence first
 ### Other Subsystems
 
 - **Authentication:** `auth.*` and `auth.proxy.*` — see [Authentication & Access Control](/setup/authentication)
-- **Classifier, Webhooks & LLM:** `classifier.*`, `classifier.webhook.*`, `classifier.llm.*` — see [Classifier & Metadata](/guides/classifier)
+- **Classifier, External Sidecars, Webhooks & LLM:** `classifier.*`, `classifier.external.*`, `classifier.webhook.*`, `classifier.llm.*` — see [Classifier & Metadata](/guides/classifier)
 - **Prowlarr & RSS Ingestion:** `prowlarr.*`, `rss.*` — see [Ingestion: Prowlarr, RSS & Import](/guides/ingestion)
 - **BitTorrent Clients & Torznab:** `bittorrent.qbittorrent.*`, `bittorrent.transmission.*`, `torznab.*` — see [Servarr & BitTorrent Clients](/guides/servarr-integration)
 
