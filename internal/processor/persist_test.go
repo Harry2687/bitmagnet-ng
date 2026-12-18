@@ -3,6 +3,7 @@ package processor
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"sync"
 	"testing"
 
@@ -29,8 +30,10 @@ type emptySQLResult struct{}
 func (emptySQLResult) LastInsertId() (int64, error) { return 0, nil }
 func (emptySQLResult) RowsAffected() (int64, error) { return 1, nil }
 
+var errUnexpectedExecPoolQuery = errors.New("unexpected query on exec pool")
+
 func (*recordingExecPool) PrepareContext(context.Context, string) (*sql.Stmt, error) {
-	return nil, nil
+	return nil, errUnexpectedExecPoolQuery
 }
 
 func (p *recordingExecPool) ExecContext(_ context.Context, sqlStr string, args ...any) (sql.Result, error) {
@@ -42,7 +45,7 @@ func (p *recordingExecPool) ExecContext(_ context.Context, sqlStr string, args .
 }
 
 func (*recordingExecPool) QueryContext(context.Context, string, ...any) (*sql.Rows, error) {
-	return nil, nil
+	return nil, errUnexpectedExecPoolQuery
 }
 
 func (*recordingExecPool) QueryRowContext(context.Context, string, ...any) *sql.Row {

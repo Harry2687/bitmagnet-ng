@@ -263,7 +263,10 @@ func appendProfileFilterOptions(options []query.Option, profile torznab.Profile)
 	}
 
 	if profile.MinSeeders != nil {
-		options = append(options, query.Where(search.TorrentContentSeedersRangeCriteria(profile.MinSeeders, nil)))
+		options = append(
+			options,
+			query.Where(search.TorrentContentSeedersRangeCriteria(profile.MinSeeders, nil)),
+		)
 	}
 
 	return options

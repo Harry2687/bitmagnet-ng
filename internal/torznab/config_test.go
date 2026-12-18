@@ -17,10 +17,13 @@ func TestConfigResolutionWithExtendedProfileFields(t *testing.T) {
 		"torznab": map[string]any{
 			"profiles": []any{
 				map[string]any{
-					"id":                    "clean",
-					"tags":                  []any{"armiger-lang-english", "armiger-eng-subs"},
-					"required_tags":         []any{"armiger-viability-alive-viable"},
-					"excluded_tags":         []any{"armiger-mondrian-failed", "armiger-dub-raw-or-vernacular"},
+					"id":            "clean",
+					"tags":          []any{"armiger-lang-english", "armiger-eng-subs"},
+					"required_tags": []any{"armiger-viability-alive-viable"},
+					"excluded_tags": []any{
+						"armiger-mondrian-failed",
+						"armiger-dub-raw-or-vernacular",
+					},
 					"min_seeders":           1,
 					"fallback_title_search": true,
 					"include_tags":          true,

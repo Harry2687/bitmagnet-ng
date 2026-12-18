@@ -208,6 +208,7 @@ func lockSurvivingTorrentHashes(
 	addHash := func(h protocol.ID) {
 		if _, ok := seen[h]; !ok {
 			seen[h] = struct{}{}
+
 			hashes = append(hashes, h)
 		}
 	}
@@ -361,6 +362,7 @@ func sortedSurvivingHashes(
 	surviving map[protocol.ID]struct{},
 ) []protocol.ID {
 	hashes := make([]protocol.ID, 0, len(m))
+
 	for h := range m {
 		if _, ok := surviving[h]; ok {
 			hashes = append(hashes, h)

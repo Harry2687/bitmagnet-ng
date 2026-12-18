@@ -123,7 +123,12 @@ func TestRescueUnlinkedIDResults(t *testing.T) {
 							hashA,
 							"Dune.2021.1080p.mkv",
 							model.NewNullContentType(model.ContentTypeMovie),
-							&model.Content{Type: model.ContentTypeMovie, Source: "tmdb", ID: "438631", Title: "Dune"},
+							&model.Content{
+								Type:   model.ContentTypeMovie,
+								Source: "tmdb",
+								ID:     "438631",
+								Title:  "Dune",
+							},
 							nil,
 						),
 					},
@@ -184,7 +189,8 @@ func TestRescueUnlinkedIDResults(t *testing.T) {
 							nil,
 							nil,
 						),
-						// Unknown content type unlinked match with subgroup prefix: promoted to Movie (2000).
+						// Unknown content type unlinked match with subgroup prefix -> Movie
+						// (2000).
 						makeTestTorrentContentItem(
 							hashB,
 							"[ReleaseGroup] Dune Part One (2021) 1080p.mkv",
@@ -242,112 +248,115 @@ func TestRescueUnlinkedIDResults(t *testing.T) {
 		})
 	})
 
-	t.Run("resolves TV title via Content on empty primary ID search and filters season/episode", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"resolves TV title via Content on empty primary ID search and filters season/episode",
+		func(t *testing.T) {
+			t.Parallel()
 
-		profile := torznab.ProfileDefault
-		profile.FallbackTitleSearch = true
+			profile := torznab.ProfileDefault
+			profile.FallbackTitleSearch = true
 
-		contentCalls := 0
-		tcCalls := 0
+			contentCalls := 0
+			tcCalls := 0
 
-		fs := &fakeFallbackSearch{
-			torrentContentFn: func(context.Context, ...query.Option) (search.TorrentContentResult, error) {
-				tcCalls++
-				if tcCalls == 1 {
-					return search.TorrentContentResult{}, nil
-				}
+			fs := &fakeFallbackSearch{
+				torrentContentFn: func(context.Context, ...query.Option) (search.TorrentContentResult, error) {
+					tcCalls++
+					if tcCalls == 1 {
+						return search.TorrentContentResult{}, nil
+					}
 
-				return search.TorrentContentResult{
-					Items: []search.TorrentContentResultItem{
-						// Matches S02E05 by name.
-						makeTestTorrentContentItem(
-							hashA,
-							"Severance.S02E05.1080p.WEB-DL.mkv",
-							model.NullContentType{},
-							nil,
-							nil,
-						),
-						// Season 2 pack by structured Episodes: admitted.
-						makeTestTorrentContentItem(
-							hashB,
-							"Severance.Season.2.Complete.1080p",
-							model.NewNullContentType(model.ContentTypeTvShow),
-							nil,
-							model.Episodes{2: {}},
-						),
-						// Wrong season: rejected.
-						makeTestTorrentContentItem(
-							hashC,
-							"Severance.S01E05.1080p.mkv",
-							model.NullContentType{},
-							nil,
-							nil,
-						),
-						// Wrong episode: rejected.
-						makeTestTorrentContentItem(
-							hashD,
-							"Severance.S02E06.1080p.mkv",
-							model.NullContentType{},
-							nil,
-							nil,
-						),
-						// Unrelated extra with no episode info: rejected.
-						makeTestTorrentContentItem(
-							hashE,
-							"Severance.Behind.The.Scenes.1080p.mkv",
-							model.NullContentType{},
-							nil,
-							nil,
-						),
-						// Different episode in structured Episodes: rejected.
-						makeTestTorrentContentItem(
-							hashF,
-							"Severance.S02E07.1080p.mkv",
-							model.NewNullContentType(model.ContentTypeTvShow),
-							nil,
-							model.Episodes{2: {7: {}}},
-						),
-					},
-				}, nil
-			},
-			contentFn: func(context.Context, ...query.Option) (search.ContentResult, error) {
-				contentCalls++
+					return search.TorrentContentResult{
+						Items: []search.TorrentContentResultItem{
+							// Matches S02E05 by name.
+							makeTestTorrentContentItem(
+								hashA,
+								"Severance.S02E05.1080p.WEB-DL.mkv",
+								model.NullContentType{},
+								nil,
+								nil,
+							),
+							// Season 2 pack by structured Episodes: admitted.
+							makeTestTorrentContentItem(
+								hashB,
+								"Severance.Season.2.Complete.1080p",
+								model.NewNullContentType(model.ContentTypeTvShow),
+								nil,
+								model.Episodes{2: {}},
+							),
+							// Wrong season: rejected.
+							makeTestTorrentContentItem(
+								hashC,
+								"Severance.S01E05.1080p.mkv",
+								model.NullContentType{},
+								nil,
+								nil,
+							),
+							// Wrong episode: rejected.
+							makeTestTorrentContentItem(
+								hashD,
+								"Severance.S02E06.1080p.mkv",
+								model.NullContentType{},
+								nil,
+								nil,
+							),
+							// Unrelated extra with no episode info: rejected.
+							makeTestTorrentContentItem(
+								hashE,
+								"Severance.Behind.The.Scenes.1080p.mkv",
+								model.NullContentType{},
+								nil,
+								nil,
+							),
+							// Different episode in structured Episodes: rejected.
+							makeTestTorrentContentItem(
+								hashF,
+								"Severance.S02E07.1080p.mkv",
+								model.NewNullContentType(model.ContentTypeTvShow),
+								nil,
+								model.Episodes{2: {7: {}}},
+							),
+						},
+					}, nil
+				},
+				contentFn: func(context.Context, ...query.Option) (search.ContentResult, error) {
+					contentCalls++
 
-				return search.ContentResult{
-					Items: []search.ContentResultItem{
-						{
-							Content: model.Content{
-								Type:   model.ContentTypeTvShow,
-								Source: model.SourceTmdb,
-								ID:     "95396",
-								Title:  "Severance",
+					return search.ContentResult{
+						Items: []search.ContentResultItem{
+							{
+								Content: model.Content{
+									Type:   model.ContentTypeTvShow,
+									Source: model.SourceTmdb,
+									ID:     "95396",
+									Title:  "Severance",
+								},
 							},
 						},
-					},
-				}, nil
-			},
-		}
+					}, nil
+				},
+			}
 
-		res, err := New(fs).Search(t.Context(), torznab.SearchRequest{
-			Profile: profile,
-			Type:    torznab.FunctionTV,
-			IMDBID:  model.NewNullString("11280740"),
-			Season:  model.NewNullInt(2),
-			Episode: model.NewNullInt(5),
-		})
-		require.NoError(t, err)
-		assert.Equal(t, 1, contentCalls)
-		assert.Equal(t, 2, tcCalls)
-		require.Len(t, res.Channel.Items, 2)
-		assert.Equal(t, "Severance.S02E05.1080p.WEB-DL.mkv", res.Channel.Items[0].Title)
-		assert.Equal(t, model.ContentTypeTvShow.Label(), res.Channel.Items[0].Category)
-		assert.Contains(t, res.Channel.Items[0].TorznabAttrs, torznab.SearchResultItemTorznabAttr{
-			AttrName:  torznab.AttrCategory,
-			AttrValue: "5000",
-		})
-		assert.Equal(t, "Severance.Season.2.Complete.1080p", res.Channel.Items[1].Title)
-	})
+			res, err := New(fs).Search(t.Context(), torznab.SearchRequest{
+				Profile: profile,
+				Type:    torznab.FunctionTV,
+				IMDBID:  model.NewNullString("11280740"),
+				Season:  model.NewNullInt(2),
+				Episode: model.NewNullInt(5),
+			})
+			require.NoError(t, err)
+			assert.Equal(t, 1, contentCalls)
+			assert.Equal(t, 2, tcCalls)
+			require.Len(t, res.Channel.Items, 2)
+			assert.Equal(t, "Severance.S02E05.1080p.WEB-DL.mkv", res.Channel.Items[0].Title)
+			assert.Equal(t, model.ContentTypeTvShow.Label(), res.Channel.Items[0].Category)
+			assert.Contains(t, res.Channel.Items[0].TorznabAttrs, torznab.SearchResultItemTorznabAttr{
+				AttrName:  torznab.AttrCategory,
+				AttrValue: "5000",
+			})
+			assert.Equal(t, "Severance.Season.2.Complete.1080p", res.Channel.Items[1].Title)
+		},
+	)
 
 	t.Run("degrades gracefully if fallback query returns an error", func(t *testing.T) {
 		t.Parallel()
@@ -444,6 +453,7 @@ func TestBuildFallbackQueryOptionsSQL(t *testing.T) {
 	pool.mu.Unlock()
 
 	var selectSQL string
+
 	for _, q := range queries {
 		if strings.Contains(q.sql, `FROM "torrent_contents"`) {
 			selectSQL = q.sql

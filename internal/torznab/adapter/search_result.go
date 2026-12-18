@@ -221,6 +221,7 @@ func torrentContentResultItemToTorznabResultItem(
 			}
 
 			seen[name] = struct{}{}
+
 			tagNames = append(tagNames, name)
 		}
 

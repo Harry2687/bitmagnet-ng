@@ -209,6 +209,7 @@ func applyPatch(
 
 		cl.Tags[tag] = struct{}{}
 		delete(cl.RemoveTags, tag)
+
 		applied = true
 	}
 

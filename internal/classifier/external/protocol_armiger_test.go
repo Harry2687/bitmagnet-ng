@@ -255,7 +255,7 @@ func TestArmigerMondrianJunkAndDisguisedSignals(t *testing.T) {
 		assert.Equal(t, []string{"armiger-movie"}, passed.AddTags)
 	})
 
-	t.Run("standalone endpoint tags junk and mondrian_passed=false and deletes disguised_executable", func(t *testing.T) {
+	t.Run("standalone endpoint tags junk and mondrian and deletes disguised", func(t *testing.T) {
 		t.Parallel()
 
 		junkOut := mapArmigerStandalone(armigerStandaloneResponse{

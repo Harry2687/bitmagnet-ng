@@ -114,12 +114,14 @@ func TestPeerRefreshLoop(t *testing.T) {
 
 		// Tick 2 skips h1 (still within cooldown) and picks h2, h3.
 		now = now.Add(15 * time.Minute)
+
 		loop.tick(t.Context())
 		require.Len(t, refreshedBatches, 2)
 		assert.Equal(t, []protocol.ID{h2, h3}, refreshedBatches[1])
 
 		// After cooldown expires, h1 becomes eligible again.
 		now = now.Add(time.Hour)
+
 		loop.tick(t.Context())
 		require.Len(t, refreshedBatches, 3)
 		assert.Equal(t, []protocol.ID{h1, h2}, refreshedBatches[2])

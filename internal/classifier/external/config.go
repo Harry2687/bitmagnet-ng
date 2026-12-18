@@ -428,6 +428,7 @@ func normalizeLowerSlice(values []string) []string {
 		}
 
 		seen[val] = struct{}{}
+
 		out = append(out, val)
 	}
 

@@ -24,6 +24,7 @@ func normalizeTagNames(tagNames ...string) []string {
 		}
 
 		seen[tag] = struct{}{}
+
 		out = append(out, tag)
 	}
 

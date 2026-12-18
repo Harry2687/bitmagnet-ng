@@ -24,9 +24,11 @@ var (
 	leadingBracketPrefixRe = regexp.MustCompile(`^(?:\[[^\]]+\]\s*)+`)
 	seasonEpisodeRe        = regexp.MustCompile(`(?i)\bS(\d{1,2})[._ -]*E(\d{1,4})(?:\s*-\s*E?(\d{1,4}))?`)
 	altSeasonEpisodeRe     = regexp.MustCompile(`(?i)\b(\d{1,2})x(\d{2,4})\b`)
-	seasonWordPackRe       = regexp.MustCompile(`(?i)\b(?:season|temporada|staffel|saison|stagione|sezon)[._ -]*(\d{1,2})\b`)
-	shortSeasonPackRe      = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])S(\d{1,2})(?:[^a-z0-9e]|$)`)
-	animeEpisodeRe         = regexp.MustCompile(`(?:^|\s)-\s*(\d{1,3})(?:v\d+)?(?:\s|\(|\[|\.|$)`)
+	seasonWordPackRe       = regexp.MustCompile(
+		`(?i)\b(?:season|temporada|staffel|saison|stagione|sezon)[._ -]*(\d{1,2})\b`,
+	)
+	shortSeasonPackRe = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])S(\d{1,2})(?:[^a-z0-9e]|$)`)
+	animeEpisodeRe    = regexp.MustCompile(`(?:^|\s)-\s*(\d{1,3})(?:v\d+)?(?:\s|\(|\[|\.|$)`)
 )
 
 type fallbackTarget struct {
@@ -335,11 +337,11 @@ func normalizeTitleToken(input string) string {
 		}
 
 		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			b.WriteRune(r)
+			_, _ = b.WriteRune(r)
 
 			prevSpace = false
 		} else if !prevSpace {
-			b.WriteByte(' ')
+			_ = b.WriteByte(' ')
 
 			prevSpace = true
 		}
