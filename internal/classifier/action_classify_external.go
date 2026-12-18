@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/bitmagnet-ng/bitmagnet-ng/internal/classifier/classification"
@@ -220,6 +221,10 @@ func executeClassifyExternal(
 			continue
 		}
 
+		if hasDeleteTag(pCfg.DeleteTags, out.Tags, out.AddTags) {
+			out.Delete = true
+		}
+
 		patch := ClassificationPatch{
 			ContentType: out.ContentType,
 			BaseTitle:   out.BaseTitle,
@@ -291,4 +296,25 @@ func handleExternalActionError(
 	default:
 		return cl, nil
 	}
+}
+
+func hasDeleteTag(deleteTags []string, tagSlices ...[]string) bool {
+	if len(deleteTags) == 0 {
+		return false
+	}
+
+	for _, tags := range tagSlices {
+		for _, rawTag := range tags {
+			tag := strings.ToLower(strings.TrimSpace(rawTag))
+			if tag == "" {
+				continue
+			}
+
+			if slices.Contains(deleteTags, tag) {
+				return true
+			}
+		}
+	}
+
+	return false
 }

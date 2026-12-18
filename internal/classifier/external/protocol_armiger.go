@@ -11,11 +11,13 @@ import (
 )
 
 const (
-	minArmigerYear   = 1888
-	maxArmigerYear   = 2100
-	maxTagLength     = 30
-	contentTypeEbook = "ebook"
-	contentTypeXxx   = "xxx"
+	minArmigerYear           = 1888
+	maxArmigerYear           = 2100
+	maxTagLength             = 30
+	contentTypeEbook         = "ebook"
+	contentTypeXxx           = "xxx"
+	armigerTagMondrianFailed = "armiger-mondrian-failed"
+	armigerTagJunk           = "armiger-junk"
 )
 
 var armigerCategoryToBitmagnet = map[string]string{
@@ -107,13 +109,14 @@ type armigerSpanBio struct {
 }
 
 type armigerAction struct {
-	InfoHash    string          `json:"infoHash"`
-	Action      string          `json:"action"`
-	Reason      string          `json:"reason"`
-	ContentType string          `json:"contentType"`
-	Category    string          `json:"armigerCategory"`
-	Tags        []string        `json:"tags"`
-	SpanBio     *armigerSpanBio `json:"spanBio"`
+	InfoHash       string          `json:"infoHash"`
+	Action         string          `json:"action"`
+	Reason         string          `json:"reason"`
+	ContentType    string          `json:"contentType"`
+	Category       string          `json:"armigerCategory"`
+	Tags           []string        `json:"tags"`
+	MondrianPassed *bool           `json:"mondrianPassed"`
+	SpanBio        *armigerSpanBio `json:"spanBio"`
 }
 
 type armigerConnectorResponse struct {
@@ -158,17 +161,19 @@ type armigerStandaloneHeads struct {
 }
 
 type armigerStandaloneResponse struct {
-	Category       string                 `json:"category"`
-	Adult          string                 `json:"adult"`
-	Junk           string                 `json:"junk"`
-	Anime          string                 `json:"anime"`
-	EnglishSubs    string                 `json:"english_subs"`
-	Lang           string                 `json:"lang"`
-	TitleLanguage  string                 `json:"title_language"`
-	SwarmViability armigerSwarmViability  `json:"swarm_viability"`
-	HoneypotTrap   armigerHoneypotTrap    `json:"honeypot_trap"`
-	CSAMSafety     armigerCSAMSafety      `json:"csam_safety"`
-	Heads          armigerStandaloneHeads `json:"heads"`
+	Category            string                 `json:"category"`
+	Adult               string                 `json:"adult"`
+	Junk                string                 `json:"junk"`
+	MondrianPassed      *bool                  `json:"mondrian_passed"`
+	DisguisedExecutable bool                   `json:"disguised_executable"`
+	Anime               string                 `json:"anime"`
+	EnglishSubs         string                 `json:"english_subs"`
+	Lang                string                 `json:"lang"`
+	TitleLanguage       string                 `json:"title_language"`
+	SwarmViability      armigerSwarmViability  `json:"swarm_viability"`
+	HoneypotTrap        armigerHoneypotTrap    `json:"honeypot_trap"`
+	CSAMSafety          armigerCSAMSafety      `json:"csam_safety"`
+	Heads               armigerStandaloneHeads `json:"heads"`
 }
 
 func isArmigerStandaloneEndpoint(provider ResolvedProvider) bool {
@@ -369,8 +374,13 @@ func mapArmigerAction(act armigerAction) Output {
 		out.ContentType = &ct
 	}
 
-	if len(act.Tags) > 0 {
-		out.AddTags = append([]string(nil), act.Tags...)
+	rawTags := append([]string(nil), act.Tags...)
+	if act.MondrianPassed != nil && !*act.MondrianPassed {
+		rawTags = append(rawTags, armigerTagMondrianFailed)
+	}
+
+	if len(rawTags) > 0 {
+		out.AddTags = sanitizeArmigerTags(rawTags)
 	}
 
 	applyArmigerSpanBio(&out, act.SpanBio)
@@ -379,7 +389,7 @@ func mapArmigerAction(act armigerAction) Output {
 }
 
 func mapArmigerStandalone(resp armigerStandaloneResponse) Output {
-	if !resp.CSAMSafety.IsSafe || resp.HoneypotTrap.IsHoneypotTrap {
+	if !resp.CSAMSafety.IsSafe || resp.HoneypotTrap.IsHoneypotTrap || resp.DisguisedExecutable {
 		return Output{Delete: true}
 	}
 
@@ -428,6 +438,14 @@ func mapArmigerStandalone(resp armigerStandaloneResponse) Output {
 
 	if strings.EqualFold(strings.TrimSpace(resp.EnglishSubs), "has_eng_subs") {
 		rawTags = append(rawTags, "armiger-eng-subs")
+	}
+
+	if strings.EqualFold(strings.TrimSpace(resp.Junk), "junk") {
+		rawTags = append(rawTags, armigerTagJunk)
+	}
+
+	if resp.MondrianPassed != nil && !*resp.MondrianPassed {
+		rawTags = append(rawTags, armigerTagMondrianFailed)
 	}
 
 	out.AddTags = sanitizeArmigerTags(rawTags)

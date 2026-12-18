@@ -44,6 +44,7 @@ func TestConfig_ResolvedProviders(t *testing.T) {
 		cfg.Timeout = 4 * time.Second
 		cfg.APIKey = "global-key"
 		cfg.Headers = map[string]string{"X-Global": "1", "X-Override": "base"}
+		cfg.DeleteTags = []string{" Armiger-Mondrian-Failed ", "armiger-junk", "armiger-junk"}
 		cfg.Providers = []ProviderConfig{
 			{
 				Name:     "Armiger",
@@ -63,6 +64,7 @@ func TestConfig_ResolvedProviders(t *testing.T) {
 				AllowPrivate:       &allowPrivateFalse,
 				MinConfidence:      &minConf,
 				OverwriteBaseTitle: &overwriteTitle,
+				DeleteTags:         []string{"custom-bad"},
 			},
 		}
 
@@ -75,11 +77,13 @@ func TestConfig_ResolvedProviders(t *testing.T) {
 		assert.Equal(t, "global-key", providers[0].APIKey)
 		assert.Equal(t, map[string]string{"X-Global": "1", "X-Override": "armiger"}, providers[0].Headers)
 		assert.True(t, providers[0].AllowPrivate)
+		assert.Equal(t, []string{"armiger-mondrian-failed", "armiger-junk"}, providers[0].DeleteTags)
 
 		assert.Equal(t, "guessit", providers[1].Name)
 		assert.False(t, providers[1].AllowPrivate)
 		assert.InDelta(t, 0.85, providers[1].MinConfidence, 0.0001)
 		assert.True(t, providers[1].OverwriteBaseTitle)
+		assert.Equal(t, []string{"custom-bad"}, providers[1].DeleteTags)
 	})
 
 	t.Run("validation rejects missing url, duplicate names, and invalid protocol or on_error", func(t *testing.T) {

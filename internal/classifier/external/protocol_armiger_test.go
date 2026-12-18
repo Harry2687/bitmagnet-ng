@@ -228,3 +228,51 @@ func TestArmigerStandaloneProtocol(t *testing.T) {
 	assert.Contains(t, out.AddTags, "armiger-eng-subs")
 	assert.Contains(t, out.AddTags, "armiger-viability-alive-viable")
 }
+
+func TestArmigerMondrianJunkAndDisguisedSignals(t *testing.T) {
+	t.Parallel()
+
+	t.Run("batch endpoint emits armiger-mondrian-failed only when mondrianPassed is false", func(t *testing.T) {
+		t.Parallel()
+
+		failed := mapArmigerAction(armigerAction{
+			Action:         "tag",
+			ContentType:    "movie",
+			Tags:           []string{"armiger-movie"},
+			MondrianPassed: new(false),
+		})
+		assert.False(t, failed.Delete)
+		assert.Equal(t, []string{"armiger-movie", armigerTagMondrianFailed}, failed.AddTags)
+
+		passed := mapArmigerAction(armigerAction{
+			Action:         "tag",
+			ContentType:    "movie",
+			Tags:           []string{"armiger-movie"},
+			MondrianPassed: new(true),
+		})
+		assert.Equal(t, []string{"armiger-movie"}, passed.AddTags)
+	})
+
+	t.Run("standalone endpoint tags junk and mondrian_passed=false and deletes disguised_executable", func(t *testing.T) {
+		t.Parallel()
+
+		junkOut := mapArmigerStandalone(armigerStandaloneResponse{
+			Category:       "movie",
+			Adult:          "non_adult",
+			Junk:           "junk",
+			MondrianPassed: new(false),
+			Lang:           "english",
+			CSAMSafety:     armigerCSAMSafety{IsSafe: true},
+		})
+		assert.False(t, junkOut.Delete)
+		assert.Contains(t, junkOut.AddTags, armigerTagJunk)
+		assert.Contains(t, junkOut.AddTags, armigerTagMondrianFailed)
+
+		execOut := mapArmigerStandalone(armigerStandaloneResponse{
+			Category:            "movie",
+			DisguisedExecutable: true,
+			CSAMSafety:          armigerCSAMSafety{IsSafe: true},
+		})
+		assert.True(t, execOut.Delete)
+	})
+}

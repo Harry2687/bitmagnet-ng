@@ -50,6 +50,7 @@ type ProviderConfig struct {
 	OverwriteContentType  *bool
 	OverwriteBaseTitle    *bool
 	AllowPrePersist       *bool
+	DeleteTags            []string
 }
 
 // Config configures one top-level external classifier (env-friendly) and/or multiple named Providers.
@@ -74,6 +75,7 @@ type Config struct {
 	OverwriteContentType  bool
 	OverwriteBaseTitle    bool
 	AllowPrePersist       bool
+	DeleteTags            []string
 	Providers             []ProviderConfig
 }
 
@@ -99,6 +101,7 @@ type ResolvedProvider struct {
 	OverwriteContentType  bool
 	OverwriteBaseTitle    bool
 	AllowPrePersist       bool
+	DeleteTags            []string
 }
 
 // NewDefaultConfig returns default external classifier configuration (disabled by default).
@@ -363,6 +366,13 @@ func resolveProvider(base Config, p ProviderConfig) (ResolvedProvider, error) {
 		allowPrePersist = *p.AllowPrePersist
 	}
 
+	rawDeleteTags := base.DeleteTags
+	if len(p.DeleteTags) > 0 {
+		rawDeleteTags = p.DeleteTags
+	}
+
+	deleteTags := normalizeLowerSlice(rawDeleteTags)
+
 	return ResolvedProvider{
 		Name:                  name,
 		Protocol:              protocol,
@@ -384,5 +394,35 @@ func resolveProvider(base Config, p ProviderConfig) (ResolvedProvider, error) {
 		OverwriteContentType:  overwriteCT,
 		OverwriteBaseTitle:    overwriteTitle,
 		AllowPrePersist:       allowPrePersist,
+		DeleteTags:            deleteTags,
 	}, nil
+}
+
+func normalizeLowerSlice(values []string) []string {
+	if len(values) == 0 {
+		return nil
+	}
+
+	out := make([]string, 0, len(values))
+	seen := make(map[string]struct{}, len(values))
+
+	for _, raw := range values {
+		val := strings.ToLower(strings.TrimSpace(raw))
+		if val == "" {
+			continue
+		}
+
+		if _, ok := seen[val]; ok {
+			continue
+		}
+
+		seen[val] = struct{}{}
+		out = append(out, val)
+	}
+
+	if len(out) == 0 {
+		return nil
+	}
+
+	return out
 }
