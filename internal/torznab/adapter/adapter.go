@@ -33,5 +33,7 @@ func (a Adapter) Search(ctx context.Context, req torznab.SearchRequest) (torznab
 		return torznab.SearchResult{}, searchErr
 	}
 
+	searchResult = a.rescueUnlinkedIDResults(ctx, req, searchResult)
+
 	return torrentContentResultToTorznabResult(req, searchResult), nil
 }

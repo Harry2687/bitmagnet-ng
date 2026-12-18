@@ -225,13 +225,7 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 		options = append(options, query.TryCte(true))
 	}
 
-	limit := r.Profile.DefaultLimit
-	if r.Limit.Valid {
-		limit = r.Limit.Uint
-		if limit > r.Profile.MaxLimit {
-			limit = r.Profile.MaxLimit
-		}
-	}
+	limit := effectiveLimit(r)
 
 	options = append(options, query.Limit(limit))
 	if r.Offset.Valid {
@@ -241,6 +235,18 @@ func searchRequestToQueryOptions(r torznab.SearchRequest) ([]query.Option, error
 	options = appendProfileFilterOptions(options, r.Profile)
 
 	return options, nil
+}
+
+func effectiveLimit(r torznab.SearchRequest) uint {
+	limit := r.Profile.DefaultLimit
+	if r.Limit.Valid {
+		limit = r.Limit.Uint
+		if limit > r.Profile.MaxLimit {
+			limit = r.Profile.MaxLimit
+		}
+	}
+
+	return limit
 }
 
 func appendProfileFilterOptions(options []query.Option, profile torznab.Profile) []query.Option {
