@@ -89,7 +89,7 @@ This roadmap tracks the consolidation of stalled upstream pull requests, downstr
 - [x] Webhook classifier action (upstream PR #531)
 - [x] Pluggable batched external HTTP classifiers (`classify_external` action, `bitmagnet` batch protocol, `armiger` adapter surfacing `mondrianPassed`/`junk` signals, `delete_tags`, `replace_tag_prefixes` / reprocess tag replacement, and opt-in pre-persistence filtering)
 - [x] Opt-in background DHT peer refresh loop (`dht_crawler.peer_refresh_*`) with optional liveness-change classifier reprocessing
-- [x] Improved deterministic release-name parsing (CJK/anime `Title - NN (1080p)` numbering, multi-language season keywords, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports)
+- [x] Improved deterministic release-name parsing (CJK/anime `Title - NN (1080p)` numbering, multi-language season keywords, TMDB alternative titles, TMDB language option #313, language detection #49, name-only classification for fileless imports, and stripping leading UIndex/Torrenting site banners)
 - [x] Optional AI / LLM fallback classifier action (OpenAI-compatible / Ollama endpoint) targeting unclassified (`unknown`) or low-confidence torrents with batching and rate limits (upstream #474, #493)
 - [x] Optional additional metadata providers (e.g., OMDb, ThePornDB, MatchLab)
 
