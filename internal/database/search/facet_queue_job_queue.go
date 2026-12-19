@@ -22,12 +22,19 @@ type queueJobQueueFacet struct {
 	query.FacetConfig
 }
 
-var queueNames = []string{"process_torrent", "process_torrent_batch"}
+func (queueJobQueueFacet) Values(ctx query.FacetContext) (map[string]string, error) {
+	q := ctx.Query().QueueJob
+	var queueNames []string
+	err := q.WithContext(ctx.Context()).Distinct(q.Queue).Pluck(q.Queue, &queueNames)
+	if err != nil {
+		return nil, err
+	}
 
-func (queueJobQueueFacet) Values(query.FacetContext) (map[string]string, error) {
-	values := make(map[string]string)
-	for _, n := range queueNames {
-		values[n] = n
+	values := make(map[string]string, len(queueNames))
+	for _, name := range queueNames {
+		if name != "" {
+			values[name] = name
+		}
 	}
 
 	return values, nil

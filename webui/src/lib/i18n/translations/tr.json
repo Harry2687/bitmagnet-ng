@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "DHT tarayıcı",
       "http_server": "HTTP sunucusu",
-      "queue_server": "Kuyruk sunucusu"
+      "prowlarr_crawler": "Prowlarr tarayıcısı",
+      "queue_server": "Kuyruk sunucusu",
+      "rss_poller": "RSS yoklayıcısı"
     }
   },
   "languages": {

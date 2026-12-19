@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "DHT क्रॉलर",
       "http_server": "HTTP सर्वर",
-      "queue_server": "कतार सर्वर"
+      "prowlarr_crawler": "Prowlarr क्रॉलर",
+      "queue_server": "कतार सर्वर",
+      "rss_poller": "RSS फ़ीड जाँचकर्ता"
     }
   },
   "languages": {

@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "DHT爬虫",
       "http_server": "HTTP服务器",
-      "queue_server": "队列服务器"
+      "prowlarr_crawler": "Prowlarr爬虫",
+      "queue_server": "队列服务器",
+      "rss_poller": "RSS轮询器"
     }
   },
   "languages": {

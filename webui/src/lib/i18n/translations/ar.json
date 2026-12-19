@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "زاحف DHT",
       "http_server": "خادم HTTP",
-      "queue_server": "خادم الطابور"
+      "prowlarr_crawler": "زاحف Prowlarr",
+      "queue_server": "خادم الطابور",
+      "rss_poller": "مستطلع RSS"
     }
   },
   "languages": {

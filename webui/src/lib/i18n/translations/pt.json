@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "Rastreamento DHT",
       "http_server": "Servidor HTTP",
-      "queue_server": "Servidor de Fila"
+      "prowlarr_crawler": "Rastreamento Prowlarr",
+      "queue_server": "Servidor de Fila",
+      "rss_poller": "Leitor RSS"
     }
   },
   "languages": {

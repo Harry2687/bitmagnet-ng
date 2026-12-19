@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "Explorateur DHT",
       "http_server": "Serveur HTTP",
-      "queue_server": "Serveur de file d'attente"
+      "prowlarr_crawler": "Explorateur Prowlarr",
+      "queue_server": "Serveur de file d'attente",
+      "rss_poller": "Récupérateur RSS"
     }
   },
   "languages": {
