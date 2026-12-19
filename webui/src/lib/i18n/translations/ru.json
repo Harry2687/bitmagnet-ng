@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "DHT обходчик",
       "http_server": "HTTP сервер",
-      "queue_server": "Сервер очередей"
+      "prowlarr_crawler": "Prowlarr Краулер",
+      "queue_server": "Сервер очередей",
+      "rss_poller": "RSS Сборщик"
     }
   },
   "languages": {

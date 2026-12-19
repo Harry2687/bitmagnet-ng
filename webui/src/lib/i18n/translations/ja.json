@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "DHTクローラー",
       "http_server": "HTTPサーバー",
-      "queue_server": "キューサーバー"
+      "prowlarr_crawler": "Prowlarrクローラー",
+      "queue_server": "キューサーバー",
+      "rss_poller": "RSSポーラー"
     }
   },
   "languages": {

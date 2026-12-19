@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "Crawler DHT",
       "http_server": "Serwer HTTP",
-      "queue_server": "Serwer kolejek"
+      "prowlarr_crawler": "Crawler Prowlarr",
+      "queue_server": "Serwer kolejek",
+      "rss_poller": "Czytnik RSS"
     }
   },
   "languages": {

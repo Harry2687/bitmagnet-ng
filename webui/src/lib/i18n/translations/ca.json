@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "Rastrejador DHT",
       "http_server": "Servidor HTTP",
-      "queue_server": "Servidor de cues"
+      "prowlarr_crawler": "Rastrejador Prowlarr",
+      "queue_server": "Servidor de cues",
+      "rss_poller": "Lector RSS"
     }
   },
   "languages": {

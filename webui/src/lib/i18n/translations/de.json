@@ -241,7 +241,9 @@
     "workers": {
       "dht_crawler": "DHT-Crawler",
       "http_server": "HTTP-Server",
-      "queue_server": "Warteschlangen-Server"
+      "prowlarr_crawler": "Prowlarr-Crawler",
+      "queue_server": "Warteschlangen-Server",
+      "rss_poller": "RSS-Abrufdienst"
     }
   },
   "languages": {
